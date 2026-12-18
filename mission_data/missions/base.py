@@ -32,6 +32,7 @@ class Mission:
     competences: tuple[str, ...] = ()
     type: str = "code"
     demandeur: str = "cheffe"  # qui formule la demande : cheffe (cheffe de projet), client, jury
+    lourde: bool = False  # calculs longs (validation croisée de nombreux modèles)
 
     # -- disponibilité et préparation --------------------------------------
     def disponible(self, ctx: Contexte) -> str | None:
