@@ -2,10 +2,11 @@
 
 ## Pointeur de reprise
 
-- **État** : J1 socle fait et mergé sur `dev` ; semaine 1 (16 missions) faite et mergée.
-- **Branche** : `feature/semaine2` (depuis `dev`).
-- **Prochaine action** : écrire `mission_data/missions/semaine2.py` (préparation + baseline), l'ajouter à `missions/__init__.py`, puis `python -m tests.banc tous`.
-- **Vérifier** : `.venv/Scripts/python -m pytest -q tests/test_noyau.py` ; banc ciblé : `.venv/Scripts/python -X utf8 -m tests.banc <jeu> <id_mission>…`.
+- **État** : J1 à J4 faits et mergés sur `dev` : socle, semaines 1 à 3 (48 missions), interface web complète. Parcours navigateur vert (`outils/captures.py`).
+- **Branche** : `feature/annexe-atelier` (depuis `dev`).
+- **Prochaine action** : écrire `mission_data/missions/annexe.py` (l'autre type de tâche : classification 005/007 §4 ou régression 006) et `atelier.py` (NumPy/Pandas 001/002 : loc/iloc, merge, apply, dates, algèbre linéaire, bootstrap, export), les ajouter au registre, banc ciblé.
+- **Ensuite** : banc complet sur 6 CSV (sous-agent), captures, rapport à Fef.
+- **Lancer** : `.venv/Scripts/python -m mission_data` ; tests : `pytest -q tests/test_noyau.py tests/test_partie.py` ; banc : `python -X utf8 -m tests.banc <jeu|tous> [ids]`.
 
 ## Plan
 
@@ -34,3 +35,5 @@ Jalons (estimation sur mon rythme, hors validations de Fef) :
 - 2026-12-18 14:10 : Fef précise : couvrir la partie ML des 3 semaines, et plus si possible.
 - 2026-12-18 14:35 : socle (noyau, données, contexte, vérificateurs) et 16 missions de semaine 1. Banc : solution officielle acceptée et réponse fausse refusée sur 6 CSV (assurance, titanic, diabète, vins, tumeurs, logements_fr en `;`/cp1252). Le banc a trouvé 2 défauts (qcut sur une variable à 3 valeurs, division par zéro), corrigés.
 - Note : le tout premier commit (conception) est sur `main` : il fallait une racine pour créer `dev`. Rien d'autre n'ira sur `main` sans validation.
+- 2026-12-18 15:00 : semaine 2 (18 missions) et semaine 3 (14 missions) ; banc vert sur 6 CSV (seules alertes : durées des missions lourdes, précalculées en arrière-plan en jeu).
+- 2026-12-18 15:40 : interface (FastAPI + page web, CodeMirror local). Le parcours navigateur a trouvé 2 vrais bogues : types MIME .js sous Windows ; écriture concurrente de partie.json (test écrit, vu rouge, corrigé).
