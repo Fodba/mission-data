@@ -2,11 +2,17 @@
 
 ## Pointeur de reprise
 
-- **État** : v0.1 exploitable sur `dev`, en attente de validation de Fef pour merge sur `main` + tag `v0.1.0`.
-- **Contenu** : 66 missions (S1 16, S2 18, S3 15, Approfondissement 9, Atelier 8), interface complète.
-- **Vérifié** : banc complet 357 parties de mission sur 6 CSV, 0 échec ; pytest 14/14 ; parcours navigateur vert (14 captures).
-- **Prochaine action** : attendre Fef ; ensuite, chapitres d'extension 009-013 (non supervisé, dérive, séries temporelles, recommandation).
-- **Mémoire** : banc ≈ 0,55 Go mesuré (2 processus) ; la machine a peu de mémoire libre : banc seul, ou fichier par fichier.
+- **Décision de Fef (2026-12-18)** : pas de merge sur `main` ni de tag maintenant. La v0.1 passera sur `main` **après l'ajout des cours 009 à 013**, lors d'une prochaine session.
+- **État** : tout est sur `dev` (66 missions : S1 16, S2 18, S3 15, Approfondissement 9, Atelier 8 ; interface complète). Aucune branche de fonctionnalité ouverte. `main` ne contient que le commit de conception.
+- **Vérifié sur `dev`** : banc complet 357 parties de mission sur 6 CSV, 0 échec ; pytest 14/14 ; parcours navigateur vert (14 captures dans `captures/`).
+- **Prochaine action** : depuis `dev`, créer `feature/cours-009-013` ; lire les plans des notebooks `DevIA/ML/notebooksLM/009` à `013` (script de plan : extraire les titres markdown et les imports, sortie UTF-8) ; ajouter leurs compétences à `competences.py` (domaines nouveaux) et un module de missions par cours dans `mission_data/missions/` (chapitres à déclarer dans `base.CHAPITRES`, registre dans `missions/__init__.py`) :
+  - 010 non supervisé : KMeans + coude, silhouette, CAH, DBSCAN, PCA (variance expliquée), anomalies (IsolationForest) sur les variables numériques du fichier ;
+  - 009 / 011 dérive et monitoring : comparer le train à un « nouveau lot » produit par le jeu avec un décalage contrôlé (test KS, PSI), dégradation du modèle ;
+  - 012 séries temporelles : seulement si le fichier a une date (sinon mission indisponible, raison affichée) ;
+  - 013 recommandation : à concevoir (fichier utilisateurs × articles rarement présent : prévoir l'indisponibilité ou une matrice construite par le jeu).
+- **Ensuite** : banc ciblé des nouvelles missions sur les 6 CSV, couverture des compétences (contrôle automatique), captures, puis demander à Fef la validation pour merge `dev` → `main` et tag `v0.1.0`.
+- **Commandes** : lancer `.venv/Scripts/python -m mission_data` ; tests `pytest -q tests` ; banc `python -X utf8 -W ignore -u -m tests.banc <jeu|tous> [ids]` ; parcours `python -X utf8 outils/captures.py`.
+- **Mémoire** : banc ≈ 0,55 Go mesuré ; la machine a peu de mémoire libre : lancer le banc seul (aucune autre commande en parallèle), ou fichier par fichier.
 
 ## Plan
 
@@ -38,3 +44,4 @@ Jalons (estimation sur mon rythme, hors validations de Fef) :
 - 2026-12-18 15:00 : semaine 2 (18 missions) et semaine 3 (14 missions) ; banc vert sur 6 CSV (seules alertes : durées des missions lourdes, précalculées en arrière-plan en jeu).
 - 2026-12-18 15:40 : interface (FastAPI + page web, CodeMirror local). Le parcours navigateur a trouvé 2 vrais bogues : types MIME .js sous Windows ; écriture concurrente de partie.json (test écrit, vu rouge, corrigé).
 - 2026-12-18 16:20 : chapitres Approfondissement et Atelier ; contrôle automatique de couverture : `pipe.aleatoire` sans mission → mission RandomizedSearchCV ajoutée. Premier banc complet tué par manque de mémoire système (pas un défaut) ; relancé seul : 0 échec.
+- 2026-12-18 16:55 : v0.1 présentée à Fef. Décision : merge sur `main` et tag après l'ajout des cours 009 à 013, dans une prochaine session.
