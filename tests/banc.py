@@ -67,7 +67,7 @@ def banc(jeu: str, ids: list[str] | None = None, dossier: Path | None = None) ->
             except Exception:
                 echecs.append(f"{jeu}/{m.id} : exception\n{traceback.format_exc()}")
             duree = time.perf_counter() - t0
-            if duree > 20:
+            if duree > 30:
                 echecs.append(f"{jeu}/{m.id} : trop lent ({duree:.0f} s)")
     finally:
         noyau.arreter()

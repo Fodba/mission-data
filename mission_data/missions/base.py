@@ -77,10 +77,9 @@ class Mission:
     def verifier_decision(self, ctx: Contexte, reponses: dict, resultats: dict | None = None) -> Verdict:
         raise NotImplementedError
 
-    # -- outils ------------------------------------------------------------
-    @staticmethod
-    def lire(noyau: Noyau, nom: str):
-        return noyau.obtenir(nom)
+    def competences_pour(self, ctx: Contexte) -> tuple[str, ...]:
+        """Compétences travaillées sur ce fichier (certaines dépendent du type de tâche)."""
+        return self.competences
 
     def description(self, ctx: Contexte, resultats: dict | None = None) -> dict:
         raison = self.disponible(ctx)
@@ -90,7 +89,7 @@ class Mission:
             "titre": self.titre,
             "type": self.type,
             "demandeur": self.demandeur,
-            "competences": list(self.competences),
+            "competences": list(self.competences_pour(ctx)),
             "disponible": raison is None,
             "raison": raison,
         }
@@ -127,3 +126,11 @@ def q_nombre(id_: str, question: str, aide: str = "", unite: str = "") -> dict:
 
 def q_lignes(id_: str, question: str, lignes: list[str], options: list[str], aide: str = "") -> dict:
     return {"id": id_, "type": "lignes", "question": question, "lignes": lignes, "options": options, "aide": aide}
+
+
+def fonction_definie(noyau: Noyau, nom: str) -> bool:
+    """Vrai si le joueur a défini une fonction `nom` (sans la rapatrier : elle vit dans son noyau)."""
+    try:
+        return bool(noyau.evaluer(f"callable(globals().get({nom!r}))"))
+    except Exception:
+        return False
