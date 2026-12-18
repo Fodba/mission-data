@@ -22,6 +22,7 @@ CIBLES = {
     "vins": "cepage",
     "tumeurs": "target",
     "logements_fr": "prix_eur",
+    "ventes": "ventes",
 }
 
 

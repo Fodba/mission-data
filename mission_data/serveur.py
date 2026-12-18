@@ -18,7 +18,7 @@ from pydantic import BaseModel
 from . import donnees as D
 from .competences import COMPETENCES, DOMAINES, chemin_cours
 from .missions import PAR_ID
-from .missions.semaine3 import prechauffer
+from .missions import prechauffer
 from .partie import RACINE, SAUVEGARDES, Partie, Registre
 
 warnings.filterwarnings("ignore", category=UserWarning)

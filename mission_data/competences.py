@@ -17,6 +17,11 @@ NB = {
     "006": "notebooksLM/006_regression_lineaire.ipynb",
     "007": "notebooksLM/007_ml_advanced_techniques.ipynb",
     "008": "notebooksLM/008_ensemble_methods_xgboost.ipynb",
+    "009": "notebooksLM/009_evidently_drift_detection.ipynb",
+    "010": "notebooksLM/010_unsupervised_learning.ipynb",
+    "011": "notebooksLM/011_model_monitoring_prod.ipynb",
+    "012": "notebooksLM/012_series_temporelles.ipynb",
+    "013": "notebooksLM/013_systemes_recommandation.ipynb",
     "brief": "Brief Métier _ Prédiction des charges d’assurance.pdf",
 }
 
@@ -30,6 +35,10 @@ DOMAINES = [
     ("pipe", "Pipeline et optimisation", "Évaluer proprement et régler un modèle"),
     ("ens", "Méthodes d'ensemble", "Forêts aléatoires et boosting"),
     ("metier", "Communication métier", "Conclure, recommander, assumer les limites"),
+    ("nonsup", "Non supervisé", "Regrouper, réduire, repérer l'inhabituel"),
+    ("prod", "Production et surveillance", "Détecter la dérive, réentraîner, versionner"),
+    ("temps", "Séries temporelles", "Décomposer et prévoir dans le temps"),
+    ("reco", "Recommandation", "Suggérer les bons éléments à chacun"),
 ]
 
 # id : (domaine, libellé, notebook, section)
@@ -98,6 +107,35 @@ _C = [
     ("metier.recommandation", "metier", "Recommandation finale", "brief", "Semaine 3 : comparatif final"),
     ("metier.limites", "metier", "Limites et risques", "brief", "Présentation #3"),
     ("metier.vulgarisation", "metier", "Expliquer à un public métier", "brief", "Communication"),
+    ("ns.kmeans", "nonsup", "K-Means et méthode du coude", "010", "1. Clustering par partitionnement : K-Means"),
+    ("ns.silhouette", "nonsup", "Évaluer des clusters (silhouette)", "010", "2.1. Le score de silhouette"),
+    ("ns.cah", "nonsup", "Clustering hiérarchique (CAH)", "010", "3. Clustering hiérarchique : CAH"),
+    ("ns.dbscan", "nonsup", "DBSCAN et courbe des k-distances", "010", "4. Clustering par densité : DBSCAN"),
+    ("ns.acp", "nonsup", "ACP et variance expliquée", "010", "5. Réduction de dimensionnalité : PCA"),
+    ("ns.tsne", "nonsup", "t-SNE et comparaison avec l'ACP", "010", "6. Réduction de dimensionnalité : t-SNE"),
+    ("ns.anomalies", "nonsup", "Détection d'anomalies (Isolation Forest, LOF)", "010", "7. Détection d'anomalies"),
+    ("ns.segmentation", "nonsup", "Interpréter des segments pour le métier", "010", "8. Cas pratique : segmentation"),
+    ("prod.qualite", "prod", "Qualité d'un nouveau lot de données", "009", "3. Rapport de qualité des données"),
+    ("prod.ks", "prod", "Dérive des variables (test de Kolmogorov-Smirnov)", "011", "3.3 Détection de dérive statistique"),
+    ("prod.psi", "prod", "Indice de stabilité de population (PSI)", "009", "4. Rapport de dérive des données"),
+    ("prod.prediction", "prod", "Dérive des prédictions et dégradation du modèle", "009", "5bis. Prediction drift"),
+    ("prod.tests", "prod", "Tests automatiques à seuils sur un lot", "009", "7. Test Suites : monitoring automatisé"),
+    ("prod.reentrainement", "prod", "Réentraîner et promouvoir un modèle", "011", "3.4 Réentraînement automatique et promotion"),
+    ("prod.boucle", "prod", "La boucle MLOps (registre, versions de données)", "011", "5. Récapitulatif : la boucle MLOps"),
+    ("ts.serie", "temps", "Construire une série régulière (index temporel, resample)", "012", "1.2. Génération d'une série"),
+    ("ts.decomposition", "temps", "Tendance et saisonnalité (décomposition)", "012", "1.3. Décomposition classique"),
+    ("ts.stationnarite", "temps", "Stationnarité, test ADF, différenciation", "012", "2. Stationnarité et test ADF"),
+    ("ts.reference", "temps", "Découpage temporel et prévisions naïves", "012", "3.2. Découpage temporel et modèles de référence"),
+    ("ts.arima", "temps", "Modèles ARIMA et SARIMA", "012", "3. Modèles ARIMA et SARIMA"),
+    ("ts.retards", "temps", "Variables de retard et machine learning", "012", "5.1. Transformer la série en problème supervisé"),
+    ("ts.validation", "temps", "Validation temporelle (TimeSeriesSplit) et fuites", "012", "5.3. Validation temporelle"),
+    ("rc.matrice", "reco", "Matrice utilisateurs × éléments", "013", "1.1. La matrice utilisateurs-éléments"),
+    ("rc.metriques", "reco", "precision@k, recall@k, NDCG@k", "013", "2.2. precision@k, recall@k et NDCG@k"),
+    ("rc.popularite", "reco", "Modèle de référence : la popularité", "013", "1.4. Premiers modèles de référence"),
+    ("rc.collaboratif", "reco", "Filtrage collaboratif (similarité cosinus)", "013", "3. Filtrage collaboratif"),
+    ("rc.contenu", "reco", "Filtrage basé sur le contenu", "013", "4. Filtrage basé sur le contenu"),
+    ("rc.factorisation", "reco", "Factorisation matricielle (SVD)", "013", "5. Factorisation matricielle"),
+    ("rc.choix", "reco", "Choisir un système (démarrage à froid, production)", "013", "6. Cas pratique : comparer et choisir"),
 ]
 
 COMPETENCES = {

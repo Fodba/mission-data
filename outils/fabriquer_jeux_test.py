@@ -55,7 +55,30 @@ def main() -> None:
         "prix_eur": prix,
     })
     f.to_csv(JEUX / "logements_fr.csv", sep=";", decimal=",", index=False, encoding="cp1252")
+    ventes()
     print("Jeux écrits dans", JEUX)
+
+
+def ventes() -> None:
+    """Ventes quotidiennes d'une boutique sur trois ans : tendance, saisons hebdomadaire et annuelle, promotions."""
+    rng = np.random.default_rng(12)
+    jours = pd.date_range("2023-01-01", "2025-12-31", freq="D")
+    n = len(jours)
+    t = np.arange(n)
+    annuel = np.sin(2 * np.pi * (jours.dayofyear.to_numpy() - 80) / 365.25)
+    temperature = (13 + 9 * annuel + rng.normal(0, 3, n)).round(1)
+    semaine = pd.Series(jours.dayofweek).map({0: -18, 1: -12, 2: -6, 3: 0, 4: 14, 5: 30, 6: -8}).to_numpy()
+    promo = (rng.random(n) < 0.12).astype(int)
+    meteo = rng.choice(["soleil", "nuages", "pluie"], n, p=[0.45, 0.35, 0.2])
+    effet_meteo = pd.Series(meteo).map({"soleil": 6, "nuages": 0, "pluie": -10}).to_numpy()
+    ventes_j = (120 + 0.04 * t + semaine + 1.2 * (temperature - 13) + 35 * promo + effet_meteo
+                + rng.normal(0, 9, n)).round(0)
+    jours_fr = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+    v = pd.DataFrame({"date": jours.strftime("%Y-%m-%d"),
+                      "jour": [jours_fr[d] for d in jours.dayofweek],
+                      "temperature": temperature, "meteo": meteo, "promo": promo, "ventes": ventes_j})
+    v.to_csv(JEUX / "ventes.csv", index=False)
+    shutil.copy(JEUX / "ventes.csv", EXEMPLES / "ventes.csv")
 
 
 if __name__ == "__main__":
