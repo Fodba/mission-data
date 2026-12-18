@@ -1,6 +1,6 @@
 # Mission Data
 
-Un jeu pour s'entraîner au machine learning **sur n'importe quel fichier CSV**. Il couvre les compétences du brief *Prédiction des charges d'assurance* (3 semaines : exploration, préparation et premier modèle, pipeline et optimisation) et celles des notebooks de cours `001` à `008` du dossier `DevIA/ML`.
+Un jeu pour s'entraîner au machine learning **sur n'importe quel fichier CSV**. Il couvre les compétences du brief *Prédiction des charges d'assurance* (3 semaines : exploration, préparation et premier modèle, pipeline et optimisation) et celles des notebooks de cours `001` à `013` du dossier `DevIA/ML` : apprentissage supervisé, non supervisé, mise en production, séries temporelles et recommandation.
 
 Le joueur est consultant junior dans un cabinet. Il ouvre un « dossier client » (un CSV), choisit la cible, puis mène la mission : chaque demande est calculée sur **son** fichier, il y répond en écrivant du vrai Python (pandas, NumPy, matplotlib, scikit-learn) ou en prenant une décision, et le jeu recalcule la bonne réponse pour lui expliquer l'écart.
 
@@ -18,9 +18,9 @@ Options : `--port 9000`, `--sans-navigateur`. Python 3.10 ou plus récent.
 
 ## Jouer
 
-1. **Accueil** : déposez un CSV, ou partez d'un exemple (`exemples/assurance.csv`, `exemples/titanic.csv`). Séparateur, décimale et encodage sont détectés.
+1. **Accueil** : déposez un CSV, ou partez d'un exemple (`exemples/assurance.csv`, `exemples/titanic.csv`, `exemples/ventes.csv` : ventes quotidiennes sur trois ans, le seul exemple avec une date, pour le chapitre Séries temporelles). Séparateur, décimale et encodage sont détectés.
 2. **Cadrage** : cliquez sur la colonne à prédire. Le jeu en déduit le type de problème (régression ou classification), repère les colonnes pièges (identifiant, texte libre, date, constante, fuite) et prépare une tâche annexe de l'autre type.
-3. **Missions** : la carte présente cinq chapitres. Dans une mission, le brief est à gauche, les cellules de code au centre (`Maj+Entrée` exécute), les variables à droite. **Soumettre** vérifie ; un indice coûte 20 points, un essai raté 10 ; la solution reste consultable mais ne rapporte rien.
+3. **Missions** : la carte présente neuf chapitres. Dans une mission, le brief est à gauche, les cellules de code au centre (`Maj+Entrée` exécute), les variables à droite. **Soumettre** vérifie ; un indice coûte 20 points, un essai raté 10 ; la solution reste consultable mais ne rapporte rien.
 4. **Soutenances** : en fin de semaine, le jury pose des questions construites à partir des résultats réels du fichier.
 5. **Compétences** : la maîtrise de chaque compétence, avec un lien qui ouvre le notebook de cours correspondant.
 
@@ -35,6 +35,10 @@ Le jeu travaille sur une **version abîmée** de votre fichier (doublons, trous,
 | Semaine 3 : pipeline et optimisation | Pipeline + ColumnTransformer robuste, preuve chiffrée d'une fuite, validation croisée, GridSearchCV, RandomizedSearchCV, gain réel ou bruit, forêt / XGBoost / LightGBM, importance par permutation, Breusch-Pagan, tableau comparatif, recommandation, joblib + métadonnées, fonction de prédiction, suivi des expériences, soutenance finale | brief S3, 007, 008 |
 | Approfondissement | cible dérivée, régression logistique, arbre et forêt, classes déséquilibrées (pondération, SMOTE), ROC et choix du seuil, régression simple, polynomiale, chemin du Lasso | 005, 006, 007 §4 |
 | Atelier | loc et masques, cut, merge, dates, export à la française, agrégations nommées, moindres carrés en NumPy, bootstrap vectorisé | 001, 002 |
+| Non supervisé | standardisation et coude de K-Means, silhouette, CAH et indice de Rand ajusté, DBSCAN et courbe des k-distances, ACP et variance expliquée, t-SNE contre ACP (fidélité des voisinages), Isolation Forest et LOF, présentation des segments au client | 010 |
+| En production | le jeu fabrique un « lot du mois » qui a dérivé (variable décalée, variable étalée, trous, modalité inconnue) : qualité du lot, test de Kolmogorov-Smirnov, PSI codé à la main, dérive des prédictions et dégradation, suite de tests à seuils, réentraînement et décision de promotion, boucle MLOps (registre, DVC, dérive de concept) | 009, 011 |
+| Séries temporelles | (si le fichier a une date) série régulière par resample et interpolation, forces de tendance et de saison, test ADF et différenciation, prévisions naïves, ARIMA / SARIMA, variables de retard avec TimeSeriesSplit contre plis mélangés, choix devant le client | 012 |
+| Recommandation | le jeu fait de 60 lignes du fichier un catalogue noté par 200 utilisateurs simulés (leurs goûts portent sur les vraies variables) : matrice et centrage, precision@k / recall@k / NDCG@k codés à la main, popularité, filtrage collaboratif par éléments, filtrage par contenu, SVD et choix du nombre de facteurs, choix du système et démarrage à froid | 013 |
 
 Certaines missions ne sont pas jouables sur tous les fichiers (pas de date, pas de variable catégorielle…) : la carte l'indique, avec la raison.
 
@@ -51,13 +55,13 @@ mission_data/
   noyau_worker.py    exécution des cellules, figures, transmission des variables
   verif.py           comparaisons tolérantes et messages d'écart
   competences.py     catalogue des compétences, reliées aux notebooks
-  missions/          semaine1, semaine2, semaine3, annexe, atelier
+  missions/          semaine1, semaine2, semaine3, annexe, atelier, nonsup, production, temps, reco
   web/               interface (HTML, CSS, JS ; éditeur CodeMirror embarqué)
 tests/
   banc.py            pour chaque fichier de test et chaque mission : la solution officielle
                      doit passer, une réponse fausse plausible doit échouer
   test_noyau.py, test_partie.py
-  jeux/              6 CSV de test (dont un en point-virgule, virgule décimale, cp1252)
+  jeux/              7 CSV de test (dont un en point-virgule, virgule décimale, cp1252, et une série quotidienne)
 outils/
   captures.py        parcours de l'application dans un navigateur, avec captures
   editeur/           reconstruction de l'éditeur embarqué (npm run build)
@@ -67,7 +71,7 @@ outils/
 
 ```bash
 .venv\Scripts\python -m pytest -q tests                      # noyau, parties
-.venv\Scripts\python -X utf8 -m tests.banc tous              # toutes les missions, 6 fichiers (long)
+.venv\Scripts\python -X utf8 -m tests.banc tous              # toutes les missions, 7 fichiers (long)
 .venv\Scripts\python -X utf8 -m tests.banc titanic s2.baseline s3.cv   # missions ciblées
 .venv\Scripts\python -X utf8 outils/captures.py              # parcours navigateur (Edge) + captures
 ```
