@@ -92,7 +92,7 @@ def decoupage(ctx) -> tuple[pd.Series, pd.Series]:
 
 def fournir_serie(ctx) -> dict:
     i = info(ctx)
-    return {"serie": (serie(ctx), f"{quoi(ctx)} par {i['unite']}, index de dates"),
+    return {"serie": (serie(ctx), f"{quoi(ctx).replace('`', '')} par {i['unite']}, index de dates"),
             "periode": (i["periode"], f"longueur du cycle saisonnier ({i['periode']} {i['unites']})")}
 
 
@@ -213,10 +213,11 @@ class Decomposition(Mission):
                 "la somme d'une **tendance** (le fond), d'une **saisonnalité** (un motif qui se répète) et d'un "
                 f"**reste** (le bruit). Ici le cycle naturel est {i['cycle']} : `periode` = {i['periode']} {i['unites']}.\n\n"
                 "1. Décomposez avec `seasonal_decompose(serie, model='additive', period=periode)`.\n"
-                "2. Mesurez la **force** de chaque composante (formule de Hyndman) sur les dates où le reste existe :\n"
-                "   - force de la tendance = max(0, 1 − Var(reste) / Var(tendance + reste)) ;\n"
-                "   - force de la saison = max(0, 1 − Var(reste) / Var(saison + reste)).\n\n"
-                "Rangez-les dans `forces = {'tendance': …, 'saison': …}` (0 = absente, 1 = tout la série).")
+                "2. Mesurez la **force** de chaque composante (formule de Hyndman), sur les dates où le reste existe, "
+                "et rangez-les dans `forces = {'tendance': …, 'saison': …}` (0 = absente, 1 = toute la série).\n\n"
+                "Les deux formules :\n\n"
+                "- force de la tendance = max(0, 1 − Var(reste) / Var(tendance + reste)) ;\n"
+                "- force de la saison = max(0, 1 − Var(reste) / Var(saison + reste)).")
 
     def consigne(self, ctx):
         return "`forces` : dictionnaire avec les clés 'tendance' et 'saison'."
@@ -578,9 +579,8 @@ class Retards(Mission):
                 f"1. `X` : un DataFrame avec les colonnes `retard_1` … `retard_{n}` (`serie.shift(k)`), sans les "
                 "lignes incomplètes du début ; `y` : la série sur les mêmes dates.\n"
                 "2. Évaluez `make_pipeline(StandardScaler(), Ridge(alpha=1.0))` par validation croisée (MAE moyenne) "
-                "de deux façons :\n"
-                "   - `TimeSeriesSplit(n_splits=5)` : on s'entraîne toujours sur le passé, on teste sur la suite ;\n"
-                "   - `KFold(5, shuffle=True, random_state=42)` : plis mélangés, comme d'habitude.\n\n"
+                "de deux façons : avec `TimeSeriesSplit(n_splits=5)` (on s'entraîne toujours sur le passé et on teste "
+                "sur la suite), puis avec `KFold(5, shuffle=True, random_state=42)` (plis mélangés, comme d'habitude).\n\n"
                 "Résultats dans `mae_cv = {'temporelle': …, 'melangee': …}`.")
 
     def consigne(self, ctx):

@@ -66,7 +66,7 @@ export function md(source) {
       const corps = rangs.slice(alignes.length ? 2 : 1);
       const th = cellules(rangs[0]).map((c, k) => `<th class="${alignes[k] ? "num" : ""}">${enLigne(c)}</th>`).join("");
       const trs = corps.map((r) => `<tr>${cellules(r).map((c, k) => `<td class="${alignes[k] ? "num" : ""}">${enLigne(c)}</td>`).join("")}</tr>`).join("");
-      html.push(`<table><thead><tr>${th}</tr></thead><tbody>${trs}</tbody></table>`);
+      html.push(`<div class="table-defile"><table><thead><tr>${th}</tr></thead><tbody>${trs}</tbody></table></div>`);
       continue;
     }
     if (/^\s*[-*] /.test(l) || /^\s*\d+\. /.test(l)) {

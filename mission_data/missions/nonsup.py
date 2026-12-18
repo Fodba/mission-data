@@ -735,14 +735,15 @@ class Segmentation(Mission):
     def enonce(self, ctx):
         p = self.profils(ctx)
         cols = [c for c in p.columns if c not in ("effectif", "__cible")]
-        stat = "moyenne de la cible" if ctx.regression else "taux de la classe suivie"
-        tete = "| Segment | Effectif | " + " | ".join(f"`{c}`" for c in cols) + f" | {stat} (`{ctx.cible}`) |"
+        stat = "moyenne" if ctx.regression else "taux de la classe suivie"
+        tete = "| Seg. | Effectif | " + " | ".join(f"`{c}`" for c in cols) + f" | `{ctx.cible}` |"
         sep = "|---|---:|" + "---:|" * len(cols) + "---:|"
         lignes = "\n".join(
-            f"| {i} | {int(r['effectif'])} | " + " | ".join(fmt(r[c]) for c in cols) + f" | {fmt(r['__cible'], 3)} |"
+            f"| {i.split()[-1]} | {int(r['effectif'])} | " + " | ".join(fmt(r[c]) for c in cols) + f" | {fmt(r['__cible'], 3)} |"
             for i, r in p.iterrows())
-        return (f"Vous avez retenu {k_choisi(ctx)} segments avec K-Means. Voici leur profil : moyennes en **unités "
-                "d'origine**, et la cible, qui **n'a pas servi** à former les segments.\n\n"
+        return (f"Vous avez retenu {k_choisi(ctx)} segments avec K-Means (numérotés de 0 à {k_choisi(ctx) - 1}). Voici leur "
+                "profil : moyennes en **unités d'origine** et, en dernière colonne, la cible "
+                f"(`{ctx.cible}`, {stat}), qui **n'a pas servi** à former les segments.\n\n"
                 f"{tete}\n{sep}\n{lignes}\n\nLe client pose ses questions.")
 
     def questions(self, ctx):

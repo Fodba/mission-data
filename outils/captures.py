@@ -152,6 +152,63 @@ def parcours(page, url, capture):
             page.wait_for_selector(".tuile")
             capture("14_carte_apres")
 
+            # sans colonne de dates, le chapitre Séries temporelles explique pourquoi il est fermé
+            page.goto(f"{url}/#/p/{pid}/m/ts.serie")
+            page.wait_for_selector(".indispo-msg")
+            capture("15_serie_indisponible")
+
+            parcours_cours_009_013(page, url, capture)
+
+
+def executer_solution(page, mid: str, url: str, pid: str, attente: str = ".sortie img") -> None:
+    """Ouvre une mission de code, insère la solution officielle et l'exécute."""
+    page.goto(f"{url}/#/p/{pid}/m/{mid}")
+    page.wait_for_selector(".cm-editor")
+    page.click("[data-a=solution]")
+    page.wait_for_selector(".modale")
+    page.click("[data-a=inserer]")
+    page.locator(".cellule").last.locator(".cm-content").click()
+    page.keyboard.press("Shift+Enter")
+    page.wait_for_selector(attente, timeout=240000)
+
+
+def parcours_cours_009_013(page, url, capture):
+    """Les chapitres des cours 009 à 013, sur l'exemple ventes.csv (le seul qui a une date)."""
+    page.goto(url)
+    page.wait_for_selector(".hero")
+    page.click(".exemple >> text=ventes.csv")
+    page.wait_for_selector(".colonne")
+    page.click(".colonne[data-col='ventes']")
+    page.click("#lancer")
+    page.wait_for_selector(".tuile", timeout=120000)
+    page.locator(".chapitre", has_text="Non supervisé").scroll_into_view_if_needed()
+    page.mouse.wheel(0, 250)
+    capture("16_carte_nouveaux_chapitres")
+    pid = page.url.split("/p/")[1].split("/")[0]
+
+    executer_solution(page, "ns.coude", url, pid)
+    capture("17_coude")
+
+    page.goto(f"{url}/#/p/{pid}/m/ns.segmentation")
+    page.wait_for_selector("table")
+    capture("18_segmentation")
+
+    page.goto(f"{url}/#/p/{pid}/m/prod.psi")
+    page.wait_for_selector(".cm-editor")
+    capture("19_psi")
+
+    executer_solution(page, "ts.decomposition", url, pid)
+    capture("20_decomposition")
+
+    page.goto(f"{url}/#/p/{pid}/m/rc.choix")
+    page.wait_for_selector("table", timeout=240000)
+    capture("21_reco_choix")
+
+    page.goto(f"{url}/#/p/{pid}/competences")
+    page.wait_for_selector(".domaine-carte")
+    page.locator(".domaine-carte", has_text="Séries temporelles").scroll_into_view_if_needed()
+    capture("22_competences_nouvelles")
+
 
 if __name__ == "__main__":
     main()
