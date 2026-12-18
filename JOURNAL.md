@@ -2,6 +2,14 @@
 
 ## Pointeur de reprise
 
+- **Session du 2026-12-18 (17:25)** : Fef teste la v0.1 dans `mission-data` (serveur lancé, partie en cours). Pour ne rien toucher, je travaille dans un **worktree** : `Game-Anything/mission-data-cours`, branche `feature/cours-009-013` (créée depuis `dev`). Lancer avec le Python de `../mission-data/.venv`.
+- **Plan** : 4 chapitres, un module chacun dans `mission_data/missions/` : `nonsup.py` (010), `production.py` (009 + 011), `temps.py` (012), `reco.py` (013). Nouveau jeu de test `ventes.csv` (date quotidienne, tendance, saisonnalité) aussi livré dans `exemples/`, sinon aucun exemple n'a de date.
+- **Fait** : (rien encore)
+- **Prochaine action** : compétences dans `competences.py`, puis `nonsup.py` et son banc ciblé.
+- **Commandes** : voir plus bas ; banc depuis le worktree : `../mission-data/.venv/Scripts/python -X utf8 -W ignore -u -m tests.banc <jeu|tous> [ids]`.
+
+### Pointeur précédent (fin de la session v0.1)
+
 - **Décision de Fef (2026-12-18)** : pas de merge sur `main` ni de tag maintenant. La v0.1 passera sur `main` **après l'ajout des cours 009 à 013**, lors d'une prochaine session.
 - **État** : tout est sur `dev` (66 missions : S1 16, S2 18, S3 15, Approfondissement 9, Atelier 8 ; interface complète). Aucune branche de fonctionnalité ouverte. `main` ne contient que le commit de conception.
 - **Vérifié sur `dev`** : banc complet 357 parties de mission sur 6 CSV, 0 échec ; pytest 14/14 ; parcours navigateur vert (14 captures dans `captures/`).

@@ -22,6 +22,10 @@ CHAPITRES = [
     ("s3", "Semaine 3", "Pipeline et optimisation"),
     ("annexe", "Approfondissement", "Classification et régression, au-delà du brief"),
     ("atelier", "Atelier", "Les fondamentaux NumPy et Pandas"),
+    ("nonsup", "Non supervisé", "Trouver des groupes sans étiquette"),
+    ("prod", "En production", "Surveiller la dérive et réentraîner"),
+    ("temps", "Séries temporelles", "Prévoir dans le temps"),
+    ("reco", "Recommandation", "Suggérer les bons éléments à chacun"),
 ]
 
 
