@@ -2,9 +2,10 @@
 
 ## Pointeur de reprise
 
-- **État** : socle en cours (dépôt, environnement, conception).
-- **Branche** : `feature/socle` (depuis `dev`).
-- **Prochaine action** : écrire le noyau d'exécution Python (`mission_data/noyau.py`) et ses tests.
+- **État** : J1 socle fait et mergé sur `dev` ; semaine 1 (16 missions) faite et mergée.
+- **Branche** : `feature/semaine2` (depuis `dev`).
+- **Prochaine action** : écrire `mission_data/missions/semaine2.py` (préparation + baseline), l'ajouter à `missions/__init__.py`, puis `python -m tests.banc tous`.
+- **Vérifier** : `.venv/Scripts/python -m pytest -q tests/test_noyau.py` ; banc ciblé : `.venv/Scripts/python -X utf8 -m tests.banc <jeu> <id_mission>…`.
 
 ## Plan
 
@@ -31,3 +32,5 @@ Jalons (estimation sur mon rythme, hors validations de Fef) :
 
 - 2026-12-18 14:00 : lecture du brief PDF, du README du projet, des plans des notebooks 001 à 008 et 010.
 - 2026-12-18 14:10 : Fef précise : couvrir la partie ML des 3 semaines, et plus si possible.
+- 2026-12-18 14:35 : socle (noyau, données, contexte, vérificateurs) et 16 missions de semaine 1. Banc : solution officielle acceptée et réponse fausse refusée sur 6 CSV (assurance, titanic, diabète, vins, tumeurs, logements_fr en `;`/cp1252). Le banc a trouvé 2 défauts (qcut sur une variable à 3 valeurs, division par zéro), corrigés.
+- Note : le tout premier commit (conception) est sur `main` : il fallait une racine pour créer `dev`. Rien d'autre n'ira sur `main` sans validation.
