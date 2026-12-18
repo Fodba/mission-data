@@ -4,8 +4,8 @@
 
 - **Session du 2026-12-18 (17:25)** : Fef teste la v0.1 dans `mission-data` (serveur lancé, partie en cours). Pour ne rien toucher, je travaille dans un **worktree** : `Game-Anything/mission-data-cours`, branche `feature/cours-009-013` (créée depuis `dev`). Lancer avec le Python de `../mission-data/.venv`.
 - **Plan** : 4 chapitres, un module chacun dans `mission_data/missions/` : `nonsup.py` (010), `production.py` (009 + 011), `temps.py` (012), `reco.py` (013). Nouveau jeu de test `ventes.csv` (date quotidienne, tendance, saisonnalité) aussi livré dans `exemples/`, sinon aucun exemple n'a de date.
-- **Fait** : (rien encore)
-- **Prochaine action** : compétences dans `competences.py`, puis `nonsup.py` et son banc ciblé.
+- **Fait** (commit `ac59893`) : 4 modules, 29 missions (nonsup 8, prod 7, temps 7, reco 7), 29 compétences, 4 domaines, `ventes.csv`, précalcul (`missions.prechauffer`). Banc ciblé vert : nonsup sur assurance + titanic, prod + temps sur ventes, reco sur assurance. pytest 14/14.
+- **Prochaine action** : banc des 4 chapitres sur les 7 CSV (seul, en arrière-plan), contrôle de couverture des compétences, captures des nouveaux écrans, puis merge `feature/cours-009-013` → `dev`.
 - **Commandes** : voir plus bas ; banc depuis le worktree : `../mission-data/.venv/Scripts/python -X utf8 -W ignore -u -m tests.banc <jeu|tous> [ids]`.
 
 ### Pointeur précédent (fin de la session v0.1)
