@@ -2,11 +2,11 @@
 
 ## Pointeur de reprise
 
-- **État** : J1 à J4 faits et mergés sur `dev` : socle, semaines 1 à 3 (48 missions), interface web complète. Parcours navigateur vert (`outils/captures.py`).
-- **Branche** : `feature/annexe-atelier` (depuis `dev`).
-- **Prochaine action** : écrire `mission_data/missions/annexe.py` (l'autre type de tâche : classification 005/007 §4 ou régression 006) et `atelier.py` (NumPy/Pandas 001/002 : loc/iloc, merge, apply, dates, algèbre linéaire, bootstrap, export), les ajouter au registre, banc ciblé.
-- **Ensuite** : banc complet sur 6 CSV (sous-agent), captures, rapport à Fef.
-- **Lancer** : `.venv/Scripts/python -m mission_data` ; tests : `pytest -q tests/test_noyau.py tests/test_partie.py` ; banc : `python -X utf8 -m tests.banc <jeu|tous> [ids]`.
+- **État** : v0.1 exploitable sur `dev`, en attente de validation de Fef pour merge sur `main` + tag `v0.1.0`.
+- **Contenu** : 66 missions (S1 16, S2 18, S3 15, Approfondissement 9, Atelier 8), interface complète.
+- **Vérifié** : banc complet 357 parties de mission sur 6 CSV, 0 échec ; pytest 14/14 ; parcours navigateur vert (14 captures).
+- **Prochaine action** : attendre Fef ; ensuite, chapitres d'extension 009-013 (non supervisé, dérive, séries temporelles, recommandation).
+- **Mémoire** : banc ≈ 0,55 Go mesuré (2 processus) ; la machine a peu de mémoire libre : banc seul, ou fichier par fichier.
 
 ## Plan
 
@@ -37,3 +37,4 @@ Jalons (estimation sur mon rythme, hors validations de Fef) :
 - Note : le tout premier commit (conception) est sur `main` : il fallait une racine pour créer `dev`. Rien d'autre n'ira sur `main` sans validation.
 - 2026-12-18 15:00 : semaine 2 (18 missions) et semaine 3 (14 missions) ; banc vert sur 6 CSV (seules alertes : durées des missions lourdes, précalculées en arrière-plan en jeu).
 - 2026-12-18 15:40 : interface (FastAPI + page web, CodeMirror local). Le parcours navigateur a trouvé 2 vrais bogues : types MIME .js sous Windows ; écriture concurrente de partie.json (test écrit, vu rouge, corrigé).
+- 2026-12-18 16:20 : chapitres Approfondissement et Atelier ; contrôle automatique de couverture : `pipe.aleatoire` sans mission → mission RandomizedSearchCV ajoutée. Premier banc complet tué par manque de mémoire système (pas un défaut) ; relancé seul : 0 échec.
