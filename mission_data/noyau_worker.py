@@ -50,11 +50,48 @@ matplotlib.rcParams.update({
     "axes.prop_cycle": cycler(color=["#1d6b66", "#a8681a", "#2f5f9e", "#ad3b2b", "#2b7a4b", "#48515d"]),
     "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#cfcabe",
     "axes.grid": True, "axes.grid.axis": "y", "grid.color": "#ebe8e0", "axes.axisbelow": True,
-    "font.family": ["Segoe UI", "DejaVu Sans"], "font.size": 10, "axes.titlesize": 12, "axes.titleweight": 600,
+    "font.family": ["Segoe UI", "DejaVu Sans"], "font.size": 11, "axes.titlesize": 12.5, "axes.titleweight": 600,
+    "axes.labelsize": 11, "xtick.labelsize": 10, "ytick.labelsize": 10,
+    "boxplot.flierprops.markeredgecolor": "#1d6b66", "boxplot.flierprops.markersize": 4,
+    "boxplot.boxprops.color": "#1d6b66", "boxplot.whiskerprops.color": "#1d6b66", "boxplot.capprops.color": "#1d6b66",
+    "boxplot.medianprops.color": "#a8681a",
     "axes.titlelocation": "left", "xtick.color": "#48515d", "ytick.color": "#48515d", "axes.labelcolor": "#48515d",
     "text.color": "#1a1f26", "figure.facecolor": "white", "figure.dpi": 100,
 })
 TRADUCTIONS_AXES = {"Frequency": "Effectif", "Density": "Densité", "count": "Effectif"}
+LARGEUR_MAX_POUCES = 9  # à 144 dpi affichés à moitié : 648 px, la largeur d'un carnet avec le panneau Variables
+
+
+def _milliers(valeur, _pos=None) -> str:
+    """Graduation lisible : espace fine pour les milliers, comme dans les sorties."""
+    if abs(valeur) >= 1000 and float(valeur).is_integer():
+        return rendu.nombre_lisible(int(valeur))
+    return f"{valeur:g}".replace("-", rendu.MOINS)
+
+
+def _mettre_au_style(fig) -> None:
+    """Retouches d'affichage, faites après la description de la figure (qui sert à la vérifier)."""
+    from matplotlib.ticker import FuncFormatter, ScalarFormatter
+
+    largeur, hauteur = fig.get_size_inches()
+    if largeur > LARGEUR_MAX_POUCES:  # une figure très large serait réduite à l'écran jusqu'à rendre le texte illisible
+        fig.set_size_inches(LARGEUR_MAX_POUCES, hauteur * LARGEUR_MAX_POUCES / largeur)
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                if fig.get_layout_engine() is None:
+                    fig.tight_layout()
+        except Exception:  # mise en page impossible : la figure reste lisible, simplement plus serrée
+            pass
+    for ax in fig.get_axes():
+        if ax.get_ylabel() in TRADUCTIONS_AXES:  # libellés automatiques des bibliothèques, en français
+            ax.set_ylabel(TRADUCTIONS_AXES[ax.get_ylabel()])
+        for axe in (ax.xaxis, ax.yaxis):
+            if type(axe.get_major_formatter()) is ScalarFormatter and axe.get_scale() == "linear":
+                axe.set_major_formatter(FuncFormatter(_milliers))
+        # pandas active la grille dans les deux sens : on ne garde que l'horizontale de la charte
+        if any(l.get_visible() for l in ax.yaxis.get_gridlines()):
+            ax.xaxis.grid(False)
 
 ESPACE: dict = {"__name__": "__main__", "__builtins__": __builtins__}
 DERNIERES_FIGURES: list[dict] = []
@@ -125,11 +162,9 @@ def _collecter_figures() -> list[str]:
         fig = plt.figure(num)
         try:
             DERNIERES_FIGURES.append(_decrire_figure(fig))  # décrite telle que le joueur l'a faite
-            for ax in fig.get_axes():  # libellés automatiques des bibliothèques, en français
-                if ax.get_ylabel() in TRADUCTIONS_AXES:
-                    ax.set_ylabel(TRADUCTIONS_AXES[ax.get_ylabel()])
+            _mettre_au_style(fig)
             tampon = io.BytesIO()
-            fig.savefig(tampon, format="png", dpi=144, bbox_inches="tight", facecolor="white")
+            fig.savefig(tampon, format="png", dpi=144, bbox_inches="tight", pad_inches=0.15, facecolor="white")
             images.append(base64.b64encode(tampon.getvalue()).decode("ascii"))
         except Exception as exc:  # une figure mal construite ne doit pas tout bloquer
             DERNIERES_FIGURES.append({"titre": "", "axes": [], "erreur": str(exc)})
@@ -211,7 +246,9 @@ def _resume_variable(nom: str, valeur) -> dict:
     if forme is None and isinstance(valeur, (list, tuple, dict, set)):
         forme = [len(valeur)]
     apercu = ""
-    if isinstance(valeur, (int, float, bool, str)) or type(valeur).__name__.startswith(("float", "int")):
+    if isinstance(valeur, str):
+        apercu = valeur[:300]
+    elif isinstance(valeur, (int, float, bool)) or type(valeur).__name__.startswith(("float", "int")):
         apercu = repr(valeur)[:80]
     return {"nom": nom, "type": type(valeur).__name__, "forme": forme, "apercu": apercu}
 

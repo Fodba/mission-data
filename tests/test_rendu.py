@@ -115,3 +115,16 @@ def test_avertissements_dedoublonnes_avec_ligne():
 def test_series_de_comptage_avec_barres():
     v = R.decrire(pd.Series([68, 0], index=pd.Index([18, 19], name="age"), name="count"))
     assert "num proportion" in v["html"] and "proportion zero" in v["html"] and ">age<" in v["html"]
+
+
+def test_decompte_de_manquants_sans_barres():
+    df = pd.DataFrame({"age": [1, None], "sexe": ["a", "b"]})
+    v = R.decrire(df.isna().sum())
+    assert "proportion" not in v["html"] and "num zero" in v["html"]
+
+
+def test_types_des_colonnes_colores():
+    df = pd.DataFrame({"age": [1.5], "sexe": ["a"]})
+    v = R.decrire(df.dtypes)
+    assert v["dtype"] == "types des colonnes"
+    assert "dt-num" in v["html"] and "dt-txt" in v["html"]

@@ -5,7 +5,7 @@ import { majBarre } from "./app.js";
 import { rendreSorties, brancherSorties, ajusterFigures, duree, nombreDonnee } from "./sorties.js";
 
 const CELLULE_VIDE = "";
-const HAUTEUR_REPLI = 280;
+const HAUTEUR_REPLI = 360;
 const ICONES = {
   executer: `<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3.2v9.6c0 .5.5.8.9.5l7.2-4.8a.6.6 0 0 0 0-1L5.4 2.7c-.4-.3-.9 0-.9.5z"/></svg>`,
   haut: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>`,
@@ -54,12 +54,12 @@ class Carnet {
       aria-label="${libelle}">${ICONES[a]}<span class="bulle">${libelle}${touche ? `<span class="kbd">${touche}</span>` : ""}</span></button>`).join("");
     const noeud = el(`<div class="cellule vierge"><div class="gouttiere"><i></i><span class="num">[ ]</span></div><div class="corps">
       <div class="carte-cellule"><div class="editeur-boite"></div><div class="outils-cellule">${outils}</div>
-        <div class="sortie"></div><div class="deplier" hidden><button type="button"></button></div><div class="pied-cellule"></div></div>
+        <div class="sortie"></div><div class="pied-cellule"></div></div>
       <div class="invite" hidden><span class="kbd-t">Maj</span>+<span class="kbd-t">Entrée</span> pour exécuter ·
         <span class="kbd-t">Alt</span>+<span class="kbd-t">Entrée</span> pour exécuter et ajouter une cellule</div></div></div>`);
     const cellule = {
       noeud, sortie: noeud.querySelector(".sortie"), pied: noeud.querySelector(".pied-cellule"),
-      num: noeud.querySelector(".gouttiere .num"), deplier: noeud.querySelector(".deplier"),
+      num: noeud.querySelector(".gouttiere .num"),
       invite: noeud.querySelector(".invite"), statut: "vierge", texteExecute: null,
     };
     cellule.editeur = creerEditeur(noeud.querySelector(".editeur-boite"), texte, {
@@ -79,7 +79,7 @@ class Carnet {
       const l = e.target.closest("[data-ligne]");
       if (l) cellule.editeur.allerLigne(Number(l.dataset.ligne));
     });
-    cellule.deplier.querySelector("button").addEventListener("click", () => this.basculerRepli(cellule));
+    cellule.sortie.addEventListener("click", (e) => { if (e.target.closest(".deplier button")) this.basculerRepli(cellule); });
     brancherSorties(cellule.sortie);
     const i = apres ? this.cellules.indexOf(apres) + 1 : this.cellules.length;
     this.inserer(cellule, i);
@@ -150,8 +150,6 @@ class Carnet {
   vider(cellule) {
     cellule.sortie.innerHTML = "";
     cellule.pied.innerHTML = "";
-    cellule.sortie.classList.remove("repliee");
-    cellule.deplier.hidden = true;
     cellule.num.textContent = "[ ]";
     cellule.texteExecute = null;
     this.etatCellule(cellule, "vierge");
@@ -173,24 +171,27 @@ class Carnet {
   }
 
   basculerRepli(cellule) {
-    const repliee = cellule.sortie.classList.toggle("repliee");
-    const b = cellule.deplier;
+    const flux = cellule.sortie.querySelector(".flux");
+    const b = cellule.sortie.querySelector(".deplier");
+    if (!flux || !b) return;
+    const repliee = flux.classList.toggle("repliee");
     b.classList.toggle("sur-fondu", repliee);
-    b.querySelector("button").textContent = repliee ? `Afficher tout · ${cellule.lignesSortie}` : "Replier";
+    b.querySelector("button").textContent = repliee ? cellule.libelleRepli : "Replier";
   }
 
-  appliquerRepli(cellule) {
-    const s = cellule.sortie;
-    s.classList.remove("repliee");
-    const seulTableau = s.children.length === 1 && s.querySelector(".so-df-boite");
-    if (!seulTableau && s.scrollHeight > HAUTEUR_REPLI + 60) {
-      const n = s.querySelectorAll(".so-texte, tr, .so-kv, .so-ligne, .so-avert, .so-figure").length;
-      cellule.lignesSortie = `${n} lignes`;
-      s.classList.add("repliee");
-      cellule.deplier.hidden = false;
-      cellule.deplier.classList.add("sur-fondu");
-      cellule.deplier.querySelector("button").textContent = `Afficher tout · ${cellule.lignesSortie}`;
-    } else cellule.deplier.hidden = true;
+  /** Seuls les affichages (prints) se replient : le résultat, les figures et l'erreur restent visibles. */
+  appliquerRepli(cellule, libelle) {
+    const flux = cellule.sortie.querySelector(".flux");
+    const b = cellule.sortie.querySelector(".deplier");
+    if (!flux || !b) return;
+    const seulTableau = flux.children.length === 1 && flux.querySelector(".so-df-boite");
+    if (!seulTableau && flux.scrollHeight > HAUTEUR_REPLI + 60) {
+      cellule.libelleRepli = libelle;
+      flux.classList.add("repliee");
+      b.hidden = false;
+      b.classList.add("sur-fondu");
+      b.querySelector("button").textContent = libelle;
+    }
   }
 
   executer(cellule) {
@@ -203,7 +204,6 @@ class Carnet {
       this.etatCellule(cellule, "en-cours");
       this.etat(true, cellule);
       cellule.sortie.innerHTML = "";
-      cellule.deplier.hidden = true;
       const debut = performance.now();
       const chrono = () => { cellule.pied.innerHTML = `<span class="encours">Exécution… ${duree((performance.now() - debut) / 1000)}</span>`; };
       chrono();
@@ -225,10 +225,11 @@ class Carnet {
         } else {
           this.etatCellule(cellule, "ok");
           const decompte = [r.affichages ? `${r.affichages} affichage${r.affichages > 1 ? "s" : ""}` : "",
+            r.avertissements ? `${r.avertissements} avertissement${r.avertissements > 1 ? "s" : ""}` : "",
             r.figures ? `${r.figures} figure${r.figures > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ");
           cellule.pied.innerHTML = `<span class="ok">✓ Exécutée</span>${decompte ? `<span>· ${decompte}</span>` : ""}${dureeTxt}`;
         }
-        this.appliquerRepli(cellule);
+        this.appliquerRepli(cellule, r.libelleRepli);
         if (res.redemarre) toast("Le noyau a été redémarré : réexécutez les cellules nécessaires.", 5000);
         if (cellule.editeur.texte !== code) this.verifierPeremption(cellule);
       } catch (e) {
@@ -426,8 +427,10 @@ export async function pageMission(app, pid, mid) {
     const e = travail.querySelector(".etat-noyau");
     if (!e) return;
     e.classList.toggle("occupe", occupe);
-    const num = cellule?.num?.textContent;
-    e.innerHTML = `<i></i><b>${texte || (occupe ? "Occupé" : "Prêt")}</b>${occupe && num && num !== "[*]" ? `<span>· cellule ${esc(num)}</span>` : ""}`;
+    const position = cellule && carnet ? carnet.cellules.indexOf(cellule) + 1 : 0;
+    e.innerHTML = `<i></i><b>${texte || (occupe ? "Occupé" : "Prêt")}</b>${occupe && position ? `<span>· cellule ${position}</span>` : ""}`;
+    e.style.cursor = occupe && cellule ? "pointer" : "";
+    e.onclick = occupe && cellule ? () => cellule.noeud.scrollIntoView({ behavior: "smooth", block: "center" }) : null;
   };
   const barreOutils = `<div class="outils-nb">
       <button class="btn primaire" data-a="tout" title="Exécuter toutes les cellules, dans l'ordre">▶ Tout exécuter</button>
@@ -457,13 +460,18 @@ export async function pageMission(app, pid, mid) {
       const empreinte = (x) => `${x.type}|${(x.forme || []).join("x")}|${x.apercu}`;
       const resume = (x) => {
         if (x.forme?.length) return x.forme.map((n) => nombreDonnee(n)).join(" × ");
+        if (x.type === "str") {
+          const parts = x.apercu.split(/[\\/]/);
+          const chemin = /^([A-Za-z]:)?[\\/]/.test(x.apercu);
+          return chemin && parts.length > 2 ? `…${x.apercu.includes("\\") ? "\\" : "/"}${parts.slice(-2).join(x.apercu.includes("\\") ? "\\" : "/")}` : x.apercu;
+        }
         const n = Number(x.apercu);
         return x.apercu !== "" && !Number.isNaN(n) && /^[-+.\d]/.test(x.apercu) ? nombreDonnee(n) : x.apercu;
       };
       panneauVars.innerHTML = `<h3>Variables <button class="btn petit discret" data-a="fermer-vars" title="Fermer">✕</button></h3>` +
         (v.length ? v.map((x) => {
           const change = empreintesVars && empreintesVars.get(x.nom) !== empreinte(x);
-          return `<div class="variable${change ? " change" : ""}"><b>${esc(x.nom)}</b><span class="capsule">${esc(x.type)}${resume(x) ? ` · ${esc(resume(x))}` : ""}</span></div>`;
+          return `<div class="variable${change ? " change" : ""}"><b>${esc(x.nom)}</b><span class="capsule" title="${esc(x.type === "str" ? x.apercu : "")}">${esc(x.type)}${resume(x) ? ` · ${esc(resume(x))}` : ""}</span></div>`;
         }).join("") : `<p class="muet">Aucune variable pour l'instant : exécutez une cellule.</p>`);
       empreintesVars = new Map(v.map((x) => [x.nom, empreinte(x)]));
       panneauVars.querySelector("[data-a=fermer-vars]").addEventListener("click", basculerVariables);

@@ -140,7 +140,7 @@ export function rendreErreur(e) {
   const titre = e.explication || e.titre !== e.type ? esc(e.titre) : `${esc(e.type)}`;
   const objet = e.objet ? `<code>${esc(e.objet)}</code>` : "";
   const colonnes = e.colonnes?.length
-    ? `<div class="etiq">Colonnes de ${esc(e.df || "la table")}</div>${puces(e.colonnes.map((c) => ({ genre: "chaine", texte: c })), true)}` : "";
+    ? `<div class="etiq">Colonnes de ${e.df ? `<code>${esc(e.df)}</code>` : "la table"}</div>${puces(e.colonnes.map((c) => ({ genre: "chaine", texte: c })), true)}` : "";
   const sugg = e.suggestions?.length
     ? `<div class="suggestion">Vouliez-vous dire ${e.suggestions.map((s) => `<button type="button" class="so-puce" data-copier="${esc(s)}" title="Copier">${esc(s)}</button>`).join(" ou ")} ?</div>` : "";
   const expl = e.explication ? `<p>${enLigne(e.explication)}</p>` : `<p>${esc(e.message)}</p>`;
@@ -174,6 +174,7 @@ export function rendreSorties(res, { nomFigure = "figure" } = {}) {
   if (techniques.length) {
     blocs.push(`<details class="so-techniques"><summary>${pluriel(techniques.length, "avertissement technique", "avertissements techniques")} (bibliothèques)</summary>${techniques.join("")}</details>`);
   }
+  const flux = blocs.splice(0, blocs.length);
   if (res.resultat) blocs.push(rendreValeur(res.resultat));
   (res.figures || []).forEach((f, k) => {
     blocs.push(`<div class="so-figure"><img alt="Figure ${k + 1}" src="data:image/png;base64,${f}">
@@ -181,13 +182,30 @@ export function rendreSorties(res, { nomFigure = "figure" } = {}) {
       <a download="${esc(nomFigure)}-${k + 1}.png" href="data:image/png;base64,${f}">↓ Enregistrer l'image</a></div></div>`);
   });
   if (res.erreur) blocs.push(rendreErreur(res.erreur));
-  return { html: blocs.join(""), affichages: items.filter((x) => x.type !== "avertissement").length, figures: (res.figures || []).length };
+  const seulementTexte = items.length > 0 && items.every((x) => x.type === "texte");
+  const lignesTexte = items.filter((x) => x.type === "texte").reduce((n, x) => n + x.contenu.replace(/\n$/, "").split("\n").length, 0);
+  const html = (flux.length ? `<div class="flux">${flux.join("")}</div><div class="deplier" hidden><button type="button"></button></div>` : "")
+    + blocs.join("");
+  return {
+    html,
+    affichages: items.filter((x) => x.type !== "avertissement").length,
+    avertissements: items.filter((x) => x.type === "avertissement").reduce((n, x) => n + x.nombre, 0),
+    figures: (res.figures || []).length,
+    libelleRepli: seulementTexte ? `Afficher tout · ${pluriel(lignesTexte, "ligne")}` : `Afficher les ${items.length} affichages`,
+  };
 }
 
 /** Les figures sont rendues à 144 dpi : affichées à moitié, elles restent nettes. */
 export function ajusterFigures(conteneur) {
   conteneur.querySelectorAll(".so-figure img").forEach((img) => {
-    const ajuster = () => { if (img.naturalWidth) img.style.width = `${Math.round(img.naturalWidth / 2)}px`; };
+    const ajuster = () => {
+      if (!img.naturalWidth) return;
+      const voulue = img.naturalWidth / 2;
+      img.style.width = `${Math.round(voulue)}px`;
+      const sortie = img.closest(".sortie");
+      const dispo = sortie ? sortie.clientWidth - 60 - 12 : voulue;
+      img.closest(".so-figure").classList.toggle("pleine", dispo / voulue < 0.8);
+    };
     if (img.complete && img.naturalWidth) ajuster(); else img.addEventListener("load", ajuster, { once: true });
   });
 }

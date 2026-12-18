@@ -224,7 +224,9 @@ def _tableau_series(s) -> dict:
     nom = html.escape(str(s.name)) if s.name is not None else ""
     nom_index = html.escape(str(s.index.name)) if s.index.name is not None else ""
     valeurs = s.to_numpy(dtype=object)
-    comptage = s.dtype.kind in "iu" and n > 0 and bool((s >= 0).all())
+    types_colonnes = n > 0 and all(isinstance(x, np.dtype) or type(x).__name__.endswith("Dtype") for x in valeurs)
+    entiers = s.dtype.kind in "iu" and n > 0
+    comptage = entiers and s.name in ("count", "proportion") and bool((s >= 0).all())
     maximum = float(s.max()) if comptage and n else 0.0
     corps = []
     for i in lignes:
@@ -238,13 +240,16 @@ def _tableau_series(s) -> dict:
             zero = " zero" if x == 0 else ""
             cellule = (f'<td class="num proportion{zero}" style="--p:{p:.3f}" title="{html.escape(exact(x))}">'
                        f"<span>{nombre_lisible(x)}</span></td>")
+        elif types_colonnes:
+            cls = "dt-num" if getattr(x, "kind", "O") in "biufc" else "dt-txt"
+            cellule = f'<td class="txt type {cls}">{html.escape(str(x))}</td>'
         else:
-            cellule = _td(x)
+            cellule = _td(x, zero_estompe=entiers)
         corps.append(f"<tr><th>{_etiquette(s.index[i])}</th>{cellule}</tr>")
     tete = f'<tr><th class="idx">{nom_index}</th><th>{nom}</th></tr>' if (nom or nom_index) else ""
     contenu = f'<table class="so-df so-serie"><thead>{tete}</thead><tbody>{"".join(corps)}</tbody></table>'
     return {"genre": "tableau", "sorte": "Series", "nom": None if s.name is None else str(s.name),
-            "dtype": str(s.dtype), "forme": [n], "html": contenu, "coupe": coupe}
+            "dtype": "types des colonnes" if types_colonnes else str(s.dtype), "forme": [n], "html": contenu, "coupe": coupe}
 
 
 def _array(a: np.ndarray) -> dict:

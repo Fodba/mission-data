@@ -317,12 +317,13 @@ a.btn { text-decoration: none; }
 .sortie { border-top: 1px solid var(--filet-doux); background: var(--sortie-fond); padding: 12px 16px 12px 44px; display: flex;
   flex-direction: column; gap: 10px; position: relative; font-size: 13.5px; }
 .sortie:empty { display: none; }
-.cellule.perimee .sortie > * { opacity: .55; }
-.sortie.repliee { max-height: 280px; overflow: hidden; }
-.sortie.repliee::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 72px; pointer-events: none;
+.cellule.perimee .sortie > *, .cellule.perimee .flux > * { opacity: .55; }
+.flux { display: flex; flex-direction: column; gap: 10px; position: relative; }
+.flux.repliee { max-height: 360px; overflow: hidden; }
+.flux.repliee::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 72px; pointer-events: none;
   background: linear-gradient(rgba(252, 251, 248, 0), var(--sortie-fond) 85%); }
 .deplier { display: flex; justify-content: center; padding: 0 0 8px; background: var(--sortie-fond); position: relative; z-index: 2; }
-.deplier.sur-fondu { margin-top: -22px; background: transparent; }
+.deplier.sur-fondu { margin-top: -26px; background: transparent; }
 .deplier button { height: 28px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--trait-2); background: var(--carte);
   font-size: 12.5px; font-weight: 550; color: var(--accent-fonce); box-shadow: var(--ombre); cursor: pointer; }
 .pied-cellule { display: flex; align-items: center; gap: 10px; min-height: 30px; padding: 0 12px 0 44px; border-top: 1px solid var(--filet-doux);
@@ -380,6 +381,9 @@ table.so-df { border-collapse: collapse; font-size: 12.5px; font-variant-numeric
 .so-df tbody th { color: var(--encre-3); font-weight: 500; text-align: right; background: #fdfcfa; border-right: 1px solid var(--filet-doux); }
 .so-df td.txt { text-align: left; color: var(--encre-2); }
 .so-df td.lit { font-family: var(--police-code); }
+.so-df td.type { font-family: var(--police-code); }
+.so-df td.type.dt-num { color: var(--bleu); }
+.so-df td.type.dt-txt { color: var(--encre-2); }
 .so-df tbody tr:hover td, .so-df tbody tr:hover th { background: #f7f6f1; }
 .so-df tr.coupe td { text-align: center; color: var(--encre-3); font-size: 12px; padding: 4px;
   background: repeating-linear-gradient(-45deg, #faf9f6 0 6px, #f4f2ed 6px 12px); }
@@ -416,6 +420,7 @@ details.so-techniques .so-avert { margin-top: 6px; }
   padding: 6px 10px; display: flex; gap: 12px; margin-bottom: 10px; white-space: pre-wrap; word-break: break-word; }
 .so-erreur .ligne-fautive .no { color: var(--rouge); font-weight: 700; flex: none; }
 .so-erreur .ligne-fautive mark { background: none; text-decoration: underline wavy var(--rouge); text-underline-offset: 3px; color: inherit; }
+.so-erreur .etiq code { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; }
 .so-erreur .etiq { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8b4a3e; margin: 0 0 6px; }
 .so-erreur .suggestion { margin: 10px 0 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .so-erreur .suggestion .so-puce { background: var(--vert-clair); border-color: #b7dcc3; color: var(--vert); font-weight: 600; }
@@ -428,6 +433,8 @@ details.so-techniques .so-avert { margin-top: 6px; }
   border-radius: 6px; white-space: pre-wrap; }
 .so-figure { position: relative; width: max-content; max-width: 100%; background: #fff; border: 1px solid var(--trait); border-radius: 8px; padding: 6px; }
 .so-figure img { display: block; max-width: 100%; height: auto; }
+.so-figure.pleine { margin-left: -28px; max-width: calc(100% + 28px); }
+.so-figure.pleine .actions { opacity: 1; }
 .so-figure .actions { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; opacity: 0; transition: opacity .12s; }
 .so-figure:hover .actions, .cellule.active .so-figure .actions { opacity: 1; }
 .so-figure .actions button, .so-figure .actions a { height: 26px; padding: 0 9px; border-radius: 6px; border: 1px solid var(--trait);
@@ -480,8 +487,8 @@ details.so-techniques .so-avert { margin-top: 6px; }
 .variable .capsule { font: 11.5px/1.3 var(--police-code); color: var(--encre-2); background: var(--papier); border: 1px solid var(--trait);
   border-radius: 5px; padding: 2px 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-variant-numeric: tabular-nums; }
-.variable.change { animation: variable-changee 1.6s ease-out; }
-@keyframes variable-changee { from { background: var(--accent-clair); } to { background: transparent; } }
+.variable.change { animation: variable-changee 2.2s ease-out forwards; }
+@keyframes variable-changee { 0%, 35% { background: var(--accent-clair); } 100% { background: transparent; } }
 
 /* -- Compétences ----------------------------------------------------------- */
 .domaines { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
