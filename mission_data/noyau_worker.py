@@ -6,7 +6,8 @@ le code du joueur ou une bibliothèque écrit sur la sortie standard est captur�
 ou détourné vers la sortie d'erreur, pour ne jamais corrompre le protocole.
 
 Opérations :
-- exec    : exécute une cellule ; renvoie sortie, dernière valeur, figures, erreur.
+- exec    : exécute une cellule ; renvoie les sorties typées (voir `rendu.py`), la dernière valeur,
+            les figures et l'erreur expliquée.
 - get     : renvoie une variable du joueur, sérialisée (pickle + base64).
 - set     : place une variable dans l'espace du joueur.
 - eval    : évalue une expression avec accès aux variables du joueur
@@ -18,8 +19,10 @@ from __future__ import annotations
 
 import ast
 import base64
+import builtins
 import io
 import json
+import linecache
 import os
 import pickle
 import sys
@@ -37,6 +40,8 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+
+from mission_data import rendu  # noqa: E402
 
 ESPACE: dict = {"__name__": "__main__", "__builtins__": __builtins__}
 DERNIERES_FIGURES: list[dict] = []
@@ -60,30 +65,13 @@ def _tronquer(texte: str) -> str:
 
 def _rendu(valeur) -> dict | None:
     """Représentation de la dernière expression d'une cellule, comme dans Jupyter."""
-    if valeur is None:
-        return None
-    try:
-        import pandas as pd
-
-        if isinstance(valeur, pd.DataFrame):
-            html = valeur.to_html(max_rows=40, max_cols=30, border=0, classes="tableau-df")
-            return {"type": "html", "contenu": html, "forme": list(valeur.shape)}
-        if isinstance(valeur, pd.Series):
-            html = valeur.to_frame().to_html(max_rows=40, border=0, classes="tableau-df")
-            return {"type": "html", "contenu": html, "forme": [len(valeur)]}
-    except Exception:  # pandas absent ou rendu impossible : repli sur repr
-        pass
     from matplotlib.artist import Artist
 
     if isinstance(valeur, Artist) or (
         isinstance(valeur, (list, tuple)) and valeur and all(isinstance(v, Artist) for v in valeur)
     ):
         return None  # comme Jupyter avec `;` : la figure suffit
-    try:
-        texte = repr(valeur)
-    except Exception as exc:
-        texte = f"<repr impossible : {exc}>"
-    return {"type": "texte", "contenu": _tronquer(texte)}
+    return rendu.decrire(valeur)
 
 
 def _decrire_figure(fig) -> dict:
@@ -132,33 +120,22 @@ def _collecter_figures() -> list[str]:
     return images
 
 
-def _trace_joueur(exc: BaseException, fichier: str) -> str:
-    """Trace d'erreur limitée aux lignes du joueur, sans les frames du noyau."""
-    pile = traceback.extract_tb(exc.__traceback__)
-    pile = [f for f in pile if not f.filename.endswith("noyau_worker.py")]
-    lignes = []
-    for f in pile:
-        if f.filename == fichier:
-            lignes.append(f"  Cellule, ligne {f.lineno}\n    {f.line or ''}")
-        else:
-            lignes.append(f"  {os.path.basename(f.filename)}, ligne {f.lineno}, dans {f.name}")
-    if len(lignes) > 6:
-        lignes = lignes[:2] + ["  …"] + lignes[-3:]
-    return "\n".join(lignes)
-
-
 def executer(code: str) -> dict:
     global NUMERO
     NUMERO += 1
     fichier = f"<cellule-{NUMERO}>"
-    sortie = io.StringIO()
+    # pour que les traces d'erreur montrent le code des lignes de la cellule
+    linecache.cache[fichier] = (len(code), None, code.splitlines(True), fichier)
+    sorties = rendu.Sorties()
     debut = time.perf_counter()
-    reponse: dict = {"ok": True, "stdout": "", "resultat": None, "figures": [], "erreur": None}
-    ancien_stdout, ancien_stderr = sys.stdout, sys.stderr
-    sys.stdout = sys.stderr = sortie
+    reponse: dict = {"ok": True, "stdout": "", "sorties": [], "resultat": None, "figures": [], "erreur": None}
+    ancien_stdout, ancien_stderr, ancien_print = sys.stdout, sys.stderr, builtins.print
+    sys.stdout = sys.stderr = sorties.flux
+    builtins.print = sorties.print
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("default")
+            warnings.showwarning = sorties.avertissement
             arbre = ast.parse(code, filename=fichier, mode="exec")
             derniere = None
             if arbre.body and isinstance(arbre.body[-1], ast.Expr):
@@ -169,27 +146,38 @@ def executer(code: str) -> dict:
                 reponse["resultat"] = _rendu(valeur)
     except SyntaxError as exc:
         reponse["ok"] = False
+        code_ligne = (exc.text or "").rstrip()
         reponse["erreur"] = {
-            "type": "SyntaxError",
+            "type": type(exc).__name__,
+            "titre": rendu.TITRES.get(type(exc).__name__, "Code mal écrit"),
             "message": exc.msg,
-            "trace": f"  Cellule, ligne {exc.lineno}\n    {(exc.text or '').rstrip()}",
+            "explication": rendu.expliquer_syntaxe(exc.msg),
+            "lignes": [{"ligne": exc.lineno, "code": code_ligne.strip()}],
+            "bibliotheque": None,
+            "trace": f"  Cellule, ligne {exc.lineno}\n    {code_ligne}",
             "ligne": exc.lineno,
         }
     except BaseException as exc:  # KeyboardInterrupt et SystemExit compris : le noyau survit
         reponse["ok"] = False
-        ligne = None
-        for f in traceback.extract_tb(exc.__traceback__):
-            if f.filename == fichier:
-                ligne = f.lineno
+        pile = rendu.pile_joueur(exc, fichier)
+        try:
+            explique = rendu.expliquer_erreur(exc, ESPACE)
+        except Exception:  # une explication ratée ne doit pas masquer l'erreur
+            explique = {"titre": type(exc).__name__, "explication": None}
         reponse["erreur"] = {
             "type": type(exc).__name__,
+            "titre": explique["titre"],
             "message": str(exc),
-            "trace": _trace_joueur(exc, fichier),
-            "ligne": ligne,
+            "explication": explique["explication"],
+            "lignes": pile["lignes"],
+            "bibliotheque": pile["bibliotheque"],
+            "trace": pile["trace"],
+            "ligne": pile["lignes"][-1]["ligne"] if pile["lignes"] else None,
         }
     finally:
-        sys.stdout, sys.stderr = ancien_stdout, ancien_stderr
-    reponse["stdout"] = _tronquer(sortie.getvalue())
+        sys.stdout, sys.stderr, builtins.print = ancien_stdout, ancien_stderr, ancien_print
+    reponse["sorties"] = sorties.terminer()
+    reponse["stdout"] = _tronquer(sorties.texte_brut())
     reponse["figures"] = _collecter_figures()
     reponse["duree"] = round(time.perf_counter() - debut, 3)
     return reponse

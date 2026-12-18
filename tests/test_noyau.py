@@ -15,7 +15,7 @@ def noyau():
 def test_variables_gardees_entre_cellules(noyau):
     assert noyau.executer("a = 21")["ok"]
     res = noyau.executer("a * 2")
-    assert res["resultat"] == {"type": "texte", "contenu": "42"}
+    assert res["resultat"]["genre"] == "nombre" and res["resultat"]["exact"] == "42"
 
 
 def test_sortie_et_erreur_localisee(noyau):
@@ -33,9 +33,24 @@ def test_erreur_de_syntaxe(noyau):
 
 def test_dataframe_rendu_en_html_et_transmis(noyau):
     res = noyau.executer("df = pd.DataFrame({'x': [1, 2]})\ndf")
-    assert res["resultat"]["type"] == "html"
+    assert res["resultat"]["genre"] == "tableau" and res["resultat"]["forme"] == [2, 1]
     assert isinstance(noyau.obtenir("df"), pd.DataFrame)
     assert noyau.obtenir("inexistante") is ABSENT
+
+
+def test_sorties_typees_dans_l_ordre(noyau):
+    res = noyau.executer("import warnings\nprint('n =', 1364)\nprint(pd.Series([1.5], name='s'))\n"
+                         "warnings.warn('attention')\nprint('fin')")
+    assert [s["type"] for s in res["sorties"]] == ["ligne", "objet", "avertissement", "texte"]
+    assert res["sorties"][2]["message"] == "attention"
+
+
+def test_erreur_expliquee_sans_details_de_bibliotheque(noyau):
+    noyau.executer("df = pd.DataFrame({'charges': [1]})")
+    res = noyau.executer("df['charge'].mean()")
+    e = res["erreur"]
+    assert e["titre"] == "Clé ou colonne introuvable" and "charges" in e["explication"]
+    assert e["bibliotheque"] == "pandas" and e["lignes"] == [{"ligne": 1, "code": "df['charge'].mean()"}]
 
 
 def test_injection_et_evaluation(noyau):
@@ -47,7 +62,7 @@ def test_injection_et_evaluation(noyau):
 
 def test_sortie_c_ne_casse_pas_le_protocole(noyau):
     res = noyau.executer("import os\nos.write(1, b'bruit sur le descripteur 1\\n')\n'fin'")
-    assert res["ok"] and res["resultat"]["contenu"] == "'fin'"
+    assert res["ok"] and res["resultat"] == {"genre": "chaine", "texte": "fin"}
 
 
 def test_figure_capturee_et_decrite(noyau):
