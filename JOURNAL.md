@@ -2,13 +2,11 @@
 
 ## Pointeur de reprise
 
-- **Session du 2026-12-18 (17:25)** : Fef teste la v0.1 dans `mission-data` (serveur lancé, partie en cours). Pour ne rien toucher, je travaille dans un **worktree** : `Game-Anything/mission-data-cours`, branche `feature/cours-009-013` (créée depuis `dev`). Lancer avec le Python de `../mission-data/.venv`.
-- **Plan** : 4 chapitres, un module chacun dans `mission_data/missions/` : `nonsup.py` (010), `production.py` (009 + 011), `temps.py` (012), `reco.py` (013). Nouveau jeu de test `ventes.csv` (date quotidienne, tendance, saisonnalité) aussi livré dans `exemples/`, sinon aucun exemple n'a de date.
-- **Fait** : 4 chapitres, 29 missions (nonsup 8, prod 7, temps 7, reco 7), 29 compétences, 4 domaines, `ventes.csv`, précalcul (`missions.prechauffer`), README, parcours navigateur étendu (captures 15 à 22).
-- **Vérifié** : banc des 29 nouvelles missions sur les 7 CSV : 161 parties, 0 échec (indisponibilités attendues : séries sans date ; production sur `vins`, test trop petit). Couverture : 95 missions, 93 compétences, aucune orpheline. pytest 14/14. Parcours navigateur vert, captures relues (2 défauts de rendu corrigés : sous-listes affichées en étapes numérotées, tableau des segments trop large).
-- **Non fait** : merge `feature/cours-009-013` → `dev`, parce que `dev` est la copie que Fef teste (serveur lancé). À faire quand Fef a fini : dans `mission-data`, `git merge --no-ff feature/cours-009-013`, supprimer le worktree (`git worktree remove ../mission-data-cours`) et la branche, puis banc complet des 95 missions (une fois) avant de demander la validation `dev` → `main` + tag `v0.1.0`.
-- **Connu, hors périmètre** : une mission indisponible affiche quand même une cellule de code vide (déjà le cas avant).
-- **Commandes** : voir plus bas ; banc depuis le worktree : `../mission-data/.venv/Scripts/python -X utf8 -W ignore -u -m tests.banc <jeu|tous> [ids]`.
+- **État (2026-12-18 19:10)** : chapitres 009-013 mergés sur `dev` avec l'accord de Fef (`f585b04`), branche et worktree supprimés (il reste un dossier vide `Game-Anything/mission-data-cours`, verrouillé, à supprimer). 95 missions, 9 chapitres. Fef teste l'ensemble.
+- **Vérifié** : nouvelles missions sur 7 CSV (161 parties, 0 échec), couverture des 93 compétences, pytest 14/14, parcours navigateur et captures 01-22. En cours : les 66 missions d'origine sur `ventes.csv` (jamais jouées sur ce fichier).
+- **Prochaine action** : retours de Fef ; puis, avec son accord, merge `dev` → `main` et tag `v0.1.0`.
+- **Connu, hors périmètre** : une mission indisponible affiche une cellule de code vide.
+- **Commandes** : voir plus bas.
 
 ### Pointeur précédent (fin de la session v0.1)
 
