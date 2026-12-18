@@ -107,6 +107,26 @@ def main() -> None:
             page.wait_for_selector(".verdict", timeout=60000)
             travail.evaluate("e => e.scrollTo(0, 0)")
             capture("03_verdict")
+
+            # cellule périmée : le code de la cellule 3 change après son exécution
+            c3 = page.locator(".cellule").nth(2)
+            c3.locator(".cm-content").click()
+            page.keyboard.press("End")
+            page.keyboard.insert_text(".T")
+            c3.scroll_into_view_if_needed()
+            capture("04_perimee")
+
+            # cellule en cours d'exécution
+            page.click(".ajout")
+            derniere = page.locator(".cellule").last
+            derniere.locator(".cm-content").click()
+            page.keyboard.insert_text("import time\ntime.sleep(4)\n'fini'")
+            page.keyboard.press("Control+Enter")
+            page.wait_for_selector(".cellule.en-cours", timeout=10000)
+            page.wait_for_timeout(1200)
+            derniere.scroll_into_view_if_needed()
+            capture("05_en_cours")
+            page.wait_for_selector(".cellule.en-cours", state="detached", timeout=60000)
             nav.close()
     finally:
         serveur.terminate()

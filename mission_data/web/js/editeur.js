@@ -38,6 +38,8 @@ export function creerEditeur(parent, texte, { executer, executerEtSuivre, execut
         C.EditorState.tabSize.of(4),
         C.python(),
         C.syntaxHighlighting(style),
+        C.EditorView.lineWrapping,
+        C.placeholder("Écrivez du Python ici…"),
         C.keymap.of([...C.closeBracketsKeymap, ...C.defaultKeymap, ...C.historyKeymap, ...C.completionKeymap, C.indentWithTab]),
         C.EditorView.updateListener.of((u) => {
           if (u.focusChanged && u.view.hasFocus) focus?.();
@@ -51,5 +53,11 @@ export function creerEditeur(parent, texte, { executer, executerEtSuivre, execut
     get texte() { return vue.state.doc.toString(); },
     set texte(t) { vue.dispatch({ changes: { from: 0, to: vue.state.doc.length, insert: t } }); },
     focus() { vue.focus(); },
+    /** Place le curseur au début d'une ligne (numérotée à partir de 1). */
+    allerLigne(n) {
+      const ligne = vue.state.doc.line(Math.min(Math.max(1, n), vue.state.doc.lines));
+      vue.dispatch({ selection: { anchor: ligne.from }, scrollIntoView: true });
+      vue.focus();
+    },
   };
 }

@@ -49,7 +49,7 @@ def test_erreur_expliquee_sans_details_de_bibliotheque(noyau):
     noyau.executer("df = pd.DataFrame({'charges': [1]})")
     res = noyau.executer("df['charge'].mean()")
     e = res["erreur"]
-    assert e["titre"] == "Clé ou colonne introuvable" and "charges" in e["explication"]
+    assert e["titre"] == "Colonne introuvable" and e["suggestions"] == ["charges"]
     assert e["bibliotheque"] == "pandas" and e["lignes"] == [{"ligne": 1, "code": "df['charge'].mean()"}]
 
 

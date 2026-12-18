@@ -9,15 +9,19 @@ from mission_data import rendu as R
 @pytest.mark.parametrize("valeur, attendu", [
     (1364, "1 364"),
     (np.int64(1364), "1 364"),
-    (39.142636854279104, "39,14"),
-    (np.float64(0.5602320468270996), "0,5602"),
-    (13255.312182, "13 255,31"),
-    (-2.5, "−2,50"),
+    (39.142636854279104, "39.14"),
+    (np.float64(0.5602320468270996), "0.56"),
+    (0.0909090909, "0.0909"),
+    (13255.312182, "13 255.31"),
+    (-2.5, "−2.50"),
     (0.0, "0"),
-    (3.0, "3,0"),
-    (0.000123456, "1,235 × 10⁻⁴"),
-    (12345678.9, "1,235 × 10⁷"),
+    (1297.0, "1 297"),
+    (0.000123456, "0.000123"),
+    (0.0000123456, "1.23 × 10⁻⁵"),
+    (12345678.9, "12 345 678.90"),
+    (1.5e13, "1.5 × 10¹³"),
     (float("nan"), "NaN"),
+    (float("-inf"), "−∞"),
     (True, "True"),
 ])
 def test_nombre_lisible(valeur, attendu):
@@ -26,36 +30,37 @@ def test_nombre_lisible(valeur, attendu):
 
 def test_valeur_exacte_gardee():
     v = R.decrire(np.float64(0.5602320468270996))
-    assert v["genre"] == "nombre" and v["texte"] == "0,5602" and v["exact"] == "0.5602320468270996"
+    assert v["genre"] == "nombre" and v["texte"] == "0.56" and v["exact"] == "0.5602320468270996"
 
 
 def test_dictionnaire_de_nombres():
     v = R.decrire({"moyenne": np.float64(39.1426), "n": np.int64(1364)})
     assert v["genre"] == "dict"
-    assert [l["cle"] for l in v["lignes"]] == ["'moyenne'", "'n'"]
-    assert v["lignes"][0]["valeur"]["texte"] == "39,14"
+    assert [l["cle"] for l in v["lignes"]] == ["moyenne", "n"]
+    assert v["lignes"][0]["valeur"]["texte"] == "39.14"
 
 
 def test_dataframe_en_tableau_formate():
     df = pd.DataFrame({"age": [19.0, np.nan], "ville": ["Lyon", "Annecy"]})
     v = R.decrire(df)
     assert v["genre"] == "tableau" and v["forme"] == [2, 2]
-    assert "19,0" in v["html"] and "manquant" in v["html"] and "Lyon" in v["html"]
+    assert ">19<" in v["html"] and "so-nan" in v["html"] and "Lyon" in v["html"]
 
 
 def test_series_garde_son_nom():
     v = R.decrire(pd.Series([1.5, 2.25], index=["a", "b"], name="charges"))
-    assert v["genre"] == "tableau" and v["titre"] == "Series « charges »" and v["forme"] == [2]
+    assert v["sorte"] == "Series" and v["nom"] == "charges" and v["forme"] == [2] and v["dtype"] == "float64"
 
 
 def test_grand_tableau_tronque_avec_mention():
     v = R.decrire(pd.DataFrame({"x": range(500)}))
-    assert v["forme"] == [500, 1] and v["tronque"] and v["html"].count("<tr") < 60
+    assert v["forme"] == [500, 1] and v["coupe"] == 490 and v["html"].count("<tr") == 12
 
 
 def test_tableau_numpy():
     v = R.decrire(np.linspace(0, 1, 12))
-    assert v["genre"] == "tableau" and v["titre"] == "ndarray float64" and v["forme"] == [12]
+    assert v["genre"] == "array" and v["dtype"] == "float64" and v["forme"] == [12]
+    assert v["elements"][1]["texte"] == "0.0909"
 
 
 def test_print_capture_dans_l_ordre():
@@ -84,8 +89,9 @@ def test_erreur_colonne_inexistante_expliquee():
     try:
         df["charge"]
     except KeyError as exc:
-        e = R.expliquer_erreur(exc, {"df": df})
-    assert "charge" in e["explication"] and "charges" in e["explication"]
+        e = R.expliquer_erreur(exc, {"df": df}, "df['charge']")
+    assert e["titre"] == "Colonne introuvable" and e["objet"] == "'charge'" and e["df"] == "df"
+    assert e["suggestions"] == ["charges"] and e["colonnes"] == ["charges", "age"]
 
 
 def test_erreur_nom_inconnu_expliquee():
@@ -93,4 +99,19 @@ def test_erreur_nom_inconnu_expliquee():
         exec("df_brut2.head()", {})
     except NameError as exc:
         e = R.expliquer_erreur(exc, {"df_brut": 1})
-    assert "df_brut2" in e["explication"] and "df_brut" in e["explication"]
+    assert e["objet"] == "df_brut2" and e["suggestions"] == ["df_brut"]
+
+
+def test_avertissements_dedoublonnes_avec_ligne():
+    s = R.Sorties()
+    for _ in range(3):
+        s.avertissement("attention", UserWarning, "<cellule-4>", 2)
+    s.avertissement("obsolète", FutureWarning, "C:/x/site-packages/pandas/core.py", 10)
+    items = s.terminer()
+    assert items[0]["nombre"] == 3 and items[0]["ligne"] == 2 and not items[0]["technique"]
+    assert items[1]["technique"] and items[1]["ligne"] is None
+
+
+def test_series_de_comptage_avec_barres():
+    v = R.decrire(pd.Series([68, 0], index=pd.Index([18, 19], name="age"), name="count"))
+    assert "num proportion" in v["html"] and "proportion zero" in v["html"] and ">age<" in v["html"]

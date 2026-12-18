@@ -1,9 +1,23 @@
 // Écran de mission : brief à gauche, carnet de code (ou formulaire) au centre, variables à droite.
-import { api, esc, el, md, enLigne, nombre, toast, avatar, PERSONNES, JURY } from "./outils.js";
+import { api, esc, el, md, enLigne, nombre, toast, toastAction, avatar, PERSONNES, JURY } from "./outils.js";
 import { creerEditeur } from "./editeur.js";
 import { majBarre } from "./app.js";
+import { rendreSorties, brancherSorties, ajusterFigures, duree, nombreDonnee } from "./sorties.js";
 
 const CELLULE_VIDE = "";
+const HAUTEUR_REPLI = 280;
+const ICONES = {
+  executer: `<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3.2v9.6c0 .5.5.8.9.5l7.2-4.8a.6.6 0 0 0 0-1L5.4 2.7c-.4-.3-.9 0-.9.5z"/></svg>`,
+  haut: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>`,
+  bas: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"/></svg>`,
+  suppr: `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5h11M6.5 4.5V3h3v1.5M4 4.5l.7 8.6c0 .5.5.9 1 .9h4.6c.5 0 1-.4 1-.9l.7-8.6"/></svg>`,
+};
+const OUTILS = [
+  ["executer", "Exécuter", "Maj+Entrée"],
+  ["haut", "Monter la cellule", ""],
+  ["bas", "Descendre la cellule", ""],
+  ["suppr", "Supprimer la cellule", ""],
+];
 
 // ---------------------------------------------------------------------------
 // Carnet de cellules
@@ -20,6 +34,7 @@ class Carnet {
     this.etat = etat;
     this.minuterie = null;
     for (const t of cellules.length ? cellules : [CELLULE_VIDE]) this.ajouter(t, null, false);
+    this.majInvites();
   }
 
   textes() { return this.cellules.map((c) => c.editeur.texte); }
@@ -35,20 +50,24 @@ class Carnet {
   }
 
   ajouter(texte = "", apres = null, focus = true) {
-    const noeud = el(`<div class="cellule"><div class="gouttiere">[ ]</div><div class="corps">
-      <div class="editeur-boite"><div class="outils-cellule">
-        <button class="btn petit discret" data-a="executer" title="Exécuter (Maj+Entrée)">▶</button>
-        <button class="btn petit discret" data-a="haut" title="Monter">↑</button>
-        <button class="btn petit discret" data-a="bas" title="Descendre">↓</button>
-        <button class="btn petit discret" data-a="suppr" title="Supprimer la cellule">✕</button></div></div>
-      <div class="sortie"></div></div></div>`);
-    const cellule = { noeud, sortie: noeud.querySelector(".sortie"), gouttiere: noeud.querySelector(".gouttiere") };
+    const outils = OUTILS.map(([a, libelle, touche]) => `<button type="button" class="ic${a === "suppr" ? " suppr" : ""}" data-a="${a}"
+      aria-label="${libelle}">${ICONES[a]}<span class="bulle">${libelle}${touche ? `<span class="kbd">${touche}</span>` : ""}</span></button>`).join("");
+    const noeud = el(`<div class="cellule vierge"><div class="gouttiere"><i></i><span class="num">[ ]</span></div><div class="corps">
+      <div class="carte-cellule"><div class="editeur-boite"></div><div class="outils-cellule">${outils}</div>
+        <div class="sortie"></div><div class="deplier" hidden><button type="button"></button></div><div class="pied-cellule"></div></div>
+      <div class="invite" hidden><span class="kbd-t">Maj</span>+<span class="kbd-t">Entrée</span> pour exécuter ·
+        <span class="kbd-t">Alt</span>+<span class="kbd-t">Entrée</span> pour exécuter et ajouter une cellule</div></div></div>`);
+    const cellule = {
+      noeud, sortie: noeud.querySelector(".sortie"), pied: noeud.querySelector(".pied-cellule"),
+      num: noeud.querySelector(".gouttiere .num"), deplier: noeud.querySelector(".deplier"),
+      invite: noeud.querySelector(".invite"), statut: "vierge", texteExecute: null,
+    };
     cellule.editeur = creerEditeur(noeud.querySelector(".editeur-boite"), texte, {
       executer: () => this.executer(cellule),
       executerEtSuivre: () => { this.executer(cellule); this.suivante(cellule); },
       executerEtInserer: () => { this.executer(cellule); this.ajouter("", cellule); },
       focus: () => this.activer(cellule),
-      changement: () => this.sauverBientot(),
+      changement: () => { this.verifierPeremption(cellule); this.sauverBientot(); },
     });
     noeud.querySelector(".outils-cellule").addEventListener("click", (e) => {
       const a = e.target.closest("[data-a]")?.dataset.a;
@@ -56,17 +75,35 @@ class Carnet {
       if (a === "suppr") this.supprimer(cellule);
       if (a === "haut" || a === "bas") this.deplacer(cellule, a === "haut" ? -1 : 1);
     });
+    cellule.pied.addEventListener("click", (e) => {
+      const l = e.target.closest("[data-ligne]");
+      if (l) cellule.editeur.allerLigne(Number(l.dataset.ligne));
+    });
+    cellule.deplier.querySelector("button").addEventListener("click", () => this.basculerRepli(cellule));
+    brancherSorties(cellule.sortie);
     const i = apres ? this.cellules.indexOf(apres) + 1 : this.cellules.length;
+    this.inserer(cellule, i);
+    if (focus) { cellule.editeur.focus(); this.activer(cellule); this.sauverBientot(); }
+    this.majInvites();
+    return cellule;
+  }
+
+  inserer(cellule, i) {
     this.cellules.splice(i, 0, cellule);
     const ref = this.cellules[i + 1]?.noeud || null;
-    this.conteneur.insertBefore(noeud, ref);
-    if (focus) { cellule.editeur.focus(); this.activer(cellule); this.sauverBientot(); }
-    return cellule;
+    this.conteneur.insertBefore(cellule.noeud, ref);
+  }
+
+  /** L'invite des raccourcis n'apparaît que tant que rien n'a été exécuté, sous la cellule active ou la première. */
+  majInvites() {
+    const cible = this.compteur === 0 ? (this.active || this.cellules[0]) : null;
+    this.cellules.forEach((c) => { c.invite.hidden = c !== cible; });
   }
 
   activer(cellule) {
     this.cellules.forEach((c) => c.noeud.classList.toggle("active", c === cellule));
     this.active = cellule;
+    this.majInvites();
   }
 
   suivante(cellule) {
@@ -76,11 +113,22 @@ class Carnet {
   }
 
   supprimer(cellule) {
-    if (this.cellules.length === 1) { cellule.editeur.texte = ""; cellule.sortie.innerHTML = ""; return; }
+    if (this.cellules.length === 1) {
+      const ancien = cellule.editeur.texte;
+      cellule.editeur.texte = "";
+      this.vider(cellule);
+      toastAction("Cellule vidée", "Annuler", () => { cellule.editeur.texte = ancien; });
+      return;
+    }
     const i = this.cellules.indexOf(cellule);
     this.cellules.splice(i, 1);
     cellule.noeud.remove();
     this.sauverBientot();
+    this.majInvites();
+    toastAction("Cellule supprimée", "Annuler", () => {
+      this.inserer(cellule, Math.min(i, this.cellules.length));
+      this.sauverBientot();
+    });
   }
 
   deplacer(cellule, sens) {
@@ -94,24 +142,104 @@ class Carnet {
     this.sauverBientot();
   }
 
+  etatCellule(cellule, statut) {
+    cellule.statut = statut;
+    for (const s of ["vierge", "en-file", "en-cours", "en-erreur", "perimee"]) cellule.noeud.classList.toggle(s, s === statut);
+  }
+
+  vider(cellule) {
+    cellule.sortie.innerHTML = "";
+    cellule.pied.innerHTML = "";
+    cellule.sortie.classList.remove("repliee");
+    cellule.deplier.hidden = true;
+    cellule.num.textContent = "[ ]";
+    cellule.texteExecute = null;
+    this.etatCellule(cellule, "vierge");
+  }
+
+  verifierPeremption(cellule) {
+    if (cellule.texteExecute === null || ["en-cours", "en-file"].includes(cellule.statut)) return;
+    const perimee = cellule.editeur.texte !== cellule.texteExecute;
+    if (perimee && cellule.statut !== "perimee") {
+      cellule.statutAvant = cellule.statut;
+      cellule.piedAvant = cellule.pied.innerHTML;
+      this.etatCellule(cellule, "perimee");
+      cellule.pied.innerHTML = `<span>● Code modifié depuis l'exécution ·
+        <span class="kbd-t">Maj</span>+<span class="kbd-t">Entrée</span> pour mettre à jour</span>`;
+    } else if (!perimee && cellule.statut === "perimee") {
+      this.etatCellule(cellule, cellule.statutAvant || "ok");
+      cellule.pied.innerHTML = cellule.piedAvant || "";
+    }
+  }
+
+  basculerRepli(cellule) {
+    const repliee = cellule.sortie.classList.toggle("repliee");
+    const b = cellule.deplier;
+    b.classList.toggle("sur-fondu", repliee);
+    b.querySelector("button").textContent = repliee ? `Afficher tout · ${cellule.lignesSortie}` : "Replier";
+  }
+
+  appliquerRepli(cellule) {
+    const s = cellule.sortie;
+    s.classList.remove("repliee");
+    const seulTableau = s.children.length === 1 && s.querySelector(".so-df-boite");
+    if (!seulTableau && s.scrollHeight > HAUTEUR_REPLI + 60) {
+      const n = s.querySelectorAll(".so-texte, tr, .so-kv, .so-ligne, .so-avert, .so-figure").length;
+      cellule.lignesSortie = `${n} lignes`;
+      s.classList.add("repliee");
+      cellule.deplier.hidden = false;
+      cellule.deplier.classList.add("sur-fondu");
+      cellule.deplier.querySelector("button").textContent = `Afficher tout · ${cellule.lignesSortie}`;
+    } else cellule.deplier.hidden = true;
+  }
+
   executer(cellule) {
     const code = cellule.editeur.texte;
-    cellule.gouttiere.textContent = "[*]";
-    cellule.gouttiere.classList.add("court");
+    cellule.texteExecute = code;
+    this.etatCellule(cellule, "en-file");
+    cellule.num.textContent = "[*]";
+    cellule.pied.innerHTML = `<span class="encours">En attente…</span>`;
     this.file = this.file.then(async () => {
-      this.etat(true);
+      this.etatCellule(cellule, "en-cours");
+      this.etat(true, cellule);
+      cellule.sortie.innerHTML = "";
+      cellule.deplier.hidden = true;
+      const debut = performance.now();
+      const chrono = () => { cellule.pied.innerHTML = `<span class="encours">Exécution… ${duree((performance.now() - debut) / 1000)}</span>`; };
+      chrono();
+      const minuterie = setInterval(chrono, 100);
       try {
         const res = await api(`/api/parties/${this.pid}/executer`, { corps: { code, mission: this.mid, cellules: this.textes() } });
         this.compteur += 1;
-        cellule.gouttiere.textContent = `[${this.compteur}]`;
-        rendreSortie(cellule.sortie, res);
+        cellule.num.textContent = `[${this.compteur}]`;
+        const r = rendreSorties(res, { nomFigure: `mission-${this.mid}-figure` });
+        cellule.sortie.innerHTML = r.html;
+        ajusterFigures(cellule.sortie);
+        const d = res.duree ?? (performance.now() - debut) / 1000;
+        const dureeTxt = `<span class="duree${d > 10 ? " longue" : ""}">${duree(d)}</span>`;
+        if (res.erreur) {
+          const l = res.erreur.ligne;
+          this.etatCellule(cellule, "en-erreur");
+          cellule.pied.innerHTML = `${l ? `<button type="button" class="lien" data-ligne="${l}" title="Aller à la ligne ${l}">● Erreur ligne ${l}</button>`
+            : `<span class="ko">● Erreur</span>`}${dureeTxt}`;
+        } else {
+          this.etatCellule(cellule, "ok");
+          const decompte = [r.affichages ? `${r.affichages} affichage${r.affichages > 1 ? "s" : ""}` : "",
+            r.figures ? `${r.figures} figure${r.figures > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ");
+          cellule.pied.innerHTML = `<span class="ok">✓ Exécutée</span>${decompte ? `<span>· ${decompte}</span>` : ""}${dureeTxt}`;
+        }
+        this.appliquerRepli(cellule);
         if (res.redemarre) toast("Le noyau a été redémarré : réexécutez les cellules nécessaires.", 5000);
+        if (cellule.editeur.texte !== code) this.verifierPeremption(cellule);
       } catch (e) {
-        cellule.gouttiere.textContent = "[!]";
-        cellule.sortie.innerHTML = `<div class="erreur"><b>Le serveur ne répond pas</b>${esc(e.message)}</div>`;
+        cellule.num.textContent = "[!]";
+        this.etatCellule(cellule, "en-erreur");
+        cellule.sortie.innerHTML = `<div class="so-erreur"><div class="titre"><span class="ico">!</span>Le serveur ne répond pas</div><p>${esc(e.message)}</p></div>`;
+        cellule.pied.innerHTML = `<span class="ko">● Erreur</span>`;
       } finally {
-        cellule.gouttiere.classList.remove("court");
+        clearInterval(minuterie);
         this.etat(false);
+        this.majInvites();
         this.apresExecution?.();
       }
     });
@@ -119,22 +247,6 @@ class Carnet {
   }
 
   executerTout() { this.cellules.forEach((c) => this.executer(c)); return this.file; }
-}
-
-function rendreSortie(sortie, res) {
-  const morceaux = [];
-  if (res.stdout) morceaux.push(`<pre>${esc(res.stdout)}</pre>`);
-  if (res.resultat) {
-    if (res.resultat.type === "html") morceaux.push(`<div class="tableau-df-boite">${res.resultat.contenu}</div>`);
-    else morceaux.push(`<pre class="resultat">${esc(res.resultat.contenu)}</pre>`);
-  }
-  for (const f of res.figures || []) morceaux.push(`<img alt="Figure" src="data:image/png;base64,${f}">`);
-  if (res.erreur) {
-    const e = res.erreur;
-    morceaux.push(`<div class="erreur"><b>${esc(e.type)} : ${esc(e.message)}</b>${e.trace ? `<pre>${esc(e.trace)}</pre>` : ""}</div>`);
-  }
-  if (res.duree > 1) morceaux.push(`<div class="duree">${nombre(res.duree, 1)} s</div>`);
-  sortie.innerHTML = morceaux.join("");
 }
 
 // ---------------------------------------------------------------------------
@@ -255,6 +367,7 @@ export async function pageMission(app, pid, mid) {
   const personne = PERSONNES[d.demandeur] || PERSONNES.cheffe;
   const reponses = JSON.parse(JSON.stringify(d.suivi.reponses || {}));
   let variablesOuvertes = localStorage.getItem("variables") === "1";
+  let empreintesVars = null;
 
   app.innerHTML = `<div class="mission ${variablesOuvertes ? "avec-variables" : ""}">
     <aside class="brief"></aside>
@@ -280,8 +393,8 @@ export async function pageMission(app, pid, mid) {
     ${d.disponible ? `<div class="actions">
       <button class="btn primaire grand" data-a="soumettre">Soumettre</button>
       ${d.nb_indices ? `<button class="btn grand" data-a="indice" title="Coûte 20 points">Indice</button>` : ""}</div>
-      <div class="actions" style="margin-top:6px"><button class="btn petit discret" data-a="solution">Voir la solution</button>
-        <span class="muet" style="font-size:12px;margin-left:auto;align-self:center" data-suivi></span></div>` : ""}
+      <div class="actions" style="margin-top:6px"><button class="btn petit discret" data-a="solution" title="La mission ne rapportera plus de points">Voir la solution</button>
+        <span class="capsule-suivi" data-suivi hidden></span></div>` : ""}
     <div class="zone-verdict"></div>
     <div class="bloc"><div class="etiquette">Compétences travaillées</div><div class="comp-liste">${comps}</div></div>`;
 
@@ -290,8 +403,10 @@ export async function pageMission(app, pid, mid) {
   const suiviTxt = brief.querySelector("[data-suivi]");
   function majSuivi(s) {
     if (!suiviTxt) return;
-    const statut = { reussie: `réussie · ${s.score} pts`, vue: "solution vue", en_cours: "en cours", a_faire: "" }[s.statut] || "";
+    const statut = { reussie: `Réussie · ${s.score} pts`, vue: "Solution vue", en_cours: "En cours", a_faire: "" }[s.statut] || "";
     suiviTxt.textContent = [statut, s.essais ? `${s.essais} essai${s.essais > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ");
+    suiviTxt.hidden = !suiviTxt.textContent;
+    suiviTxt.dataset.statut = s.statut;
   }
   function afficherIndices(liste, restants) {
     zoneIndices.innerHTML = liste.map((t, i) => `<div class="indice"><b>Indice ${i + 1}</b>${md(t).replace(/^<p>|<\/p>$/g, "")}</div>`).join("");
@@ -307,36 +422,50 @@ export async function pageMission(app, pid, mid) {
   if (d.bilan) zoneVerdict.innerHTML = `<div class="retenir" style="margin-top:16px"><b>À retenir</b>${md(d.bilan)}</div>`;
 
   // -- Zone de travail ---------------------------------------------------------
-  const etatNoyau = (occupe) => {
+  const etatNoyau = (occupe, cellule = null, texte = null) => {
     const e = travail.querySelector(".etat-noyau");
     if (!e) return;
     e.classList.toggle("occupe", occupe);
-    e.querySelector("span").textContent = occupe ? "exécution…" : "noyau prêt";
+    const num = cellule?.num?.textContent;
+    e.innerHTML = `<i></i><b>${texte || (occupe ? "Occupé" : "Prêt")}</b>${occupe && num && num !== "[*]" ? `<span>· cellule ${esc(num)}</span>` : ""}`;
   };
   const barreOutils = `<div class="outils-nb">
-      <button class="btn petit" data-a="tout">▶ Tout exécuter</button>
-      <button class="btn petit" data-a="plus">+ Cellule</button>
-      <button class="btn petit discret" data-a="redemarrer" title="Repartir d'un noyau vierge (les variables fournies sont replacées)">Redémarrer le noyau</button>
-      <button class="btn petit discret" data-a="vars">Variables</button>
-      <div class="etat-noyau"><i></i><span>noyau prêt</span></div></div>`;
+      <button class="btn primaire" data-a="tout" title="Exécuter toutes les cellules, dans l'ordre">▶ Tout exécuter</button>
+      <button class="btn" data-a="plus" title="Ajouter une cellule sous la cellule active (Alt+Entrée)">+ Cellule</button>
+      <span class="sep"></span>
+      <button class="btn" data-a="redemarrer" title="Repartir d'un noyau vierge : vos variables sont effacées, celles de la mission replacées">↻ Redémarrer</button>
+      <span class="zone-reussite"></span>
+      <div class="etat-noyau" title="État du noyau Python"><i></i><b>Prêt</b></div>
+      <button class="btn${variablesOuvertes ? " basculee" : ""}" data-a="vars" title="Afficher les variables du noyau">Variables ▸</button></div>`;
   let carnet = null;
   const cellulesInit = d.suivi.cellules || (d.cellule_initiale ? [d.cellule_initiale] : []);
   if (d.type === "code") {
-    travail.innerHTML = `${barreOutils}<div class="cellules"></div>`;
+    travail.innerHTML = `${barreOutils}<div class="cellules"><div class="liste-cellules"></div>
+      <button type="button" class="ajout" data-a="ajout">+ Cellule de code</button></div>`;
   } else {
     const jury = d.demandeur === "jury"
       ? `<div class="jury-bande">${JURY.map((j) => `<div class="membre">${avatar(j, 34)}<div>${esc(j.nom)}<span>${esc(j.role)}</span></div></div>`).join("")}</div>` : "";
     travail.innerHTML = `<div class="formulaire">${jury}<div class="questions"></div></div>
-      <details class="brouillon" ${d.type === "constats" ? "open" : ""}><summary>Brouillon de calcul (Python)</summary>${barreOutils}<div class="cellules"></div></details>`;
+      <details class="brouillon" ${d.type === "constats" ? "open" : ""}><summary>Brouillon de calcul (Python)</summary>${barreOutils}<div class="cellules"><div class="liste-cellules"></div>
+      <button type="button" class="ajout" data-a="ajout">+ Cellule de code</button></div></details>`;
     rendreFormulaire(travail.querySelector(".questions"), d.formulaire || [], reponses, () => {});
   }
   const rafraichirVariables = async () => {
     if (!variablesOuvertes) return;
     try {
       const v = await api(`/api/parties/${pid}/variables`);
-      panneauVars.innerHTML = `<h3>Variables <button class="btn petit discret" data-a="fermer-vars">✕</button></h3>` +
-        (v.length ? v.map((x) => `<div class="variable"><b>${esc(x.nom)}</b><span>${esc(x.type)}</span>
-          ${x.forme ? `<em>${esc(x.forme.join(" × "))}</em>` : x.apercu ? `<em>${esc(x.apercu)}</em>` : ""}</div>`).join("") : `<p class="muet">Aucune variable.</p>`);
+      const empreinte = (x) => `${x.type}|${(x.forme || []).join("x")}|${x.apercu}`;
+      const resume = (x) => {
+        if (x.forme?.length) return x.forme.map((n) => nombreDonnee(n)).join(" × ");
+        const n = Number(x.apercu);
+        return x.apercu !== "" && !Number.isNaN(n) && /^[-+.\d]/.test(x.apercu) ? nombreDonnee(n) : x.apercu;
+      };
+      panneauVars.innerHTML = `<h3>Variables <button class="btn petit discret" data-a="fermer-vars" title="Fermer">✕</button></h3>` +
+        (v.length ? v.map((x) => {
+          const change = empreintesVars && empreintesVars.get(x.nom) !== empreinte(x);
+          return `<div class="variable${change ? " change" : ""}"><b>${esc(x.nom)}</b><span class="capsule">${esc(x.type)}${resume(x) ? ` · ${esc(resume(x))}` : ""}</span></div>`;
+        }).join("") : `<p class="muet">Aucune variable pour l'instant : exécutez une cellule.</p>`);
+      empreintesVars = new Map(v.map((x) => [x.nom, empreinte(x)]));
       panneauVars.querySelector("[data-a=fermer-vars]").addEventListener("click", basculerVariables);
     } catch { /* le noyau redémarre */ }
   };
@@ -345,21 +474,30 @@ export async function pageMission(app, pid, mid) {
     localStorage.setItem("variables", variablesOuvertes ? "1" : "0");
     app.querySelector(".mission").classList.toggle("avec-variables", variablesOuvertes);
     panneauVars.hidden = !variablesOuvertes;
+    travail.querySelector("[data-a=vars]")?.classList.toggle("basculee", variablesOuvertes);
     rafraichirVariables();
   }
-  carnet = new Carnet(travail.querySelector(".cellules"), { pid, mid, cellules: cellulesInit, apresExecution: rafraichirVariables, etat: etatNoyau });
+  carnet = new Carnet(travail.querySelector(".liste-cellules"), { pid, mid, cellules: cellulesInit, apresExecution: rafraichirVariables, etat: etatNoyau });
+  travail.querySelector(".ajout").addEventListener("click", () => carnet.ajouter("", carnet.cellules[carnet.cellules.length - 1]));
+  const afficherReussite = (gain) => {
+    const z = travail.querySelector(".zone-reussite");
+    if (z) z.innerHTML = `<span class="reussite">✓ Mission réussie${gain ? ` · +${gain} XP` : ""}</span>`;
+  };
+  if (d.suivi.statut === "reussie") afficherReussite(0);
   travail.querySelector(".outils-nb").addEventListener("click", async (e) => {
     const a = e.target.closest("[data-a]")?.dataset.a;
     if (a === "tout") carnet.executerTout();
     if (a === "plus") carnet.ajouter("", carnet.active || carnet.cellules[carnet.cellules.length - 1]);
     if (a === "vars") basculerVariables();
     if (a === "redemarrer") {
-      etatNoyau(true);
+      if (!confirm("Redémarrer le noyau ? Vos variables seront effacées ; celles fournies par la mission seront replacées.")) return;
+      etatNoyau(true, null, "Redémarrage…");
       await api(`/api/parties/${pid}/redemarrer`, { corps: {} });
       await api(`/api/parties/${pid}/missions/${mid}`);
       etatNoyau(false);
       carnet.compteur = 0;
-      carnet.cellules.forEach((c) => { c.gouttiere.textContent = "[ ]"; c.sortie.innerHTML = ""; });
+      carnet.cellules.forEach((c) => carnet.vider(c));
+      carnet.majInvites();
       toast("Noyau redémarré : les variables fournies par la mission sont de nouveau en place.");
       rafraichirVariables();
     }
@@ -390,6 +528,7 @@ export async function pageMission(app, pid, mid) {
         const r = await api(`/api/parties/${pid}/missions/${mid}/soumettre`, { corps: { reponses: d.type === "code" ? null : reponses } });
         afficherVerdict(r);
         majSuivi(r.suivi);
+        if (r.ok && d.type === "code") afficherReussite(r.gain);
         if (r.gain) {
           partie.xp += r.gain;
           majBarre({ partie, titre: d.titre, xp: partie.xp });
@@ -417,7 +556,7 @@ export async function pageMission(app, pid, mid) {
       ${details ? `<ul>${details}</ul>` : ""}
       ${r.bilan ? `<div class="retenir"><b>À retenir</b>${md(r.bilan)}</div>` : ""}
       ${suite}</div>`;
-    zoneVerdict.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    (zoneVerdict.querySelector(".actions") || zoneVerdict).scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function afficherSolution(r) {
