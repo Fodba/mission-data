@@ -67,6 +67,7 @@ def banc(jeu: str, ids: list[str] | None = None, dossier: Path | None = None) ->
             except Exception:
                 echecs.append(f"{jeu}/{m.id} : exception\n{traceback.format_exc()}")
             duree = time.perf_counter() - t0
+            print(f"    {jeu}/{m.id} {duree:.0f} s", flush=True)
             if duree > (90 if m.lourde else 30):
                 echecs.append(f"{jeu}/{m.id} : trop lent ({duree:.0f} s)")
     finally:
@@ -82,7 +83,9 @@ if __name__ == "__main__":
     for j in jeux:
         t0 = time.perf_counter()
         e = banc(j, ids or None)
-        print(f"{j} : {len(e)} échec(s) en {time.perf_counter() - t0:.0f} s")
+        print(f"{j} : {len(e)} échec(s) en {time.perf_counter() - t0:.0f} s", flush=True)
+        for x in e:
+            print("  ÉCHEC", x, flush=True)
         total += e
     for e in total:
         print("-", e)

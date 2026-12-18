@@ -1,0 +1,79 @@
+# Mission Data
+
+Un jeu pour s'entraîner au machine learning **sur n'importe quel fichier CSV**. Il couvre les compétences du brief *Prédiction des charges d'assurance* (3 semaines : exploration, préparation et premier modèle, pipeline et optimisation) et celles des notebooks de cours `001` à `008` du dossier `DevIA/ML`.
+
+Le joueur est consultant junior dans un cabinet. Il ouvre un « dossier client » (un CSV), choisit la cible, puis mène la mission : chaque demande est calculée sur **son** fichier, il y répond en écrivant du vrai Python (pandas, NumPy, matplotlib, scikit-learn) ou en prenant une décision, et le jeu recalcule la bonne réponse pour lui expliquer l'écart.
+
+## Lancer
+
+Double-cliquez sur `lancer.bat` (la première fois, il crée l'environnement Python et installe les dépendances), ou :
+
+```bash
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m mission_data            # ouvre http://127.0.0.1:8765/
+```
+
+Options : `--port 9000`, `--sans-navigateur`. Python 3.10 ou plus récent.
+
+## Jouer
+
+1. **Accueil** : déposez un CSV, ou partez d'un exemple (`exemples/assurance.csv`, `exemples/titanic.csv`). Séparateur, décimale et encodage sont détectés.
+2. **Cadrage** : cliquez sur la colonne à prédire. Le jeu en déduit le type de problème (régression ou classification), repère les colonnes pièges (identifiant, texte libre, date, constante, fuite) et prépare une tâche annexe de l'autre type.
+3. **Missions** : la carte présente cinq chapitres. Dans une mission, le brief est à gauche, les cellules de code au centre (`Maj+Entrée` exécute), les variables à droite. **Soumettre** vérifie ; un indice coûte 20 points, un essai raté 10 ; la solution reste consultable mais ne rapporte rien.
+4. **Soutenances** : en fin de semaine, le jury pose des questions construites à partir des résultats réels du fichier.
+5. **Compétences** : la maîtrise de chaque compétence, avec un lien qui ouvre le notebook de cours correspondant.
+
+Le jeu travaille sur une **version abîmée** de votre fichier (doublons, trous, nombres écrits en texte, catégories mal saisies), produite avec une graine fixe : le nettoyage fait partie de la mission. Votre fichier d'origine n'est jamais modifié.
+
+## Chapitres
+
+| Chapitre | Contenu | Cours |
+|---|---|---|
+| Semaine 1 : comprendre les données | lecture d'un CSV quelconque, types, manquants, doublons, nettoyage, statistiques, NumPy (standardisation, masques), IQR, groupby, corrélations, tableau croisé, graphiques, constats chiffrés, soutenance | brief S1, 001, 002, 003, 004 |
+| Semaine 2 : préparer et premier modèle | rôles des colonnes, découpage, métriques codées à la main, imputation sans fuite, one-hot, standardisation, modèle naïf, baseline, coefficients, surapprentissage, analyse d'erreurs, résidus ou matrice de confusion, Ridge/Lasso, création de variables, VIF, cible en log, soutenance | brief S2, 004, 005, 006 |
+| Semaine 3 : pipeline et optimisation | Pipeline + ColumnTransformer robuste, preuve chiffrée d'une fuite, validation croisée, GridSearchCV, RandomizedSearchCV, gain réel ou bruit, forêt / XGBoost / LightGBM, importance par permutation, Breusch-Pagan, tableau comparatif, recommandation, joblib + métadonnées, fonction de prédiction, suivi des expériences, soutenance finale | brief S3, 007, 008 |
+| Approfondissement | cible dérivée, régression logistique, arbre et forêt, classes déséquilibrées (pondération, SMOTE), ROC et choix du seuil, régression simple, polynomiale, chemin du Lasso | 005, 006, 007 §4 |
+| Atelier | loc et masques, cut, merge, dates, export à la française, agrégations nommées, moindres carrés en NumPy, bootstrap vectorisé | 001, 002 |
+
+Certaines missions ne sont pas jouables sur tous les fichiers (pas de date, pas de variable catégorielle…) : la carte l'indique, avec la raison.
+
+## Organisation
+
+```
+mission_data/
+  __main__.py        lancement (serveur + navigateur)
+  serveur.py         API FastAPI et interface
+  partie.py          parties, score, maîtrise, sauvegarde (sauvegardes/<id>/)
+  contexte.py        cadrage d'un fichier et objets de référence (découpage, pipelines…)
+  donnees.py         lecture de CSV quelconques, profil, pièges, version abîmée
+  noyau.py           processus Python du joueur (variables gardées, délai, redémarrage)
+  noyau_worker.py    exécution des cellules, figures, transmission des variables
+  verif.py           comparaisons tolérantes et messages d'écart
+  competences.py     catalogue des compétences, reliées aux notebooks
+  missions/          semaine1, semaine2, semaine3, annexe, atelier
+  web/               interface (HTML, CSS, JS ; éditeur CodeMirror embarqué)
+tests/
+  banc.py            pour chaque fichier de test et chaque mission : la solution officielle
+                     doit passer, une réponse fausse plausible doit échouer
+  test_noyau.py, test_partie.py
+  jeux/              6 CSV de test (dont un en point-virgule, virgule décimale, cp1252)
+outils/
+  captures.py        parcours de l'application dans un navigateur, avec captures
+  editeur/           reconstruction de l'éditeur embarqué (npm run build)
+```
+
+## Vérifier
+
+```bash
+.venv\Scripts\python -m pytest -q tests                      # noyau, parties
+.venv\Scripts\python -X utf8 -m tests.banc tous              # toutes les missions, 6 fichiers (long)
+.venv\Scripts\python -X utf8 -m tests.banc titanic s2.baseline s3.cv   # missions ciblées
+.venv\Scripts\python -X utf8 outils/captures.py              # parcours navigateur (Edge) + captures
+```
+
+Les tests et le parcours utilisent un dossier de sauvegarde temporaire (`MISSION_DATA_SAUVEGARDES`) : ils ne touchent pas aux vraies parties.
+
+## Dossier des cours
+
+Le bouton « Cours » ouvre le notebook avec l'application par défaut. Les notebooks sont cherchés dans `Documents/DevIA/ML` ; un autre emplacement se règle avec la variable d'environnement `MISSION_DATA_COURS`.
