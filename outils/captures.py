@@ -98,7 +98,7 @@ def parcours(page, url, capture):
             page.keyboard.press("Control+A")
             page.keyboard.type("df_brut = pd.read_csv(CHEMIN, nrows=50)\ndf_brut.head()")
             page.keyboard.press("Shift+Enter")
-            page.wait_for_selector(".tableau-df-boite", timeout=60000)
+            page.wait_for_selector(".so-df-boite", timeout=60000)
             page.click("[data-a=soumettre]")
             page.wait_for_selector(".verdict.ko", timeout=60000)
             capture("05_mission_echec")

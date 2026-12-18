@@ -1,0 +1,515 @@
+"""Rendu des sorties du joueur, exécuté dans le noyau (charte : graphisme/charte-sorties.md).
+
+Au lieu d'un bloc de texte brut, chaque cellule renvoie une liste ordonnée de sorties typées :
+- `texte`  : ce qui est écrit tel quel (print de textes, df.info(), journaux des bibliothèques) ;
+- `ligne`  : un print qui mêle textes et nombres (les nombres sont mis en forme) ;
+- `objet`  : un print d'objet riche (DataFrame, Series, tableau NumPy, dictionnaire, liste), avec sa légende ;
+- `avertissement` : un avertissement, séparé du reste, avec la ligne de la cellule et un compteur de répétitions.
+
+Les données s'affichent comme en Python (point décimal), avec une espace fine pour les milliers ; chaque
+nombre garde sa valeur exacte (`exact`), montrée au survol et copiée.
+"""
+from __future__ import annotations
+
+import builtins
+import difflib
+import html
+import io
+import math
+import os
+import re
+import sys
+import traceback
+
+import numpy as np
+
+ESPACE_FIN = "\u202f"  # espace fine insécable : séparateur des milliers
+MOINS = "\u2212"
+MAX_TEXTE = 20_000
+MAX_LIGNES_TABLE = 20  # au-delà : 5 premières et 5 dernières
+LIGNES_BORD = 5
+MAX_COLONNES_TABLE = 20
+MAX_ELEMENTS = 60
+MAX_CASES_ARRAY = 120
+EXPOSANTS = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+TECHNIQUES = ("FutureWarning", "DeprecationWarning", "PendingDeprecationWarning")
+
+
+# ---------------------------------------------------------------------------
+# Nombres
+# ---------------------------------------------------------------------------
+def est_nombre(v) -> bool:
+    return isinstance(v, (int, float, np.integer, np.floating)) and not isinstance(v, (bool, np.bool_))
+
+
+def _grouper(entier: str) -> str:
+    morceaux = []
+    while len(entier) > 3:
+        morceaux.insert(0, entier[-3:])
+        entier = entier[:-3]
+    morceaux.insert(0, entier)
+    return ESPACE_FIN.join(morceaux)
+
+
+def nombre_lisible(v) -> str:
+    """1 364 ; 39.14 ; 0.0909 ; 1 297 (flottant entier) ; −2.50 ; 1.23 × 10⁻⁵."""
+    if isinstance(v, (bool, np.bool_)):
+        return str(bool(v))
+    if isinstance(v, (int, np.integer)):
+        n = int(v)
+        return (MOINS if n < 0 else "") + _grouper(str(abs(n)))
+    x = float(v)
+    if math.isnan(x):
+        return "NaN"
+    if math.isinf(x):
+        return ("" if x > 0 else MOINS) + "∞"
+    if x == 0:
+        return "0"
+    a = abs(x)
+    signe = MOINS if x < 0 else ""
+    if a < 1e-4 or a >= 1e12:
+        mantisse, exposant = f"{a:.2e}".split("e")
+        mantisse = mantisse.rstrip("0").rstrip(".")
+        return f"{signe}{mantisse} × 10{str(int(exposant)).translate(EXPOSANTS)}"
+    if a == int(a):
+        return signe + _grouper(str(int(a)))
+    if a >= 1:
+        entier, _, frac = f"{a:.2f}".partition(".")
+        if frac == "00":  # 2.999 arrondi à 3.00 : on garde les décimales, ce n'est pas un entier
+            return signe + _grouper(entier) + ".00"
+        return signe + _grouper(entier) + "." + frac
+    return signe + f"{a:.3g}"
+
+
+def exact(v) -> str:
+    if isinstance(v, (np.integer, int)) and not isinstance(v, (bool, np.bool_)):
+        return str(int(v))
+    if isinstance(v, (np.floating, float)):
+        return repr(float(v))
+    return repr(v)
+
+
+# ---------------------------------------------------------------------------
+# Description des objets
+# ---------------------------------------------------------------------------
+def _tronquer(texte: str, limite: int = MAX_TEXTE) -> str:
+    if len(texte) > limite:
+        return texte[:limite] + f"\n… ({len(texte) - limite} caractères de plus, sortie tronquée)"
+    return texte
+
+
+def _repr(v, limite: int = 2000) -> str:
+    try:
+        return _tronquer(repr(v), limite)
+    except Exception as exc:  # noqa: BLE001
+        return f"<repr impossible : {exc}>"
+
+
+def _simple(x) -> bool:
+    return x is None or isinstance(x, (str, bool, np.bool_)) or est_nombre(x)
+
+
+def _manquant(x) -> bool:
+    if x is None:
+        return True
+    try:
+        return not isinstance(x, str) and np.ndim(x) == 0 and bool(x != x)
+    except (TypeError, ValueError):
+        return False
+
+
+def decrire(v) -> dict | None:
+    """Description typée d'une valeur, pour l'interface."""
+    if v is None:
+        return None
+    if isinstance(v, (bool, np.bool_)):
+        return {"genre": "litteral", "texte": str(bool(v))}
+    if est_nombre(v):
+        return {"genre": "nombre", "texte": nombre_lisible(v), "exact": exact(v), "type": type(v).__name__}
+    if isinstance(v, str):
+        return {"genre": "chaine", "texte": _tronquer(v)}
+    try:
+        import pandas as pd
+
+        if isinstance(v, pd.DataFrame):
+            return _tableau_df(v)
+        if isinstance(v, pd.Series):
+            return _tableau_series(v)
+        if isinstance(v, pd.Index) and len(v) <= MAX_ELEMENTS:
+            return {"genre": "liste", "type": type(v).__name__, "elements": [decrire_court(x) for x in v]}
+    except ImportError:  # pragma: no cover
+        pass
+    if isinstance(v, np.ndarray):
+        return _array(v)
+    if isinstance(v, dict) and 0 < len(v) <= MAX_ELEMENTS:
+        return {"genre": "dict", "lignes": [{"cle": str(k) if isinstance(k, str) else _repr(k, 200),
+                                             "valeur": decrire_court(x)} for k, x in v.items()]}
+    if isinstance(v, (list, tuple, set)) and 0 < len(v) <= MAX_ELEMENTS and all(_simple(x) for x in v):
+        elements = sorted(v, key=str) if isinstance(v, set) else list(v)
+        return {"genre": "liste", "type": type(v).__name__, "elements": [decrire_court(x) for x in elements]}
+    return {"genre": "repr", "texte": _repr(v, MAX_TEXTE)}
+
+
+def decrire_court(v) -> dict:
+    """Élément de dictionnaire ou de liste : les objets riches restent en résumé court."""
+    if v is None:
+        return {"genre": "litteral", "texte": "None"}
+    if _manquant(v):
+        return {"genre": "nan", "texte": "NaN"}
+    if _simple(v):
+        return decrire(v)
+    forme = getattr(v, "shape", None)
+    if forme is not None:
+        return {"genre": "repr", "texte": f"{type(v).__name__} {' × '.join(str(n) for n in forme)}"}
+    return {"genre": "repr", "texte": _repr(v, 300)}
+
+
+def _dtype_classe(dtype) -> str:
+    return "dt-num" if getattr(dtype, "kind", "O") in "biufc" else "dt-txt"
+
+
+def _td(x, zero_estompe: bool = False) -> str:
+    if _manquant(x):
+        return '<td class="nan"><span class="so-nan" title="valeur manquante">NaN</span></td>'
+    if isinstance(x, (bool, np.bool_)):
+        return f'<td class="lit">{x}</td>'
+    if est_nombre(x):
+        cls = "num zero" if zero_estompe and x == 0 else "num"
+        return f'<td class="{cls}" title="{html.escape(exact(x))}">{nombre_lisible(x)}</td>'
+    return f'<td class="txt">{html.escape(str(x))}</td>'
+
+
+def _etiquette(x) -> str:
+    return nombre_lisible(x) if est_nombre(x) else html.escape(str(x))
+
+
+def _lignes_visibles(n: int) -> tuple[list, int]:
+    if n <= MAX_LIGNES_TABLE:
+        return list(range(n)), 0
+    return list(range(LIGNES_BORD)) + [None] + list(range(n - LIGNES_BORD, n)), n - 2 * LIGNES_BORD
+
+
+def _tableau_df(df) -> dict:
+    n, m = df.shape
+    if m > MAX_COLONNES_TABLE:
+        moitie = MAX_COLONNES_TABLE // 2
+        colonnes = list(range(moitie)) + [None] + list(range(m - moitie, m))
+    else:
+        colonnes = list(range(m))
+    lignes, coupe = _lignes_visibles(n)
+    nom_index = html.escape(str(df.index.name)) if df.index.name is not None else ""
+    tete = "".join(
+        '<th class="ellipse">…</th>' if j is None else
+        f'<th>{_etiquette(df.columns[j])}'
+        f'<small class="{_dtype_classe(df.dtypes.iloc[j])}">{html.escape(str(df.dtypes.iloc[j]))}</small></th>'
+        for j in colonnes)
+    valeurs = df.to_numpy(dtype=object)
+    corps = []
+    for i in lignes:
+        if i is None:
+            corps.append(f'<tr class="coupe"><td colspan="{len(colonnes) + 1}">⋯ {nombre_lisible(coupe)} lignes non '
+                         "affichées ⋯</td></tr>")
+            continue
+        cellules = "".join('<td class="ellipse">…</td>' if j is None else _td(valeurs[i, j]) for j in colonnes)
+        corps.append(f"<tr><th>{_etiquette(df.index[i])}</th>{cellules}</tr>")
+    contenu = (f'<table class="so-df"><thead><tr><th class="idx">{nom_index}</th>{tete}</tr></thead>'
+               f"<tbody>{''.join(corps)}</tbody></table>")
+    return {"genre": "tableau", "sorte": "DataFrame", "forme": [int(n), int(m)], "html": contenu, "coupe": coupe,
+            "colonnes_coupees": max(0, m - MAX_COLONNES_TABLE) if m > MAX_COLONNES_TABLE else 0}
+
+
+def _tableau_series(s) -> dict:
+    n = len(s)
+    lignes, coupe = _lignes_visibles(n)
+    nom = html.escape(str(s.name)) if s.name is not None else ""
+    nom_index = html.escape(str(s.index.name)) if s.index.name is not None else ""
+    valeurs = s.to_numpy(dtype=object)
+    types_colonnes = n > 0 and all(isinstance(x, np.dtype) or type(x).__name__.endswith("Dtype") for x in valeurs)
+    entiers = s.dtype.kind in "iu" and n > 0
+    comptage = entiers and s.name in ("count", "proportion") and bool((s >= 0).all())
+    maximum = float(s.max()) if comptage and n else 0.0
+    corps = []
+    for i in lignes:
+        if i is None:
+            corps.append(f'<tr class="coupe"><td colspan="2">⋯ {nombre_lisible(coupe)} lignes non '
+                         "affichées ⋯</td></tr>")
+            continue
+        x = valeurs[i]
+        if comptage and not _manquant(x):
+            p = (float(x) / maximum) if maximum else 0
+            zero = " zero" if x == 0 else ""
+            cellule = (f'<td class="num proportion{zero}" style="--p:{p:.3f}" title="{html.escape(exact(x))}">'
+                       f"<span>{nombre_lisible(x)}</span></td>")
+        elif types_colonnes:
+            cls = "dt-num" if getattr(x, "kind", "O") in "biufc" else "dt-txt"
+            cellule = f'<td class="txt type {cls}">{html.escape(str(x))}</td>'
+        else:
+            cellule = _td(x, zero_estompe=entiers)
+        corps.append(f"<tr><th>{_etiquette(s.index[i])}</th>{cellule}</tr>")
+    tete = f'<tr><th class="idx">{nom_index}</th><th>{nom}</th></tr>' if (nom or nom_index) else ""
+    contenu = f'<table class="so-df so-serie"><thead>{tete}</thead><tbody>{"".join(corps)}</tbody></table>'
+    return {"genre": "tableau", "sorte": "Series", "nom": None if s.name is None else str(s.name),
+            "dtype": "types des colonnes" if types_colonnes else str(s.dtype), "forme": [n], "html": contenu, "coupe": coupe}
+
+
+def _array(a: np.ndarray) -> dict:
+    if a.ndim == 1 and a.size <= MAX_CASES_ARRAY and a.dtype.kind in "biuf":
+        return {"genre": "array", "dtype": str(a.dtype), "forme": [int(a.size)],
+                "elements": [decrire_court(x) for x in a.tolist()]}
+    if a.ndim in (1, 2) and a.dtype.kind in "biufcUSOMb":
+        import pandas as pd
+
+        d = _tableau_df(pd.DataFrame(a if a.ndim == 2 else {"valeur": a}))
+        d.update({"sorte": "array", "dtype": str(a.dtype), "forme": [int(x) for x in a.shape]})
+        return d
+    return {"genre": "repr", "texte": _repr(a, MAX_TEXTE)}
+
+
+# ---------------------------------------------------------------------------
+# Capture des sorties d'une cellule
+# ---------------------------------------------------------------------------
+def _riche(v) -> bool:
+    if isinstance(v, (dict, list, tuple, set, np.ndarray)):
+        return True
+    module = type(v).__module__ or ""
+    return module.startswith("pandas") and type(v).__name__ in ("DataFrame", "Series", "Index", "RangeIndex")
+
+
+class Sorties:
+    """Collecte ordonnée des sorties d'une cellule."""
+
+    def __init__(self):
+        self.items: list[dict] = []
+        self.tampon = io.StringIO()
+        self.flux = FluxCapture(self)
+
+    def _vider(self) -> None:
+        texte = self.tampon.getvalue()
+        if texte:
+            self.items.append({"type": "texte", "contenu": _tronquer(texte)})
+        self.tampon = io.StringIO()
+
+    def ecrire_texte(self, texte: str) -> None:
+        self.tampon.write(texte)
+
+    def print(self, *args, sep=" ", end="\n", file=None, flush=False):
+        if file is not None and file not in (sys.stdout, sys.stderr, self.flux):
+            return builtins.__dict__["_print_origine"](*args, sep=sep, end=end, file=file, flush=flush)
+        sep = " " if sep is None else sep
+        end = "\n" if end is None else end
+        if any(_riche(a) for a in args) and end == "\n":
+            legende = []
+            for a in args:
+                if _riche(a):
+                    self._vider()
+                    self.items.append({"type": "objet", "legende": sep.join(legende).strip(), "valeur": decrire(a)})
+                    legende = []
+                else:
+                    legende.append(str(a))
+            if legende:
+                self.ecrire_texte(sep.join(legende) + end)
+            return None
+        if any(est_nombre(a) for a in args) and sep == " " and end == "\n":
+            self._vider()
+            self.items.append({"type": "ligne", "segments": [
+                decrire(a) if est_nombre(a) else {"genre": "texte", "texte": str(a)} for a in args]})
+            return None
+        self.ecrire_texte(sep.join(str(a) for a in args) + end)
+        return None
+
+    def avertissement(self, message, categorie, fichier="", ligne=None, *_args, **_kw) -> None:
+        nom = getattr(categorie, "__name__", str(categorie))
+        texte = _tronquer(str(message), 2000)
+        de_la_cellule = str(fichier).startswith("<cellule")
+        for item in self.items:
+            if item["type"] == "avertissement" and item["categorie"] == nom and item["message"] == texte:
+                item["nombre"] += 1
+                return
+        self._vider()
+        self.items.append({"type": "avertissement", "categorie": nom, "message": texte, "nombre": 1,
+                           "ligne": ligne if de_la_cellule else None,
+                           "technique": nom in TECHNIQUES and not de_la_cellule})
+
+    def texte_brut(self) -> str:
+        """Tout ce qui a été écrit, en texte (compatibilité)."""
+        morceaux = []
+        for i in self.items:
+            if i["type"] == "texte":
+                morceaux.append(i["contenu"])
+            elif i["type"] == "ligne":
+                morceaux.append(" ".join(s.get("exact", s["texte"]) for s in i["segments"]) + "\n")
+            elif i["type"] == "avertissement":
+                morceaux.append(f"{i['categorie']} : {i['message']}\n")
+        return "".join(morceaux)
+
+    def terminer(self) -> list[dict]:
+        self._vider()
+        return self.items
+
+
+class FluxCapture(io.TextIOBase):
+    """Remplace sys.stdout et sys.stderr pendant une cellule : ce qui y est écrit devient du texte."""
+
+    def __init__(self, sorties: Sorties):
+        self.sorties = sorties
+
+    def writable(self) -> bool:
+        return True
+
+    def write(self, texte: str) -> int:
+        self.sorties.ecrire_texte(texte)
+        return len(texte)
+
+    @property
+    def encoding(self):
+        return "utf-8"
+
+
+if "_print_origine" not in builtins.__dict__:
+    builtins.__dict__["_print_origine"] = builtins.print
+
+
+# ---------------------------------------------------------------------------
+# Erreurs expliquées
+# ---------------------------------------------------------------------------
+TITRES = {
+    "KeyError": "Clé introuvable", "NameError": "Nom inconnu", "AttributeError": "Attribut inconnu",
+    "TypeError": "Types incompatibles", "ValueError": "Valeur inattendue", "IndexError": "Position hors limites",
+    "ZeroDivisionError": "Division par zéro", "ModuleNotFoundError": "Bibliothèque non disponible",
+    "ImportError": "Import impossible", "SyntaxError": "Erreur de syntaxe", "IndentationError": "Erreur d'indentation",
+    "FileNotFoundError": "Fichier introuvable", "NotFittedError": "Modèle pas encore entraîné",
+    "MemoryError": "Mémoire insuffisante", "KeyboardInterrupt": "Exécution interrompue",
+}
+DISPONIBLES = ["pandas", "numpy", "matplotlib", "seaborn", "scipy", "sklearn", "statsmodels", "xgboost", "lightgbm",
+               "imblearn", "joblib"]
+
+
+def _noms_utilisateur(espace: dict) -> list[str]:
+    import types
+
+    return [n for n, v in espace.items() if not n.startswith("_") and not isinstance(v, types.ModuleType)]
+
+
+def _dataframes(espace: dict) -> dict[str, list]:
+    try:
+        import pandas as pd
+    except ImportError:  # pragma: no cover
+        return {}
+    return {n: [str(c) for c in v.columns] for n, v in espace.items()
+            if not n.startswith("_") and isinstance(v, pd.DataFrame)}
+
+
+def _df_concerne(cle: str, dfs: dict[str, list], code: str) -> str | None:
+    """Le DataFrame le plus probablement visé : celui nommé dans la ligne fautive, sinon le plus proche."""
+    for nom in sorted(dfs, key=len, reverse=True):
+        if re.search(rf"\b{re.escape(nom)}\s*(\[|\.loc|\.)", code or ""):
+            return nom
+    meilleurs = [(max((difflib.SequenceMatcher(None, cle, c).ratio() for c in cs), default=0), n) for n, cs in dfs.items()]
+    return max(meilleurs)[1] if meilleurs else None
+
+
+def expliquer_erreur(exc: BaseException, espace: dict, code: str = "") -> dict:
+    """Titre, objet en cause, explication et aides des erreurs fréquentes."""
+    nom = type(exc).__name__
+    r = {"titre": TITRES.get(nom, nom), "objet": None, "explication": None, "colonnes": None, "df": None,
+         "suggestions": []}
+    message = str(exc)
+    if isinstance(exc, KeyError) and exc.args:
+        cle = exc.args[0]
+        dfs = _dataframes(espace)
+        if isinstance(cle, str) and dfs:
+            df = _df_concerne(cle, dfs, code)
+            r.update(titre="Colonne introuvable", objet=repr(cle), df=df, colonnes=dfs[df],
+                     suggestions=difflib.get_close_matches(cle, dfs[df], n=3, cutoff=0.75),
+                     explication=f"Le DataFrame `{df}` n'a pas de colonne de ce nom. Les noms de colonnes tiennent "
+                                 "compte des majuscules, des accents et des espaces.")
+        else:
+            r.update(objet=repr(cle), explication="Cette clé n'existe pas dans le dictionnaire, l'index ou la table "
+                                                  "consultés.")
+    elif isinstance(exc, NameError):
+        n = getattr(exc, "name", None) or (re.findall(r"'([^']+)'", message) or [None])[0]
+        r["objet"] = n
+        if n in ("pd", "np", "plt", "sns"):
+            r["explication"] = f"`{n}` n'est pas défini : le noyau a peut-être redémarré. Réimportez la bibliothèque."
+        else:
+            r["explication"] = "Cette variable n'existe pas encore : la cellule qui la crée a-t-elle été exécutée ?"
+            r["suggestions"] = difflib.get_close_matches(n or "", _noms_utilisateur(espace), n=3, cutoff=0.7)
+    elif isinstance(exc, ModuleNotFoundError):
+        r.update(objet=getattr(exc, "name", None),
+                 explication="Cette bibliothèque n'est pas installée dans le jeu. Disponibles : "
+                             + ", ".join(f"`{b}`" for b in DISPONIBLES) + ".")
+    elif isinstance(exc, AttributeError):
+        attr, obj = getattr(exc, "name", None), getattr(exc, "obj", None)
+        r["objet"] = attr
+        if attr and obj is not None:
+            cols = [str(c) for c in getattr(obj, "columns", [])]
+            if attr in cols:
+                r["explication"] = f"`{attr}` est une colonne : écrivez `[{attr!r}]` pour la lire."
+            else:
+                r["explication"] = f"Un objet `{type(obj).__name__}` n'a pas d'attribut ni de méthode de ce nom."
+                r["suggestions"] = difflib.get_close_matches(attr, [a for a in dir(obj) if not a.startswith("_")],
+                                                             n=3, cutoff=0.7)
+    elif isinstance(exc, (ValueError, TypeError)):
+        m = re.search(r"could not convert string to float: '([^']*)'", message)
+        if m or re.search(r"unsupported operand type\(s\) for .+: '(str|int|float)' and '(str|int|float)'", message) \
+                and "str" in message:
+            r.update(titre="Opération impossible sur du texte", objet=repr(m.group(1)) if m else None,
+                     explication="Une valeur lue comme du texte (`object`) ne se calcule pas. Vérifiez le séparateur "
+                                 "décimal à la lecture, ou convertissez la colonne.")
+        elif "Input X contains NaN" in message or "Input contains NaN" in message:
+            r.update(titre="Valeurs manquantes dans X",
+                     explication="Le modèle refuse les valeurs manquantes : imputez-les (`SimpleImputer`) ou retirez "
+                                 "les lignes concernées avant l'entraînement.")
+    elif isinstance(exc, ZeroDivisionError):
+        r["explication"] = "Un dénominateur vaut zéro."
+    elif nom == "NotFittedError":
+        r["explication"] = "Appelez `fit` sur le modèle ou le pipeline avant `predict` ou `transform`."
+    elif isinstance(exc, IndexError):
+        r["explication"] = "Cette position n'existe pas (les positions commencent à 0)."
+    elif isinstance(exc, FileNotFoundError):
+        r["explication"] = "Le chemin indiqué ne mène à aucun fichier : utilisez la variable `CHEMIN` fournie."
+    return r
+
+
+SYNTAXE = [
+    (r"was never closed", "Une parenthèse, un crochet ou une accolade ouverte n'est jamais fermée."),
+    (r"unmatched '(.)'", "Le caractère « {0} » ferme quelque chose qui n'a jamais été ouvert."),
+    (r"unterminated string literal", "Un texte entre guillemets n'est pas refermé."),
+    (r"expected ':'", "Il manque les deux-points `:` en fin de ligne (après if, for, def…)."),
+    (r"unexpected indent", "Cette ligne est décalée sans raison : retirez les espaces en début de ligne."),
+    (r"expected an indented block", "Après une ligne terminée par `:`, le bloc suivant doit être décalé de 4 espaces."),
+    (r"unindent does not match", "Le décalage de cette ligne ne correspond à aucun bloc au-dessus."),
+    (r"Perhaps you forgot a comma", "Il manque probablement une virgule entre deux éléments."),
+    (r"cannot assign to", "On ne peut pas affecter une valeur à cette expression (`=` au lieu de `==` ?)."),
+    (r"invalid syntax", "Python ne comprend pas cette ligne : vérifiez parenthèses, virgules et guillemets."),
+]
+
+
+def expliquer_syntaxe(message: str) -> str | None:
+    for motif, texte in SYNTAXE:
+        m = re.search(motif, message or "")
+        if m:
+            return texte.format(*m.groups())
+    return None
+
+
+def _bibliotheque(chemin: str) -> str:
+    morceaux = re.split(r"[\\/]", chemin)
+    for repere in ("site-packages", "dist-packages"):
+        if repere in morceaux:
+            i = morceaux.index(repere)
+            if i + 1 < len(morceaux):
+                return morceaux[i + 1].split(".")[0]
+    return os.path.basename(chemin)
+
+
+def pile_joueur(exc: BaseException, fichier: str, ignorer: str = "noyau_worker.py") -> dict:
+    """Lignes de la cellule impliquées, et la bibliothèque où l'erreur a été levée (sans ses détails)."""
+    pile = [f for f in traceback.extract_tb(exc.__traceback__) if not f.filename.endswith(ignorer)]
+    lignes = [{"ligne": f.lineno, "code": (f.line or "").strip()} for f in pile if f.filename == fichier]
+    internes = [f for f in pile if f.filename != fichier and not f.filename.startswith("<")]
+    biblio = _bibliotheque(internes[-1].filename) if internes and pile[-1].filename != fichier else None
+    texte = "\n".join(f"  Cellule, ligne {l['ligne']}\n    {l['code']}" for l in lignes)
+    if biblio:
+        texte += f"\n  ({len(internes)} étape{'s' if len(internes) > 1 else ''} interne{'s' if len(internes) > 1 else ''} de {biblio} masquée{'s' if len(internes) > 1 else ''})"
+    return {"lignes": lignes, "bibliotheque": biblio, "internes": len(internes), "trace": texte}

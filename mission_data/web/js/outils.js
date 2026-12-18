@@ -36,6 +36,14 @@ export function toast(texte, duree = 2600) {
   setTimeout(() => t.remove(), duree);
 }
 
+/** Toast avec une action (« Annuler »…) : l'action n'est possible que tant que le toast est affiché. */
+export function toastAction(texte, libelle, action, duree = 5000) {
+  const t = el(`<div class="toast">${esc(texte)}<button type="button" class="annuler">${esc(libelle)}</button></div>`);
+  t.querySelector("button").addEventListener("click", () => { action(); t.remove(); });
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), duree);
+}
+
 // -- Markdown minimal : paragraphes, listes, tableaux, blocs de code, gras, code en ligne
 export function enLigne(t) {
   return esc(t)
