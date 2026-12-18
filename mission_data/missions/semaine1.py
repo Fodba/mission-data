@@ -1254,7 +1254,7 @@ class Soutenance1(Mission):
     demandeur = "jury"
 
     def enonce(self, ctx):
-        return ("Fin de la première semaine. Le jury (la cheffe de projet, une actuaire et le client) a lu vos "
+        return ("Fin de la première semaine. Le jury (la cheffe de projet, une data scientist senior et le client) a lu vos "
                 "slides et vous pose quelques questions. Répondez comme en réunion : juste, et utile au client.\n\n"
                 "Il faut **au moins 4 bonnes réponses sur 5**.")
 

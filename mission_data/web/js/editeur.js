@@ -1,0 +1,55 @@
+// Éditeur de cellule (CodeMirror 6, empaqueté localement sous window.CM).
+
+const C = window.CM;
+
+const style = C.HighlightStyle.define([
+  { tag: C.tags.keyword, color: "#8a3ffc", fontWeight: "500" },
+  { tag: [C.tags.string, C.tags.special(C.tags.string)], color: "#1d7a46" },
+  { tag: C.tags.number, color: "#b05a00" },
+  { tag: C.tags.comment, color: "#8a929c", fontStyle: "italic" },
+  { tag: [C.tags.function(C.tags.variableName), C.tags.function(C.tags.propertyName)], color: "#1f5fa8" },
+  { tag: C.tags.definition(C.tags.variableName), color: "#1a1f26", fontWeight: "600" },
+  { tag: [C.tags.bool, C.tags.null], color: "#b05a00" },
+  { tag: C.tags.operator, color: "#5b6470" },
+  { tag: C.tags.className, color: "#a8681a" },
+  { tag: C.tags.propertyName, color: "#2b4a6f" },
+]);
+
+export function creerEditeur(parent, texte, { executer, executerEtSuivre, executerEtInserer, focus, changement } = {}) {
+  const touches = C.Prec.highest(C.keymap.of([
+    { key: "Shift-Enter", run: () => { executerEtSuivre?.(); return true; } },
+    { key: "Mod-Enter", run: () => { executer?.(); return true; } },
+    { key: "Alt-Enter", run: () => { executerEtInserer?.(); return true; } },
+  ]));
+  const vue = new C.EditorView({
+    parent,
+    state: C.EditorState.create({
+      doc: texte || "",
+      extensions: [
+        touches,
+        C.lineNumbers(),
+        C.history(),
+        C.drawSelection(),
+        C.indentOnInput(),
+        C.bracketMatching(),
+        C.closeBrackets(),
+        C.autocompletion(),
+        C.indentUnit.of("    "),
+        C.EditorState.tabSize.of(4),
+        C.python(),
+        C.syntaxHighlighting(style),
+        C.keymap.of([...C.closeBracketsKeymap, ...C.defaultKeymap, ...C.historyKeymap, ...C.completionKeymap, C.indentWithTab]),
+        C.EditorView.updateListener.of((u) => {
+          if (u.focusChanged && u.view.hasFocus) focus?.();
+          if (u.docChanged) changement?.();
+        }),
+      ],
+    }),
+  });
+  return {
+    vue,
+    get texte() { return vue.state.doc.toString(); },
+    set texte(t) { vue.dispatch({ changes: { from: 0, to: vue.state.doc.length, insert: t } }); },
+    focus() { vue.focus(); },
+  };
+}

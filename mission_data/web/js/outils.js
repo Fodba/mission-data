@@ -1,0 +1,149 @@
+// Outils partagés : requêtes, échappement, Markdown, nombres, petits composants.
+
+export async function api(chemin, options = {}) {
+  const init = { method: options.method || (options.corps !== undefined ? "POST" : "GET"), headers: {} };
+  if (options.corps !== undefined) {
+    if (options.corps instanceof FormData) init.body = options.corps;
+    else { init.body = JSON.stringify(options.corps); init.headers["Content-Type"] = "application/json"; }
+  }
+  const rep = await fetch(chemin, init);
+  let donnees = null;
+  try { donnees = await rep.json(); } catch { /* réponse vide */ }
+  if (!rep.ok) throw new Error((donnees && donnees.detail) || `Erreur ${rep.status}`);
+  return donnees;
+}
+
+export function esc(t) {
+  return String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+export function el(html) {
+  const t = document.createElement("template");
+  t.innerHTML = html.trim();
+  return t.content.firstElementChild;
+}
+
+export function nombre(v, dec = 2) {
+  if (v === null || v === undefined || Number.isNaN(v)) return "—";
+  const abs = Math.abs(v);
+  const d = abs >= 1000 ? 0 : abs >= 100 ? 1 : dec;
+  return v.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: d });
+}
+
+export function toast(texte, duree = 2600) {
+  const t = el(`<div class="toast">${esc(texte)}</div>`);
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), duree);
+}
+
+// -- Markdown minimal : paragraphes, listes, tableaux, blocs de code, gras, code en ligne
+export function enLigne(t) {
+  return esc(t)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
+}
+
+export function md(source) {
+  const lignes = String(source || "").replace(/\r/g, "").split("\n");
+  const html = [];
+  let i = 0;
+  while (i < lignes.length) {
+    const l = lignes[i];
+    if (l.startsWith("```")) {
+      const bloc = [];
+      i++;
+      while (i < lignes.length && !lignes[i].startsWith("```")) bloc.push(lignes[i++]);
+      i++;
+      html.push(`<pre><code>${esc(bloc.join("\n"))}</code></pre>`);
+      continue;
+    }
+    if (/^\s*\|/.test(l)) {
+      const rangs = [];
+      while (i < lignes.length && /^\s*\|/.test(lignes[i])) rangs.push(lignes[i++]);
+      const cellules = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const alignes = rangs.length > 1 && /^[\s|:-]+$/.test(rangs[1]) ? cellules(rangs[1]).map((c) => c.endsWith(":")) : [];
+      const corps = rangs.slice(alignes.length ? 2 : 1);
+      const th = cellules(rangs[0]).map((c, k) => `<th class="${alignes[k] ? "num" : ""}">${enLigne(c)}</th>`).join("");
+      const trs = corps.map((r) => `<tr>${cellules(r).map((c, k) => `<td class="${alignes[k] ? "num" : ""}">${enLigne(c)}</td>`).join("")}</tr>`).join("");
+      html.push(`<table><thead><tr>${th}</tr></thead><tbody>${trs}</tbody></table>`);
+      continue;
+    }
+    if (/^\s*[-*] /.test(l) || /^\s*\d+\. /.test(l)) {
+      const ordonnee = /^\s*\d+\. /.test(l);
+      const items = [];
+      while (i < lignes.length && (/^\s*[-*] /.test(lignes[i]) || /^\s*\d+\. /.test(lignes[i]))) {
+        items.push(lignes[i].replace(/^\s*([-*]|\d+\.) /, ""));
+        i++;
+      }
+      const tag = ordonnee ? "ol" : "ul";
+      html.push(`<${tag}>${items.map((x) => `<li>${enLigne(x)}</li>`).join("")}</${tag}>`);
+      continue;
+    }
+    if (!l.trim()) { i++; continue; }
+    const para = [];
+    while (i < lignes.length && lignes[i].trim() && !/^\s*(\||```|[-*] |\d+\. )/.test(lignes[i])) para.push(lignes[i++]);
+    html.push(`<p>${enLigne(para.join(" "))}</p>`);
+  }
+  return html.join("");
+}
+
+// -- Personnages qui formulent les demandes
+export const PERSONNES = {
+  cheffe: { nom: "Inès Garnier", role: "Cheffe de projet, cabinet", couleur: "#1d6b66", initiales: "IG" },
+  client: { nom: "Marc Roussel", role: "Client, direction métier", couleur: "#2f5f9e", initiales: "MR" },
+  jury: { nom: "Le jury", role: "Cheffe de projet, data scientist senior, client", couleur: "#1d2530", initiales: "J" },
+};
+export const JURY = [
+  { nom: "Inès Garnier", role: "Cheffe de projet", couleur: "#1d6b66", initiales: "IG" },
+  { nom: "Claire Dumont", role: "Data scientist senior", couleur: "#a8681a", initiales: "CD" },
+  { nom: "Marc Roussel", role: "Client", couleur: "#2f5f9e", initiales: "MR" },
+];
+
+export function avatar(p, taille = 38) {
+  return `<div class="avatar" style="background:${p.couleur};width:${taille}px;height:${taille}px">${esc(p.initiales)}</div>`;
+}
+
+// -- Anneau de progression (SVG)
+export function anneau(fraction, taille = 46, couleur = "#1d6b66") {
+  const r = taille / 2 - 4;
+  const c = 2 * Math.PI * r;
+  const f = Math.max(0, Math.min(1, fraction || 0));
+  return `<svg class="anneau" width="${taille}" height="${taille}" viewBox="0 0 ${taille} ${taille}">
+    <circle cx="${taille / 2}" cy="${taille / 2}" r="${r}" fill="none" stroke="#ebe8e0" stroke-width="5"/>
+    <circle cx="${taille / 2}" cy="${taille / 2}" r="${r}" fill="none" stroke="${couleur}" stroke-width="5" stroke-linecap="round"
+      stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - f)}" transform="rotate(-90 ${taille / 2} ${taille / 2})"/>
+    <text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="${taille / 4}" font-weight="650" fill="#1a1f26">${Math.round(f * 100)}%</text>
+  </svg>`;
+}
+
+export const GENRES = {
+  numerique: "numérique", binaire: "binaire", categorielle: "catégorielle", date: "date", identifiant: "identifiant",
+  texte: "texte libre", constante: "constante",
+};
+
+// -- Mini-graphiques de colonne (histogramme ou barres)
+export function miniGraphique(col, { couleur = "#1d6b66", hauteur = 54 } = {}) {
+  const L = 200;
+  if (col.histogramme) {
+    const c = col.histogramme.comptes;
+    const max = Math.max(...c, 1);
+    const w = L / c.length;
+    const barres = c.map((n, k) => {
+      const h = Math.max(n ? 1.5 : 0, (n / max) * (hauteur - 14));
+      return `<rect x="${k * w + 0.5}" y="${hauteur - 12 - h}" width="${Math.max(w - 1, 1)}" height="${h}" rx="1" fill="${couleur}" opacity=".85"/>`;
+    }).join("");
+    return `<svg class="mini" viewBox="0 0 ${L} ${hauteur}" preserveAspectRatio="none">${barres}
+      <text x="0" y="${hauteur - 1}" font-size="10" fill="#87909b">${esc(nombre(col.histogramme.min))}</text>
+      <text x="${L}" y="${hauteur - 1}" font-size="10" fill="#87909b" text-anchor="end">${esc(nombre(col.histogramme.max))}</text></svg>`;
+  }
+  const b = (col.barres || []).slice(0, 4);
+  const total = b.reduce((s, x) => s + x.n, 0) + (col.autres || 0) || 1;
+  const hl = (hauteur - 2) / 4;
+  const lignes = b.map((x, k) => {
+    const w = Math.max(2, (x.n / total) * (L - 70));
+    return `<rect x="0" y="${k * hl + 2}" width="${w}" height="${hl - 4}" rx="2" fill="${couleur}" opacity="${0.85 - k * 0.15}"/>
+      <text x="${w + 5}" y="${k * hl + hl / 2 + 2}" font-size="10" fill="#48515d" dominant-baseline="middle">${esc(x.etiquette.slice(0, 16))}</text>`;
+  }).join("");
+  return `<svg class="mini" viewBox="0 0 ${L} ${hauteur}" preserveAspectRatio="none">${lignes}</svg>`;
+}
