@@ -491,6 +491,102 @@ class Grille(Mission):
 
 
 # ---------------------------------------------------------------------------
+def aleatoire_reference(ctx) -> dict:
+    if "aleatoire" not in ctx.cache:
+        from scipy.stats import loguniform, randint, uniform
+        from sklearn.linear_model import ElasticNet
+        from sklearn.model_selection import RandomizedSearchCV
+        from sklearn.tree import DecisionTreeClassifier
+        X_train, _, y_train, _ = ctx.decoupage
+        m = ctx.metrique()
+        if ctx.regression:
+            modele = ElasticNet(max_iter=10000)
+            espace = {"modele__alpha": loguniform(1e-3, 1e2), "modele__l1_ratio": uniform(0, 1)}
+        else:
+            modele = DecisionTreeClassifier(random_state=42)
+            espace = {"modele__max_depth": randint(1, 15), "modele__min_samples_leaf": randint(1, 40)}
+        r = RandomizedSearchCV(Pipeline([("prep", ctx.preparation()), ("modele", modele)]), espace, n_iter=20,
+                               cv=ctx.plis(), scoring=m["scoring"], random_state=42).fit(X_train, y_train)
+        res = {k.replace("modele__", ""): float(v) for k, v in r.best_params_.items()}
+        res["score"] = float(-r.best_score_ if m["plus_petit"] else r.best_score_)
+        ctx.cache["aleatoire"] = res
+    return ctx.cache["aleatoire"]
+
+
+class Aleatoire(Mission):
+    id, chapitre, titre = "s3.aleatoire", S, "Chercher au hasard, mais bien"
+    competences = ("pipe.aleatoire",)
+    lourde = True
+
+    def fournies(self, ctx):
+        X_train, _, y_train, _ = ctx.decoupage
+        return {"X_train": (X_train, "variables du train, brutes"), "y_train": (y_train, "cible du train"),
+                "preparation": (ctx.preparation(), "ColumnTransformer de préparation, non entraîné")}
+
+    def code_espace(self, ctx):
+        if ctx.regression:
+            return ("{'modele__alpha': loguniform(1e-3, 1e2), 'modele__l1_ratio': uniform(0, 1)}",
+                    "ElasticNet(max_iter=10000)", "from sklearn.linear_model import ElasticNet",
+                    "from scipy.stats import loguniform, uniform")
+        return ("{'modele__max_depth': randint(1, 15), 'modele__min_samples_leaf': randint(1, 40)}",
+                "DecisionTreeClassifier(random_state=42)", "from sklearn.tree import DecisionTreeClassifier",
+                "from scipy.stats import randint")
+
+    def enonce(self, ctx):
+        espace, modele, _, _ = self.code_espace(ctx)
+        n = ctx.metrique()
+        quoi = ("deux réglages d'**ElasticNet** (pénalité `alpha` et dosage L1/L2 `l1_ratio`)" if ctx.regression
+                else "deux réglages d'un **arbre de décision** (profondeur et taille minimale des feuilles)")
+        return ("Une grille complète devient vite trop chère : 10 valeurs pour chacun de 3 réglages, c'est 1 000 "
+                "modèles × 5 plis. `RandomizedSearchCV` tire au hasard un nombre fixé de combinaisons dans des "
+                f"**distributions**.\n\nRéglez {quoi} : 20 tirages (`n_iter=20`), `random_state=42`, plis "
+                f"`{ctx.code_plis()}`, scoring `{n['scoring']!r}`, sur le pipeline "
+                f"`Pipeline([('prep', preparation), ('modele', {modele})])`, avec l'espace :\n\n"
+                f"```python\n{espace}\n```")
+
+    def consigne(self, ctx):
+        if ctx.regression:
+            return "`reponse = {'alpha': …, 'l1_ratio': …, 'score': …}` (score : la MAE, positive)."
+        return f"`reponse = {{'max_depth': …, 'min_samples_leaf': …, 'score': …}}` (score : le {ctx.metrique()['nom']})."
+
+    def indices(self, ctx):
+        return ["`from sklearn.model_selection import RandomizedSearchCV` ; mêmes arguments que `GridSearchCV`, avec "
+                "`param_distributions`, `n_iter` et `random_state`.",
+                "`r = RandomizedSearchCV(pipe, espace, n_iter=20, cv=plis, scoring=..., random_state=42).fit(X_train, y_train)` ; "
+                "`r.best_params_` (clés `modele__…`) et `r.best_score_`."]
+
+    def solution(self, ctx):
+        espace, modele, imp_m, imp_d = self.code_espace(ctx)
+        n = ctx.metrique()
+        plis = "KFold" if ctx.regression else "StratifiedKFold"
+        signe = "-" if n["plus_petit"] else ""
+        return code(f"from sklearn.model_selection import RandomizedSearchCV, {plis}", "from sklearn.pipeline import Pipeline",
+                    imp_m, imp_d, f"plis = {ctx.code_plis()}", f"espace = {espace}",
+                    f"r = RandomizedSearchCV(Pipeline([('prep', preparation), ('modele', {modele})]), espace, n_iter=20,",
+                    f"                       cv=plis, scoring={n['scoring']!r}, random_state=42).fit(X_train, y_train)",
+                    "reponse = {k.replace('modele__', ''): v for k, v in r.best_params_.items()}",
+                    f"reponse['score'] = {signe}r.best_score_")
+
+    def fausse(self, ctx):
+        return self.solution(ctx).replace("random_state=42).fit", "random_state=7).fit")
+
+    def verifier(self, ctx, noyau):
+        v, err = lire_ou_echec(noyau, "reponse")
+        if err:
+            return err
+        r = comparer_dict_nombres(v, aleatoire_reference(ctx), rel=2e-3)
+        if r.ok:
+            r.message = "Recherche aléatoire reproduite."
+            r.resultat = aleatoire_reference(ctx)
+        return r
+
+    def bilan(self, ctx):
+        return ("Avec 20 tirages, on explore un espace continu qu'une grille couvrirait mal, pour un coût fixé "
+                "d'avance. La graine rend la recherche reproductible. Une distribution log-uniforme convient aux "
+                "réglages qui varient sur plusieurs ordres de grandeur, comme une pénalité.")
+
+
+# ---------------------------------------------------------------------------
 class Significatif(Mission):
     id, chapitre, titre = "s3.significatif", S, "Un vrai gain, ou du bruit ?"
     competences = ("metier.significatif", "pipe.cv")
@@ -1380,7 +1476,7 @@ class Soutenance3(Mission):
                 "accorder : mesure honnête, limites connues, et un plan pour la suite.")
 
 
-MISSIONS = [PipelineMission(), Fuite(), ValidationCroisee(), Grille(), Significatif(), Ensembles(), Importance(),
+MISSIONS = [PipelineMission(), Fuite(), ValidationCroisee(), Grille(), Aleatoire(), Significatif(), Ensembles(), Importance(),
             Hypotheses(), Comparatif(), ChoixFinal(), Sauvegarde(), FonctionPrediction(), Suivi(), Soutenance3()]
 
 

@@ -129,7 +129,7 @@ def parcours(page, url, capture):
             capture("08_figure_variables")
 
             page.goto(f"{url}/#/p/{pid}/m/s1.constats")
-            page.wait_for_selector(".constat")
+            page.wait_for_selector(".constat-ligne")
             capture("09_constats")
 
             page.goto(f"{url}/#/p/{pid}/m/s2.roles")
