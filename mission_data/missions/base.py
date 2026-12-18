@@ -20,7 +20,7 @@ CHAPITRES = [
     ("s1", "Semaine 1", "Comprendre les données"),
     ("s2", "Semaine 2", "Préparer et premier modèle"),
     ("s3", "Semaine 3", "Pipeline et optimisation"),
-    ("annexe", "Mission annexe", "L'autre type de problème"),
+    ("annexe", "Approfondissement", "Classification et régression, au-delà du brief"),
     ("atelier", "Atelier", "Les fondamentaux NumPy et Pandas"),
 ]
 
