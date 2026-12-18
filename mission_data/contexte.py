@@ -29,6 +29,7 @@ class Contexte:
     def __init__(self, source: Path, cible: str, dossier: Path, graine: int = GRAINE):
         self.source = Path(source)
         self.dossier = Path(dossier)
+        self.cache: dict = {}  # résultats coûteux partagés par les missions (recherche de variables…)
         self.graine = graine
         df, self.fmt = D.lire_csv(self.source)
         self.lignes_source = len(df)
