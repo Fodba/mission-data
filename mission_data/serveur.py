@@ -1,0 +1,314 @@
+"""Serveur local de Mission Data : API JSON et interface web."""
+from __future__ import annotations
+
+import mimetypes
+import os
+import shutil
+import threading
+import warnings
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from . import donnees as D
+from .competences import COMPETENCES, DOMAINES, chemin_cours
+from .missions import PAR_ID
+from .missions.semaine3 import prechauffer
+from .partie import RACINE, SAUVEGARDES, Partie, Registre
+
+warnings.filterwarnings("ignore", category=UserWarning)
+warnings.filterwarnings("ignore", category=FutureWarning)
+try:
+    from sklearn.exceptions import ConvergenceWarning
+    warnings.filterwarnings("ignore", category=ConvergenceWarning)
+except ImportError:  # pragma: no cover
+    pass
+
+# Sous Windows, le registre peut associer .js à text/plain : les modules seraient refusés.
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/css", ".css")
+
+WEB = Path(__file__).resolve().parent / "web"
+EXEMPLES = RACINE / "exemples"
+IMPORTS = SAUVEGARDES / "_imports"
+
+app = FastAPI(title="Mission Data")
+registre = Registre()
+
+
+def _partie(pid: str) -> Partie:
+    try:
+        p = registre.obtenir(pid)
+    except KeyError:
+        raise HTTPException(404, "partie introuvable") from None
+    if not getattr(p, "_prechauffe", False):
+        p._prechauffe = True
+        threading.Thread(target=lambda: prechauffer(p.ctx), daemon=True).start()
+    return p
+
+
+def _mission(mid: str):
+    if mid not in PAR_ID:
+        raise HTTPException(404, "mission inconnue")
+    return PAR_ID[mid]
+
+
+def _valeur(v):
+    if v is None or (isinstance(v, float) and np.isnan(v)):
+        return None
+    if isinstance(v, np.generic):
+        return v.item()
+    return v
+
+
+def apercu_colonnes(df: pd.DataFrame, profil: list[D.Colonne]) -> list[dict]:
+    """Profil de chaque colonne, avec de quoi dessiner une mini-distribution."""
+    res = []
+    for c in profil:
+        s = df[c.nom]
+        d = {"nom": c.nom, "genre": c.genre, "dtype": c.dtype, "manquants": c.manquants, "uniques": c.uniques,
+             "alerte": c.alerte, "exemples": [_valeur(x) for x in c.exemples]}
+        if pd.api.types.is_numeric_dtype(s) and s.dropna().nunique() > 2:
+            v = s.dropna().to_numpy(float)
+            comptes, bords = np.histogram(v, bins=min(24, max(5, int(np.sqrt(len(v))))))
+            d["histogramme"] = {"comptes": comptes.tolist(), "min": float(bords[0]), "max": float(bords[-1])}
+            d["stats"] = {k: _valeur(x) for k, x in c.stats.items()}
+        else:
+            vc = s.astype(str).where(s.notna()).value_counts().head(8)
+            d["barres"] = [{"etiquette": str(k), "n": int(n)} for k, n in vc.items()]
+            d["autres"] = int(s.notna().sum() - vc.sum())
+        res.append(d)
+    return res
+
+
+def lignes(df: pd.DataFrame, n: int = 60) -> list[list]:
+    return [[_valeur(x) for x in ligne] for ligne in df.head(n).itertuples(index=False)]
+
+
+# ---------------------------------------------------------------------------
+# Fichiers et cadrage
+# ---------------------------------------------------------------------------
+@app.get("/api/accueil")
+def accueil():
+    exemples = []
+    for f in sorted(EXEMPLES.glob("*.csv")):
+        try:
+            df, fmt = D.lire_csv(f)
+            exemples.append({"chemin": str(f), "nom": f.stem, "lignes": len(df), "colonnes": len(df.columns),
+                             "apercu": list(df.columns)[:8]})
+        except Exception:
+            continue
+    return {"exemples": exemples, "parties": registre.lister()}
+
+
+class Chemin(BaseModel):
+    chemin: str
+
+
+@app.post("/api/importer")
+async def importer(fichier: UploadFile = File(...)):
+    if not fichier.filename.lower().endswith((".csv", ".txt", ".tsv")):
+        raise HTTPException(400, "Le fichier doit être un CSV.")
+    IMPORTS.mkdir(parents=True, exist_ok=True)
+    cible = IMPORTS / Path(fichier.filename).name
+    with cible.open("wb") as f:
+        shutil.copyfileobj(fichier.file, f)
+    return analyser(Chemin(chemin=str(cible)))
+
+
+@app.post("/api/analyser")
+def analyser(req: Chemin):
+    chemin = Path(req.chemin)
+    if not chemin.exists():
+        raise HTTPException(404, "Fichier introuvable.")
+    try:
+        df, fmt = D.lire_csv(chemin)
+    except Exception as exc:
+        raise HTTPException(400, f"Lecture impossible : {exc}") from None
+    if len(df.columns) < 2 or len(df) < 30:
+        raise HTTPException(400, "Il faut au moins 2 colonnes et 30 lignes pour mener une mission.")
+    if len(df) > D.MAX_LIGNES:
+        df_profil = df.sample(D.MAX_LIGNES, random_state=42)
+    else:
+        df_profil = df
+    profil = D.profiler(df_profil)
+    cibles = D.cibles_possibles(df_profil, profil)
+    taches = {}
+    for c in cibles:
+        t = D.construire_tache(df_profil, c["nom"])
+        annexe = D.tache_annexe(df_profil, profil, t)
+        pieges = D.pieges(df_profil, profil, t)
+        num, cat = D.colonnes_modele(profil, t, [p["colonne"] for p in pieges])
+        taches[c["nom"]] = {"type": t.type, "description": t.description, "classes": [str(x) for x in t.classes][:12],
+                            "annexe": annexe.description if annexe else None, "pieges": pieges,
+                            "variables": num + cat, "utilisable": bool(num or cat)}
+    return {"chemin": str(chemin), "nom": chemin.stem, "lignes": len(df), "colonnes": list(df.columns),
+            "format": vars(fmt), "nom_separateur": D.NOMS_SEPARATEURS.get(fmt.separateur, fmt.separateur),
+            "profil": apercu_colonnes(df_profil, profil), "cibles": cibles, "taches": taches,
+            "apercu": lignes(df, 12)}
+
+
+class Creation(BaseModel):
+    chemin: str
+    cible: str
+    nom: str | None = None
+
+
+@app.post("/api/parties")
+def creer_partie(req: Creation):
+    try:
+        p = Partie.creer(Path(req.chemin), req.cible, req.nom)
+    except Exception as exc:
+        raise HTTPException(400, f"Impossible de créer la partie : {exc}") from None
+    registre.ajouter(p)
+    _partie(p.id)
+    return {"id": p.id}
+
+
+@app.get("/api/parties")
+def parties():
+    return registre.lister()
+
+
+@app.delete("/api/parties/{pid}")
+def supprimer_partie(pid: str):
+    _partie(pid)
+    registre.supprimer(pid)
+    return {"ok": True}
+
+
+@app.get("/api/parties/{pid}")
+def carte(pid: str):
+    return _partie(pid).carte()
+
+
+@app.get("/api/parties/{pid}/donnees")
+def donnees(pid: str, vue: str = "propre"):
+    p = _partie(pid)
+    ctx = p.ctx
+    df = {"brut": ctx.brut, "propre": ctx.propre}.get(vue, ctx.propre)
+    profil = D.profiler(df)
+    return {"vue": vue, "lignes": len(df), "colonnes": list(df.columns), "profil": apercu_colonnes(df, profil),
+            "apercu": lignes(df, 200), "cible": ctx.cible}
+
+
+# ---------------------------------------------------------------------------
+# Missions
+# ---------------------------------------------------------------------------
+@app.get("/api/parties/{pid}/missions/{mid}")
+def ouvrir_mission(pid: str, mid: str):
+    _mission(mid)
+    p = _partie(pid)
+    return p.ouvrir(mid)
+
+
+class Execution(BaseModel):
+    code: str
+    mission: str | None = None
+    cellules: list[str] | None = None
+
+
+@app.post("/api/parties/{pid}/executer")
+def executer(pid: str, req: Execution):
+    p = _partie(pid)
+    if req.mission and req.cellules is not None:
+        p.enregistrer_cellules(req.mission, req.cellules)
+    with p.verrou:
+        res = p.noyau.executer(req.code)
+    return res
+
+
+class Cellules(BaseModel):
+    cellules: list[str]
+
+
+@app.post("/api/parties/{pid}/missions/{mid}/cellules")
+def enregistrer(pid: str, mid: str, req: Cellules):
+    _mission(mid)
+    _partie(pid).enregistrer_cellules(mid, req.cellules)
+    return {"ok": True}
+
+
+class Soumission(BaseModel):
+    reponses: dict | None = None
+
+
+@app.post("/api/parties/{pid}/missions/{mid}/soumettre")
+def soumettre(pid: str, mid: str, req: Soumission):
+    _mission(mid)
+    p = _partie(pid)
+    try:
+        return p.soumettre(mid, req.reponses)
+    except Exception as exc:  # une vérification qui plante ne doit pas laisser le joueur sans réponse
+        return JSONResponse({"ok": False, "message": f"La vérification n'a pas pu aboutir : {exc}", "details": [],
+                             "gain": 0, "suivi": p._suivi_public(mid)})
+
+
+@app.post("/api/parties/{pid}/missions/{mid}/indice")
+def indice(pid: str, mid: str):
+    _mission(mid)
+    return _partie(pid).indice(mid)
+
+
+@app.post("/api/parties/{pid}/missions/{mid}/solution")
+def solution(pid: str, mid: str):
+    _mission(mid)
+    return _partie(pid).voir_solution(mid)
+
+
+@app.get("/api/parties/{pid}/variables")
+def variables(pid: str):
+    p = _partie(pid)
+    with p.verrou:
+        return p.noyau.variables()
+
+
+@app.post("/api/parties/{pid}/redemarrer")
+def redemarrer(pid: str):
+    p = _partie(pid)
+    with p.verrou:
+        p.redemarrer_noyau()
+    return {"ok": True}
+
+
+# ---------------------------------------------------------------------------
+# Compétences et cours
+# ---------------------------------------------------------------------------
+@app.get("/api/competences")
+def competences():
+    return {"domaines": [{"id": d, "nom": n, "description": x} for d, n, x in DOMAINES],
+            "competences": list(COMPETENCES.values())}
+
+
+@app.post("/api/cours/{cid}")
+def ouvrir_cours(cid: str):
+    chemin = chemin_cours(cid)
+    if chemin is None:
+        raise HTTPException(404, "Notebook introuvable sur ce poste.")
+    if os.name == "nt":
+        os.startfile(chemin)  # noqa: S606  ouvre le notebook avec l'application par défaut
+    else:
+        import subprocess
+        subprocess.Popen(["xdg-open" if os.name == "posix" else "open", str(chemin)])
+    return {"ok": True, "chemin": str(chemin)}
+
+
+# ---------------------------------------------------------------------------
+# Interface
+# ---------------------------------------------------------------------------
+app.mount("/static", StaticFiles(directory=WEB), name="static")
+
+
+@app.get("/")
+def index():
+    return FileResponse(WEB / "index.html")
+
+
+@app.on_event("shutdown")
+def arret():
+    registre.fermer_tout()

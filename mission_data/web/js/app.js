@@ -1,0 +1,55 @@
+// Routeur de l'application (adresses en #/…) et barre du haut.
+import { esc } from "./outils.js";
+import { pageAccueil } from "./accueil.js";
+import { pageCadrage } from "./cadrage.js";
+import { pageCampagne } from "./campagne.js";
+import { pageMission } from "./mission.js";
+import { pageCompetences } from "./competences.js";
+import { pageDonnees } from "./donnees.js";
+
+const app = document.getElementById("app");
+const barre = document.getElementById("barre");
+let nettoyage = null;
+
+const LOGO = `<svg width="26" height="26" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1d6b66"/>
+  <path d="M8 22l5-7 4 4 7-9" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+export function majBarre({ partie = null, onglet = null, titre = null, xp = null } = {}) {
+  let fil = "";
+  let onglets = "";
+  if (partie) {
+    fil = `<span class="sep">/</span><a href="#/p/${esc(partie.id)}"><strong>${esc(partie.nom)}</strong></a>
+      <span class="muet">cible <code>${esc(partie.cible)}</code></span>`;
+    if (titre) fil += `<span class="sep">/</span><strong>${esc(titre)}</strong>`;
+    const o = (id, lib, lien) => `<a href="${lien}" class="${onglet === id ? "actif" : ""}">${lib}</a>`;
+    onglets = `<nav class="onglets">${o("carte", "Missions", `#/p/${partie.id}`)}${o("donnees", "Données", `#/p/${partie.id}/donnees`)}${o("competences", "Compétences", `#/p/${partie.id}/competences`)}</nav>`;
+  }
+  barre.innerHTML = `<a class="marque" href="#/">${LOGO}<span>Mission Data</span></a>
+    <div class="fil">${fil}</div><div class="espace"></div>${onglets}
+    ${xp !== null ? `<div class="xp" title="Points d'expérience">★ ${xp} XP</div>` : ""}`;
+}
+
+async function router() {
+  if (nettoyage) { try { nettoyage(); } catch { /* rien */ } nettoyage = null; }
+  const h = location.hash.replace(/^#/, "") || "/";
+  const [chemin, requete] = h.split("?");
+  const params = new URLSearchParams(requete || "");
+  const morceaux = chemin.split("/").filter(Boolean);
+  app.innerHTML = `<div class="chargement"><div class="rond"></div><span>Chargement…</span></div>`;
+  window.scrollTo(0, 0);
+  try {
+    if (morceaux.length === 0) nettoyage = await pageAccueil(app);
+    else if (morceaux[0] === "cadrage") nettoyage = await pageCadrage(app, params.get("chemin"));
+    else if (morceaux[0] === "p" && morceaux.length === 2) nettoyage = await pageCampagne(app, morceaux[1]);
+    else if (morceaux[0] === "p" && morceaux[2] === "m") nettoyage = await pageMission(app, morceaux[1], morceaux[3]);
+    else if (morceaux[0] === "p" && morceaux[2] === "competences") nettoyage = await pageCompetences(app, morceaux[1]);
+    else if (morceaux[0] === "p" && morceaux[2] === "donnees") nettoyage = await pageDonnees(app, morceaux[1], params.get("vue"));
+    else location.hash = "#/";
+  } catch (e) {
+    app.innerHTML = `<div class="page"><div class="carte" style="padding:24px"><h2>Impossible d'afficher cette page</h2>
+      <p class="muet">${esc(e.message)}</p><a class="btn" href="#/">Revenir à l'accueil</a></div></div>`;
+  }
+}
+
+window.addEventListener("hashchange", router);
+router();

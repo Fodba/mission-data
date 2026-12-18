@@ -228,6 +228,11 @@ def construire_tache(df: pd.DataFrame, cible: str) -> Tache:
                  description=f"prédire `{cible}` ({len(classes)} classes)")
 
 
+def format_fr(v: float) -> str:
+    """Nombre à la française : espace des milliers, virgule décimale."""
+    return f"{v:,.2f}".replace(",", "\u202f").replace(".", ",").replace(",00", "")
+
+
 def tache_annexe(df: pd.DataFrame, profil: list[Colonne], principale: Tache) -> Tache | None:
     """Tâche de l'autre type, pour exercer régression et classification sur tout fichier."""
     if principale.type == "regression":
@@ -235,7 +240,7 @@ def tache_annexe(df: pd.DataFrame, profil: list[Colonne], principale: Tache) -> 
         nom = f"{principale.cible}_eleve"
         return Tache(
             cible=nom, type="classification", classes=[0, 1], positive=1, derivee_de=principale.cible, seuil=seuil,
-            description=f"repérer les 20 % de lignes où `{principale.cible}` dépasse {seuil:,.2f}".replace(",", " "),
+            description=f"repérer les 20 % de lignes où `{principale.cible}` dépasse {format_fr(seuil)}",
         )
     candidates = [
         c for c in profil
