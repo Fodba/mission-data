@@ -5,7 +5,8 @@
 - **Retour de Fef (2026-12-18 19:30) : rendu de l'espace de code « pas à la hauteur d'un jeu »** (print illisibles). Travail dans le worktree `Game-Anything/mission-data-rendu`, branche `feature/rendu-code` (depuis `dev`). Grapho (fiche du kit) a audité (`graphisme/verdict-avant.md`), fixé la cible (`graphisme/maquettes/sorties.html`, `graphisme/charte-sorties.md`) puis rejugé (`graphisme/verdict-apres.md`, 13 points, tous traités sauf les écarts acceptés).
 - **Fait** (commits `e082349`, `89e3486`, `9e13d03`) : noyau à sorties typées (`mission_data/rendu.py`), erreurs expliquées, style des figures ; interface (`web/js/sorties.js`, carnet réécrit dans `mission.js`, CSS du carnet). pytest 46/46, missions de graphiques au banc, deux parcours navigateur verts (`outils/captures.py`, `outils/captures_code.py` → `captures/code/`).
 - **Décision de Grapho à faire valider** : point décimal dans les données affichées (`39.14`), virgule dans l'interface.
-- **Prochaine action** : demander à Fef l'accord pour merger `feature/rendu-code` sur `dev` (sa copie de test : il devra relancer le jeu après le merge, l'ancien noyau parle l'ancien format).
+- **Mergé sur `dev`** avec l'accord de Fef (`137489c`), branche et worktree supprimés. Fef relance le jeu et teste l'ensemble.
+- **Prochaine action** : retours de Fef ; puis, avec son accord, merge `dev` → `main` et tag `v0.1.0`.
 
 - **État (2026-12-18 19:10)** : chapitres 009-013 mergés sur `dev` avec l'accord de Fef (`f585b04`), branche et worktree supprimés (il reste un dossier vide `Game-Anything/mission-data-cours`, verrouillé, à supprimer). 95 missions, 9 chapitres. Fef teste l'ensemble.
 - **Vérifié** : nouvelles missions sur 7 CSV (161 parties, 0 échec), couverture des 93 compétences, pytest 14/14, parcours navigateur et captures 01-22. En cours : les 66 missions d'origine sur `ventes.csv` (jamais jouées sur ce fichier).
