@@ -98,12 +98,12 @@ Format : Ce qui s'est passé / Pourquoi / Que faire.
 |---|---|
 | M-NO-01, M-NO-02 | Votre code s'exécute dans un bac à sable qui protège votre ordinateur ; sans lui, le jeu préfère ne rien exécuter. |
 | M-NO-04 | Le bac à sable réserve une quantité de mémoire au noyau pour que votre ordinateur reste utilisable. |
-| M-NO-05 | Un programme lancé depuis le noyau sortirait du bac à sable (il pourrait se connecter à Internet ou agir hors de la partie) ; les calculs parallèles de scikit-learn, XGBoost et LightGBM passent par des fils, qui restent dans le noyau. |
-| M-NO-15 | Le bac à sable empêche le code exécuté d'envoyer vos données ou de télécharger quoi que ce soit sans vous. |
+| M-NO-05 | Un programme lancé depuis le noyau sortirait du bac à sable (il pourrait se connecter à Internet ou agir hors de la partie) ; les calculs parallèles de scikit-learn, XGBoost et LightGBM passent par des fils, qui restent dans le noyau ; un fil que vous créez vous-même ne reçoit pas ce réglage. |
+| M-NO-15 | Le bac à sable bloque les connexions directes du code exécuté, pour qu'il ne puisse pas envoyer vos données ni télécharger un programme sans vous (limites : aide « Ce que le bac à sable protège »). |
 | M-NO-16 | Le bac à sable s'appuie sur les droits d'accès de Windows, que ces disques ne conservent pas. |
 | M-NO-06 | Le jeu ne relit que des valeurs simples, pour ne jamais exécuter de code venu du noyau. |
-| M-NO-07, M-NO-10 | Le bac à sable protège vos fichiers personnels : le noyau ne lit que la partie et n'écrit que dans son dossier de travail. |
-| M-NO-08 | Afficher un très gros objet ralentirait ou bloquerait la page. |
+| M-NO-07, M-NO-10 | Le bac à sable protège vos fichiers personnels : le noyau ne lit ni votre dossier personnel ni vos autres parties, et n'écrit que dans son dossier de travail ; un fichier à lire doit d'abord être copié dans la partie. |
+| M-NO-08 | Une réponse trop grosse ou mal formée pourrait ralentir ou bloquer le jeu : le noyau est redémarré pour protéger la partie. |
 | M-EL-04, délai de mission | Un calcul trop long (boucle sans fin, grille de réglages trop grande, fichier très gros) bloquerait le jeu. Que faire : travailler sur un échantillon (`df.sample(5000)`), réduire la grille. |
 
 ## Acceptation

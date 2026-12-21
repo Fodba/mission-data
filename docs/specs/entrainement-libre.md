@@ -52,7 +52,7 @@ Le joueur repère une compétence faible sur sa carte, clique « S'entraîner »
 | R-EL-41 | Rechargement de la page ou relance du jeu : la séance en cours reprend au même exercice, cellules comprises ; les variables fournies sont réinjectées dans un noyau d'entraînement neuf (M-EL-05). |
 | R-EL-42 | Une seule séance en cours par partie. En commencer une autre abandonne la précédente après confirmation (M-EL-07) ; les exercices non faits ne sont pas comptés. |
 | R-EL-43 | Une partie créée avant cette fonctionnalité (sans clé `entrainement`) s'ouvre sans erreur. |
-| R-EL-44 | Délai d'exécution, boucle infinie, noyau mort : même traitement que les missions (ENF-06), message M-EL-04. Mémoire, programme ou connexion refusés, sortie trop volumineuse, confinement impossible : messages M-NO-01 à M-NO-08, M-NO-15, M-NO-16 (`docs/specs/noyau.md`) ; l'exercice reste ouvert, cellules gardées. |
+| R-EL-44 | Délai d'exécution, boucle infinie, noyau mort : même traitement que les missions (ENF-06), message M-EL-04. Mémoire, programme ou connexion refusés, réponse trop volumineuse ou invalide, confinement impossible : messages M-NO-01 à M-NO-08, M-NO-15, M-NO-16 (`docs/specs/noyau.md`) ; l'exercice reste ouvert, cellules gardées. |
 
 ### Performances et banc
 

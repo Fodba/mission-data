@@ -45,6 +45,14 @@ T11 bis (2026-12-21, `menaces.md` révisé : §7 n° 2 à 11 sont les décisions
 | D-30 | Dossier de travail du noyau de génération des cours : `sauvegardes/_cours/`, vidé à chaque génération. | R-NO-05 | `R-SEC-18` exige un dossier de travail sous `sauvegardes/` pour chaque noyau ; rien à garder entre deux générations | autre nom |
 | D-31 | **Hypothèse prudente** : quand le bac à sable est actif, `sauvegardes/` doit être dans le dossier du projet (sinon M-NO-01, étape « emplacement des sauvegardes ») ; `MISSION_DATA_SAUVEGARDES` reste utilisable dans le projet. Question posée à Securo par Piloto. | R-NO-02, `docs/stack.md` | le bac à sable pose des droits sur les dossiers de la partie ; ADR-0003 n° 2 les limite au projet | droits posés aussi hors du projet, sur le seul dossier choisi |
 
+T13 (2026-12-21, prototype du niveau B, `menaces.md` §7 n° 13 à 18 : décisions techniques de Securo, non recopiées) :
+
+| Id | Décision | Où | Raison | Si Fef refuse |
+|---|---|---|---|---|
+| D-32 | **Lecture résiduelle acceptée** (complète D-14, `menaces.md` §7 n° 13) : le noyau lit encore ce que Windows ouvre à tous les comptes (fichiers de Windows et des programmes, `C:\ProgramData` en liste, `HKLM`, `C:\Python310`) et, **si la variante sans Users échoue en T12**, les fichiers rangés hors du dossier personnel (autre disque, dossier à la racine de `C:`, contenu de `ProgramData`) ; dit au joueur (textes T-3, T-U). | R-NO-13, ENF-12, ADR-0003 n° 1, `R-SEC-25`, `R-SEC-26`, M-32 | décision de Fef « isolé du reste du système » : tenue pour le dossier personnel, le registre du compte, le jeu et les autres parties, pas au sens littéral ; sans administrateur, aucune parade au-delà (AppContainer : écritures hors du projet) | il faudrait accepter une installation ou un réglage en administrateur (AppContainer, compte Windows dédié au noyau) : nouveau prototype |
+| D-33 | M-NO-08 couvre une réponse « trop volumineuse **ou invalide** » ; plafond de ligne du protocole **256 Mo** par défaut, ajustable sur le banc. | R-NO-12, R-NO-18, M-NO-08, A-NO-12, `R-SEC-22` | un seul message pour les deux cas que `R-SEC-22` traite pareil ; plafond assez large pour `s1.charger` sur un CSV de 100 Mo (Piloto), mémoire du serveur bornée | deux messages distincts ; autre plafond |
+| D-34 | Texte exact de l'aide « Ce que le bac à sable protège » et du `README.md` (blocs T-1 à T-H, composés selon l'état mesuré), avec un conseil final : « Exécutez seulement du code que vous comprenez ou dont vous connaissez l'origine… » (T-C). | R-NO-13, `R-SEC-26`, `menaces.md` §9 | texte de Securo (§9) mis en blocs pour que page et `README.md` soient identiques mot pour mot ; le conseil évite que « bac à sable » se lise comme une garantie totale | conseil retiré ; autre formulation |
+
 ## Questions tranchées par Fef (chat, 2026-12-21 19:42)
 
 | Id | Question | Réponse | Effet |
