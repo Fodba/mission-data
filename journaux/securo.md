@@ -32,3 +32,19 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 20:50 · Constats : lecture par Users (autres disques, dossiers racine) ; écran/clavier non mesurés (SID de connexion) ; tube ouvert à la session (mineur) ; rédaction de la révision de menaces.md par script (.tmp/securo/)
 - 20:55 · Message à Piloto (avis T13) ; statut du ticket passé à traité. Skill security-review non lancé (pas de diff à revoir : avis de conception)
 - 20:55 · FIN : T13 fait. À commiter par Piloto : docs/securite/menaces.md, coordination/, journaux/securo.md ; à faire valider par Fef : §7 n° 13 (lecture résiduelle) ; mesures à faire au début de T12 (§10 étape 1)
+- 21:50 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:51 · Lecture du ticket T11 revue (60a1d5b, worktree noyau-echange) et du message de Codo-1 (21:51)
+- 21:53 · Diff dev...60a1d5b lu (echange.py, noyau.py, noyau_worker.py, rendu.py, sorties.js, app.js, outils.js, missions) ; git grep R-SEC-12 (a) : seul noyau_worker.py:109 désérialise
+- 21:55 · Sonde .tmp/securo/sonde_t11.py : RangeIndex 10^12 décodé ; json.loads alloue 22,6 o/o ([],), 25,3 ({},), 9,1 (1e1,) ; Python 3.10.5 sans limite de chiffres : 400 000 chiffres = 1,1 s (quadratique, GIL)
+- 21:56 · Constat bloquant : sorties.js:127 et :142 insèrent des numéros de ligne venus du noyau sans échappement, le serveur ne contrôle que le premier niveau (CSP absente)
+- 21:57 · menaces.md R-SEC-27 (b) : étape « copie de l'interpréteur » (alignée sur R-NO-02)
+- 21:58 · Verdict à Piloto et Codo-1 : 1 bloquant, 2 majeurs, 3 mineurs ; pickle serveur → noyau accepté sous conditions ; clés scalaires acceptées ; plafonds fixés. Statuts 21:51 et 22:10 passés à traité. Skill security-review non lancé (revue manuelle)
+- 21:58 · FIN : revue T11 rendue, corrections attendues de Codo-1 (1 à 3 avant merge). À commiter par Piloto : docs/securite/menaces.md, coordination/, journaux/securo.md. Prochain : ticket T12 quand Piloto le lance
+- 22:28 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 22:29 · Lecture du ticket 23:05 (contre-vérification T11, 1591942) et de ma revue 21:58
+- 22:30 · Diff 955dbc8..1591942 (code) lu : echange.py, noyau.py, rendu.py, sorties.js
+- 23:12 · sorties.js relu (insertions hors esc : nombreDonnee rend des constantes pour un non-nombre ; v.html construit par le serveur ; f vérifié) ; _preparer_execution est le seul chemin vers la page (mission.js:215)
+- 23:13 · Sonde .tmp/securo/sonde_t11_contre.py : RangeIndex 10^12 et 2^70 refusés, longueur négative juste ; 1 M chiffres refusé en 2 ms ; 1 M figures invalides (0,) → 1 M marques M-NO-09, 8,6 s, 229 Mo, 78 Mo de JSON (120 o par octet reçu) ; 100 000 avertissements → 35 Mo, 10 Mo de JSON
+- 23:14 · Points 1 à 6 levés ; nouveau majeur 7 (marques M-NO-09 non bornées, noyau.py:191, antérieur à 60a1d5b, manqué à ma revue) ; mineur 8 (valeur d'objet non reprise, sorties.js:84 lève)
+- 23:16 · Messages à Piloto et Codo-1 (23:15) ; statut 23:05 passé à traité. Skill security-review non lancé (contre-vérification ciblée)
+- 23:16 · FIN : contre-vérification T11 faite. Points 1 à 6 levés ; majeur 7 à corriger avant le merge ; mineur 8 à la décision de Piloto. À commiter par Piloto : coordination/, journaux/securo.md. Prochain : ticket T12

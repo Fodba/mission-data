@@ -62,3 +62,13 @@ Fini quand : documents cohérents, rapport court.
 Statut : fait
 
 Décisions prises à la place de Fef (à noter dans la spec) : R-NO-10 admet les dictionnaires à clés scalaires (int, float, bool, str ; clés NumPy rendues en types Python), codés en liste de paires, ordre et type de clé conservés. Refusés (M-NO-06) : clés None, bytes, tuple, objet, NaN, et clés qui se confondent après codage (1/True, 1/1.0, doublon). Ajoute aussi le message « Tableau illisible : il n'a pas été affiché. » (tableau dont la grille, renvoyée par un noyau altéré, est malformée) ; et précise M-NO-06 pour un tableau NumPy de type objet (par exemple .unique() d'une colonne de texte) : le message dit « ndarray (dtype object) », la phrase « Rangez-y … un tableau NumPy » peut dérouter, reformule : « convertissez-le en liste (.tolist()) ». Répercute dans docs/adr/0003 si besoin. Court. Rapport en 3 lignes.
+
+### 2026-12-21 22:25 · Piloto → Concepto · T11 : texte pour figures en excès, anciens textes M-NO-08
+Statut : fait
+
+1) Securo (revue T11) ajoute aux plafonds de figures : surface 16 Mpx, 50 figures et 50 Mo par cellule ; M-NO-09 dit « illisible », faux pour un dépassement : écris M-NO-18 (message au joueur, court, sans jargon, dit quoi faire : « tracez moins de figures par cellule »). Prévois aussi le cas MemoryError/ligne refusée = M-NO-08. Mets à jour R-NO et A-NO. 2) Aligne sur le texte actuel de M-NO-08 (« réponse trop volumineuse ou invalide ») les occurrences de l'ancien texte « sortie trop volumineuse » dans docs/specs/erreurs-expliquees.md, entrainement-libre.md, docs/cdc.md (cherche par Grep). Rapport en 3 lignes ; signale à Piloto si une décision de fond manque (règle binaire).
+
+### 2026-12-21 23:15 · Piloto → Concepto · T17 : points ouverts de Testo sur le scénario (règle binaire : tranche, note, ne demande pas)
+Statut : fait
+
+Testo a écrit les tests T17 (worktree scenario-intro) et relève 5 écarts, détail dans `coordination/piloto.md` (message 22:33). Décisions de Piloto, à répercuter dans `docs/specs/scenario-intro.md` (et la maquette si Grapho doit la corriger : note-le à part pour l'appel Codex 2) : (1) « une ligne représente… » : 80 caractères au plus ; (2) titanic : deux Claire dans le jury, renomme la data scientist du jury (garde l'interlocutrice Claire Vasseur) ; (3) « Revoir l'introduction » : dans la barre de l'accueil comme la maquette, plus dans l'aide ; (4) une phrase par membre du jury (spec) : la maquette devra suivre ; (5) tailles de `ventes.csv` : celles du fichier réel (1 096 lignes, 6 colonnes), la maquette devra suivre. Note-les comme décisions prises à la place de Fef (docs/decisions-a-valider.md, D-38 et suivantes, une ligne chacune). Rapport en 3 lignes.

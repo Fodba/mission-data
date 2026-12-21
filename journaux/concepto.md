@@ -58,3 +58,11 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 21:55 · T11 (ticket 21:50) : lu ticket, noyau.md (extraits), ADR-0003, messages Codo-1 et Testo dans piloto.md
 - 22:00 · écrit noyau.md (R-NO-10, R-NO-12, M-NO-06 variantes, M-NO-17, A-NO-14, A-NO-15), ADR-0003 n° 6, D-35 et D-36 ; message à Piloto
 - 22:00 · FIN : T11 rendu ; D-35, D-36 à valider par Fef ; texte de M-NO-06 à aligner dans le code et les tests
+- 21:58 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 22:30 · T11 ter (ticket 22:25) : lu ticket, revue Securo T11 (piloto.md), noyau.md ; Grep de l'ancien texte M-NO-08 : cdc.md ENF-06 et erreurs-expliquees.md R-ER-08 (entrainement-libre.md R-EL-44 déjà aligné)
+- 22:40 · écrit noyau.md (R-NO-12, R-NO-18, M-NO-09, M-NO-18, A-NO-12, A-NO-16), erreurs-expliquees.md (R-ER-08, Pourquoi M-NO-18), cdc.md (ENF-06), D-37 ; message à Piloto
+- 22:40 · FIN : T11 ter rendu ; D-37 à valider par Fef ; question Python ≥ 3.10.7 posée à Piloto (hypothèse prudente : 3.10+ inchangé)
+- 22:31 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 23:17 · T17 : lu ticket, message Testo 22:33, scenario-intro.md, decisions (format), Grep Claire/Dumont/365 ; vérifié exemples/ventes.csv = 1 096 lignes, 6 colonnes
+- 23:20 · écrit scenario-intro.md (R-SC-04/05/06/07/12, A-SC-01, corrections de maquette), D-38 à D-42 ; message à Piloto
+- 23:20 · FIN : T17 rendu ; D-38 à D-42 à valider par Fef ; outils.js (Nadia Dumont) pour Codo, maquette pour Grapho

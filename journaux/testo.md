@@ -35,3 +35,14 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 21:36 · T11 décision R-NO-10 : début (test faux figures, clés scalaires, textes M-NO-08) ; code de Codo-1 non commité dans le worktree : je n'ajoute que des tests
 - 21:40 · T11 décision R-NO-10 : test_echange (clés scalaires, 17 rouges), test_noyau_echange (M-NO-08 revu, 5 rouges ; Tableau illisible exigé), test_figures corrigé (vert) ; forge validée par référence jetable .tmp/testo/ref/verif_paires.py ; commit feaaa11 ; messages Piloto, Codo-1
 - 21:41 · FIN : T11 tests de la décision R-NO-10 commités ; Codo-1 enchaîne ; 4 points ouverts chez Piloto (spec R-NO-10, message Tableau illisible, clés NumPy et NaN, clé None)
+- 21:58 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:59 · T11 corrections Securo : début (tests rouges points 1 à 6 + variantes M-NO-06), worktree noyau-echange à 60a1d5b, propre
+- 22:10 · T11 corrections Securo : tests/test_canal_noyau.py (points 1-6, A-NO-14, A-NO-16), test_figures réaligné sur M-NO-18 (message de Concepto reçu en cours) ; 47 rouges vus pour la bonne raison, 17 verts ; commit 955dbc8 ; messages Codo-1, Piloto (5 points ouverts)
+- 22:11 · FIN : T11 tests des corrections Securo commités (955dbc8) ; Codo-1 peut corriger ; prochaine tâche : T17 (worktree scenario-intro), puis revue T11 après correction
+- 22:09 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 22:10 · T17 tests : début (scénario d'introduction, worktree scenario-intro)
+- 22:18 · T17 : tests/test_recit.py écrit (contrat API dans la docstring) ; premier lancement
+- 22:27 · T17 : test_recit 43 rouges vus (bonne raison : routes, clés, dossiers absents ; 7 min 38) ; préchauffage neutralisé dans ces tests ; test_parcours_recit.py écrit, lancement
+- 22:31 · T17 : test_recit 43/43 rouges (55 s), test_parcours_recit 3/3 rouges (50 s), aides validées sur les textes des maquettes (.tmp/testo/verif_aides_t17.py) ; commit 109c6f6 ; message piloto.md (contrat, 5 points ouverts, campagne de captures)
+- 22:31 · FIN : T17 tests rouges commités (109c6f6) ; Codo peut coder ; prochaine tâche : revue de T11 après correction de Codo-1
+- 22:33 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
