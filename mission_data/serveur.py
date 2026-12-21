@@ -26,7 +26,7 @@ from .competences import COMPETENCES, DOMAINES, chemin_cours
 from .missions import PAR_ID
 from .missions import prechauffer
 from .missions.base import CHAPITRES
-from .partie import RACINE, SAUVEGARDES, Partie, Registre
+from .partie import COUT_ESSAI, COUT_INDICE, PLANCHER, POINTS_BASE, SAUVEGARDES, Partie, Registre
 from .securite import Garde, MiddlewareGarde
 
 warnings.filterwarnings("ignore", category=UserWarning)
@@ -126,7 +126,8 @@ def accueil():
         nom = R.nom_exemple(f)
         exemples.append({"chemin": str(f), "nom": f.stem, "lignes": len(df), "colonnes": len(df.columns),
                          "apercu": list(df.columns)[:8], "dossier": R.presentation(nom) if nom else None})
-    return {"exemples": exemples, "parties": registre.lister()}
+    bareme = {"points": POINTS_BASE, "indice": COUT_INDICE, "essai": COUT_ESSAI, "plancher": PLANCHER}
+    return {"exemples": exemples, "parties": registre.lister(), "bareme": bareme}  # barème : introduction
 
 
 @app.get("/api/preferences")
@@ -158,6 +159,7 @@ async def importer(fichier: UploadFile = File(...)):
 
 @app.post("/api/analyser")
 def analyser(req: Chemin):
+    """Aperçu et cadrage possible d'un fichier ; `dossier` : celui de l'exemple (cible suggérée, sens des colonnes)."""
     chemin = Path(req.chemin)
     if not chemin.exists():
         raise HTTPException(404, "Fichier introuvable.")
@@ -191,6 +193,7 @@ def analyser(req: Chemin):
 
 
 class DemandeLettre(BaseModel):
+    """Corps de `POST /api/lettre` : le fichier, et la fiche saisie s'il est importé."""
     chemin: str
     fiche: R.Fiche | None = None
 
@@ -214,6 +217,7 @@ def lettre(req: DemandeLettre):
 
 
 class Creation(BaseModel):
+    """Corps de `POST /api/parties` : fichier, cible retenue au cadrage, fiche d'un fichier importé."""
     chemin: str
     cible: str
     nom: str | None = None
@@ -222,6 +226,7 @@ class Creation(BaseModel):
 
 @app.post("/api/parties")
 def creer_partie(req: Creation):
+    """Crée la partie ; une fiche hors limites a déjà été refusée (422) par le schéma, avant toute écriture."""
     try:
         p = Partie.creer(Path(req.chemin), req.cible, req.nom, req.fiche.propre() if req.fiche else None)
     except Exception as exc:
@@ -245,6 +250,7 @@ def supprimer_partie(pid: str):
 
 @app.get("/api/parties/{pid}")
 def carte(pid: str):
+    """Carte de la partie : chapitres, missions et récit (dossier, lettre, ordre, jury, épilogue)."""
     return _partie(pid).carte()
 
 

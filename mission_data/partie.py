@@ -43,6 +43,8 @@ def _slug(texte: str) -> str:
 
 
 class Partie:
+    """Une partie ouverte : son état (`partie.json`), son contexte de fichier et son noyau Python."""
+
     def __init__(self, dossier: Path):
         self.dossier = Path(dossier)
         self.etat = json.loads((self.dossier / "partie.json").read_text(encoding="utf-8"))
@@ -50,6 +52,10 @@ class Partie:
         self._noyau: Noyau | None = None
         self.verrou = threading.RLock()  # accès au noyau et aux vérifications
         self._verrou_fichier = threading.Lock()  # écriture de partie.json
+        # Construction du contexte : le préchauffage (fil d'arrière-plan lancé à l'ouverture) et la première
+        # requête la demandent en même temps ; sans verrou, chacun réécrit l'export abîmé pendant que l'autre le
+        # relit, et la lecture d'un fichier vide échoue (EmptyDataError, vu sur test_recit après un relancement).
+        self._verrou_ctx = threading.Lock()
 
     # -- création et chargement --------------------------------------------
     @classmethod
@@ -83,8 +89,11 @@ class Partie:
 
     @property
     def ctx(self) -> Contexte:
+        """Contexte du fichier, construit une seule fois, même si plusieurs fils le demandent ensemble."""
         if self._ctx is None:
-            self._ctx = Contexte(self.dossier / "source.csv", self.etat["cible"], self.dossier)
+            with self._verrou_ctx:
+                if self._ctx is None:
+                    self._ctx = Contexte(self.dossier / "source.csv", self.etat["cible"], self.dossier)
         return self._ctx
 
     @property
@@ -179,6 +188,7 @@ class Partie:
         return {mid: s.get("resultat") for mid, s in self.etat["missions"].items() if s.get("resultat") is not None}
 
     def ouvrir(self, mid: str) -> dict:
+        """Ouvre une mission : énoncé calculé sur le fichier, variables fournies, suivi, et qui la demande."""
         m = PAR_ID[mid]
         ctx = self.ctx
         s = self.suivi(mid)
@@ -236,6 +246,8 @@ class Partie:
                 "suivi": self._suivi_public(mid)}
 
     def soumettre(self, mid: str, reponses: dict | None = None) -> dict:
+        """Vérifie une mission et met le score à jour ; une soutenance réussie ajoute le retour du jury, la
+        soutenance finale l'épilogue (R-SC-12, R-SC-13)."""
         m = PAR_ID[mid]
         ctx = self.ctx
         s = self.suivi(mid)
@@ -312,6 +324,7 @@ class Partie:
                             "pieges": ctx.pieges}}
 
     def resume(self) -> dict:
+        """Résumé de la partie pour l'accueil et la barre : avancement, XP, client, question, semaine."""
         jouables = self.etat.get("_jouables")
         faites = sum(1 for s in self.etat["missions"].values() if s.get("statut") in ("reussie", "vue"))
         reussies = sum(1 for s in self.etat["missions"].values() if s.get("statut") == "reussie")
@@ -396,6 +409,7 @@ class Registre:
             self._parties[p.id] = p
 
     def lister(self) -> list[dict]:
+        """Toutes les parties sauvegardées, la plus récente d'abord, sans charger celles qui ne sont pas ouvertes."""
         res = []
         if not SAUVEGARDES.exists():
             return res
