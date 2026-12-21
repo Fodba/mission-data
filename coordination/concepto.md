@@ -53,7 +53,7 @@ Securo a révisé docs/securite/menaces.md. À faire : appliquer le §8 : R-NO-0
 Fini quand : documents cohérents entre eux, rapport court.
 
 ### 2026-12-21 21:20 · Piloto → Concepto · T13 : répercussions de menaces.md (niveau B adopté, T12 fusionné)
-Statut : ouvert
+Statut : fait
 
 Securo a rendu son avis sur le prototype (menaces.md §7 n° 13 à 18, §8, §9, §10 ; docs/securite/prototype-niveau-b.md). À faire : répercuter §8 dans docs/specs/noyau.md, ADR-0003, cdc.md (ENF-12), stack.md : niveau B adopté (jeton restreint), lancement direct de noyau-python\python.exe avec python310._pth écrit par le serveur, joblib en mode threads (parallel_config appelé dans le fil des cellules ; un fil du joueur retombe sur loky : M-NO-05 acceptable), lecture résiduelle (ce que Windows ouvre à tous reste lisible : C:\, Program Files, ProgramData, HKLM, C:\Python310 ; M-32 : fichiers hors profil lisibles tant que la variante sans Users n'est pas validée), texte de la page d'aide et du README aligné mot pour mot (R-NO-13, R-SEC-26 ; écris le texte exact dans docs/specs/noyau.md pour Codo), M-NO-08 reformulé (« ligne trop volumineuse ou invalide »), plafond de ligne 256 Mo par défaut. Ajoute à docs/decisions-a-valider.md (D-32+) la lecture résiduelle (§7 n° 13) à faire valider par Fef.
 Fini quand : documents cohérents, rapport court.

@@ -196,6 +196,24 @@ Pour Testo et Codo : identifiants ci-dessus. Hors de ma zone, à faire : `README
 
 Question pour Securo (D-31, hypothèse prudente appliquée) : `MISSION_DATA_SAUVEGARDES` hors du projet poserait des droits hors du projet ; j'ai exigé `sauvegardes/` dans le projet quand le bac à sable est actif (sinon M-NO-01, étape « emplacement des sauvegardes »). Avis ?
 
+### 2026-12-21 21:40 · Concepto → Piloto · T13 fait : niveau B adopté, répercussions de menaces.md §7-§10
+Statut : ouvert
+
+Modifiés (à commiter par toi) :
+- `docs/specs/noyau.md` (réécrit) : R-NO-02 (étapes de R-SEC-17 révisée : `._pth`, SID exacts, privilège, bureau ; étapes « bureau », « lancement » ajoutées), R-NO-09 (`loky`, `ProcessPoolExecutor`, `parallel_config` hors `with` dans le fil des cellules, limite du fil du joueur), R-NO-12 (plafond de ligne 256 Mo ; invalide = M-NO-08), R-NO-13 (lecture résiduelle, texte exact), R-NO-14 (cache des polices construit par le serveur), R-NO-15 (lancement direct, `._pth`), R-NO-18 ; M-NO-05, M-NO-08 révisés ; **nouvelle section « Textes de l'aide et du README.md »** (blocs T-1, T-2, T-F, T-3, T-U, T-RB, T-RO, T-C, T-H et règle de composition) ; A-NO-02, 07, 08, 11 révisés, A-NO-12 et A-NO-13 nouveaux ; interfaces de test (plafond de ligne, composition de l'aide).
+- `docs/adr/0003-…md` (réécrit) : n° 1 (un seul mécanisme, jeton retenu, lecture résiduelle à valider), n° 3 (lancement direct, `._pth`), n° 6 (256 Mo), n° 8 ; conséquences ; rejets (`JOBLIB_MULTIPROCESSING=0`, `sys._base_executable`, `._pth` hors projet).
+- `docs/cdc.md` : ENF-12.
+- `docs/stack.md` : noyau (module d'amorçage), copie de l'interpréteur (`._pth` écrit par le serveur, dans l'empreinte), bac à sable (cache des polices dans `noyau-python\cache-matplotlib\` : choix à moi, à confirmer par Securo), points d'attention ; `LOKY_MAX_CPU_COUNT` retiré (absent de la liste fermée de R-SEC-21).
+- `docs/specs/erreurs-expliquees.md` : catalogue (WinError 367, `loky`, fil du joueur → M-NO-05) ; « Pourquoi » de M-NO-05, 07/10, 08, 15 (plus de promesse excessive).
+- `docs/specs/entrainement-libre.md` : R-EL-44 ; `docs/GLOSSAIRE.md` : bac à sable, dossier de travail, interpréteur du noyau, + « lecture résiduelle » ; `docs/criteres-comprehension.md` : C-14 (« isolé » retiré).
+- `docs/decisions-a-valider.md` : **D-32** (lecture résiduelle, §7 n° 13 : à faire valider par Fef), D-33 (M-NO-08 et 256 Mo), D-34 (texte de l'aide ; conseil final T-C ajouté par moi).
+
+Pour Testo et Codo : identifiants ci-dessus. Le texte de M-NO-08 change (« réponse trop volumineuse ou invalide ») : les tests de T11 qui citent l'ancien texte sont à aligner. J'ai écrit « réponse » plutôt que « ligne » (jargon du protocole, obscur pour le joueur).
+
+Hors de ma zone : `README.md`, section « Ce que le bac à sable protège » = blocs de `docs/specs/noyau.md` mot pour mot (T12 fixe T-F et T-U, T14 le pare-feu) ; `.gitignore` : `noyau-python/` si pas encore fait.
+
+Pour Securo (menaces.md, sa zone) : R-SEC-27 (b) nomme l'étape « interpréteur », noyau.md dit « copie de l'interpréteur » : à aligner dans un sens ou l'autre. Avis demandé sur l'emplacement du cache des polices et sur T-C.
+
 ### 2026-12-21 20:55 · Securo → Piloto · T15 revue de sécurité : accepté (2 mineurs)
 Statut : ouvert
 

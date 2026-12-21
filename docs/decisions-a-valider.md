@@ -1,4 +1,8 @@
-# Décisions à valider par Fef
+# Décisions de Fef (statut)
+
+> **Règle (Fef, 2026-12-21)** : une décision est soit prise à sa place (notée ici, sans validation requise, réversible), soit en attente de sa validation, et alors elle **bloque** les tickets qui en dépendent. Pas d'entre-deux.
+>
+> **Validées par Fef (chat, 2026-12-21 21:45)** : D-15 à D-34 et Q-01 à Q-03, « Tout valider » (groupes Noyau : D-26, D-27, D-32, D-33, D-34 ; Fichiers : D-15, D-16, D-29, D-30, D-31 ; Cours, erreurs, scénario : D-17 à D-25, avec D-28). **Aucune décision en attente.**
 
 > **Validées par Fef (chat, 2026-12-21)** : D-01 à D-05, D-08 à D-14 (« le reste ok »), Q-01 à Q-03 (pare-feu accepté, niveau B obligatoire, plafonds acceptés). **Refusées** : D-06 et D-07 (cours). D-10 : niveau B désormais obligatoire.
 
