@@ -563,3 +563,63 @@ def test_rsec02_chemin_static_point_point_ne_contourne_pas_la_session(serveur):
         assert req.url.path == "/static/../api/parties"  # chemin reçu par le serveur, après décodage
         r = c.send(req)
     assert r.status_code != 200 or "parties" not in r.text, r.text
+
+
+# ---------------------------------------------------------------------------
+# Revue Securo de T15, points mineurs (ticket T11) ; comportement de la page : tests/test_page_jeton.py
+# ---------------------------------------------------------------------------
+def test_rsec02_secret_faux_redirige_vers_le_fragment_explicite(serveur):
+    """Mineur (a) : la redirection d'un secret faux mène à `/#/`, sans jeton ni cookie (la page n'a rien à ranger,
+    et un éventuel fragment `#session=` de l'adresse d'origine ne survit pas à la redirection)."""
+    with client_securise(serveur, session=False) as c:
+        r = c.get("/?jeton=faux", follow_redirects=False)
+    assert r.status_code == 303, r.status_code
+    assert r.headers["location"] == "/#/", r.headers["location"]
+    assert not r.headers.get_list("set-cookie")
+
+
+def test_rsec02_ni_jeton_ni_cookie_ni_secret_dans_aucune_reponse(serveur):
+    """Mineur (b) : le jeton de session et la valeur du cookie ne paraissent que dans les en-têtes de l'échange
+    (`Location`, `Set-Cookie`) ; le secret de l'adresse dans aucune réponse. Toutes les routes de l'API (sauf
+    l'ouverture d'un cours, qui lance une application, et la suppression), les pages, les refus (400, 401, 403,
+    404, 422), une erreur dans une cellule, et l'environnement que voit le noyau. Garde-fou de non-régression :
+    vert dès l'écriture ; les témoins prouvent que les valeurs cherchées sont les bonnes."""
+    with client_securise(serveur, session=False) as c:
+        echange = c.get(f"/?jeton={c.secret}", follow_redirects=False)
+        jeton = jeton_de_redirection(echange)
+        cookies = [ck.value for ck in c.cookies.jar]
+        assert jeton and jeton in echange.headers["location"], "témoin : jeton reçu dans l'échange"
+        assert cookies and all(v in " ".join(echange.headers.get_list("set-cookie")) for v in cookies), "témoin"
+        c.headers[ENTETE_JETON] = jeton
+        p = creer_partie(serveur)
+        reponses = []
+
+        def envoyer(methode, url, sans=(), suivre=False, **kw):
+            req = c.build_request(methode, url, **kw)
+            for nom in sans:
+                del req.headers[nom]
+            reponses.append((f"{methode} {url}", c.send(req, follow_redirects=suivre)))
+
+        for methode, url in routes_api(serveur):
+            if "/cours/" in url or methode == "DELETE":
+                continue
+            url = url.replace("/parties/x", f"/parties/{p.id}").replace("/missions/x", "/missions/s1.types")
+            envoyer(methode, url, json={} if methode != "GET" else None)
+        executer = f"/api/parties/{p.id}/executer"
+        envoyer("POST", executer, json={"code": "import os\ndict(os.environ)"})
+        envoyer("POST", executer, json={"code": "1 / 0"})
+        for url in ["/", "/static/js/app.js", "/static/js/outils.js", "/static/inexistant.js", "/api/inexistante",
+                    "/docs", "/?jeton=faux"]:
+            envoyer("GET", url)
+        envoyer("GET", "/api/parties", sans=(ENTETE_JETON,))
+        envoyer("POST", executer, sans=(ENTETE_APPLICATION,), json={"code": "1"})
+        envoyer("GET", "/api/parties", headers={"Host": "evil.example"})
+    assert len(reponses) >= 25
+    codes = {r.status_code for _, r in reponses}
+    assert {200, 400, 401, 403, 404}.issubset(codes), codes
+    fuites = []
+    for route, r in reponses:
+        tout = r.text + "\n" + "\n".join(f"{n}: {v}" for n, v in r.headers.multi_items())
+        fuites += [f"{route} ({r.status_code}) : {nom}" for nom, valeur in
+                   [("jeton", jeton), ("secret", c.secret)] + [("cookie", v) for v in cookies] if valeur in tout]
+    assert fuites == [], fuites
