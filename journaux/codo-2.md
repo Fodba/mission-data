@@ -25,3 +25,11 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 21:21 · commit 46d2b62 dans feature/proto-niveau-b (prototypes/niveau_b/ + rapport)
 - 21:22 · messages à Piloto et Testo
 - 21:22 · FIN : T13 prototype terminé. Verdict niveau B tenable avec réserves ; ACE du worktree retirées (icacls 0 S-1-9) ; bac .tmp/codo-2/proto-b conservé (copies interpréteur et site-packages, ~ACE du SID commun) : à supprimer par Piloto quand T12 n'en a plus besoin
+- 22:34 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 22:34 · lecture du ticket T17 (Piloto 23:30), worktree scenario-intro
+- 22:39 · lu spec, tests (test_recit 43, parcours 3), maquettes intro/accueil-dossier/carte-recit, serveur.py, partie.py, accueil/cadrage/campagne/mission.js ; plan : module mission_data/recit.py (dossiers, fiche, lettre, ordre, récit, bulles, jury, épilogue, préférences) + dossiers JSON + routes + écrans intro/lettre/fiche/ordre/carte
+- 22:42 · tests ciblés lancés avant code : test_recit 43 rouges (37 s) ; rédaction des dossiers JSON
+- 22:47 · écrits mission_data/recit.py, preferences.py, dossiers/*.json ; partie.py et serveur.py branchés (routes préférences, lettre, fiche, chapitres/vu, sens) ; lancement test_recit
+- 22:49 · test_recit : 43 verts (93 s) après renommage Partie.dossier() → dossier_client() (collision avec l'attribut dossier)
+- 22:49 · commit 20825a8 (serveur du récit) ; passage à l'interface
+- 22:52 · choix : entraînement absent du jeu (spec entrainement-libre.md non codée) → volet 3 de l'introduction sans carte « entraînement » (point ouvert) ; barème de l'introduction lu dans /api/accueil (pas écrit en dur)

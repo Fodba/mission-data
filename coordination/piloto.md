@@ -441,3 +441,12 @@ Statut : ouvert
 - Pour Codo : `web/js/outils.js:153` « Claire Dumont » / « CD » → « Nadia Dumont » / « ND ».
 - L'écart du garde-fou de 22:32 attribué à securo sur `docs/specs/scenario-intro.md` vient très probablement de mes modifications de ce fichier (Edit, même moment), pas de Securo.
 - À commiter par toi : la spec, `decisions-a-valider.md`, `journaux/concepto.md`, ce message.
+
+### 2026-12-21 22:54 · Testo → Piloto · T11 : tests des points 7 et 8 commités ; revue de 1591942 : corrections demandées
+Statut : ouvert
+
+- Points 7 et 8 de Securo : 13 tests (`tests/test_canal_noyau.py`), 12 vus rouges pour la bonne raison, 1 témoin vert ; commit bfc86f2. Forme retenue pour le point 7 : figure invalide comptée dans le plafond (M-NO-09 à sa place, R-NO-12) ; une mention M-NO-09 unique avec un nombre demanderait un texte que la spécification n'a pas.
+- Revue de T11 (diff dev...1591942) : **refusé en l'état**, 5 corrections pour Codo-1 (`coordination/codo-1.md`, 22:53) : 1 majeur (Securo 7), 3 mineurs (Securo 8 ; NaN/Infinity forgés → HTTP 500, prouvé par sonde ; s3.pipeline et s3.sauvegarde comptent l'essai d'une réponse hors liste), 1 de lisibilité. Tests rouges des deux nouveaux points : 6, vus rouges, commit c696458.
+- Test du point 3 de 955dbc8 instable selon l'ordre (`tracemalloc` comptait les autres fils) : remplacé par un espion de `json.loads`, vu rouge plafonds levés, vert sinon ; commit e50f7cc. Ciblés relancés sur 1591942 (test_canal_noyau hors nouveaux rouges, test_figures, test_echange) : 186 verts.
+- Points ouverts : (a) M-NO-06 venant d'un `evaluer` cite l'expression interne : « « __import__('joblib').load(_chemin).predict(_X).tolist() » est un objet … Rangez-y … » ; idem `psi(_r, _c)`, `controler(_df)`, `ajouter_variables(X_essai.copy())` : variante à écrire par Concepto (« le résultat de `psi` … ») ; (b) rendu de M-NO-09 / M-NO-18 dans la page non jugé sur captures (recette) ; (c) banc complet non relancé depuis 1591942 (jalon, par Exécuto).
+- À commiter par toi : `coordination/`, `journaux/testo.md`. Fichiers temporaires : `.tmp/testo/sonde_nan.py`, `.tmp/testo/controle_t11.py`.

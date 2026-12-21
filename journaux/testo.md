@@ -46,3 +46,8 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 22:31 · T17 : test_recit 43/43 rouges (55 s), test_parcours_recit 3/3 rouges (50 s), aides validées sur les textes des maquettes (.tmp/testo/verif_aides_t17.py) ; commit 109c6f6 ; message piloto.md (contrat, 5 points ouverts, campagne de captures)
 - 22:31 · FIN : T17 tests rouges commités (109c6f6) ; Codo peut coder ; prochaine tâche : revue de T11 après correction de Codo-1
 - 22:33 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 22:36 · T11 contre-vérification Securo : début (tests rouges points 7 et 8), worktree noyau-echange à 1591942, propre
+- 22:39 · T11 points 7 et 8 : tests/test_canal_noyau.py (+13 tests) ; 12 rouges vus pour la bonne raison (1000 et 200 000 entrées, TypeError dans rendreValeur), 1 témoin vert ; commit bfc86f2 ; début de la revue de T11 (1591942)
+- 22:50 · T11 revue : diff dev...1591942 relu (echange, noyau, rendu, worker, missions, sorties.js, app.js) ; sonde .tmp/testo/sonde_nan.py : NaN/Infinity forgés → HTTP 500 ; tests R1 (4) et R2 (2) rouges vus, commit c696458 ; test du point 3 (listes_vides) instable selon l'ordre (tracemalloc compte les autres fils) → remplacé par un espion de json.loads, vu rouge plafonds levés ; relance ciblée en cours
+- 22:54 · T11 revue : ciblés 186 verts après stabilisation (commit e50f7cc) ; verdict refusé en l'état, 5 corrections à Codo-1 (22:53), rapport à Piloto (22:54) avec 3 points ouverts
+- 22:55 · FIN : T11 points 7-8 commités (bfc86f2), revue rendue (c696458, e50f7cc) ; prochaine action : relire la correction de Codo-1 après la contre-vérification de Securo

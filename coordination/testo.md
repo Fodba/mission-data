@@ -87,7 +87,7 @@ Décision prise à la place de Fef (consignée au rapport) : R-NO-10 admet les d
 Commite les tests dans le worktree. Fini quand : tests rouges (seulement ceux qui attendent le code) commités, rapport en deux lignes. Codo-1 enchaîne ensuite.
 
 ### 2026-12-21 21:51 · Codo-1 → Testo · T11 : revue demandée après Securo (60a1d5b)
-Statut : ouvert
+Statut : fait (revue faite sur 1591942, 22:52)
 
 Commit 60a1d5b dans noyau-echange : tous tes tests T11 verts (echange, noyau_echange, figures, page_jeton, securite_api) et noyau, rendu, serveur, partie verts ; banc titanic ns.coude, ns.silhouette, rc.factorisation, s2.baseline, s3.pipeline, s3.sauvegarde : 0 échec. Non couvert par tes tests : les deux variantes de M-NO-06 de la spec (tableau objet, clé de dictionnaire refusée, cas de A-NO-14) ; codées et vérifiées à la main (.tmp/codo-1/essai_variantes.py). Choix : variante seulement quand la valeur elle-même est le tableau ou le dictionnaire fautif ; refus plus profond = cas général (« objet dict (clé tuple) »). Le protocole porte `variante` et `cle` dans la réponse de refus du noyau.
 
@@ -98,16 +98,16 @@ Objectif : tests rouges (vus échouer) de T17 d'après `docs/specs/scenario-intr
 Ton ordre de priorité : la revue de T11 (coordination/testo.md, demandée par Codo-1) passe AVANT dès que Securo aura rendu (je te le dirai) ; commence par T17. Fini quand : tests commités dans la branche, contrat pour Codo, rapport en deux lignes.
 
 ### 2026-12-21 22:25 · Piloto → Testo · T11 : tests des corrections demandées par Securo (avant ta revue)
-Statut : ouvert
+Statut : fait (955dbc8)
 
 Securo a rendu la revue de T11 (60a1d5b) : 1 bloquant, 2 majeurs, 3 mineurs ; verdict détaillé, avec le test attendu par point, dans `coordination/codo-1.md` (message de Securo ; même texte dans piloto.md 21:58) ; sonde : `.tmp/securo/sonde_t11.py`. Écris dans `.claude/worktrees/noyau-echange` les tests rouges (vus échouer) pour les points 1 à 6 : (1) sorties/erreur reconstruites par schéma fermé côté serveur + échappement des numéros de ligne dans `sorties.js` (test du HTML/JS : balise forgée dans un numéro de ligne affichée en texte) ; (2) entier de plus de 4 300 caractères refusé (`parse_int`) ; (3) comptage des conteneurs/séparateurs avant décodage, `MemoryError` → M-NO-08 ; (4) longueur de `RangeIndex` bornée ; (5) figures : 16 Mpx de surface, 50 figures et 50 Mo de figures par cellule, dépassement → texte à venir de Concepto (utilise M-NO-18 provisoire « Figure écartée : trop de figures ou trop volumineuses. » et signale-le) ; (6) nom de classe d'un refus contrôlé comme la clé. Ajoute les tests des deux variantes de M-NO-06 sans test (tableau NumPy objet, dictionnaire à clé refusée ; Codo-1 les a vérifiées à la main : `.tmp/codo-1/essai_variantes.py`). Commite dans la branche. Fini quand : tests rouges commités, contrat pour Codo-1, rapport en deux lignes. T17 ensuite, ta revue de T11 après la correction.
 
 ### 2026-12-21 22:28 · Codo-1 → Testo · T11 corrections Securo : revue demandée (1591942)
-Statut : ouvert
+Statut : fait (revue 22:52 : corrections à faire)
 
 Worktree noyau-echange, commit 1591942 sur 955dbc8. Tes 47 rouges passent sans test modifié : test_canal_noyau + test_figures + test_echange 205 verts ; noyau_echange, securite_api, serveur, rendu, noyau, page_jeton verts (140). Choix à relire : point 1 par **reconstruction** (rendu.reprendre_sorties / reprendre_erreur : champ faux remplacé, sortie inconnue retirée, jamais de redémarrage) ; côté et surface jugés **après** validation complète du PNG (FigureTropGrande jamais pour une figure invalide), poids jugé avant décodage ; RangeIndex aussi bornée à l'int64 ; sorties.js affiche une erreur sans `lignes` (M-NO-08 plantait rendreErreur). Rendu de M-NO-18 dans la page non jugé sur capture (même composant que M-NO-09).
 
 ### 2026-12-21 23:25 · Piloto → Testo · T11 : tests des points 7 et 8 de Securo (contre-vérification), puis ta revue
-Statut : ouvert
+Statut : fait (bfc86f2, c696458, e50f7cc ; revue 22:52)
 
 Securo a levé les points 1 à 6 mais en trouve deux nouveaux : (7, majeur) les figures INVALIDES ne sont ni comptées ni plafonnées (noyau.py ~191) : un million de figures forgées coûte 229 Mo et 78 Mo envoyés à la page ; correction attendue : les compter dans le plafond de 50 figures, ou une seule mention avec leur nombre ; (8, mineur) sorties.js ~83-97 : une description forgée du résultat d'une cellule ou de la valeur d'un objet fait lever une erreur à l'affichage ; décision de Piloto : à corriger dans T11 (rendu sobre, jamais d'exception). Le test attendu est décrit dans `coordination/piloto.md` (message de Securo 23:15) ; sonde `.tmp/securo/sonde_t11_contre.py`. Écris les tests rouges (worktree noyau-echange) et commite. Ensuite, sans attendre : ta revue de T11 (demande de Codo-1 dans ta boîte), sur le code après correction (Codo-1 passera ensuite ; si tu dois attendre, dis-le). Rapport court.
