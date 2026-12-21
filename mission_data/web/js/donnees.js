@@ -8,7 +8,7 @@ export async function pageDonnees(app, pid, vue) {
   vue = vue === "brut" ? "brut" : "propre";
   const [c, d] = await Promise.all([api(`/api/parties/${pid}`), api(`/api/parties/${pid}/donnees?vue=${vue}`)]);
   majBarre({ partie: c.partie, onglet: "donnees", xp: c.partie.xp });
-  const tetes = d.profil.map((col) => `<th class="${col.nom === d.cible ? "cible" : ""}"><b>${esc(col.nom)}</b>${d.sens[col.nom] ? infobulle(col.nom, d.sens[col.nom]) : ""}
+  const tetes = d.profil.map((col) => `<th class="${col.nom === d.cible ? "cible" : ""}"><b>${esc(col.nom)}</b>${Object.hasOwn(d.sens, col.nom) ? infobulle(col.nom, d.sens[col.nom]) : ""}
     <span>${esc(GENRES[col.genre] || col.genre)}${col.manquants ? ` · <span style="color:var(--rouge)">${col.manquants} manquants</span>` : ""}</span>
     ${miniGraphique(col, { hauteur: 46, couleur: col.nom === d.cible ? "#1d6b66" : "#8f9aa4" })}</th>`).join("");
   const num = d.profil.map((col) => !!col.histogramme);

@@ -87,7 +87,8 @@ NOTE_INES = [
 """R-SC-08 : note d'Inès sous la lettre ; elle annonce honnêtement le fichier abîmé (EF-04)."""
 
 SEMAINES = [
-    {"numero": 1, "objectif": "Explorer et nettoyer : comprendre ce que représente chaque ligne et fiabiliser le fichier",
+    {"numero": 1, "objectif": "Explorer et nettoyer : comprendre ce que représente chaque ligne et fiabiliser "
+                              "le fichier",
      "soutenance": "Soutenance sur la fiabilité du fichier et vos premiers constats"},
     {"numero": 2, "objectif": "Préparer et prévoir : choisir les informations utiles et poser un premier modèle, "
                               "simple et honnête",
@@ -139,6 +140,7 @@ def nom_exemple(chemin) -> str | None:
 
 @lru_cache(maxsize=None)
 def _charger(nom: str) -> dict:
+    """Lit une fois le dossier JSON d'un exemple ; le cache évite de relire le fichier à chaque requête."""
     return json.loads((DOSSIERS / f"{nom}.json").read_text(encoding="utf-8"))
 
 
@@ -157,6 +159,7 @@ def presentation(nom: str, colonnes: bool = False) -> dict:
 
 
 def _sans_point_final(texte: str) -> str:
+    """Retire la ponctuation finale d'un texte saisi, pour l'insérer au milieu d'une phrase de la lettre."""
     return texte.strip().rstrip(".;,!").rstrip()
 
 
@@ -221,6 +224,8 @@ def pluriel(groupe: str) -> str:
 
 
 def _pluriel_mot(m: str) -> str:
+    """Pluriel d'un mot français selon les règles courantes : -s, -x, -z invariables ; -au, -eu en -x ;
+    -al en -aux sauf les exceptions de `_PLURIELS_EN_S` ; -s sinon."""
     bas = m.lower()
     if bas[-1] in "sxz":
         return m
@@ -291,9 +296,11 @@ def lettre(d: dict, fichier: dict, fiche: dict | None = None) -> dict:
 
 
 def _lettre_importee(d: dict, fichier: dict, fiche: dict) -> list[str]:
+    """Paragraphes de la lettre d'un fichier importé (R-SC-16) : composés depuis le dossier résolu `d`, le
+    fichier (`nom`, `lignes`, `colonnes`) et la fiche ; une information absente de la fiche est omise."""
     debut = f"Au nom de {fiche['client']}, nous" if fiche.get("client") else "Nous"
-    p1 = (f"{debut} confions à {CABINET} le fichier «\u00a0{fichier['nom']}\u00a0», qui compte {_nombre(fichier['lignes'])} "
-          f"lignes et {_nombre(fichier['colonnes'])} colonnes.")
+    p1 = (f"{debut} confions à {CABINET} le fichier «\u00a0{fichier['nom']}\u00a0», qui compte "
+          f"{_nombre(fichier['lignes'])} lignes et {_nombre(fichier['colonnes'])} colonnes.")
     if d["ligne"] != LIGNE_NEUTRE:
         p1 += f" Chaque ligne y représente {d['ligne']}."
     if SECTEUR_FORMULE.get(fiche.get("secteur", "")):
@@ -309,6 +316,7 @@ def _lettre_importee(d: dict, fichier: dict, fiche: dict) -> list[str]:
 
 
 def _nature(tache) -> str:
+    """Ce que le modèle devra prévoir, en mots du client : un nombre, ou une classe parmi k."""
     if tache.type == "regression":
         return "un nombre"
     k = len(tache.classes)
@@ -393,6 +401,7 @@ def semaine(missions: dict) -> int | None:
 # Retour du jury (R-SC-12, D-41) et épilogue (R-SC-13)
 # ---------------------------------------------------------------------------
 def _citer(colonnes: list[str]) -> str:
+    """Énumère des noms de colonnes entre guillemets français : « a », « b » et « c »."""
     noms = [f"«\u00a0{c}\u00a0»" for c in colonnes]
     return noms[0] if len(noms) == 1 else ", ".join(noms[:-1]) + " et " + noms[-1]
 
@@ -411,10 +420,11 @@ def jury(cid: str, d: dict, resultats: dict) -> dict:
             ines = (f"Vous avez gardé {_nombre(nettoyage['lignes'])} lignes fiables après en avoir retiré "
                     f"{_nombre(nettoyage['retirees'])} : nous pouvons construire sur cette base.")
         else:
-            ines = "Vous avez su dire ce que vaut ce fichier avant de vouloir le modéliser : c'est par là qu'il fallait commencer."
+            ines = ("Vous avez su dire ce que vaut ce fichier avant de vouloir le modéliser : c'est par là qu'il "
+                    "fallait commencer.")
         variable = r("s1.groupby").get("variable")
-        nadia = (f"Les écarts que vous avez relevés selon «\u00a0{variable}\u00a0» sont un bon point de départ ; vérifions en "
-                 "semaine 2 qu'ils aident vraiment la prévision." if variable else
+        nadia = (f"Les écarts que vous avez relevés selon «\u00a0{variable}\u00a0» sont un bon point de départ ; "
+                 "vérifions en semaine 2 qu'ils aident vraiment la prévision." if variable else
                  "Vos constats sont chiffrés et prouvés par un graphique ; vérifions en semaine 2 qu'ils aident "
                  "vraiment la prévision.")
         client = "Je sais maintenant ce que contient notre fichier, et à quel point nous pouvons nous y fier."
@@ -433,12 +443,12 @@ def jury(cid: str, d: dict, resultats: dict) -> dict:
         suite = ("Semaine 3 : améliorer le modèle, comparer les candidats et rendre une recommandation que le client "
                  "peut défendre.")
     elif cid == "s3":
-        ines = (f"Vous avez défendu vos choix devant le client avec {bonnes}, en annonçant les limites avant qu'on vous "
-                "les demande." if bonnes else
+        ines = (f"Vous avez défendu vos choix devant le client avec {bonnes}, en annonçant les limites avant "
+                "qu'on vous les demande." if bonnes else
                 "Vous avez défendu vos choix devant le client, en annonçant les limites avant qu'on vous les demande.")
         modele = r("s3.choix").get("modele")
-        nadia = (f"Recommander «\u00a0{LIBELLES_MODELES.get(modele, modele)}\u00a0», mesuré sur un test que vous n'aviez jamais "
-                 "touché, est un choix solide et défendable." if modele else
+        nadia = (f"Recommander «\u00a0{LIBELLES_MODELES.get(modele, modele)}\u00a0», mesuré sur un test que vous "
+                 "n'aviez jamais touché, est un choix solide et défendable." if modele else
                  "Votre score annoncé vient d'un test que vous n'aviez jamais touché : c'est la seule mesure qui "
                  "compte devant un client.")
         client = (f"Nous allons nous appuyer sur votre recommandation pour {d['decision']}, en gardant en tête les "
@@ -463,8 +473,9 @@ def epilogue(d: dict, resultats: dict, bilan: dict) -> dict:
     `bilan` : `missions` (réussies), `xp`, `competences` (travaillées avec succès)."""
     modele = (resultats.get("s3.choix") or {}).get("modele")
     if modele:
-        reco = (f"Vous nous recommandez de retenir le modèle «\u00a0{LIBELLES_MODELES.get(modele, modele)}\u00a0», mesuré sur "
-                "des données mises de côté, et d'en surveiller régulièrement les écarts avant toute décision.")
+        reco = (f"Vous nous recommandez de retenir le modèle «\u00a0{LIBELLES_MODELES.get(modele, modele)}\u00a0», "
+                "mesuré sur des données mises de côté, et d'en surveiller régulièrement les écarts avant toute "
+                "décision.")
     else:
         reco = ("Vous nous recommandez d'utiliser le modèle livré en connaissant ses limites, et d'en surveiller "
                 "régulièrement les écarts avant toute décision.")

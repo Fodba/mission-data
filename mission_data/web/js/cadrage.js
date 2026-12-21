@@ -37,7 +37,7 @@ export async function pageCadrage(app, chemin) {
       const manq = c.manquants ? ` · ${c.manquants} manquant${c.manquants > 1 ? "s" : ""}` : "";
       return `<div class="${classes}" data-col="${esc(c.nom)}" title="${possible ? "Cliquer pour en faire la cible" : "Ne peut pas servir de cible"}">
         ${c.nom === suggeree ? '<span class="suggere">suggérée</span>' : ""}
-        <h4><span>${esc(c.nom)}</span>${sens[c.nom] ? infobulle(c.nom, sens[c.nom]) : ""}</h4>
+        <h4><span>${esc(c.nom)}</span>${Object.hasOwn(sens, c.nom) ? infobulle(c.nom, sens[c.nom]) : ""}</h4>
         <div class="genre"><span>${esc(GENRES[c.genre] || c.genre)}</span><span>${c.uniques} valeurs${manq}</span></div>
         ${miniGraphique(c, { couleur: c.nom === cible ? "#1d6b66" : "#9aa5ae" })}
         ${c.alerte ? `<div class="alerte">${esc(c.alerte)}</div>` : ""}

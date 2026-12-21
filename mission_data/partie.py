@@ -127,6 +127,8 @@ class Partie:
             self.sauver()
 
     def _fichier(self) -> dict:
+        """Nom et dimensions du fichier de la partie, cités par la lettre et l'ordre de mission (lignes du
+        fichier entier, même si le jeu n'en garde qu'un extrait)."""
         ctx = self.ctx
         return {"nom": self.etat["fichier"], "lignes": ctx.lignes_source, "colonnes": len(ctx.base.columns)}
 
