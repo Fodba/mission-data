@@ -46,6 +46,13 @@ Contre-vérification Securo (1591942, coordination/piloto.md 23:15), points 7 et
    d'une sortie `objet` : `lignes` qui n'est pas une liste, `forme` absente, éléments nuls…) ne fait jamais lever
    `rendreSorties` : la page affiche les autres sorties de la cellule, sans « undefined » ni « [object Object] ».
    Exigé de la page seule (elle ne compte pas sur le serveur seul, comme au point 1) et de bout en bout (API puis page).
+
+Revue Testo de T11 (1591942) :
+R1. (R-SEC-23, R-NO-12) Un flottant non fini (`NaN`, `Infinity`) forgé par le noyau dans `duree`, `resultat`, la
+    `valeur` d'une sortie ou le résumé des variables n'atteint jamais la réponse : l'API répond 200 en JSON strict
+    (Starlette refuse de sérialiser un flottant non fini : HTTP 500 en 1591942).
+R2. (R-NO-10, A-NO-05) `s3.pipeline` et `s3.sauvegarde` laissent remonter `ObjetNonTransmis` (prédictions hors liste)
+    comme les autres vérifications, au lieu d'un verdict d'échec qui compterait l'essai.
 """
 from __future__ import annotations
 
@@ -868,3 +875,86 @@ def test_rsec23_bout_a_bout_valeur_forgee_page_utilisable(client, serveur, jeu, 
     r = client.post(url, json={"code": "1 + 1"})
     assert r.status_code == 200, r.text[:300]
     assert_page_utilisable(rendre_dans_la_page(jeu, navigateur, r.json()))
+
+
+# ---------------------------------------------------------------------------
+# Revue Testo de T11 (1591942) : flottant non fini forgé ; prédictions hors liste comptées comme un échec
+# ---------------------------------------------------------------------------
+def forger_reponse(op: str, instruction: str) -> str:
+    """Code de cellule : pour chaque requête `op` suivante, `instruction` modifie la réponse (`reponse`) du noyau."""
+    return textwrap.dedent(f"""
+        import sys as _sys
+        _w = _sys.modules['__main__']
+        _vrai = _w.traiter
+        def _traiter(requete):
+            reponse = _vrai(requete)
+            if requete.get('op') == {op!r}:
+                {instruction}
+            return reponse
+        _w.traiter = _traiter
+    """)
+
+
+def json_strict(texte: str):
+    """JSON tel que le lit `JSON.parse` du navigateur : `NaN`, `Infinity` et `-Infinity` refusés."""
+    def refuser(constante):
+        raise ValueError(f"constante hors JSON : {constante}")
+    return json.loads(texte, parse_constant=refuser)
+
+
+NOMBRE_INFINI = "{'genre': 'nombre', 'texte': '1', 'exact': '1', 'type': 'float', 'x': float('inf')}"
+FORGES_NON_FINIES = {
+    "duree": ("exec", "reponse['duree'] = float('nan')"),
+    "resultat": ("exec", f"reponse['resultat'] = {NOMBRE_INFINI}"),
+    "valeur": ("exec", "reponse['sorties'] = [{'type': 'objet', 'legende': '', 'valeur': {'genre': 'dict', "
+                       f"'lignes': [{{'cle': 'a', 'valeur': {NOMBRE_INFINI}}}]}}}}]"),
+    "variables": ("vars", "reponse['variables'] = [{'nom': 'x', 'type': 'float', 'forme': None, 'apercu': 'nan', "
+                          "'v': float('nan')}]"),
+}
+
+
+@pytest.mark.parametrize("cas", sorted(FORGES_NON_FINIES))
+def test_rsec23_flottant_non_fini_forge_api_repond_en_json_strict(client, serveur, cas):
+    """R-SEC-23, R-NO-12 : le noyau écrit `NaN` ou `Infinity` (que `json.loads` du serveur accepte) dans `duree`,
+    `resultat`, la `valeur` d'une sortie ou le résumé des variables : l'API répond 200 en JSON strict (jamais
+    l'erreur « Out of range float values are not JSON compliant », HTTP 500 pour la page)."""
+    op, instruction = FORGES_NON_FINIES[cas]
+    p = creer_partie(serveur)
+    base = f"/api/parties/{p.id}"
+    assert client.post(f"{base}/executer", json={"code": forger_reponse(op, instruction)}).json()["ok"]
+    try:
+        r = (client.post(f"{base}/executer", json={"code": "1 + 1"}) if op == "exec"
+             else client.get(f"{base}/variables"))
+    except ValueError as exc:
+        pytest.fail(f"erreur du serveur, HTTP 500 pour la page : {exc}")
+    assert r.status_code == 200, r.text[:300]
+    json_strict(r.text)
+
+
+class _NoyauPredictionsHorsListe:
+    """Noyau factice : le pipeline (ou le modèle rechargé) existe et est entraîné, mais ses prédictions sortent de la
+    liste d'échange (`predict(...).tolist()` d'un estimateur qui rend des objets du joueur)."""
+
+    def evaluer(self, expr, delai=120, **injections):
+        if "predict(_X).tolist()" in expr:
+            raise N.ObjetNonTransmis(expr, "Prediction")
+        if "__name__" in expr:
+            return "Pipeline"
+        return True
+
+
+@pytest.mark.parametrize("mid", ["s3.pipeline", "s3.sauvegarde"])
+def test_rno10_predictions_hors_liste_essai_non_compte(tmp_path, mid):
+    """R-NO-10, A-NO-05 : comme pour les autres vérifications (psi, controler, predire…), `ObjetNonTransmis` remonte
+    jusqu'à `Partie.soumettre` (M-NO-06, essai non compté) ; il n'est pas pris pour un échec de prédiction, qui
+    compterait l'essai alors que le message dit « Cet essai n'est pas compté »."""
+    from types import SimpleNamespace
+
+    from mission_data.missions import PAR_ID
+
+    (tmp_path / "travail" / "modeles").mkdir(parents=True)
+    (tmp_path / "travail" / "modeles" / "modele.joblib").write_bytes(b"factice")
+    ctx = SimpleNamespace(dossier=tmp_path, decoupage=(None, None, None, None), regression=False)
+    with pytest.raises(N.ObjetNonTransmis):
+        verdict = PAR_ID[mid].verifier(ctx, _NoyauPredictionsHorsListe())
+        pytest.fail(f"verdict rendu au lieu de M-NO-06 : {getattr(verdict, 'message', verdict)!r:.200}")
