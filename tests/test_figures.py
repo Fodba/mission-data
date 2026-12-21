@@ -13,10 +13,11 @@ Contrat fixé par ces tests pour le code (T11) :
     un `IDAT`, dernier bloc `IEND`, **rien après**, chaque bloc entier et de CRC exact.
   Sinon `RefusEchange` (seule exception, comme `encoder` et `decoder`).
 - `Noyau.executer` (côté serveur, donc aussi pour l'outil `outils/cours/generer.py`, qui doit s'en servir pour
-  écrire `sorties/<id>/<cellule>.png`) vérifie chaque figure reçue du noyau. `res["figures"]` garde l'ordre et la
-  longueur : une figure valide reste son texte base64 inchangé ; une figure écartée devient exactement
-  `{"ecartee": True, "message": M_NO_09}`. Rien de bloquant : `ok`, `erreur`, sorties et variables inchangés, pas de
-  redémarrage du noyau.
+  écrire `sorties/<id>/<cellule>.png`) vérifie chaque figure reçue du noyau. `res["figures"]` garde l'ordre : une
+  figure valide reste son texte base64 inchangé ; une figure invalide devient exactement
+  `{"ecartee": True, "message": M_NO_09}` à sa place ; une figure valide hors plafond est retirée et comptée dans
+  M-NO-18 (révision T11 ter, contrat complet dans tests/test_canal_noyau.py). Rien de bloquant : `ok`, `erreur`,
+  sorties et variables inchangés, pas de redémarrage du noyau.
 - Page (`web/js/sorties.js`, `rendreSorties`) : une figure écartée s'affiche comme le texte M-NO-09 à sa place, sans
   image ; le nombre de figures rendu (`figures`) ne compte que les figures affichées.
 """
@@ -270,11 +271,16 @@ def test_rsec22_figure_forgee_ecartee_a_sa_place_sans_blocage(noyau_jetable, cas
 
 
 def test_rsec22_figure_au_dela_du_plafond_ecartee_par_le_serveur(noyau_jetable, ech, monkeypatch):
-    """Le plafond est appliqué côté serveur (le noyau, autre processus, n'est pas abaissé par ce test)."""
+    """Le plafond est appliqué côté serveur (le noyau, autre processus, n'est pas abaissé par ce test). Révision
+    T11 ter (R-NO-12) : une figure valide hors plafond n'est pas « illisible » : M-NO-18 « trop grande », pas M-NO-09
+    (détail et autres plafonds : tests/test_canal_noyau.py)."""
     monkeypatch.setattr(ech, "TAILLE_MAX_FIGURE", 2000)
     res = noyau_jetable.executer("plt.plot(np.random.default_rng(0).normal(size=500))")
     assert res["ok"], res["erreur"]
-    assert res["figures"] == [ECARTEE], [f if isinstance(f, dict) else f"<{len(f)} car.>" for f in res["figures"]]
+    trop_grande = ("1 figure trop grande n'a pas été affichée. Réduisez sa taille ou sa résolution, par exemple "
+                   "`plt.figure(figsize=(10, 6), dpi=100)`.")
+    assert res["figures"] == [{"ecartee": True, "message": trop_grande}], \
+        [f if isinstance(f, dict) else f"<{len(f)} car.>" for f in res["figures"]]
 
 
 def test_rsec22_api_aucune_figure_forgee_ne_parvient_a_la_page(client, serveur):
