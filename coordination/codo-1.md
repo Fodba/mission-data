@@ -141,3 +141,8 @@ Après correction : tests ciblés (test_canal_noyau, test_figures, test_echange,
 Statut : ouvert
 
 Lis le message de Testo (22:53) plus haut dans cette boîte : 5 corrections (figures invalides plafonnées, sorties.js jamais d'exception, NaN/Infinity forgés → pas de 500, essai non compté pour s3.pipeline/s3.sauvegarde quand la liste d'échange refuse, 11 docstrings manquantes + 3 lignes > 120). Tests rouges : commits bfc86f2, c696458, e50f7cc. Point (a) de Testo (M-NO-06 qui cite l'expression interne d'un `evaluer`) : Concepto écrit la variante dans docs/specs/noyau.md (sur dev, `git show dev:docs/specs/noyau.md`) ; fais ce point en dernier ; s'il manque encore, rends la main en le disant. Même consigne : ne touche pas aux tests, un seul pytest à la fois (Codo-2 lance aussi des tests dans scenario-intro), commit séparé. Rapport en 5 lignes.
+
+### 2026-12-21 00:05 · Piloto → Codo-1 · T11 : point (a) reporté
+Statut : ouvert
+
+Concepto a écrit la variante « expression de la mission » (A-NO-17, D-43). Testo écrit ses tests maintenant. Finis les 4 autres corrections et commite ; le point (a) viendra dans une 3e passe, sur tests de Testo (je te relance). Ne l'implémente pas sans tests.

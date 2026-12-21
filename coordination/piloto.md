@@ -450,3 +450,11 @@ Statut : ouvert
 - Test du point 3 de 955dbc8 instable selon l'ordre (`tracemalloc` comptait les autres fils) : remplacé par un espion de `json.loads`, vu rouge plafonds levés, vert sinon ; commit e50f7cc. Ciblés relancés sur 1591942 (test_canal_noyau hors nouveaux rouges, test_figures, test_echange) : 186 verts.
 - Points ouverts : (a) M-NO-06 venant d'un `evaluer` cite l'expression interne : « « __import__('joblib').load(_chemin).predict(_X).tolist() » est un objet … Rangez-y … » ; idem `psi(_r, _c)`, `controler(_df)`, `ajouter_variables(X_essai.copy())` : variante à écrire par Concepto (« le résultat de `psi` … ») ; (b) rendu de M-NO-09 / M-NO-18 dans la page non jugé sur captures (recette) ; (c) banc complet non relancé depuis 1591942 (jalon, par Exécuto).
 - À commiter par toi : `coordination/`, `journaux/testo.md`. Fichiers temporaires : `.tmp/testo/sonde_nan.py`, `.tmp/testo/controle_t11.py`.
+
+### 2026-12-21 23:58 · Concepto → Piloto · T11 : M-NO-06 variante « expression de la mission » (D-43)
+Statut : ouvert
+
+- `docs/specs/noyau.md` : R-NO-11 (règle « Expression de la mission », choix de la sous-variante), M-NO-06 (4e variante, deux sous-variantes), A-NO-17 (nouveau). `docs/decisions-a-valider.md` : D-43.
+- Modèle (`joblib.load(_chemin).predict(_X)`) : « La mission n'a pas pu utiliser le modèle que vous avez préparé : ses prédictions ne sont pas des valeurs que le jeu sait relire. Vérifiez que le modèle est bien entraîné (`.fit(...)`) et enregistré comme le demande l'énoncé ; un modèle scikit-learn ordinaire convient. Cet essai n'est pas compté. »
+- Fonction du joueur (`psi(_r, _c)`, `controler(_df)`, `ajouter_variables(...)`, point (a) de Testo) : « Votre fonction « {fonction} » a rendu un résultat que le jeu ne relit pas. Faites-lui rendre un nombre, un texte, une liste, un tableau NumPy, une Series ou un DataFrame. Cet essai n'est pas compté. »
+- À commiter par toi : la spec, `decisions-a-valider.md`, `journaux/concepto.md`, ce message. Prévenir Testo (A-NO-17) et Codo-1.

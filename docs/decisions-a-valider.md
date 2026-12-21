@@ -4,7 +4,7 @@
 >
 > **Validées par Fef (chat, 2026-12-21 21:45)** : D-15 à D-34 et Q-01 à Q-03, « Tout valider » (groupes Noyau : D-26, D-27, D-32, D-33, D-34 ; Fichiers : D-15, D-16, D-29, D-30, D-31 ; Cours, erreurs, scénario : D-17 à D-25, avec D-28). **Aucune décision en attente.**
 >
-> **Prises à la place de Fef (21:35, Piloto, sans validation requise, réversibles)** : D-35 et D-36 (clés scalaires du format d'échange, messages M-NO-06 / M-NO-17) ; D-37 (22:50, figures hors plafond, M-NO-18 en deux variantes) ; D-38 à D-42 (23:20, scénario : ligne de 80 caractères, Nadia Dumont, « Revoir l'introduction » dans la barre de l'accueil, une phrase par membre du jury, taille mesurée sur le fichier réel : prises à la place de Fef, sans validation requise) ; version minimale de Python laissée à « 3.10 ou plus récent » (le garde `parse_int` protège le canal du noyau, 3.10.5 n'ayant pas la limite des entiers).
+> **Prises à la place de Fef (21:35, Piloto, sans validation requise, réversibles)** : D-35 et D-36 (clés scalaires du format d'échange, messages M-NO-06 / M-NO-17) ; D-37 (22:50, figures hors plafond, M-NO-18 en deux variantes) ; D-38 à D-42 (23:20, scénario : ligne de 80 caractères, Nadia Dumont, « Revoir l'introduction » dans la barre de l'accueil, une phrase par membre du jury, taille mesurée sur le fichier réel : prises à la place de Fef, sans validation requise) ; D-43 (23:58, M-NO-06 : variante « expression de la mission » en deux sous-variantes, modèle / fonction du joueur : prise à la place de Fef) ; version minimale de Python laissée à « 3.10 ou plus récent » (le garde `parse_int` protège le canal du noyau, 3.10.5 n'ayant pas la limite des entiers).
 
 > **Validées par Fef (chat, 2026-12-21)** : D-01 à D-05, D-08 à D-14 (« le reste ok »), Q-01 à Q-03 (pare-feu accepté, niveau B obligatoire, plafonds acceptés). **Refusées** : D-06 et D-07 (cours). D-10 : niveau B désormais obligatoire.
 
@@ -76,6 +76,7 @@ T17 (2026-12-21 23:15, points ouverts de Testo sur le scénario, décisions de P
 | D-40 | « Revoir l'introduction » dans la barre de l'accueil (comme la maquette), plus dans l'aide. | R-SC-05, A-SC-01 | visible là où le joueur en a besoin ; test déjà écrit sur la maquette | dans l'aide, ou aux deux endroits |
 | D-41 | Retour du jury : exactement une phrase par membre, Inès comprise ; la maquette (deux phrases pour Inès) devra suivre. | R-SC-12 | retour court et équilibré entre les trois membres | deux phrases permises pour Inès |
 | D-42 | Taille des dossiers à l'accueil mesurée sur le fichier réel, jamais en dur (`ventes.csv` : 1 096 lignes, 6 colonnes) ; la maquette (365 × 8) devra suivre. | R-SC-06 | une taille fausse ruine la confiance dès l'accueil | — (correction de fait) |
+| D-43 | M-NO-06 : quatrième variante « expression de la mission » (refus venu d'un `evaluer` de la mission) : message en langage simple, sans l'expression, ses noms internes ni le type ; deux sous-variantes : fonction du joueur nommée (`psi`, `controler`, `ajouter_variables`), sinon modèle ; essai non compté. | R-NO-11, M-NO-06, A-NO-17 | l'expression interne est incompréhensible pour le joueur et dévoile le fonctionnement de la vérification (revue Testo T11, point a) | citer l'expression ; message général M-NO-06 |
 
 ## Questions tranchées par Fef (chat, 2026-12-21 19:42)
 
