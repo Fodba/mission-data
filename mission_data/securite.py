@@ -9,9 +9,14 @@ Chaque requête HTTP passe trois contrôles, dans cet ordre, avant toute route :
 1. **Hôte** (R-SEC-01, rebinding DNS) : `Host` doit être `127.0.0.1:<port>` ou `localhost:<port>`, port réel
    du lancement ; sinon 400, pages statiques comprises. Une page qui fait pointer son propre domaine vers
    127.0.0.1 envoie son nom de domaine dans `Host` : elle est arrêtée ici, avant toute lecture du corps.
-2. **Session** (R-SEC-02) : hors des pages publiques (`/` et `/static/…` en lecture), la requête doit porter le
-   cookie de session du lancement ; sinon 401. Le cookie s'obtient en échangeant le secret de l'adresse ouverte
-   au lancement (`Garde.ouvrir_session`). Un autre compte du poste, qui ne voit pas cette adresse, ne l'a pas.
+2. **Session** (R-SEC-02) : hors des pages publiques (`/` et `/static/…` en lecture), la requête doit porter
+   **à la fois** le cookie de session du lancement et, dans l'en-tête `X-Mission-Jeton`, le jeton de session ;
+   sinon 401. Cookie et jeton s'obtiennent en échangeant le secret de l'adresse ouverte au lancement
+   (`Garde.ouvrir_session`). Un autre compte du poste, qui ne voit pas cette adresse, ne les a pas. Le cookie
+   seul ne suffit pas : les cookies ne distinguent pas les ports, donc un programme qui écoute sur un autre
+   port local le reçoit dès que le navigateur du joueur charge une de ses pages. Le jeton, lui, n'est remis
+   que dans le fragment (`#session=…`) de la redirection : le fragment ne part vers aucun serveur, et seule
+   la page du jeu (son origine, port compris) le range dans son stockage et l'envoie.
 3. **Requêtes intersites** (R-SEC-03) : toute requête qui n'est pas une lecture (`GET`, `HEAD`) doit venir de la
    page du jeu (`Origin` du serveur), porter l'en-tête `X-Mission-Data` (qu'une autre page ne peut ajouter sans
    préliminaire CORS, que le serveur n'accorde jamais) et, si elle a un corps, le type de contenu attendu par
@@ -31,6 +36,9 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 ENTETE_APPLICATION = "x-mission-data"
 """En-tête propre à l'application, ajouté par `api()` dans `web/js/outils.js` (nom en minuscules, comme en ASGI)."""
+
+ENTETE_JETON = "x-mission-jeton"
+"""En-tête qui porte le jeton de session, ajouté par `api()` (R-SEC-02 renforcé)."""
 
 METHODES_SURES = frozenset({"GET", "HEAD"})
 TYPE_PAR_DEFAUT = "application/json"
@@ -52,19 +60,22 @@ class Refus:
 
 
 class _Lancement:
-    """Paramètres de sécurité d'un lancement : port, secret de l'adresse, jeton de session.
+    """Paramètres de sécurité d'un lancement : port, secret de l'adresse, valeur du cookie, jeton de session.
 
-    Le cookie ne transporte pas le secret de l'adresse mais un jeton distinct, tiré lui aussi au lancement :
-    le secret n'est ainsi jamais conservé par le navigateur hors de l'adresse elle-même.
+    Trois valeurs distinctes, tirées au lancement : le secret (dans l'adresse ouverte, seulement), la valeur du
+    cookie (que le navigateur renvoie seul, y compris à un autre port) et le jeton de session (que seule la page
+    du jeu envoie, en en-tête). Le jeton ne doit pas valoir la valeur du cookie, sinon un cookie reçu par un
+    autre port suffirait à le fabriquer.
     Le nom du cookie porte le port, car les cookies ne distinguent pas les ports : deux jeux lancés en même
     temps sur deux ports ne s'écrasent pas leurs sessions.
     """
 
-    __slots__ = ("port", "secret", "jeton_session", "nom_cookie", "hotes", "origines")
+    __slots__ = ("port", "secret", "valeur_cookie", "jeton_session", "nom_cookie", "hotes", "origines")
 
     def __init__(self, port: int, secret: str) -> None:
         self.port = port
         self.secret = secret.encode("utf-8")
+        self.valeur_cookie = secrets.token_urlsafe(32).encode("ascii")
         self.jeton_session = secrets.token_urlsafe(32).encode("ascii")
         self.nom_cookie = f"mission_data_{port}"
         self.hotes = frozenset({f"127.0.0.1:{port}", f"localhost:{port}"})
@@ -86,14 +97,14 @@ class Garde:
     def configurer(self, port: int, secret: str) -> None:
         """Fixe le port permis dans `Host` et `Origin` et le secret de l'adresse de lancement.
 
-        Un nouvel appel tire un nouveau jeton de session : les onglets du lancement précédent reçoivent 401.
+        Un nouvel appel tire un nouveau cookie et un nouveau jeton : les onglets du lancement précédent reçoivent 401.
         """
         if not secret:
             raise ValueError("secret de lancement vide")
         self._lancement = _Lancement(port, secret)
 
-    def ouvrir_session(self, jeton: str) -> tuple[str, str] | None:
-        """Échange le secret de l'adresse de lancement contre le cookie de session `(nom, valeur)`.
+    def ouvrir_session(self, jeton: str) -> tuple[str, str, str] | None:
+        """Échange le secret de l'adresse de lancement contre `(nom du cookie, valeur du cookie, jeton de session)`.
 
         Rend `None` si le secret est faux. Comparaison à temps constant : la durée de la réponse ne renseigne
         pas sur le nombre de caractères justes.
@@ -101,13 +112,13 @@ class Garde:
         lancement = self._lancement
         if lancement is None or not secrets.compare_digest(jeton.encode("utf-8"), lancement.secret):
             return None
-        return lancement.nom_cookie, lancement.jeton_session.decode("ascii")
+        return lancement.nom_cookie, lancement.valeur_cookie.decode("ascii"), lancement.jeton_session.decode("ascii")
 
     def examiner(self, methode: str, chemin: str, entetes: list[tuple[bytes, bytes]]) -> Refus | None:
         """Rend le refus à opposer à la requête, ou `None` si elle peut être servie.
 
         `entetes` est la liste ASGI (noms en minuscules, octets). Un en-tête de contrôle répété (`Host`,
-        `Origin`) est refusé : sa valeur serait ambiguë.
+        `Origin`, `X-Mission-Jeton`) est refusé : sa valeur serait ambiguë.
         """
         lancement = self._lancement
         valeurs = _regrouper(entetes)
@@ -117,7 +128,7 @@ class Garde:
         sure = methode in METHODES_SURES
         if sure and _publique(chemin):
             return None
-        if not self._session_valide(lancement, valeurs.get("cookie", [])):
+        if not self._session_valide(lancement, valeurs.get("cookie", []), valeurs.get(ENTETE_JETON, [])):
             return Refus(401, MESSAGE_SESSION)
         if sure:
             return None
@@ -129,14 +140,17 @@ class Garde:
         return None
 
     @staticmethod
-    def _session_valide(lancement: _Lancement, cookies: list[str]) -> bool:
-        """Vrai si les en-têtes `Cookie` portent le jeton de session de ce lancement.
+    def _session_valide(lancement: _Lancement, cookies: list[str], jetons: list[str]) -> bool:
+        """Vrai si la requête porte le cookie de ce lancement ET un seul en-tête `X-Mission-Jeton` exact.
 
-        Les en-têtes `Cookie` répétés sont réunis avant lecture, comme le ferait un navigateur ; la comparaison
-        est à temps constant, comme pour le secret de l'adresse.
+        Les en-têtes `Cookie` répétés sont réunis avant lecture, comme le ferait un navigateur ; l'en-tête de
+        jeton répété est refusé (valeur ambiguë). Les deux comparaisons sont faites, à temps constant, avant de
+        conclure : le refus ne dit pas laquelle des deux a échoué.
         """
         valeur = cookie_parser("; ".join(cookies)).get(lancement.nom_cookie)
-        return valeur is not None and secrets.compare_digest(valeur.encode("utf-8"), lancement.jeton_session)
+        cookie_bon = valeur is not None and secrets.compare_digest(valeur.encode("utf-8"), lancement.valeur_cookie)
+        jeton_bon = len(jetons) == 1 and secrets.compare_digest(jetons[0].encode("utf-8"), lancement.jeton_session)
+        return cookie_bon and jeton_bon
 
 
 class MiddlewareGarde:

@@ -148,7 +148,7 @@ def main() -> None:
                 print("capture", nom)
 
             try:
-                page.goto(adresse)  # ouvre la session, puis redirige vers l'accueil
+                page.goto(adresse)  # ouvre la session ; la page range le jeton du fragment #session= (R-SEC-02), puis affiche l'accueil
                 parcours(page, url, capture)
                 capture_session_expiree(nav, url)
             except Exception:

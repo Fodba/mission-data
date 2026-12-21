@@ -3,13 +3,20 @@
 /** Erreur levée quand le serveur refuse la session (401) : l'écran « relancer le jeu » est déjà affiché. */
 export class SessionExpiree extends Error {}
 
+/** Clé du jeton de session dans le stockage local. Le stockage est lié à l'origine, port compris : un autre
+ * programme local, sur un autre port, ne le lit pas. Rangé par `app.js` (`ranger_jeton_de_session`). */
+export const CLE_JETON = "mission_data_jeton";
+
 /**
  * Seule porte de l'interface vers le serveur. Elle ajoute l'en-tête propre à l'application, sans lequel le
- * serveur refuse toute requête qui modifie l'état (R-SEC-03) : une autre page web ne peut pas l'ajouter.
+ * serveur refuse toute requête qui modifie l'état (R-SEC-03) : une autre page web ne peut pas l'ajouter. Elle
+ * envoie aussi le jeton de session (`X-Mission-Jeton`), que le cookie seul ne remplace pas (R-SEC-02).
  * Une réponse 401 veut dire que la session de ce lancement manque (favori, jeu redémarré) : on l'explique.
  */
 export async function api(chemin, options = {}) {
   const init = { method: options.method || (options.corps !== undefined ? "POST" : "GET"), headers: { "X-Mission-Data": "1" } };
+  const jeton = localStorage.getItem(CLE_JETON);
+  if (jeton) init.headers["X-Mission-Jeton"] = jeton;
   if (options.corps !== undefined) {
     if (options.corps instanceof FormData) init.body = options.corps;
     else { init.body = JSON.stringify(options.corps); init.headers["Content-Type"] = "application/json"; }

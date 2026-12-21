@@ -13,6 +13,20 @@ Contrat fixé par ces tests pour le code (T10) :
   route à corps JSON avec un autre `Content-Type` → 4xx, sans effet.
 - Les pages (`/`, `/static/…`) restent servies sans session, pour que la page explique quoi faire
   (docs/criteres-comprehension.md C-13).
+
+Contrat ajouté (T15, revue Securo de T10, points mineurs 1 et 2) :
+- R-SEC-02 renforcé : les cookies ne distinguent pas les ports, et un programme qui écoute sur un autre port
+  local le reçoit dès que le navigateur du joueur charge une de ses pages. Le cookie seul ne suffit donc plus :
+  toute requête hors des pages publiques doit porter **aussi** l'en-tête `X-Mission-Jeton: <jeton de session>`,
+  sinon 401 (cookie sans en-tête, en-tête sans cookie, jeton faux, répété ou d'un lancement précédent).
+- Le jeton n'est remis qu'en échange du secret de l'adresse de lancement, jamais en réponse au seul cookie
+  (sinon le cookie volé donnerait le jeton) : la redirection de `GET /?jeton=<secret>` est
+  `Location: /#session=<jeton>`. Le fragment ne part vers aucun serveur ; la page le range dans un stockage lié
+  à son origine, port compris (`localStorage` ou `sessionStorage`), l'efface de la barre d'adresse
+  (`history.replaceState`) et `api()` l'envoie. Le jeton est distinct du secret de l'adresse, et nouveau à
+  chaque lancement. Secret faux : redirection sans jeton ni cookie. Preuve dans un vrai navigateur : recette.
+- R-SEC-16 : `/docs`, `/redoc`, `/openapi.json` absents (404) même avec une session : Swagger UI et ReDoc
+  chargent leurs fichiers depuis un CDN.
 """
 from __future__ import annotations
 
@@ -24,12 +38,14 @@ import re
 import sys
 import time
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
-from .conftest import ENTETE_APPLICATION, PORT, client_securise, origine
+from .conftest import (ENTETE_APPLICATION, ENTETE_JETON, PORT, client_securise, jeton_de_redirection, origine,
+                       ouvrir_session)
 
 JEUX = Path(__file__).parent / "jeux"
 RACINE = Path(__file__).resolve().parents[1]
@@ -136,7 +152,7 @@ def test_rsec02_toute_route_api_sans_secret_repond_401(serveur):
 def test_rsec02_mauvais_secret_repond_401(serveur, faux):
     with client_securise(serveur, session=False) as c:
         jeton = {"PREFIXE": c.secret[:-1], "SUFFIXE": c.secret + "A"}.get(faux, faux)
-        c.get(f"/?jeton={jeton}")
+        ouvrir_session(c, jeton)
         assert c.get("/api/parties").status_code == 401
 
 
@@ -150,7 +166,7 @@ def test_rsec02_cookie_altere_repond_401(client):
 
 def test_rsec02_bon_secret_pose_un_cookie_httponly_samesite_strict(serveur):
     with client_securise(serveur, session=False) as c:
-        r = c.get(f"/?jeton={c.secret}", follow_redirects=False)
+        r = ouvrir_session(c, c.secret)
         assert r.status_code in (200, 302, 303, 307), r.status_code
         poses = r.headers.get_list("set-cookie")
         assert poses, "aucun cookie de session posé"
@@ -158,8 +174,6 @@ def test_rsec02_bon_secret_pose_un_cookie_httponly_samesite_strict(serveur):
             attributs = [a.strip().lower() for a in p.split(";")[1:]]
             assert "httponly" in attributs, p
             assert "samesite=strict" in attributs, p
-        if r.is_redirect:
-            c.get(r.headers["location"])
         assert c.get("/api/parties").status_code == 200
 
 
@@ -170,9 +184,9 @@ def test_rsec02_session_d_un_lancement_precedent_refusee(serveur):
         assert c.get("/api/parties").status_code == 200
         serveur.configurer(port=PORT, secret="nouveau-secret-de-lancement-0123456789")
         assert c.get("/api/parties").status_code == 401
-        c.get(f"/?jeton={ancien}")
+        ouvrir_session(c, ancien)
         assert c.get("/api/parties").status_code == 401
-        c.get("/?jeton=nouveau-secret-de-lancement-0123456789")
+        ouvrir_session(c, "nouveau-secret-de-lancement-0123456789")
         assert c.get("/api/parties").status_code == 200
 
 
@@ -242,9 +256,9 @@ def test_rsec02_chaque_lancement_tire_un_nouveau_secret(serveur, monkeypatch, ca
     # le secret affiché est celui du serveur lancé, sur le port réel du lancement
     hote = f"http://127.0.0.1:{PORT_LANCEMENT}"
     with TestClient(app, base_url=hote) as c:
-        c.get(f"/?jeton={s1}")
+        ouvrir_session(c, s1)
         assert c.get("/api/parties").status_code == 401  # secret du lancement précédent
-        c.get(f"/?jeton={s2}")
+        ouvrir_session(c, s2)
         assert c.get("/api/parties").status_code == 200
         assert c.get("/api/parties", headers={"Host": f"127.0.0.1:{PORT}"}).status_code in REFUS_HOTE
 
@@ -271,6 +285,120 @@ def test_rsec02_secret_tire_par_secrets_et_compare_a_temps_constant():
     sources = "\n".join(f.read_text(encoding="utf-8") for f in PAQUET.glob("*.py"))
     assert re.search(r"^\s*(import secrets|from secrets import)", sources, re.M), "module secrets non utilisé"
     assert "compare_digest" in sources, "comparaison du secret non faite à temps constant"
+
+
+# ---------------------------------------------------------------------------
+# R-SEC-02 renforcé (revue Securo T10, point 1) : jeton de session exigé dans un en-tête en plus du cookie
+# ---------------------------------------------------------------------------
+NOUVEAU_SECRET = "nouveau-secret-de-lancement-0123456789"
+
+
+def test_rsec02_redirection_transmet_un_jeton_de_session_distinct_du_secret(serveur):
+    with client_securise(serveur, session=False) as c:
+        r = c.get(f"/?jeton={c.secret}", follow_redirects=False)
+    assert r.status_code == 303, r.status_code
+    location = r.headers["location"]
+    cible = urlsplit(location)
+    assert cible.path == "/" and not cible.query, f"la redirection garde une requête : {location}"
+    assert c.secret not in location, "le secret de l'adresse est renvoyé à la page"
+    jeton = jeton_de_redirection(r)
+    assert jeton, f"pas de jeton de session dans le fragment de la redirection : {location!r}"
+    assert len(jeton) >= 22, "jeton de session de moins de 128 bits"
+    assert "no-store" in r.headers.get("cache-control", "")
+
+
+def test_rsec02_secret_faux_ni_jeton_ni_cookie(serveur):
+    with client_securise(serveur, session=False) as c:
+        r = c.get("/?jeton=faux", follow_redirects=False)
+    assert jeton_de_redirection(r) is None, r.headers.get("location")
+    assert not r.headers.get_list("set-cookie")
+
+
+def test_rsec02_cookie_sans_entete_jeton_repond_401_sur_toute_route_api(serveur):
+    """Le cookie seul ne suffit plus, quelle que soit la route."""
+    routes = routes_api(serveur) + [("GET", "/api/inexistante"), ("POST", "/api/inexistante")]
+    assert len(routes) >= 15
+    with client_securise(serveur) as c:
+        assert len(c.cookies.jar) >= 1  # le cookie de session est bien là
+        codes = {(m, u): envoyer_sans(c, m, u, (ENTETE_JETON,), json={} if m != "GET" else None).status_code
+                 for m, u in routes}
+    assert {k: v for k, v in codes.items() if v != 401} == {}
+
+
+def test_rsec02_cookie_recu_par_un_autre_port_ne_pilote_pas_l_api(client, serveur, tmp_path):
+    """Scénario de Securo : un programme qui écoute sur un autre port local reçoit le cookie du joueur (les
+    cookies ne distinguent pas les ports), puis le rejoue avec l'hôte, l'origine et l'en-tête de la page du jeu.
+    Il n'a pas le jeton, que seule la page du jeu détient : rien n'est lu, aucun code n'est exécuté."""
+    p = creer_partie(serveur)
+    marqueur = tmp_path / "intrusion.txt"
+    code = f"open({str(marqueur)!r}, 'w').write('x')"
+    url = f"/api/parties/{p.id}/executer"
+    cookie = "; ".join(f"{nom}={valeur}" for nom, valeur in client.cookies.items())
+    assert cookie, "témoin : le joueur a un cookie de session"
+    pirate = TestClient(serveur.app, base_url=origine())  # sans `with` : ne relance pas le cycle de vie
+    entetes = {"Cookie": cookie, "Origin": origine(), ENTETE_APPLICATION: "1"}
+    assert pirate.get("/api/parties", headers=entetes).status_code == 401
+    assert pirate.post(url, json={"code": code}, headers=entetes).status_code == 401
+    assert not marqueur.exists(), "code exécuté avec le seul cookie"
+    r = client.post(url, json={"code": code})  # témoin : la page du jeu, elle, exécute
+    assert r.status_code == 200 and r.json()["ok"], r.text
+
+
+def test_rsec02_entete_jeton_sans_cookie_repond_401(client):
+    """Le jeton complète le cookie, il ne le remplace pas."""
+    assert client.headers.get(ENTETE_JETON), "jeton de session non transmis par la redirection de /?jeton="
+    assert client.get("/api/parties").status_code == 200  # témoin
+    client.cookies.clear()
+    assert client.get("/api/parties").status_code == 401
+
+
+@pytest.mark.parametrize("faux", ["faux", "", "PREFIXE", "SUFFIXE", "SECRET_DE_L_ADRESSE"])
+def test_rsec02_mauvais_jeton_dans_l_entete_repond_401(client, faux):
+    vrai = client.headers.get(ENTETE_JETON)
+    assert vrai, "jeton de session non transmis par la redirection de /?jeton="
+    valeur = {"PREFIXE": vrai[:-1], "SUFFIXE": vrai + "A", "SECRET_DE_L_ADRESSE": client.secret}.get(faux, faux)
+    assert client.get("/api/parties", headers={ENTETE_JETON: valeur}).status_code == 401
+
+
+@pytest.mark.parametrize("ordre", ["vrai_puis_faux", "faux_puis_vrai"])
+def test_rsec02_entete_jeton_repete_repond_401(client, ordre):
+    """Valeur ambiguë, comme pour `Host` et `Origin` : refusée."""
+    vrai = client.headers.get(ENTETE_JETON)
+    assert vrai, "jeton de session non transmis par la redirection de /?jeton="
+    valeurs = [vrai, "faux"] if ordre == "vrai_puis_faux" else ["faux", vrai]
+    r = client.get("/api/parties", headers=[(ENTETE_JETON, v) for v in valeurs])
+    assert r.status_code == 401, r.status_code
+
+
+def test_rsec02_jeton_d_un_lancement_precedent_refuse_meme_avec_le_nouveau_cookie(serveur):
+    with client_securise(serveur) as c:
+        ancien = c.headers.get(ENTETE_JETON)
+        assert ancien, "jeton de session non transmis par la redirection de /?jeton="
+        serveur.configurer(port=PORT, secret=NOUVEAU_SECRET)
+        ouvrir_session(c, NOUVEAU_SECRET)
+        nouveau = c.headers.get(ENTETE_JETON)
+        assert nouveau != ancien, "même jeton de session d'un lancement à l'autre"
+        assert c.get("/api/parties").status_code == 200  # témoin
+        assert c.get("/api/parties", headers={ENTETE_JETON: ancien}).status_code == 401
+
+
+def test_rsec02_le_client_web_garde_le_jeton_et_l_envoie():
+    """Contrôle statique ; la preuve dans un vrai navigateur est faite en recette (parcours et captures).
+
+    `api()` envoie `X-Mission-Jeton` ; le jeton vient d'un stockage lié à l'origine ; le fragment
+    `#session=…` est effacé de la barre d'adresse ; le jeton n'est jamais mis dans un cookie lisible par script.
+    """
+    dossier = PAQUET / "web" / "js"
+    outils = (dossier / "outils.js").read_text(encoding="utf-8")
+    api = outils[outils.index("export async function api"):]
+    api = api[:api.index("\n}\n")]
+    assert ENTETE_JETON in api, "api() n'envoie pas l'en-tête X-Mission-Jeton"
+    scripts = "\n".join(f.read_text(encoding="utf-8") for f in sorted(dossier.glob("*.js")))
+    lues = set(re.findall(r"(?:localStorage|sessionStorage)\.getItem\(\s*([^,)]+?)\s*\)", outils))
+    rangees = set(re.findall(r"(?:localStorage|sessionStorage)\.setItem\(\s*([^,)]+?)\s*,", scripts))
+    assert lues & rangees, f"aucune clé rangée par la page et relue dans outils.js : lues {lues}, rangées {rangees}"
+    assert "replaceState" in scripts, "le fragment #session= reste dans la barre d'adresse"
+    assert "document.cookie" not in scripts
 
 
 # ---------------------------------------------------------------------------
@@ -395,3 +523,43 @@ def test_rsec03_le_client_web_envoie_l_entete_application():
     api = outils[outils.index("export async function api"):]
     api = api[:api.index("\n}\n")]
     assert ENTETE_APPLICATION in api, "api() n'ajoute pas l'en-tête X-Mission-Data"
+
+
+# ---------------------------------------------------------------------------
+# R-SEC-16 : aucune requête hors de 127.0.0.1 (revue Securo T10, point 2)
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("chemin", ["/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.json"])
+def test_rsec16_documentation_d_api_absente_meme_avec_session(client, chemin):
+    """Swagger UI et ReDoc chargent leurs fichiers depuis un CDN ; `/openapi.json` décrit toute l'API."""
+    assert client.get("/api/parties").status_code == 200  # témoin : la session est valide
+    r = client.get(chemin)
+    assert r.status_code == 404, (chemin, r.status_code)
+
+
+# ---------------------------------------------------------------------------
+# Non-régression demandée par Securo (revue T10, « utiles mais non exigés ») : verts dès l'écriture
+# ---------------------------------------------------------------------------
+def test_rsec01_host_repete_refuse(client):
+    r = client.get("/api/parties", headers=[("Host", f"127.0.0.1:{PORT}"), ("Host", f"127.0.0.1:{PORT}")])
+    assert r.status_code in REFUS_HOTE, r.status_code
+
+
+def test_rsec03_preliminaire_cors_d_une_autre_origine_sans_autorisation(client):
+    r = client.options("/api/parties", headers={
+        "Origin": "http://evil.example", "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "content-type, x-mission-data, x-mission-jeton"})
+    autorisations = [n for n in r.headers if n.lower().startswith("access-control-allow-")]
+    assert autorisations == [], autorisations
+
+
+def test_rsec02_chemin_static_point_point_ne_contourne_pas_la_session(serveur):
+    """`/static/…` est servi sans session : un `..` ne doit pas mener à une route de l'API.
+
+    Points encodés (`%2E%2E`) : httpx normalise `..` mais pas sa forme encodée, que Starlette décode ; un
+    programme qui n'est pas un navigateur peut envoyer l'une ou l'autre."""
+    creer_partie(serveur)
+    with client_securise(serveur, session=False) as c:
+        req = c.build_request("GET", "/static/%2E%2E/api/parties")
+        assert req.url.path == "/static/../api/parties"  # chemin reçu par le serveur, après décodage
+        r = c.send(req)
+    assert r.status_code != 200 or "parties" not in r.text, r.text
