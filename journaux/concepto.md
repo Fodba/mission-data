@@ -46,3 +46,4 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 20:35 · Ticket 3 : specs/erreurs-expliquees.md ÉCRIT (R-ER-01 à 23, catalogue, M-ER-01 à 10, A-ER-01 à 07 ; décisions D-20 = message Python d'origine replié, D-21 = frontière « pas de solution » ; à porter dans decisions). Prochaine action : specs/scenario-intro.md (cabinet fictif D-22, dossiers des exemples D-23, fiche du dossier importé D-24, ordre de mission), puis cdc EF-17/18, C-15/C-16, decisions D-20 à D-24, message à Piloto.
 - 20:50 · Ticket 3 FAIT : specs/scenario-intro.md écrit ; cdc EF-17, EF-18, CA-09, CA-10 ; C-15, C-16 ; decisions D-20 à D-25 ; glossaire ; stack (cours) ; statuts de ma boîte à « fait » ; message à Piloto.
 - 20:50 · FIN : les trois tickets et le message 19:25 sont traités ; D-15 à D-25 à valider par Fef ; points pour Securo transmis à Piloto. Pointeur : rien en cours.
+- 20:12 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
