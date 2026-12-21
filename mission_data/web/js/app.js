@@ -1,5 +1,5 @@
 // Routeur de l'application (adresses en #/…) et barre du haut.
-import { esc, SessionExpiree } from "./outils.js";
+import { esc, SessionExpiree, CLE_JETON } from "./outils.js";
 import { pageAccueil } from "./accueil.js";
 import { pageCadrage } from "./cadrage.js";
 import { pageCampagne } from "./campagne.js";
@@ -29,6 +29,19 @@ export function majBarre({ partie = null, onglet = null, titre = null, xp = null
     ${xp !== null ? `<div class="xp" title="Points d'expérience">★ ${xp} XP</div>` : ""}`;
 }
 
+/**
+ * Récupère le jeton de session que la redirection de l'adresse de lancement a mis dans le fragment
+ * (`#session=…`) : il est rangé dans le stockage de l'origine, puis effacé de la barre d'adresse et de
+ * l'historique pour qu'il ne reste ni visible ni copiable. À faire avant le premier appel du routeur, qui
+ * prendrait le fragment pour une route. Sans jeton dans le fragment, rien ne change.
+ */
+function ranger_jeton_de_session() {
+  const jeton = new URLSearchParams(location.hash.replace(/^#/, "")).get("session");
+  if (!jeton) return;
+  localStorage.setItem(CLE_JETON, jeton);
+  history.replaceState(null, "", location.pathname + location.search + "#/");
+}
+
 async function router() {
   if (nettoyage) { try { nettoyage(); } catch { /* rien */ } nettoyage = null; }
   const h = location.hash.replace(/^#/, "") || "/";
@@ -52,5 +65,6 @@ async function router() {
   }
 }
 
+ranger_jeton_de_session();
 window.addEventListener("hashchange", router);
 router();

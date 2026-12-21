@@ -42,7 +42,9 @@ WEB = Path(__file__).resolve().parent / "web"
 EXEMPLES = RACINE / "exemples"
 IMPORTS = SAUVEGARDES / "_imports"
 
-app = FastAPI(title="Mission Data")
+# Pas de documentation d'API (R-SEC-16) : Swagger UI et ReDoc chargent leurs fichiers depuis un CDN, et le jeu ne
+# fait aucune requête hors de 127.0.0.1 ; `/openapi.json` décrirait de plus toute l'API.
+app = FastAPI(title="Mission Data", docs_url=None, redoc_url=None, openapi_url=None)
 registre = Registre()
 garde = Garde()
 app.add_middleware(MiddlewareGarde, garde=garde)
@@ -323,17 +325,18 @@ app.mount("/static", StaticFiles(directory=WEB), name="static")
 def index(jeton: str | None = None):
     """Page de l'interface ; `/?jeton=<secret>` (adresse ouverte au lancement) ouvre la session.
 
-    L'échange se termine par une redirection vers `/` : le secret quitte la barre d'adresse et n'est pas
-    renvoyé par la page. Un secret faux redirige aussi, sans cookie : la page explique alors qu'il faut
-    relancer le jeu (C-13).
+    L'échange se termine par une redirection vers `/#session=<jeton de session>` : le secret quitte la barre
+    d'adresse, et le jeton arrive dans le fragment, qu'aucun serveur ne reçoit. La page le range, l'efface de
+    la barre d'adresse et l'envoie dans `X-Mission-Jeton` (R-SEC-02 : le cookie seul ne suffit pas). Un secret
+    faux redirige aussi, sans cookie ni jeton : la page explique alors qu'il faut relancer le jeu (C-13).
     """
     if jeton is None:
         return FileResponse(WEB / "index.html")
-    reponse = RedirectResponse("/", status_code=303, headers={"Cache-Control": "no-store"})
     session = garde.ouvrir_session(jeton)
+    cible = "/" if session is None else f"/#session={session[2]}"
+    reponse = RedirectResponse(cible, status_code=303, headers={"Cache-Control": "no-store"})
     if session is not None:
-        nom, valeur = session
-        reponse.set_cookie(nom, valeur, path="/", httponly=True, samesite="strict")
+        reponse.set_cookie(session[0], session[1], path="/", httponly=True, samesite="strict")
     return reponse
 
 
