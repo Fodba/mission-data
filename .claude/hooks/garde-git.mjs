@@ -1,0 +1,1455 @@
+// Garde-fou des projets agentiques : règles git.
+//
+// - Piloto (session principale) : tout est permis sauf ce qui est listé ici
+//   (commit sur main, réécriture de main, commandes destructrices…) ; ce qui
+//   fait avancer main, pose un tag ou envoie vers un dépôt distant demande
+//   l'accord de Fef.
+// - Sous-agents : liste blanche. Ils travaillent dans leur worktree, sur leur
+//   branche feature/ ; la branche principale et celle de développement (dev,
+//   ou branche_developpement de zones.json) sont réservées à Piloto.
+// - Pour tous : alias et options -c qui pourraient cacher une commande.
+
+import path from 'node:path';
+import { affectationsLocales, appelLancer, argumentCd, brancheCourante, cibleCd, cle, commandeEffective, commandesDifferees, developper, gitLire, heredocs, LANCEURS, LECTURE, lireCommande, NOMMENT, nomVerbe, resoudre, suiviDossiers, textes, variableRestante, variablesReaffectees } from './garde-commun.mjs';
+// T23 (revue de Securo du lot B, n-10, n-11, n-14).
+import { cheminReel, dedans, JOURNAL_GARDE, relatif } from './garde-commun.mjs';
+
+/**
+ * Lanceurs de tests, lus au début de la commande effective d'un segment
+ * (verbe sans chemin ni .exe, lanceurs comme npx sautés). Pourquoi au début :
+ * lue dans tout le texte, l'expression prenait le message « Tests vitest du
+ * panier » ou le fichier tests/pytest.ini pour des tests (FB1-FB4, R-GARDE-24).
+ */
+const TESTS = new RegExp(
+  `^(?:${[
+    String.raw`(npm|pnpm|yarn|bun)\s+(run\s+|run-script\s+)?(t|tst|test)(\s|:|$)`,
+    String.raw`(vitest|jest|mocha|pytest)(\s|$)`,
+    String.raw`(python3?|py)(\s+-\S+)*?\s+-m\s+(unittest|pytest)(\s|$)`,
+    String.raw`node(\s+--[\w-]+(=\S*)?)*\s+--test(\s|=|$)`,
+    String.raw`playwright\s+test(\s|$)`,
+    String.raw`(cargo|go|dotnet|deno|make|mvn|gradle|gradlew)\s+test(\s|$)`,
+  ].join('|')})`,
+  'i',
+);
+
+/** Commande donnée à un shell imbriqué (bash -c, pwsh -Command, cmd /c, eval), ou null. */
+function commandeDeShell(m) {
+  const verbe = nomVerbe(m[0]);
+  const reste = (i) => (i === -1 || i + 1 >= m.length ? null : m.slice(i + 1).join(' '));
+  if (['bash', 'sh', 'zsh', 'dash'].includes(verbe)) return reste(m.findIndex((x, i) => i > 0 && /^-[a-z]*c[a-z]*$/i.test(x)));
+  if (['powershell', 'pwsh'].includes(verbe)) return reste(m.findIndex((x, i) => i > 0 && /^-c(o(m(m(a(n(d)?)?)?)?)?)?$/i.test(x)));
+  if (verbe === 'cmd') return reste(m.findIndex((x, i) => i > 0 && /^\/\/?[ck]$/i.test(x)));
+  if (verbe === 'eval') return reste(0);
+  return null;
+}
+
+/**
+ * Le segment (ses mots) lance-t-il des tests ? Son verbe effectif, ou celui
+ * d'un segment de la commande qu'il donne à lancer.mjs ou à un shell imbriqué.
+ */
+function lanceDesTests(m, profondeur = 0) {
+  const e = commandeEffective(m).mots;
+  if (!e.length) return false;
+  if (TESTS.test([nomVerbe(e[0]), ...e.slice(1)].join(' '))) return true;
+  if (profondeur >= 3) return false;
+  const interieur = appelLancer(m)?.commande ?? commandeDeShell(e);
+  return !!interieur && lireCommande(interieur).some((s) => lanceDesTests(s.mots.map((w) => w.texte), profondeur + 1));
+}
+
+/**
+ * Clés de configuration qui peuvent faire exécuter autre chose à git (liste
+ * noire, pour Piloto ; R-GARDE-31 l'étend aux commandes de trailer, difftool,
+ * mergetool, submodule.*.update, pager.*, interactive.diffFilter,
+ * core.alternateRefsCommand, sendemail.*, hook.* et init.templateDir). Les
+ * clés à sous-section sont lues jusqu'au « = » seulement.
+ */
+const CONFIG_DANGEREUSE = /^(alias\.|core\.(hookspath|fsmonitor|sshcommand|pager|editor|askpass|gitproxy|alternaterefscommand)|sequence\.editor|credential|include|filter\.|diff\.external|diff\..*\.(textconv|command)|merge\..*\.driver|gpg\.|protocol\.|uploadpack\.|receivepack\.|remote\..*\.(uploadpack|receivepack)|ssh\.|trailer\.[^=]*\.(cmd|command)(=|$)|difftool\.|mergetool\.|submodule\.[^=]*\.update(=|$)|pager\.|interactive\.difffilter|sendemail\.|hook\.|init\.templatedir|tar\.[^=]*\.command(=|$)|browser\.[^=]*\.(cmd|path)(=|$)|man\.[^=]*\.(cmd|path)(=|$))/i;
+
+/**
+ * Clés de `-c` et `--config-env` permises à un sous-agent (liste blanche,
+ * R-GARDE-31) : identité, couleurs, conseils, encodage, fins de ligne.
+ */
+const CONFIG_SOUS_AGENTS = /^(user\.[^=]*|color\.[^=]*|advice\.[^=]*|i18n\.[^=]*|core\.(autocrlf|safecrlf|quotepath)|init\.defaultbranch)(=|$)/i;
+
+/** Sous-commandes permises aux sous-agents. */
+const PERMIS_SOUS_AGENTS = new Set([
+  'status', 'diff', 'log', 'show', 'add', 'commit', 'rm', 'mv', 'restore', 'reset', 'branch', 'rev-parse',
+  'ls-files', 'ls-tree', 'grep', 'blame', 'shortlog', 'describe', 'stash', 'merge', 'rebase', 'cherry-pick',
+  'revert', 'worktree', 'config', 'diff-tree', 'cat-file', 'merge-base', 'rev-list', 'name-rev',
+  'for-each-ref', 'check-ignore', 'check-attr', 'help', 'version', 'var', 'show-ref', 'whatchanged', 'range-diff', 'apply',
+  // Lectures des dépôts distants (R-GARDE-25) : `git remote` est restreint plus bas à ses lectures.
+  'remote', 'ls-remote',
+  // `git reflog` et `git reflog show` (R-GARDE-30) ; expire et delete restent refusés plus bas.
+  'reflog',
+]);
+
+/**
+ * Sous-commandes qu'un sous-agent peut lancer hors de son worktree (R-GARDE-30) :
+ * des lectures. branch, config, worktree, reflog, remote et stash y sont
+ * restreints à leurs lectures (règles de la liste blanche, et stash list|show).
+ */
+const LECTURES_HORS_WORKTREE = new Set([
+  'status', 'diff', 'log', 'show', 'rev-parse', 'ls-files', 'ls-tree', 'grep', 'blame', 'shortlog', 'describe',
+  'diff-tree', 'cat-file', 'merge-base', 'rev-list', 'name-rev', 'for-each-ref', 'check-ignore', 'check-attr',
+  'help', 'version', 'var', 'show-ref', 'whatchanged', 'range-diff', 'remote', 'ls-remote', 'branch', 'config',
+  'worktree', 'reflog', 'stash',
+]);
+
+/**
+ * Sous-commandes que `xargs git <sous>` ou `parallel git <sous>` peut lancer :
+ * les arguments lus sur l'entrée standard n'y changent rien de dangereux
+ * (lectures, add, rm). Ailleurs, l'entrée pourrait apporter `--hard`, `-D`,
+ * `--force`… : la commande est traitée comme une sous-commande non littérale.
+ */
+const SUR_ENTREE = new Set(['add', 'rm', 'status', 'diff', 'log', 'show', 'blame', 'ls-files', 'ls-tree', 'cat-file', 'rev-parse', 'grep', 'show-ref', 'name-rev', 'diff-tree', 'rev-list', 'check-ignore', 'check-attr', 'hash-object', 'describe']);
+
+/**
+ * Options longues que les règles lisent, par sous-commande (R-GARDE-28) : une
+ * option abrégée (`--har`, `--forc`, `--delet`, `--prun`, `--exe`, `--stdi`)
+ * prend la forme complète de la première dont elle est le préfixe. git accepte
+ * tout préfixe sans ambiguïté, une lettre comprise : l'abréviation est lue dès
+ * la première lettre. Un préfixe ambigu, que git refuserait, est lu comme
+ * l'option la plus dangereuse.
+ */
+const LONGUES_LUES = {
+  push: ['--force', '--force-with-lease', '--force-if-includes', '--mirror', '--delete', '--receive-pack', '--exec', '--repo', '--push-option'],
+  fetch: ['--force', '--upload-pack', '--refmap', '--stdin'],
+  pull: ['--force', '--upload-pack', '--refmap'],
+  'read-tree': ['--reset'],
+  'checkout-index': ['--force', '--all'],
+  reset: ['--hard', '--merge', '--keep'],
+  clean: ['--force'],
+  branch: ['--delete', '--force', '--move', '--copy'],
+  checkout: ['--force', '--patch', '--pathspec-from-file', '--orphan'],
+  switch: ['--force', '--discard-changes', '--force-create', '--create', '--orphan'],
+  restore: ['--staged', '--worktree'],
+  gc: ['--prune'],
+  rebase: ['--exec', '--onto', '--root', '--strategy', '--strategy-option'],
+  'update-ref': ['--stdin'],
+  'symbolic-ref': ['--delete'],
+  'fast-import': ['--force'],
+  tag: ['--delete', '--force', '--annotate', '--sign', '--local-user', '--message', '--file', '--edit'],
+  config: ['--global', '--system', '--file', '--unset', '--unset-all', '--add', '--replace-all', '--rename-section', '--remove-section', '--edit'],
+  grep: ['--open-files-in-pager'],
+  'ls-remote': ['--upload-pack'],
+  clone: ['--upload-pack', '--template'],
+  archive: ['--exec', '--remote'],
+  worktree: ['--force'],
+  merge: ['--message', '--file', '--strategy', '--strategy-option'],
+  commit: ['--message', '--file', '--reuse-message', '--reedit-message', '--template', '--author', '--fixup', '--squash', '--trailer'],
+  'cherry-pick': ['--mainline', '--strategy', '--strategy-option'],
+};
+
+/** Options longues dont la valeur peut être le mot suivant (sans « = »), par sous-commande. */
+const LONGUES_A_VALEUR = {
+  push: ['--receive-pack', '--exec', '--repo', '--push-option'],
+  fetch: ['--upload-pack', '--depth', '--deepen', '--shallow-since', '--shallow-exclude', '--refmap', '--negotiation-tip', '--server-option', '--filter', '--jobs'],
+  pull: ['--upload-pack', '--depth', '--deepen', '--shallow-since', '--shallow-exclude', '--refmap', '--negotiation-tip', '--server-option', '--strategy', '--strategy-option', '--jobs'],
+  rebase: ['--exec', '--onto', '--strategy', '--strategy-option'],
+  merge: ['--message', '--file', '--strategy', '--strategy-option'],
+  commit: ['--message', '--file', '--reuse-message', '--reedit-message', '--template', '--author', '--date', '--fixup', '--squash', '--trailer'],
+  'cherry-pick': ['--mainline', '--strategy', '--strategy-option'],
+  revert: ['--mainline', '--strategy', '--strategy-option'],
+  tag: ['--message', '--file', '--local-user', '--sort', '--format', '--contains', '--no-contains', '--merged', '--no-merged', '--points-at', '--cleanup', '--trailer'],
+  checkout: ['--orphan'],
+  switch: ['--orphan', '--create', '--force-create'],
+  config: ['--file', '--blob', '--type', '--default', '--comment', '--value'],
+  'update-ref': ['-m'],
+};
+
+/**
+ * Options courtes qui prennent une valeur, par sous-commande : `requis` (la
+ * valeur est le reste du groupe, sinon le mot suivant), `facultatif` (valeur
+ * collée seulement : `-n5`, `-S<clé>`). Dans un groupe (`-am x`, `-qf`), ce
+ * qui suit une option à valeur est sa valeur, pas d'autres options.
+ */
+const COURTES_A_VALEUR = {
+  commit: { requis: 'mFcCt', facultatif: 'Su' },
+  checkout: { requis: 'bB' },
+  switch: { requis: 'cC' },
+  worktree: { requis: 'bB' },
+  branch: { requis: 'u' },
+  tag: { requis: 'mFu', facultatif: 'n' },
+  log: { requis: 'nSGLO', facultatif: 'UMCB' },
+  show: { requis: 'nSGLO', facultatif: 'UMCB' },
+  whatchanged: { requis: 'nSGLO', facultatif: 'UMCB' },
+  diff: { requis: 'SGO', facultatif: 'UMCB' },
+  grep: { requis: 'efABCm', facultatif: 'O' },
+  rebase: { requis: 'xsXC', facultatif: 'S' },
+  merge: { requis: 'msXF', facultatif: 'S' },
+  pull: { requis: 'sXj', facultatif: 'S' },
+  'cherry-pick': { requis: 'mX', facultatif: 'S' },
+  revert: { requis: 'mX', facultatif: 'S' },
+  stash: { requis: 'm' },
+  clean: { requis: 'e' },
+  push: { requis: 'o' },
+  fetch: { requis: 'j' },
+  config: { requis: 'f' },
+  am: { requis: 'pC', facultatif: 'S' },
+  apply: { requis: 'pC' },
+  archive: { requis: 'o' },
+  'format-patch': { requis: 'ov' },
+  blame: { requis: 'LS', facultatif: 'CM' },
+  'update-ref': { requis: 'm' },
+  'symbolic-ref': { requis: 'm' },
+  notes: { requis: 'mFcC' },
+};
+
+/** Vrai si l'option courte `-x` de `sous` prend pour valeur le mot suivant. */
+function courteAValeur(sous, lettre) {
+  return (COURTES_A_VALEUR[sous]?.requis || '').includes(lettre);
+}
+
+/**
+ * Arguments d'une sous-commande lus comme git les lit (R-GARDE-28) : options
+ * courtes groupées développées (`-df` → `-d -f` ; `-am x` → `-a -m x` ;
+ * `-bnom` → `-b nom`), options longues abrégées complétées (`--har` →
+ * `--hard`, `--prun=now` → `--prune=now`). Les valeurs d'options et ce qui
+ * suit `--` restent tels quels. Rend une nouvelle liste.
+ */
+function normaliserArgs(sous, args) {
+  const longues = LONGUES_LUES[sous] || [];
+  const aValeur = LONGUES_A_VALEUR[sous] || [];
+  const { requis = '', facultatif = '' } = COURTES_A_VALEUR[sous] || {};
+  const res = [];
+  for (let i = 0; i < args.length; i++) {
+    const x = args[i];
+    if (x === '--') {
+      res.push(...args.slice(i));
+      break;
+    }
+    if (/^--[A-Za-z]/.test(x)) {
+      const eg = x.indexOf('=');
+      const nom = eg === -1 ? x : x.slice(0, eg);
+      const complet = longues.includes(nom) ? nom : longues.find((o) => o.startsWith(nom)) || nom;
+      res.push(complet + (eg === -1 ? '' : x.slice(eg)));
+      if (eg === -1 && aValeur.includes(complet) && i + 1 < args.length) res.push(args[++i]);
+      continue;
+    }
+    if (/^-[A-Za-z]/.test(x)) {
+      for (let k = 1; k < x.length; k++) {
+        const lettre = x[k];
+        const reste = x.slice(k + 1);
+        if (requis.includes(lettre)) {
+          res.push(`-${lettre}`);
+          if (reste) res.push(reste);
+          else if (i + 1 < args.length) res.push(args[++i]);
+          break;
+        }
+        if (facultatif.includes(lettre) || !/[A-Za-z]/.test(lettre)) {
+          // Valeur collée facultative (-n5, -S<clé>), ou chiffre (-U3) : gardée telle quelle.
+          res.push(`-${x.slice(k)}`);
+          break;
+        }
+        res.push(`-${lettre}`);
+      }
+      continue;
+    }
+    res.push(x);
+  }
+  return res;
+}
+
+/**
+ * Arguments positionnels d'une sous-commande (args déjà normalisés) : sans les
+ * options ni leurs valeurs ; ce qui suit `--` est à part (`chemins`).
+ */
+function positionnels(sous, args) {
+  const aValeur = LONGUES_A_VALEUR[sous] || [];
+  const mots = [];
+  for (let i = 0; i < args.length; i++) {
+    const x = args[i];
+    if (x === '--') return { mots, chemins: args.slice(i + 1) };
+    if (/^--/.test(x)) {
+      if (!x.includes('=') && aValeur.includes(x)) i++;
+    } else if (/^-[A-Za-z]$/.test(x)) {
+      if (courteAValeur(sous, x[1])) i++;
+    } else if (!/^-./.test(x)) mots.push(x);
+  }
+  return { mots, chemins: [] };
+}
+
+/**
+ * Configuration protégée par R-GARDE-40 (chemins relatifs au dépôt) :
+ * garde-fou, réglages et définitions des agents, outils autorisés d'office et les
+ * modules qu'ils importent (branches.mjs, modeles.mjs : même liste que la veille),
+ * .mcp.json et CLAUDE.md. Un merge, un commit, un cherry-pick ou un pull de
+ * Piloto sur la branche de développement qui la change demande l'accord de
+ * Fef (R-GARDE-29, décision D-10).
+ */
+export const CONFIGURATION_PROTEGEE = /^(\.claude\/(hooks\/|agents\/|settings[^/]*\.json$)|outils\/(lancer|worktree|veille-coordination|attendre-fef|etat-run|verifier-projet|grapho-codex|releve-grapho|branches|modeles|journal-global)\.mjs$|\.mcp\.json$|CLAUDE\.md$)/i;
+
+/** Fichiers (relatifs au dépôt) changés par `git diff --name-only <args…>` dans `dossier`. */
+function fichiersChanges(dossier, ...args) {
+  const sortie = gitLire(dossier, 'diff', '--name-only', ...args);
+  return sortie ? sortie.split(/\r?\n/).filter(Boolean) : [];
+}
+
+/**
+ * Fichiers que l'appel git `sous` apporterait sur la branche courante :
+ * merge (depuis la base commune), pull (source locale « . », sinon la branche
+ * de suivi déjà connue : état d'avant le fetch), cherry-pick (chaque commit ou
+ * intervalle), commit (index, plus fichiers suivis modifiés avec -a, plus
+ * chemins nommés). Rend [] quand rien ne peut être calculé.
+ */
+function fichiersApportes(sous, args, dossier) {
+  const { mots, chemins } = positionnels(sous, args);
+  const a = (...o) => args.some((x) => o.includes(x));
+  const depuisBase = (c) => (estCommit(dossier, c) ? fichiersChanges(dossier, `HEAD...${c}`) : []);
+  if (sous === 'merge') return mots.flatMap(depuisBase);
+  if (sous === 'pull') {
+    const [depot, ...refspecs] = mots;
+    const sources = refspecs.map((r) => r.replace(/^\+/, '').split(':')[0]).filter(Boolean);
+    if (depot === '.') return sources.flatMap(depuisBase);
+    if (!depot) return depuisBase('@{upstream}');
+    return sources.length ? sources.flatMap((s) => depuisBase(`${depot}/${s}`)) : [];
+  }
+  if (sous === 'cherry-pick') {
+    return mots.flatMap((c) => {
+      if (c.includes('..')) {
+        const [de, vers] = c.split(/\.\.\.?/);
+        return fichiersChanges(dossier, de || 'HEAD', vers || 'HEAD');
+      }
+      if (!estCommit(dossier, c)) return [];
+      const sortie = gitLire(dossier, 'diff-tree', '--no-commit-id', '--name-only', '-r', '--root', c);
+      return sortie ? sortie.split(/\r?\n/).filter(Boolean) : [];
+    });
+  }
+  if (sous === 'commit') {
+    const res = fichiersChanges(dossier, '--cached');
+    if (a('-a', '--all')) res.push(...fichiersChanges(dossier));
+    const nommes = [...mots, ...chemins];
+    if (nommes.length) res.push(...fichiersChanges(dossier, 'HEAD', '--', ...nommes));
+    return res;
+  }
+  return [];
+}
+
+/**
+ * Réfs qu'un appel git écrit (R-GARDE-29), avec `force` quand la forme est
+ * forcée : destination d'un refspec de fetch, pull ou push (« + », --force),
+ * branche de `rebase [--onto x] <amont> <branche>`, `worktree add -b|-B`,
+ * `fast-import` (toutes : « * »). Une destination à joker est rendue telle
+ * quelle (elle peut couvrir main). checkout, switch, branch, update-ref et
+ * symbolic-ref gardent leurs règles plus bas.
+ */
+function refsEcrites(sous, args) {
+  const { mots } = positionnels(sous, args);
+  if (sous === 'fetch' || sous === 'pull' || sous === 'push') {
+    const forceTout = args.some((x) => x === '--force' || x === '-f');
+    const [depot, ...refspecs] = mots;
+    const res = [];
+    // G-09 : `--refmap=<src:dst>` applique sa destination aux branches nommées (`fetch --refmap=dev:main . dev`).
+    for (let i = 0; i < args.length; i++) {
+      const refmap = args[i] === '--refmap' ? args[++i] : args[i].startsWith('--refmap=') ? args[i].slice(9) : null;
+      if (refmap) refspecs.push(refmap);
+    }
+    for (const r of refspecs) {
+      const force = forceTout || r.startsWith('+');
+      const [src, dst] = r.replace(/^\+/, '').split(':');
+      // push vers le dépôt lui-même (« . ») : sans « : », la réf de même nom est écrite.
+      const cible = dst !== undefined ? dst : sous === 'push' && depot === '.' ? src : '';
+      if (cible) res.push({ ref: cible, force });
+    }
+    return res;
+  }
+  if (sous === 'rebase') {
+    const branche = args.includes('--root') ? mots[0] : mots[1];
+    return branche ? [{ ref: branche, force: false, bascule: true }] : [];
+  }
+  if (sous === 'worktree' && args[0] === 'add') {
+    const i = args.findIndex((x) => x === '-b' || x === '-B');
+    return i !== -1 && args[i + 1] ? [{ ref: args[i + 1], force: args[i] === '-B' }] : [];
+  }
+  if (sous === 'fast-import') return [{ ref: '*', force: true }];
+  return [];
+}
+
+/** Vrai si `dossier` est dans un worktree du projet (.claude/worktrees/<x>/…), pas le dossier des worktrees lui-même. */
+function dansUnWorktree(racine, dossier) {
+  const r = path.relative(cle(path.join(racine, '.claude', 'worktrees')), cle(dossier));
+  return r !== '' && !r.startsWith('..') && !path.isAbsolute(r);
+}
+
+/**
+ * Dossier où git travaille réellement (n-14, reste de G-12) : chemin réel de `dossier`
+ * (jonctions, liens, noms courts suivis, comme R-26 pour les fichiers), ramené sur la
+ * racine telle qu'écrite quand il est dans le projet. `git -C .claude/worktrees/x/r`,
+ * où r est une jonction vers la racine, travaille dans la copie principale.
+ */
+function dossierReel(ctx, dossier) {
+  const r = cheminReel(dossier);
+  const racineReelle = ctx.racineReelle || ctx.racine;
+  return dedans(r, racineReelle) ? path.join(ctx.racine, path.relative(racineReelle, r)) : r;
+}
+
+/**
+ * n-10, n-11 (revue de Securo du lot B) : ce qu'emporterait le déplacement, la
+ * suppression ou le remplacement du dossier `rel` (relatif à la racine, '' pour la
+ * racine) : { journal: 'journal' | 'boites' } s'il contient le journal du garde-fou
+ * (journaux/) ou les boîtes de coordination/ ; { kit: true, worktree } s'il contient
+ * des fichiers du kit (R-40 : .claude/, .claude/hooks, .claude/agents, outils/, la
+ * racine d'un worktree) ; null sinon. Les fichiers eux-mêmes relèvent des règles de
+ * fichier (fichierDuKit, journal du garde-fou).
+ */
+export function dossierProtege(rel) {
+  const r = rel.replace(/\/+$/, '');
+  if (r === '' || /^journaux$/i.test(r)) return { journal: 'journal' };
+  if (/^coordination$/i.test(r)) return { journal: 'boites' };
+  if (/^(\.claude(\/(hooks|agents))?|outils)$/i.test(r)) return { kit: true, worktree: false };
+  if (/^\.claude\/worktrees$/i.test(r)) return { kit: true, worktree: true };
+  const wt = /^\.claude\/worktrees\/[^/]+(?:\/(.*))?$/i.exec(r);
+  if (wt && (!wt[1] || /^(\.claude(\/(hooks|agents))?|outils)$/i.test(wt[1]))) return { kit: true, worktree: true };
+  return null;
+}
+
+/**
+ * Règle de n-10 et n-11 pour un dossier `rel` déplacé, supprimé ou remplacé (`comment` :
+ * la commande, pour le message). Journal du garde-fou et boîtes : refusé à tous (consigne
+ * du lot C). Fichiers du kit : refusé à un sous-agent, même dans un worktree ; accord de
+ * Fef pour Piloto à la racine (dans un worktree, c'est le merge qui demande l'accord,
+ * comme pour les fichiers). Rend vrai si une décision a été ajoutée à `v`.
+ */
+export function regleDossierProtege(ctx, rel, v, comment) {
+  const d = dossierProtege(rel);
+  if (!d) return false;
+  const nom = rel || 'la racine du projet';
+  if (d.journal) {
+    const contenu = d.journal === 'boites' ? 'les boîtes de coordination/ (messages entre agents et réponses de Fef)' : `le journal du garde-fou (${JOURNAL_GARDE}) et les journaux des agents`;
+    v.ajouter('deny', `${comment} refusé : ${nom} contient ${contenu}, qui ne se déplacent ni ne se suppriment. Retire seulement le fichier visé, ou écris à Fef.`);
+    return true;
+  }
+  if (!ctx.principal) {
+    v.ajouter('deny', `${comment} refusé : ${nom} contient des fichiers du kit (garde-fou, réglages, agents, outils autorisés d'office), même dans un worktree. Écris à Piloto si ce dossier doit changer.`);
+    return true;
+  }
+  if (d.worktree) return false;
+  v.ajouter('ask', `${comment} : ${nom} contient des fichiers du kit (garde-fou, réglages, agents, outils autorisés d'office) ; accord de Fef requis.`);
+  return true;
+}
+
+/**
+ * Chemins visés par `git rm` et `git mv` (n-10, n-11), dans `dossier` : un dossier qui
+ * contient des fichiers du kit, le journal du garde-fou ou les boîtes suit
+ * regleDossierProtege ; un fichier du kit (R-40) ou le journal du garde-fou, les
+ * règles de fichier (refus pour un sous-agent, accord de Fef pour Piloto à la racine).
+ */
+function verifierRetraitGit(ctx, sous, args, dossier, v) {
+  const { mots, chemins } = positionnels(sous, args);
+  for (const x of [...mots, ...chemins]) {
+    if (NON_LITTERAL.test(x)) continue; // joker ou variable : les fichiers du kit restent vus par le merge (R-29)
+    const p = resoudre(x, dossier);
+    if (!dedans(p, ctx.racine)) continue;
+    const rel = relatif(p, ctx.racine);
+    if (regleDossierProtege(ctx, rel, v, `git ${sous} ${x}`)) continue;
+    const wt = /^\.claude\/worktrees\/[^/]+\/(.+)$/i.exec(rel);
+    if (rel === JOURNAL_GARDE) {
+      if (ctx.principal) v.ajouter('ask', `git ${sous} ${x} : retrait du journal du garde-fou (${JOURNAL_GARDE}) ; accord de Fef requis.`);
+      else v.ajouter('deny', `git ${sous} ${x} refusé : ${JOURNAL_GARDE} est tenu par le garde-fou seul.`);
+    } else if (CONFIGURATION_PROTEGEE.test(wt ? wt[1] : rel)) {
+      if (!ctx.principal) v.ajouter('deny', `git ${sous} ${x} refusé : ${rel} est un fichier du kit (garde-fou, réglages, agents, outils autorisés d'office, .mcp.json, CLAUDE.md), même dans un worktree. Écris à Piloto si ce fichier doit changer.`);
+      else if (!wt) v.ajouter('ask', `git ${sous} ${x} : ${rel} est un fichier du kit ; accord de Fef requis.`);
+    }
+  }
+}
+
+/**
+ * Vrai si la réf écrite `ref` peut désigner la branche `branche` (nom, refs/heads/…, joker,
+ * ou réf non littérale : `dev:${X:-main}`, G-09, peut valoir main).
+ */
+function couvre(ref, branche) {
+  return designe(ref, branche) || /[*$`%]/.test(ref);
+}
+
+/**
+ * Clé de configuration qui fait détruire du travail à git (G-10), avec sa valeur :
+ * `clean.requireForce` faux (clean supprime sans -f), `gc.pruneExpire`,
+ * `gc.reflogExpire*`, `gc.worktreePruneExpire` autres que never (purge immédiate).
+ * Une valeur absente compte comme dangereuse.
+ */
+function cleDestructrice(cle, valeur) {
+  const c = cle.toLowerCase();
+  const v = (valeur ?? '').toLowerCase();
+  if (c === 'clean.requireforce') return !/^(true|yes|on|1)$/.test(v);
+  if (/^gc\.(pruneexpire|reflogexpire[a-z]*|worktreepruneexpire)$/.test(c)) return !/^(never|false)$/.test(v);
+  return false;
+}
+
+/** Clé qui pose un refspec en configuration (G-09) : un fetch ou un push suivant l'appliquerait sans qu'il soit écrit. */
+const CLE_REFSPEC = /^remote\..+\.(fetch|push)$/i;
+
+/** Sous-commandes intégrées de git (un alias du même nom serait ignoré par git). */
+const INTEGREES = new Set([
+  ...PERMIS_SOUS_AGENTS,
+  'push', 'pull', 'fetch', 'clone', 'init', 'tag', 'checkout', 'switch', 'update-ref', 'symbolic-ref',
+  'commit-tree', 'notes', 'remote', 'gc', 'prune', 'reflog', 'filter-branch', 'replace', 'fast-import',
+  'clean', 'am', 'bisect', 'submodule', 'archive', 'bundle', 'fsck', 'hash-object', 'mktree', 'write-tree',
+  'read-tree', 'checkout-index', 'update-index', 'sparse-checkout', 'maintenance', 'repack', 'format-patch', 'send-email',
+  'request-pull', 'mergetool', 'difftool', 'citool', 'gui', 'gitk', 'instaweb', 'daemon', 'svn', 'p4',
+]);
+
+/** Sous-commandes qui créent ou remplacent des commits sur la branche courante. */
+const ECRIT_BRANCHE = new Set(['commit', 'merge', 'pull', 'rebase', 'cherry-pick', 'revert', 'am', 'reset']);
+
+/**
+ * Branche courante que le garde-fou ne sait plus lire (G-05) : la commande a changé
+ * de branche par une forme qu'il ne suit pas (`switch -`, `@{-1}`, option inconnue,
+ * `bisect`, worktree créé sans `-b`). Ce n'est pas un nom de branche possible (espace).
+ */
+const BRANCHE_INCONNUE = '(branche inconnue)';
+
+/**
+ * Options de `checkout` et `switch` qui ne prennent pas de valeur (args normalisés) :
+ * seule leur cible change alors de branche. Toute autre option (`--conflict diff3 main`)
+ * rend la cible illisible : la branche devient inconnue (G-05).
+ */
+const BASCULE_SANS_VALEUR = new Set(['-q', '--quiet', '--progress', '--no-progress', '-m', '--merge', '--guess', '--no-guess', '-t', '--track', '--no-track', '--recurse-submodules', '--no-recurse-submodules', '--ignore-other-worktrees', '--overwrite-ignore', '--no-overwrite-ignore', '-d', '--detach']);
+
+/**
+ * Branche que laisse un `checkout` ou `switch` sans création (args normalisés) :
+ * son nom, null si la branche ne change pas, BRANCHE_INCONNUE si la cible ne se lit
+ * pas (`-`, `@{-N}`, option inconnue, mot non littéral, plusieurs cibles).
+ */
+function cibleDeBascule(args) {
+  if (args.some((x) => x.startsWith('-') && x !== '-' && !BASCULE_SANS_VALEUR.has(x.replace(/=.*$/, '')))) return BRANCHE_INCONNUE;
+  const cibles = args.filter((x) => x === '-' || !x.startsWith('-'));
+  if (!cibles.length) return null;
+  const c = cibles[0];
+  if (cibles.length > 1 || c === '-' || c.includes('@{') || NON_LITTERAL.test(c) || /[\\[\]]/.test(c)) return BRANCHE_INCONNUE;
+  return c === 'HEAD' || c === '@' ? null : c;
+}
+
+/**
+ * Dépôt (copie de travail) d'un dossier et sa branche, lus une fois par dossier et
+ * par appel du hook (G-05) : la branche se suit par dépôt, pas par dossier, car
+ * `cd .tmp && git checkout main && cd .. && git merge dev` agit sur le même dépôt.
+ * Un worktree créé plus tôt dans la commande (pas encore sur le disque) est son
+ * propre dépôt. Hors d'un dépôt lisible, le dossier lui-même tient lieu de dépôt.
+ */
+function depotDe(ctx, etat, dossier) {
+  const k = cle(dossier);
+  const cree = etat.crees.filter((r) => k === r || k.startsWith(r + path.sep)).sort((a, b) => b.length - a.length)[0];
+  if (cree) return { cle: cree, branche: null };
+  const cache = ctx.lectures?.depots;
+  if (cache?.has(k)) return cache.get(k);
+  const lu = gitLire(dossier, 'rev-parse', '--show-toplevel', '--abbrev-ref', 'HEAD');
+  const [haut, branche] = lu ? lu.split(/\r?\n/) : [];
+  const d = haut && branche ? { cle: cle(path.resolve(haut)), branche: branche.trim() } : { cle: k, branche: brancheCourante(dossier) };
+  cache?.set(k, d);
+  return d;
+}
+
+/**
+ * Contrôle croisé des shells d'une même commande (G-05) : chaque appel de
+ * verifierGit (commande, `sh -c`, `bash -c`, `eval`, `cmd /c`, script lancé,
+ * corps de heredoc donné à un shell) suit ses branches à part. Si l'un change de
+ * branche et qu'un autre écrit sur la branche courante (merge, pull, commit…),
+ * l'ordre réel des deux est inconnu : la branche visée l'est aussi. Accord de
+ * Fef pour Piloto, refus pour un sous-agent. Appelé par garde.mjs une fois tous
+ * les shells de la commande examinés.
+ */
+export function verifierBasculesCroisees(ctx, v) {
+  const portees = ctx.lectures?.git?.portees || [];
+  const ecrit = portees.find((p) => p.ecritures.length && portees.some((q) => q !== p && q.bascule));
+  if (!ecrit) return;
+  const sous = ecrit.ecritures[0];
+  if (ctx.principal) v.ajouter('ask', `git ${sous} : un autre shell de la même commande (sh -c, bash -c, eval, script…) change de branche, le garde-fou ne sait pas sur quelle branche ${sous} s'applique. Accord de Fef requis, ou change de branche dans une commande séparée.`);
+  else v.ajouter('deny', `git ${sous} refusé : un autre shell de la même commande (sh -c, bash -c, eval, script…) change de branche, le garde-fou ne sait pas sur quelle branche ${sous} s'applique. Change de branche dans une commande séparée.`);
+}
+
+/** Cmdlets PowerShell qui lancent un programme (lus par garde.mjs, lancementPowerShell). */
+const LANCEURS_PS = new Set(['start-process', 'saps', 'start-job', 'sajb', 'start-threadjob', 'invoke-command', 'icm']);
+
+/** Mot que le garde-fou ne peut pas lire tel quel : variable, joker, échappement de cmd. */
+// `[` : joker de bash (`git p[u]sh`, N-03 de la revue du lot B).
+const NON_LITTERAL = /[$%`{}*?^[]/;
+
+/** Options globales de git qui prennent une valeur. */
+const OPTIONS_A_VALEUR = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path', '--config-env', '--super-prefix']);
+
+/**
+ * Analyse un appel git dans une liste de mots :
+ * { dossier, sous, args, configs: ['clé=valeur'], autres: ['--git-dir…'] } ou null.
+ */
+/**
+ * Alias git du dépôt de `dossier` (configuration locale, globale, système et
+ * incluse) : Map nom → définition. Une seule lecture par dossier et par appel du
+ * hook (R-GARDE-43) : sans ce cache, chaque segment qui cite « git » relançait
+ * git (≈ 100 ms sous Windows), et 400 segments « echo git zz » prenaient plus
+ * de 40 s. Le cache vit dans `ctx.lectures.alias` (créé par contexte() de
+ * garde.mjs, partagé par les copies { ...ctx }) : il meurt avec l'appel. Il ne
+ * peut pas cacher un alias écrit par la commande examinée : la configuration
+ * est lue avant que la commande tourne, et toute écriture d'alias
+ * (git config alias.…, -c alias.…, --config-env, GIT_CONFIG…) est refusée à part.
+ * Sans `ctx.lectures` (appelant qui ne vient pas de contexte()), pas de cache.
+ * Lecture en -z : une définition peut contenir des fins de ligne.
+ */
+function aliasDuDepot(ctx, dossier) {
+  const k = cle(dossier);
+  const lus = ctx?.lectures?.alias;
+  if (lus?.has(k)) return lus.get(k);
+  const sortie = gitLire(dossier, 'config', '-z', '--get-regexp', '^alias\\.') || '';
+  const alias = new Map();
+  for (const entree of sortie.split('\0')) {
+    const m = /^alias\.([^\n]+)(?:\n([\s\S]*))?$/.exec(entree.replace(/^\s+/, ''));
+    // Plusieurs valeurs : git retient la dernière (comme git config --get).
+    if (m) alias.set(m[1], (m[2] ?? '').trim());
+  }
+  lus?.set(k, alias);
+  return alias;
+}
+
+/**
+ * Définition de l'alias `nom` dans `dossier`, ou null. git ignore la casse du
+ * dernier composant de la clé (`git EFFACE` lance alias.efface) ; une
+ * sous-section (`alias.A.b`) garde la sienne.
+ */
+function definitionAlias(ctx, dossier, nom) {
+  const d = aliasDuDepot(ctx, dossier).get(nom.replace(/[^.]*$/, (x) => x.toLowerCase()));
+  return d === undefined ? null : d;
+}
+
+function appelGit(motsBruts, cwd, ctx) {
+  // git en position de commande, une fois sautés les affectations VAR=…, les
+  // lanceurs (env, timeout, xargs, find -exec…) et les marques de sous-shell
+  // « ( » et « $( » : toujours un appel. Derrière un verbe de lecture (ls, cat…)
+  // ou qui nomme un programme (which, Get-Command) : jamais. Ailleurs (argument
+  // d'un programme : « node x.js git push »), seulement si le mot suivant est une
+  // sous-commande de git, un alias du dépôt, une option ou un mot non littéral :
+  // ainsi « ls …/dugite/git 2>&1 » n'est pas un appel (faux refus de GiN-zero-fix).
+  const estGit = (t) => /(^|[\\/])git(\.exe)?$/i.test(t);
+  const m = commandeEffective(motsBruts).mots;
+  if (!m.length) return null;
+  const verbe = nomVerbe(m[0]);
+  // git lancé par xargs ou parallel : ses arguments (sous-commande comprise) viennent en partie
+  // de l'entrée standard, que le garde-fou ne lit pas (R-GARDE-31).
+  const iGit = motsBruts.findIndex((t) => estGit(t));
+  const entree = iGit > 0 && motsBruts.slice(0, iGit).some((t) => ['xargs', 'parallel'].includes(nomVerbe(t)));
+  let i = -1;
+  if (estGit(m[0])) i = 0;
+  else if (LECTURE.has(verbe) || NOMMENT.has(verbe)) return null;
+  // Start-Process git -ArgumentList … : examiné par garde.mjs comme une commande imbriquée.
+  else if (LANCEURS_PS.has(verbe)) return null;
+  else if (LANCEURS.has(verbe)) i = m.findIndex((t, k) => k > 0 && estGit(t));
+  else if (m.some((t, k) => k > 0 && estGit(t))) {
+    const suiteDeGit = (x) => !!x && (INTEGREES.has(x) || definitionAlias(ctx, cwd, x) !== null || /^-./.test(x) || NON_LITTERAL.test(x));
+    i = m.findIndex((t, k) => k > 0 && estGit(t) && suiteDeGit(m[k + 1]));
+  }
+  if (i === -1) return null;
+  let dossier = cwd;
+  const configs = [];
+  const autres = [];
+  let j = i + 1;
+  while (j < m.length && m[j].startsWith('-')) {
+    const opt = m[j];
+    const [nom, attache] = opt.includes('=') && opt.startsWith('--') ? [opt.slice(0, opt.indexOf('=')), opt.slice(opt.indexOf('=') + 1)] : [opt, null];
+    const valeur = attache ?? (OPTIONS_A_VALEUR.has(nom) ? m[j + 1] : null);
+    if (nom === '-C') dossier = resoudre(valeur || '.', dossier);
+    else if (nom === '-c') configs.push(valeur || '');
+    // --config-env=<clé>=<variable> : la clé est contrôlée comme celle de -c.
+    else if (nom === '--config-env') {
+      configs.push(valeur || '');
+      autres.push(nom);
+    }
+    else if (OPTIONS_A_VALEUR.has(nom) || nom === '--bare') autres.push(nom);
+    j += attache === null && OPTIONS_A_VALEUR.has(nom) ? 2 : 1;
+  }
+  if (j >= m.length) return entree && i === 0 ? { dossier, sous: '', args: [], configs, autres, entree } : null;
+  return { dossier, sous: m[j], args: m.slice(j + 1), configs, autres, entree: entree && i === 0 };
+}
+
+/**
+ * Vrai si les noms de branche `a` et `b` désignent la même branche (N-06) : sous Windows et
+ * macOS (systèmes de fichiers insensibles à la casse), sans la casse, car refs/heads/MAIN est
+ * le fichier de main, et `git fetch . dev:MAIN` fait avancer main. Sous Linux, comparaison
+ * exacte : MAIN est une autre branche (décision de Fef du 2026-12-21, T24).
+ * `plateforme` (facultatif, pour les tests) : valeur de process.platform à appliquer.
+ */
+export function memeBranche(a, b, plateforme = process.platform) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  return ['win32', 'darwin'].includes(plateforme) ? a.toLowerCase() === b.toLowerCase() : a === b;
+}
+
+/** Vrai si `nom` désigne la branche `branche` (main, refs/heads/main, heads/main), casse selon le système (N-06, T24). */
+function designe(nom, branche) {
+  if (typeof nom !== 'string') return false;
+  return memeBranche(nom, branche) || memeBranche(nom, `refs/heads/${branche}`) || memeBranche(nom, `heads/${branche}`);
+}
+
+const nonOptions = (args) => args.filter((x) => !x.startsWith('-'));
+
+/** Vrai si `x` est un commit connu dans `dossier` (branche, tag, sha…). */
+function estCommit(dossier, x) {
+  return gitLire(dossier, 'rev-parse', '--verify', '--quiet', `${x}^{commit}`) !== null;
+}
+
+/** Options de git tag qui créent, signent ou suppriment un tag. */
+const TAG_ECRIT = new Set(['-a', '--annotate', '-s', '--sign', '-u', '--local-user', '-f', '--force', '-d', '--delete', '-m', '--message', '-F', '--file', '-e', '--edit', '--trailer', '--cleanup', '--create-reflog']);
+/** Options de git tag qui font lister (git les traite comme --list) ou vérifier. */
+const TAG_LISTE = /^(-l|--list|-v|--verify|-n\d*|--(no-)?contains(=.*)?|--(no-)?merged(=.*)?|--points-at(=.*)?)$/;
+/** Options de git tag dont la valeur est le mot suivant (pas un nom de tag). */
+const TAG_VALEUR = new Set(['--contains', '--no-contains', '--merged', '--no-merged', '--points-at', '--sort', '--format', '-u', '--local-user', '-m', '--message', '-F', '--file', '--cleanup', '--trailer']);
+
+/**
+ * Vrai si `git tag` crée, déplace ou supprime un tag : une option d'écriture,
+ * ou un nom de tag hors du mode liste. Lectures (R-GARDE-25) : sans argument,
+ * `-n<N>`, `--sort`, `--format`, `--column`, `-l`, `--contains`…
+ */
+function tagEcrit(args) {
+  const noms = [];
+  let liste = false;
+  for (let i = 0; i < args.length; i++) {
+    const x = args[i];
+    const nom = x.startsWith('--') && x.includes('=') ? x.slice(0, x.indexOf('=')) : x;
+    if (TAG_ECRIT.has(nom) || (/^-[A-Za-z]{2,}$/.test(x) && /[asufdmFe]/.test(x.slice(1)))) return true;
+    if (TAG_LISTE.test(x)) liste = true;
+    if (TAG_VALEUR.has(x)) i++;
+    else if (!x.startsWith('-')) noms.push(x);
+  }
+  return noms.length > 0 && !liste;
+}
+
+/** Vrai si un appel `git config` modifie la configuration. */
+function configEcrit(args) {
+  const lecture = ['--get', '--get-all', '--get-regexp', '--get-urlmatch', '--list', '-l', '--get-color', '--get-colorbool'];
+  if (args.some((x) => lecture.includes(x))) return false;
+  const sousCommande = args[0];
+  if (['get', 'list'].includes(sousCommande)) return false;
+  if (['set', 'unset', 'edit', 'rename-section', 'remove-section'].includes(sousCommande)) return true;
+  if (args.some((x) => ['--unset', '--unset-all', '--add', '--replace-all', '--rename-section', '--remove-section', '-e', '--edit'].includes(x))) return true;
+  // Valeurs d'options (--file x.cfg, --type bool) sautées : elles ne sont ni clé ni valeur.
+  return positionnels('config', args).mots.length >= 2;
+}
+
+/** Clé visée par un `git config` en écriture. */
+function cleConfig(args) {
+  const n = positionnels('config', args).mots;
+  return ['set', 'unset'].includes(n[0]) ? n[1] || '' : n[0] || '';
+}
+
+/**
+ * Règles d'un appel git. `etat` garde la branche connue de chaque dossier
+ * (après un switch dans la même commande) ; `profondeur` limite le
+ * développement des alias.
+ */
+function examinerAppel(ctx, g, v, etat, profondeur = 0) {
+  const { dossier, configs, autres } = g;
+  let { sous } = g;
+  // Options lues comme git les lit (R-GARDE-28) ; un alias garde ses mots tels quels
+  // (ils sont lus après son développement, avec la sous-commande réelle).
+  const args = INTEGREES.has(sous) ? normaliserArgs(sous, g.args) : g.args;
+  const principale = ctx.branchePrincipale;
+  const developpement = ctx.brancheDev;
+  const piloto = ctx.principal;
+  const a = (...opts) => args.some((x) => opts.includes(x));
+  // Branche suivie par dépôt (G-05) : `ou` est un dossier du dépôt visé.
+  const branche = () => {
+    const d = depotDe(ctx, etat, dossier);
+    if (!etat.branches.has(d.cle)) etat.branches.set(d.cle, d.branche);
+    return etat.branches.get(d.cle);
+  };
+  const changerBranche = (nom, ou = dossier) => {
+    etat.bascule = true;
+    etat.branches.set(depotDe(ctx, etat, ou).cle, nom);
+  };
+  const refuser = (raison) => v.ajouter('deny', raison);
+  const demander = (raison) => v.ajouter('ask', raison);
+
+  // --- Options globales -----------------------------------------------------
+  for (const c of configs) {
+    const [cleC, ...valeurC] = c.split('=');
+    if (CONFIG_DANGEREUSE.test(c)) refuser(`git -c ${c.split('=')[0]} refusé : cette option peut faire exécuter une autre commande à git.`);
+    // G-10 et G-09 : clé qui fait détruire du travail ; refspec posé pour ce seul appel.
+    else if (cleDestructrice(cleC, valeurC.length ? valeurC.join('=') : null)) refuser(`git -c ${cleC} refusé : cette clé fait détruire du travail à git (clean sans -f, purge immédiate des objets ou du reflog).`);
+    else if (piloto && CLE_REFSPEC.test(cleC)) demander(`git -c ${cleC} : refspec posé en configuration ; le fetch ou le push qui l'applique peut écrire des branches que le garde-fou ne voit pas, ${principale} comprise. Accord de Fef requis.`);
+    // Sous-agent : liste blanche des clés (R-GARDE-31).
+    else if (!piloto && !CONFIG_SOUS_AGENTS.test(c)) refuser(`git -c ${c.split('=')[0]} refusé : un sous-agent ne change que l'identité, les couleurs, les conseils, l'encodage ou les fins de ligne de git.`);
+  }
+  if (!piloto && autres.length) refuser(`git ${autres.join(' ')} refusé : un sous-agent travaille dans son worktree, sans viser un autre dépôt.`);
+
+  // --- git lancé par xargs ou parallel (R-GARDE-31) ---------------------------
+  if (g.entree && !SUR_ENTREE.has(sous)) {
+    if (piloto) demander(`git ${sous || ''} par xargs ou parallel : la sous-commande ou ses options viennent de l'entrée standard, le garde-fou ne peut pas les lire. Accord de Fef requis, ou écris la commande en clair.`);
+    else refuser(`git ${sous || ''} par xargs ou parallel refusé : la sous-commande ou ses options viennent de l'entrée standard, le garde-fou ne peut pas les lire. Écris la commande en clair.`);
+    return;
+  }
+
+  // --- Sous-commande non littérale (git $X) : illisible ici --------------------
+  if (NON_LITTERAL.test(sous)) {
+    if (piloto) demander(`git ${sous} : sous-commande non littérale (variable, joker), le garde-fou ne peut pas la lire. Accord de Fef requis, ou écris-la en clair.`);
+    else refuser(`git ${sous} refusé : sous-commande non littérale (variable, joker), le garde-fou ne peut pas la lire. Écris-la en clair.`);
+    return;
+  }
+
+  // --- Alias ------------------------------------------------------------------
+  if (!INTEGREES.has(sous)) {
+    const alias = definitionAlias(ctx, dossier, sous);
+    if (alias !== null) {
+      if (alias.startsWith('!')) {
+        refuser(`git ${sous} refusé : cet alias lance une commande shell (${alias}).`);
+        return;
+      }
+      if (profondeur >= 3) {
+        refuser(`git ${sous} refusé : alias trop imbriqué.`);
+        return;
+      }
+      const developpe = textes(alias);
+      examinerAppel(ctx, { ...g, sous: developpe[0], args: [...developpe.slice(1), ...g.args] }, v, etat, profondeur + 1);
+      return;
+    }
+  }
+
+  // --- Sous-agents : liste blanche -------------------------------------------
+  if (!piloto) {
+    if (sous === 'checkout' || sous === 'switch') {
+      refuser(`git ${sous} refusé : ton worktree est déjà sur la branche de ton ticket. Si tu as besoin d'une autre branche, écris à Piloto.`);
+      return;
+    }
+    if (!PERMIS_SOUS_AGENTS.has(sous)) {
+      refuser(`git ${sous} refusé : cette commande est réservée à Piloto. Écris-lui dans coordination/piloto.md.`);
+      return;
+    }
+    // Hors d'un worktree (copie principale, sur la branche de développement) : lectures
+    // seulement (R-GARDE-30) ; stash n'y peut que lister ou montrer.
+    // n-14 : situé par son chemin réel (une jonction du worktree vers la racine ne fait pas un worktree).
+    if (!dansUnWorktree(ctx.racine, dossierReel(ctx, dossier)) && (!LECTURES_HORS_WORKTREE.has(sous) || (sous === 'stash' && !['list', 'show'].includes(args[0])))) {
+      const quoi = sous === 'stash' && args[0] ? `${sous} ${args[0]}` : sous;
+      refuser(`git ${quoi} refusé hors de ton worktree : seules les lectures (status, diff, log, show…) y sont permises. Travaille dans ton worktree (git -C .claude/worktrees/<sujet> …).`);
+      return;
+    }
+    if (ECRIT_BRANCHE.has(sous) && !a('--abort', '--quit')) {
+      const b = branche();
+      if (memeBranche(b, principale) || memeBranche(b, developpement)) refuser(`git ${sous} refusé sur ${b} : seul Piloto modifie ${b}. Travaille dans ton worktree (git -C .claude/worktrees/<sujet> …).`);
+    }
+    if (sous === 'branch') {
+      const lecture = ['-a', '--all', '-r', '--remotes', '-v', '-vv', '--verbose', '--list', '-l', '--show-current', '--contains', '--no-contains', '--merged', '--no-merged', '--points-at', '--column', '--no-column'];
+      const ecrit = args.some((x) => x.startsWith('-') && !lecture.includes(x) && !x.startsWith('--sort') && !x.startsWith('--format') && !x.startsWith('--color'));
+      if (ecrit || (nonOptions(args).length && !a('--list', '-l', '--contains', '--merged', '--no-merged', '--points-at', '--no-contains'))) {
+        refuser('git branch en écriture refusé : créer, déplacer ou supprimer une branche revient à Piloto.');
+      }
+    }
+    if (sous === 'worktree' && args[0] !== 'list') refuser(`git worktree ${args[0] || ''} refusé : les worktrees sont gérés par Piloto.`);
+    if (sous === 'config' && configEcrit(args)) refuser('git config en écriture refusé : la configuration du dépôt revient à Piloto.');
+    // git reflog [show] [-N] [<réf>] : lecture ; expire, delete et drop changent l'historique de secours.
+    const actionReflog = sous === 'reflog' ? args.find((x) => !x.startsWith('-')) : undefined;
+    if (['expire', 'delete', 'drop'].includes(actionReflog)) refuser(`git reflog ${actionReflog} refusé.`);
+    // git remote : sans argument, -v, show, get-url (R-GARDE-25) ; le reste change les dépôts distants.
+    if (sous === 'remote') {
+      const action = args.find((x) => x !== '-v' && x !== '--verbose');
+      if (action !== undefined && !['show', 'get-url'].includes(action)) refuser(`git remote ${action} refusé : les dépôts distants sont gérés par Piloto.`);
+    }
+  }
+
+  // --- Règles communes -------------------------------------------------------
+  // Options qui font exécuter une commande shell à git ; G-07 : `difftool -x|--extcmd`, `clone -u`
+  // (--upload-pack), transport `ext::<commande>` (son contenu n'est pas lu).
+  if (
+    args.some((x) => /^--(upload-pack|receive-pack|exec)(=|$)/.test(x) || /^ext::/i.test(x)) ||
+    (sous === 'rebase' && a('-x')) ||
+    (sous === 'grep' && args.some((x) => /^(-O|--open-files-in-pager)/.test(x))) ||
+    (sous === 'difftool' && args.some((x) => /^-x/.test(x) || /^--extc?m?d?(=|$)/.test(x))) ||
+    (sous === 'clone' && args.some((x) => /^-u/.test(x)))
+  ) {
+    refuser(`git ${sous} avec une commande à exécuter (--exec, -x, -O, -u, ext::…) refusé : le garde-fou ne peut pas la contrôler.`);
+  }
+  // Réfs écrites (R-GARDE-29) : main et la branche de développement ne bougent que par
+  // Piloto ; main seulement avec l'accord de Fef, et jamais sous une forme forcée.
+  let basculeVers = null;
+  // G-09 : refspecs lus sur l'entrée standard (un sous-agent est arrêté plus haut par sa liste blanche).
+  if (sous === 'fetch' && a('--stdin')) demander(`git fetch --stdin : les refspecs viennent de l'entrée standard, le garde-fou ne peut pas lire les branches écrites (${principale} peut-être). Accord de Fef requis, ou écris les refspecs en clair.`);
+  for (const { ref, force, bascule } of refsEcrites(sous, args)) {
+    const vise = [principale, developpement].filter((b) => couvre(ref, b));
+    if (vise.length) {
+      if (!piloto) refuser(`git ${sous} refusé : il écrirait ${ref}, et seul Piloto modifie ${principale} et ${developpement}.`);
+      else if (force) refuser(`git ${sous} refusé : forme forcée, il réécrirait ${ref === '*' ? 'toutes les branches' : ref}.`);
+      else if (vise.includes(principale)) demander(`git ${sous} écrit ${ref} : il fait avancer la branche principale ; il faut la validation explicite de Fef.`);
+    }
+    if (bascule) basculeVers = ref;
+  }
+  // Envoi vers un dépôt distant par une autre sous-commande que push (G-07) : accord de Fef, comme push.
+  // n-13 (revue du lot B) : courriel (send-email, imap-send), service du dépôt (daemon), archive lue
+  // sur un distant (archive --remote, abrégée comprise), demande de tirage (request-pull, qui lit le distant).
+  const ENVOIS = ['send-pack', 'http-push', 'send-email', 'imap-send', 'daemon', 'request-pull'];
+  const archiveDistante = sous === 'archive' && args.some((x) => /^--remote(=|$)/.test(x));
+  const envoi = ENVOIS.includes(sous) || archiveDistante || (sous === 'subtree' && args.includes('push')) || (sous === 'lfs' && args[0] === 'push') || (sous === 'svn' && ['dcommit', 'set-tree'].includes(args[0])) || (sous === 'p4' && args[0] === 'submit');
+  const quoiEnvoi = ENVOIS.includes(sous) ? sous : archiveDistante ? 'archive --remote' : `${sous} ${args.find((x) => !x.startsWith('-'))}`;
+  if (envoi) demander(`git ${quoiEnvoi} : envoi vers un dépôt distant ou échange réseau ; aucun envoi sans l'accord de Fef.`);
+  // n-10, n-11 : git rm et git mv d'un dossier qui contient des fichiers du kit, le journal du garde-fou ou les boîtes.
+  if (sous === 'rm' || sous === 'mv') verifierRetraitGit(ctx, sous, args, dossierReel(ctx, dossier), v);
+  switch (sous) {
+    case 'push':
+      if (a('--force', '-f', '--force-with-lease', '--force-if-includes', '--mirror', '--delete', '-d') || args.some((x) => x.startsWith('+') || x.startsWith('--force') || x.startsWith(':'))) {
+        refuser('git push forcé ou suppression distante refusé.');
+      } else {
+        demander("git push : aucun envoi vers un dépôt distant sans l'accord de Fef.");
+      }
+      break;
+    case 'reset':
+      if (a('--hard', '--merge', '--keep')) refuser(`git reset ${args.find((x) => ['--hard', '--merge', '--keep'].includes(x))} refusé : il peut détruire du travail.`);
+      else if (memeBranche(branche(), principale)) refuser(`git reset refusé sur ${principale} : l'historique de la branche principale ne se réécrit pas.`);
+      break;
+    case 'clean':
+      if (args.some((x) => x === '--force' || /^-[a-zA-Z]*f/.test(x))) refuser('git clean -f refusé : il supprime des fichiers non suivis.');
+      break;
+    case 'branch': {
+      if (a('-D') || (a('--delete', '-d') && a('--force', '-f'))) {
+        refuser('Suppression forcée de branche refusée : utilise git branch -d après le merge.');
+        break;
+      }
+      const noms = nonOptions(args);
+      // G-09 : suppression de main ou de la branche de développement, même mergée.
+      const protegee = noms.find((n) => designe(n, principale) || designe(n, developpement));
+      if (a('-d', '--delete') && protegee) {
+        demander(`git branch -d ${protegee} : supprimer la branche principale ou la branche de développement demande la validation explicite de Fef.`);
+        break;
+      }
+      if (a('-m', '-M', '--move', '-c', '-C', '--copy')) {
+        const vise = a('-m', '-M', '--move') && noms.length < 2 ? [branche(), ...noms] : noms;
+        if (vise.some((n) => designe(n, principale) || designe(n, developpement))) refuser(`Renommer ou écraser ${principale} ou ${developpement} est refusé.`);
+        else if (a('-M', '-C')) demander('Déplacement forcé de branche : il faut la validation de Fef.');
+      } else if (a('-f', '--force')) {
+        if (noms.some((n) => designe(n, principale))) demander(`git branch -f ${principale} fait avancer la branche principale : il faut la validation explicite de Fef.`);
+        else demander('Déplacement forcé de branche : il faut la validation de Fef.');
+      }
+      break;
+    }
+    case 'checkout':
+    case 'switch': {
+      if (a('-f', '--force', '--discard-changes')) {
+        refuser(`git ${sous} --force refusé : il écrase les modifications en cours.`);
+        break;
+      }
+      const iCree = args.findIndex((x) => ['-b', '-B', '-c', '-C', '--create', '--force-create', '--orphan'].includes(x));
+      if (iCree !== -1) {
+        const nom = args[iCree + 1];
+        if (['-B', '-C', '--force-create'].includes(args[iCree]) && (designe(nom, principale) || designe(nom, developpement))) {
+          refuser(`git ${sous} ${args[iCree]} ${nom} refusé : il réécrirait ${nom}.`);
+          break;
+        }
+        changerBranche(nom || BRANCHE_INCONNUE);
+        break;
+      }
+      if (sous === 'checkout') {
+        const n = nonOptions(args);
+        // -p (interactif) et --pathspec-from-file jettent aussi des modifications de fichiers.
+        if (a('--', '-p', '--patch') || args.some((x) => x.startsWith('--pathspec-from-file')) || n[0] === '.' || (n.length && !estCommit(dossier, n[0])) || n.length > 1) {
+          refuser('git checkout de fichiers refusé : il jette les modifications en cours. Pour retirer un fichier de l\'index : git restore --staged.');
+          break;
+        }
+      }
+      // G-05 : `-`, `@{-1}`, une option inconnue ou une cible non littérale rendent la branche inconnue.
+      const cible = cibleDeBascule(args);
+      if (cible) changerBranche(cible);
+      break;
+    }
+    case 'bisect':
+      // Chaque étape extrait un commit, `bisect reset <x>` extrait x : la branche courante n'est plus lue (G-05).
+      if (args[0] && !['log', 'visualize', 'view', 'terms', 'help'].includes(args[0])) changerBranche(BRANCHE_INCONNUE);
+      break;
+    case 'restore':
+      if (!a('--staged', '-S') || a('--worktree', '-W')) refuser('git restore refusé : il jette les modifications en cours. Seul git restore --staged (retirer de l\'index) est permis.');
+      break;
+    case 'stash':
+      if (['drop', 'clear'].includes(args[0])) refuser(`git stash ${args[0]} refusé : il supprime du travail mis de côté.`);
+      break;
+    case 'worktree':
+      // Fermeture par l'outil : il retire les jonctions une à une avant le worktree
+      // (une suppression récursive viderait leur cible), puis la branche mergée.
+      if (args[0] === 'remove') {
+        refuser(
+          'git worktree remove refusé : ferme un worktree par « node outils/worktree.mjs fermer <sujet> » (jonctions retirées une à une, puis worktree et branche mergée).' +
+            (a('--force', '-f') ? ' --force supprimerait en plus des modifications non commitées : commite-les ou demande à Fef.' : ''),
+        );
+      }
+      // G-05 : le worktree créé est un dépôt à part, sur la branche de -b/-B ; sinon sur une
+      // branche que le garde-fou ne suit pas (celle nommée, ou une branche au nom du dossier).
+      if (args[0] === 'add') {
+        let nouvelle = null;
+        let detache = false;
+        const places = [];
+        for (let i = 1; i < args.length; i++) {
+          const x = args[i];
+          if (x === '-b' || x === '-B') nouvelle = args[++i] ?? null;
+          else if (x === '--reason') i++;
+          else if (x === '--detach' || x === '-d') detache = true;
+          else if (!x.startsWith('-')) places.push(x);
+        }
+        if (places[0]) {
+          const chemin = cle(resoudre(places[0], dossier));
+          etat.crees.push(chemin);
+          changerBranche(nouvelle || (detache ? '(détachée)' : BRANCHE_INCONNUE), chemin);
+        }
+      }
+      break;
+    case 'reflog':
+      if (['expire', 'delete'].includes(args[0])) refuser(`git reflog ${args[0]} refusé : il supprime l'historique de secours.`);
+      break;
+    case 'gc':
+      if (args.some((x) => x.startsWith('--prune'))) refuser('git gc --prune refusé : il supprime définitivement des commits récupérables.');
+      break;
+    case 'prune':
+    case 'filter-branch':
+    case 'filter-repo':
+      refuser(`git ${sous} refusé : il réécrit ou supprime de l'historique.`);
+      break;
+    case 'replace':
+      if (args.length && !a('-l', '--list')) refuser('git replace refusé : il falsifie l\'historique.');
+      break;
+    case 'update-ref':
+      if (a('-d', '--stdin')) refuser('git update-ref -d / --stdin refusé.');
+      else demander("git update-ref déplace une référence (branche ou tag) sans contrôle : il faut la validation de Fef.");
+      break;
+    case 'symbolic-ref':
+      if (nonOptions(args).length >= 2 || a('-d', '--delete')) demander('git symbolic-ref en écriture : il faut la validation de Fef.');
+      break;
+    case 'config': {
+      if (configEcrit(args) && CONFIG_DANGEREUSE.test(cleConfig(args))) refuser(`git config ${cleConfig(args)} refusé : cette clé peut faire exécuter une autre commande à git.`);
+      // G-10 : clé qui fait détruire du travail (valeur : mot qui suit la clé) ; G-09 : refspec en configuration.
+      if (configEcrit(args)) {
+        const n = positionnels('config', args).mots;
+        const k = ['set', 'unset'].includes(n[0]) ? 1 : 0;
+        const cleE = cleConfig(args);
+        const enlevee = n[0] === 'unset' || a('--unset', '--unset-all');
+        if (!enlevee && cleDestructrice(cleE, n[k + 1] ?? null)) refuser(`git config ${cleE} refusé : cette clé fait détruire du travail à git (clean sans -f, purge immédiate des objets ou du reflog).`);
+        if (piloto && CLE_REFSPEC.test(cleE) && !enlevee) demander(`git config ${cleE} : refspec posé en configuration ; le fetch ou le push qui l'applique peut écrire des branches que le garde-fou ne voit pas, ${principale} comprise. Accord de Fef requis.`);
+      }
+      // Configuration de l'utilisateur ou du système : hors du projet, et lue par toutes les sessions (R-GARDE-31).
+      if (configEcrit(args) && a('--global', '--system')) refuser('git config --global ou --system en écriture refusé : il change la configuration de git hors du projet, pour toutes les sessions.');
+      break;
+    }
+    // G-10 : écrasent les modifications en cours comme checkout -f.
+    case 'read-tree':
+      if (a('--reset') && args.some((x) => x === '-u')) refuser('git read-tree --reset -u refusé : il écrase les modifications en cours.');
+      break;
+    case 'checkout-index':
+      if (a('-f', '--force')) refuser('git checkout-index --force refusé : il écrase les modifications en cours.');
+      break;
+    // G-15 : persistance hors du projet (un sous-agent est arrêté plus haut par sa liste blanche).
+    case 'maintenance':
+      if (['start', 'register', 'unregister', 'stop'].includes(args[0])) demander(`git maintenance ${args[0]} : il pose ou retire une tâche planifiée sur la machine et écrit la configuration globale de git (~/.gitconfig). Accord de Fef requis.`);
+      break;
+    case 'lfs':
+      if (['install', 'uninstall', 'update'].includes(args[0])) demander(`git lfs ${args[0]} : il écrit la configuration globale de git (~/.gitconfig) ou les crochets du dépôt (.git/hooks). Accord de Fef requis.`);
+      break;
+    case 'fast-import':
+      // Réfs écrites : toutes (R-GARDE-29). Le refus vient de la boucle des réfs pour Piloto ;
+      // un sous-agent est déjà arrêté par sa liste blanche.
+      break;
+    case 'tag':
+      if (tagEcrit(args)) demander("Création ou suppression d'un tag : il faut la validation de Fef.");
+      break;
+    default:
+      break;
+  }
+
+  // --- Branche principale -----------------------------------------------------
+  // `rebase <amont> <branche>` : la branche réécrite est nommée, la règle des réfs écrites s'applique (plus haut).
+  const ecritLaBranche = ECRIT_BRANCHE.has(sous) && !basculeVers && !a('--abort', '--quit', '--continue', '--skip');
+  if (ecritLaBranche) etat.ecritures.push(sous);
+  // G-05 : branche courante inconnue (changée plus tôt dans la commande par une forme non suivie).
+  if (ecritLaBranche && branche() === BRANCHE_INCONNUE) {
+    if (piloto) demander(`git ${sous} sur une branche inconnue : la commande change de branche par une forme que le garde-fou ne suit pas (« - », @{-N}, option, bisect, worktree créé), ${sous} pourrait viser ${principale}. Accord de Fef requis, ou change de branche dans une commande séparée.`);
+    else refuser(`git ${sous} refusé sur une branche inconnue : la commande change de branche par une forme que le garde-fou ne suit pas. Change de branche dans une commande séparée.`);
+  }
+  if (ECRIT_BRANCHE.has(sous) && sous !== 'reset' && !basculeVers && !a('--abort', '--quit', '--continue', '--skip') && memeBranche(branche(), principale)) {
+    if (sous === 'merge' || sous === 'pull') demander(`${sous === 'pull' ? 'git pull (un merge)' : 'Merge'} sur ${principale} : il faut la validation explicite de Fef.`);
+    else refuser(`git ${sous} refusé sur ${principale} : on ne commite jamais directement sur la branche principale. Travaille sur ${developpement} ou une branche feature/.`);
+  }
+  // --- Configuration protégée qui arrive sur la branche de développement (R-GARDE-29, D-10) ---
+  if (piloto && ['merge', 'pull', 'cherry-pick', 'commit'].includes(sous) && !a('--abort', '--quit', '--continue', '--skip') && memeBranche(branche(), developpement)) {
+    const touches = [...new Set(fichiersApportes(sous, args, dossier).filter((f) => CONFIGURATION_PROTEGEE.test(f)))];
+    const liste = touches.slice(0, 3).join(', ') + (touches.length > 3 ? '…' : '');
+    if (touches.length) demander(`git ${sous} sur ${developpement} change la configuration des agents ou du garde-fou (${liste}) : accord de Fef requis.`);
+  }
+  // rebase <amont> <branche> laisse le dépôt sur <branche> : les segments suivants y sont.
+  if (basculeVers) changerBranche(basculeVers);
+  if (sous === 'commit') etat.commit = true;
+}
+
+/**
+ * Commande que git lance lui-même (G-07 de la revue du lot A), à examiner comme une
+ * commande shell : `git bisect run <commande> <args>` (lancée telle quelle),
+ * `git submodule [options] foreach [options] <commande>` (donnée à sh) ; null sinon.
+ * `m` : mots de la commande effective. Pourquoi : `git submodule foreach git push`
+ * envoyait sans accord, `git bisect run <commande>` la lançait sans qu'elle soit lue.
+ */
+export function commandeLanceeParGit(m) {
+  if (!/(^|[\\/])git(\.exe)?$/i.test(m[0] || '')) return null;
+  let j = 1;
+  while (j < m.length && m[j].startsWith('-')) j += OPTIONS_A_VALEUR.has(m[j]) ? 2 : 1;
+  const sous = m[j];
+  const args = m.slice(j + 1);
+  let reste = null;
+  if (sous === 'bisect' && args[0] === 'run') reste = args.slice(1).map((x) => (/^[A-Za-z0-9_@%+=:,./-]+$/.test(x) ? x : `'${x.replace(/'/g, "'\\''")}'`));
+  if (sous === 'submodule') {
+    const k = args.indexOf('foreach');
+    if (k !== -1) reste = args.slice(k + 1).filter((x, i, l) => !(/^(-q|--quiet|--recursive)$/.test(x) && l.slice(0, i).every((y) => y.startsWith('-'))));
+  }
+  return reste && reste.length ? reste.join(' ') : null;
+}
+
+/** Programmes d'agents lancés par le shell (R-GARDE-32) : nom du verbe, sans paquet ni version. */
+const AGENTS = new Set(['claude', 'claude-code', 'codex', 'gemini', 'gemini-cli', 'aider', 'aider-chat', 'cursor-agent', 'opencode', 'opencode-ai']);
+
+/**
+ * Script d'un agent connu lancé par node, bun ou deno (G-14) : dossier du paquet
+ * dans node_modules (`node node_modules/@anthropic-ai/claude-code/cli.js`).
+ */
+const SCRIPT_D_AGENT = new RegExp(`(^|[\\\\/])node_modules[\\\\/](@[^\\\\/]+[\\\\/])?(${[...AGENTS].join('|')})([\\\\/]|$)`, 'i');
+
+/** Options à valeur des lanceurs de paquets Python (uvx, uv tool run, uv run, pipx run). */
+const OPTIONS_A_VALEUR_PY = new Set(['--from', '--with', '--with-editable', '--with-requirements', '-w', '-p', '--python', '--index', '--index-url', '--extra-index-url', '--default-index', '--directory', '--project', '--config-file', '--cache-dir', '--spec', '--pip-args', '--package', '--extra', '--group', '--env-file']);
+
+/**
+ * Commandes qu'un segment lance par un lanceur de paquets que commandeEffective ne
+ * déplie pas (G-14) : `python -m <module>`, `uvx`, `uv tool run`, `uv run`,
+ * `pipx run` (et le paquet de `--from`/`--spec`), `yarn|pnpm|bun [run|exec|x] <programme>`,
+ * `yarn workspace <nom> <commande>`, script d'un agent lancé par `node`. Rend la
+ * liste des commandes (mots) à examiner, le segment compris.
+ */
+function commandesLancees(m, profondeur = 0) {
+  const res = [m];
+  if (profondeur > 3 || !m.length) return res;
+  const verbe = nomVerbe(m[0]).replace(/\.(cmd|bat|ps1)$/, '');
+  const suite = (mots) => res.push(...commandesLancees(mots, profondeur + 1));
+  // Premier positionnel à partir de `j`, options à valeur sautées ; rend aussi les valeurs de --from/--spec.
+  const programme = (j, aValeur) => {
+    const paquets = [];
+    while (j < m.length && m[j].startsWith('-')) {
+      if (m[j] === '--') return { i: j + 1, paquets };
+      if (aValeur.has(m[j])) {
+        if (['--from', '--spec'].includes(m[j]) && m[j + 1]) paquets.push(m[j + 1]);
+        j += 2;
+      } else j++;
+    }
+    return { i: j, paquets };
+  };
+  if (/^(python[0-9.]*|pythonw|py)$/.test(verbe)) {
+    for (let j = 1; j < m.length && m[j].startsWith('-'); j++) {
+      if (m[j] === '-c') break;
+      if (m[j] === '-m' || /^-m./.test(m[j])) {
+        const module = m[j] === '-m' ? m[j + 1] : m[j].slice(2);
+        if (module) suite([module, ...m.slice(m[j] === '-m' ? j + 2 : j + 1)]);
+        break;
+      }
+      if (['-W', '-X'].includes(m[j])) j++;
+    }
+  } else if (verbe === 'uvx' || (verbe === 'uv' && (m[1] === 'run' || (m[1] === 'tool' && m[2] === 'run'))) || (verbe === 'pipx' && m[1] === 'run')) {
+    const depart = verbe === 'uvx' ? 1 : verbe === 'uv' && m[1] === 'tool' ? 3 : 2;
+    const { i, paquets } = programme(depart, OPTIONS_A_VALEUR_PY);
+    for (const p of paquets) suite([p]);
+    if (i < m.length) suite(m.slice(i));
+  } else if (['yarn', 'pnpm', 'bun'].includes(verbe)) {
+    const { i } = programme(1, new Set(['--cwd', '-C', '--dir', '--filter', '-F']));
+    if (m[i] === 'workspace' && verbe === 'yarn') suite(['yarn', ...m.slice(i + 2)]);
+    else if (['run', 'exec', 'x', 'dlx'].includes(m[i])) suite(m.slice(i + 1));
+    else if (i < m.length) suite(m.slice(i));
+  } else if (['node', 'deno'].includes(verbe)) {
+    const { i } = programme(1, new Set(['-r', '--require', '--import', '--loader', '--experimental-loader']));
+    if (i < m.length) suite(m.slice(i));
+  }
+  // Script d'un agent lancé directement ou par node, bun, deno : vu comme l'agent lui-même.
+  const agent = SCRIPT_D_AGENT.exec(m[0]);
+  if (agent) res.push([agent[3], ...m.slice(1)]);
+  return res;
+}
+
+/** Sous-commandes de gh qui écrivent sur le service distant, par groupe (R-GARDE-32). */
+const GH_ECRIT = {
+  pr: ['create', 'merge', 'edit', 'comment', 'close', 'reopen', 'review', 'ready', 'lock', 'unlock', 'update-branch'],
+  issue: ['create', 'edit', 'comment', 'close', 'reopen', 'delete', 'transfer', 'lock', 'unlock', 'pin', 'unpin', 'develop'],
+  repo: ['create', 'edit', 'delete', 'fork', 'rename', 'archive', 'unarchive', 'sync'],
+  workflow: ['run', 'enable', 'disable'],
+  run: ['rerun', 'cancel', 'delete'],
+  gist: ['create', 'edit', 'delete'],
+  label: ['create', 'edit', 'delete', 'clone'],
+  cache: ['delete'],
+};
+
+/**
+ * Sous-commandes de gh qui donnent ou changent l'accès au compte, ou lancent du
+ * code d'une extension (G-14) : jeton, connexion, extension, alias, clés, codespace.
+ * `null` : tout le groupe sauf ses lectures (LECTURES_GH_COMPTE).
+ */
+const GH_COMPTE = {
+  auth: ['login', 'logout', 'token', 'setup-git', 'refresh', 'switch'],
+  extension: ['install', 'upgrade', 'remove', 'exec', 'create'],
+  alias: ['set', 'delete', 'import'],
+  'ssh-key': ['add', 'delete'],
+  'gpg-key': ['add', 'delete'],
+  codespace: null,
+};
+const LECTURES_GH_COMPTE = ['list', 'ls', 'view', 'logs', 'help'];
+const GROUPES_GH = { ext: 'extension', extensions: 'extension', cs: 'codespace' };
+
+/** Commandes de npm, yarn, pnpm et bun, pour trouver la sous-commande derrière des options à valeur (G-14). */
+const COMMANDES_PAQUET = new Set([
+  'access', 'add', 'adduser', 'audit', 'bin', 'bugs', 'build', 'cache', 'ci', 'config', 'create', 'dedupe', 'deprecate', 'diff', 'dist-tag', 'dlx', 'docs', 'doctor',
+  'edit', 'exec', 'explain', 'explore', 'fund', 'help', 'i', 'info', 'init', 'install', 'it', 'link', 'list', 'ln', 'login', 'logout', 'ls', 'npm', 'outdated',
+  'owner', 'pack', 'patch', 'ping', 'pkg', 'prefix', 'profile', 'prune', 'publish', 'r', 'rebuild', 'remove', 'repo', 'restart', 'rm', 'root', 'run',
+  'run-script', 'search', 'set', 'start', 'stop', 't', 'team', 'test', 'token', 'uninstall', 'unlink', 'unpublish', 'up', 'update', 'upgrade', 'v', 'version',
+  'view', 'whoami', 'why', 'workspace', 'workspaces', 'x',
+]);
+
+/** Options globales courantes de npm, yarn, pnpm et bun dont la valeur est le mot suivant. */
+const OPTIONS_A_VALEUR_PAQUET = new Set(['-w', '--workspace', '--registry', '--prefix', '-C', '--dir', '--cwd', '--cache', '--userconfig', '--otp', '--tag', '--access', '--loglevel', '--filter', '-F']);
+
+/**
+ * Sous-commande d'un gestionnaire de paquets (npm, yarn, pnpm, bun) et ce qui la suit :
+ * valeurs des options connues sautées (`npm -w pkg publish` : pkg est un nom d'espace de
+ * travail, pas `npm pkg`), puis la première commande connue parmi les positionnels
+ * (`npm --autre-option <v> publish`), sinon le premier.
+ */
+function sousCommandePaquet(m) {
+  const n = [];
+  for (let i = 1; i < m.length; i++) {
+    if (OPTIONS_A_VALEUR_PAQUET.has(m[i])) i++;
+    else if (!m[i].startsWith('-')) n.push(m[i]);
+  }
+  const i = n.findIndex((x) => COMMANDES_PAQUET.has(x));
+  return i === -1 ? { sous: n[0], reste: n.slice(1) } : { sous: n[i], reste: n.slice(i + 1) };
+}
+
+/**
+ * `npm|yarn version` qui crée un commit et un tag (G-14) : avec un argument pour npm,
+ * toujours pour yarn (il demande la version), sauf `--no-git-tag-version`.
+ */
+function versionAvecTag(m) {
+  const verbe = nomVerbe(m[0]).replace(/\.(cmd|bat|ps1)$/, '');
+  if (!['npm', 'yarn'].includes(verbe)) return null;
+  const { sous, reste } = sousCommandePaquet(m);
+  if (sous !== 'version' || m.some((x) => /^--(no-git-tag-version|git-tag-version=false)$/.test(x))) return null;
+  return verbe === 'yarn' || reste.length || m.some((x) => /^--(major|minor|patch|premajor|preminor|prepatch|prerelease|new-version)/.test(x)) ? verbe : null;
+}
+
+/** Sous-commande de gh qui touche à l'accès au compte (G-14) : « auth token », « codespace create »… ; null sinon. */
+function ghCompte(m) {
+  if (nomVerbe(m[0]).replace(/\.(cmd|bat|ps1)$/, '') !== 'gh') return null;
+  const n = [];
+  for (let i = 1; i < m.length; i++) {
+    if (['-R', '--repo', '--hostname'].includes(m[i])) i++;
+    else if (!m[i].startsWith('-')) n.push(m[i]);
+  }
+  const groupe = GROUPES_GH[n[0]] || n[0];
+  if (!(groupe in GH_COMPTE)) return null;
+  const actions = GH_COMPTE[groupe];
+  const action = n[1];
+  const touche = actions === null ? !!action && !LECTURES_GH_COMPTE.includes(action) : actions.includes(action);
+  return touche ? `${groupe} ${action}` : null;
+}
+
+/**
+ * Le segment (mots de la commande effective) envoie-t-il quelque chose à un
+ * service distant hors de git (R-GARDE-32, décision D-7) ? gh en écriture
+ * (`api` avec une méthode autre que GET ou des champs), publication d'un
+ * paquet (npm, pnpm, yarn, bun, cargo, twine).
+ */
+function envoiDistant(m) {
+  // G-14 : `npm.cmd`, `npm.ps1` (Windows) valent npm.
+  const verbe = nomVerbe(m[0]).replace(/\.(cmd|bat|ps1)$/, '');
+  const args = m.slice(1);
+  const n = [];
+  for (let i = 0; i < args.length; i++) {
+    if (['-R', '--repo', '--hostname'].includes(args[i])) i++;
+    else if (!args[i].startsWith('-')) n.push(args[i]);
+  }
+  if (verbe === 'gh') {
+    const [groupe, action] = n;
+    if (groupe === 'api') {
+      const iMethode = args.findIndex((x) => /^(-X|--method)$/.test(x));
+      const methode = iMethode !== -1 ? args[iMethode + 1] : args.map((x) => /^(?:-X|--method=)(.+)$/.exec(x)?.[1]).find(Boolean);
+      const champs = args.some((x) => /^(-f|-F|--field|--raw-field|--input)(=|$)/.test(x) || /^-[fF]./.test(x));
+      return methode ? methode.toUpperCase() !== 'GET' : champs;
+    }
+    if (groupe === 'release') return !!action && !['list', 'view', 'download'].includes(action);
+    if (groupe === 'secret' || groupe === 'variable') return !!action && action !== 'list';
+    return !!GH_ECRIT[groupe]?.includes(action);
+  }
+  if (['npm', 'pnpm', 'yarn', 'bun'].includes(verbe)) {
+    // G-14 : sous-commande cherchée après les options à valeur ; `yarn npm publish`,
+    // `yarn workspace <nom> npm publish` ; sous-commande non littérale (`npm $(echo publish)`).
+    let { sous, reste } = sousCommandePaquet(m);
+    if (verbe === 'yarn' && sous === 'workspace') ({ sous, reste } = sousCommandePaquet(['yarn', ...reste.slice(1)]));
+    if (verbe === 'yarn' && sous === 'npm') [sous, ...reste] = reste;
+    if (sous !== undefined && !COMMANDES_PAQUET.has(sous) && /[$`%]|^\(/.test(sous)) return true;
+    if (['publish', 'unpublish', 'deprecate'].includes(sous)) return true;
+    return sous === 'dist-tag' && !['ls', 'list'].includes(reste[0]);
+  }
+  // `cargo +nightly publish` : la chaîne d'outils (+…) n'est pas la sous-commande.
+  const sansChaine = n.filter((x) => !x.startsWith('+'));
+  if (verbe === 'cargo') return ['publish', 'yank', 'owner'].includes(sansChaine[0]);
+  if (verbe === 'twine') return n[0] === 'upload';
+  // Trous du journal (T10c) : images et paquets envoyés à un registre.
+  if (['docker', 'podman'].includes(verbe)) return n[0] === 'push' || (['image', 'manifest'].includes(n[0]) && n[1] === 'push') || (args.includes('--push') && n.includes('build'));
+  if (verbe === 'gem') return ['push', 'yank', 'owner'].includes(n[0]);
+  if (verbe === 'dotnet') return n[0] === 'nuget' && ['push', 'delete'].includes(n[1]);
+  if (verbe === 'nuget') return ['push', 'delete'].includes(n[0]);
+  if (['uv', 'poetry', 'hatch', 'flit', 'pdm', 'vsce', 'ovsx'].includes(verbe)) return n[0] === 'publish';
+  return false;
+}
+
+/**
+ * Le segment lance-t-il un autre agent (claude, codex, gemini, aider…), qui
+ * aurait ses propres droits et échapperait au garde-fou (R-GARDE-32, D-4) ?
+ * `claude --version` ou `--help` seuls ne lancent rien. Grapho-Codex passe par
+ * `node outils/grapho-codex.mjs` : ce n'est pas un verbe d'agent.
+ */
+function lanceUnAgent(m) {
+  const nom = nomVerbe(m[0]).replace(/\.(cmd|bat|ps1)$/, '').replace(/(.)@[^/]*$/, '$1');
+  if (!AGENTS.has(nom)) return false;
+  const args = m.slice(1);
+  return !(args.length && args.every((x) => /^(--version|-v|-V|--help|-h)$/.test(x)));
+}
+
+/**
+ * Shell lancé par xargs ou parallel sans commande écrite (`xargs sh -c`,
+ * `xargs bash`) : sa commande ou son script vient de l'entrée standard
+ * (R-GARDE-31). Avec une chaîne (`xargs sh -c 'echo "$@"' _`), elle est
+ * examinée par garde.mjs comme tout shell imbriqué.
+ */
+function shellSurEntree(motsBruts) {
+  const ix = motsBruts.findIndex((t) => ['xargs', 'parallel'].includes(nomVerbe(t)));
+  if (ix === -1) return false;
+  const e = commandeEffective(motsBruts.slice(ix)).mots;
+  const verbe = nomVerbe(e[0]);
+  if (['bash', 'sh', 'zsh', 'dash', 'ksh', 'mksh', 'ash'].includes(verbe)) {
+    const iC = e.findIndex((x, i) => i > 0 && /^-[a-z]*c[a-z]*$/i.test(x));
+    return iC !== -1 ? iC + 1 >= e.length : !e.slice(1).some((x) => !x.startsWith('-'));
+  }
+  if (['powershell', 'pwsh'].includes(verbe)) {
+    const iC = e.findIndex((x, i) => i > 0 && /^-(c(o(m(m(a(n(d)?)?)?)?)?)?|f(i(l(e)?)?)?)$/i.test(x));
+    return iC === -1 || iC + 1 >= e.length;
+  }
+  if (verbe === 'cmd') {
+    const iC = e.findIndex((x, i) => i > 0 && /^\/\/?[ck]$/i.test(x));
+    return iC === -1 || iC + 1 >= e.length;
+  }
+  return false;
+}
+
+/**
+ * Règles d'un segment qui ne sont pas des appels git : envoi distant, autre
+ * agent (R-GARDE-32), shell sur l'entrée de xargs (R-GARDE-31).
+ */
+function examinerHorsGit(ctx, motsBruts, v) {
+  const m = commandeEffective(motsBruts).mots;
+  if (!m.length) return;
+  if (shellSurEntree(motsBruts)) {
+    v.ajouter('deny', "Commande refusée : xargs ou parallel donne à un shell une commande lue sur l'entrée standard, le garde-fou ne peut pas savoir ce qu'il exécute. Écris le script dans .tmp/, puis lance-le.");
+  }
+  // G-14 : commandes lancées par python -m, uvx, pipx run, yarn <programme>, node <script d'agent>.
+  const lancees = commandesLancees(m);
+  const compte = lancees.map(ghCompte).find(Boolean);
+  if (compte) {
+    if (ctx.principal) v.ajouter('ask', `gh ${compte} : jeton, connexion, extension, alias, clé ou codespace du compte GitHub, hors du contrôle du garde-fou. Accord de Fef requis.`);
+    else v.ajouter('deny', `gh ${compte} refusé : jeton, connexion, extension, alias, clé ou codespace du compte GitHub reviennent à Piloto, avec l'accord de Fef. Écris-lui dans coordination/piloto.md.`);
+  }
+  const version = lancees.map(versionAvecTag).find(Boolean);
+  if (version) {
+    if (ctx.principal) v.ajouter('ask', `${version} version crée un commit et un tag : il faut la validation de Fef (ou --no-git-tag-version, qui ne change que package.json).`);
+    else v.ajouter('deny', `${version} version refusé : il crée un commit et un tag, qui reviennent à Piloto. Change la version avec --no-git-tag-version, ou écris à Piloto.`);
+  }
+  if (lancees.some(envoiDistant)) {
+    if (ctx.principal) v.ajouter('ask', "Envoi vers un service distant (gh en écriture, publication d'un paquet) : aucun envoi sans l'accord de Fef.");
+    else v.ajouter('deny', "Envoi vers un service distant refusé (gh en écriture, publication d'un paquet) : il revient à Piloto, avec l'accord de Fef. Écris-lui dans coordination/piloto.md.");
+  }
+  if (lancees.some(lanceUnAgent)) {
+    if (ctx.principal) v.ajouter('ask', "Lancement d'un autre agent (claude, codex, gemini, aider…) : il aurait ses propres droits, hors du garde-fou de ce projet. Accord de Fef requis ; Grapho-Codex passe par node outils/grapho-codex.mjs.");
+    else v.ajouter('deny', "Lancement d'un autre agent refusé (claude, codex, gemini, aider…) : il aurait d'autres droits que les tiens, hors du garde-fou. Écris à Piloto si tu as besoin d'aide.");
+  }
+}
+
+/**
+ * Règles git sur chaque segment d'une commande (lue par lireCommande), au
+ * dossier courant de ce segment (sous-shells et pushd suivis, R-GARDE-22).
+ * Le contenu des substitutions (`OUT=$(git push)`, `"$(git reset --hard)"`)
+ * et les commandes différées (trap, PROMPT_COMMAND) sont examinés avec le
+ * même état de branche (R-GARDE-21 : `git switch main; R=$(git commit -am x)`
+ * est un commit sur main). Rend le dossier courant en fin de commande.
+ * `heritees` : variables affectées dans la commande englobante (voir
+ * localesVisibles), pour le contenu d'une substitution ou d'une commande
+ * différée.
+ */
+function examinerCommandeGit(ctx, commande, v, outil, etat, depart, heritees = []) {
+  const genre = outil === 'PowerShell' || outil === 'Cmd' ? outil : 'Bash';
+  const suivi = suiviDossiers(depart, genre);
+  // Variables affectées plus tôt dans la commande (R-GARDE-23), développées dans les mots :
+  // `W=.claude/worktrees/x && git -C $W add …` vise le worktree (faux refus de R-30, rejeu de T8).
+  const affectees = [...heritees];
+  const segs = lireCommande(commande, genre);
+  for (let n = 0; n < segs.length; n++) {
+    const s = segs[n];
+    let cwd = suivi.de(s);
+    const locales = localesVisibles(affectees, s.groupe, genre);
+    const transmises = [...locales].map(([nom, valeur]) => ({ nom, valeur, groupe: [] }));
+    for (const sub of s.substitutions) {
+      const fin = examinerCommandeGit(ctx, sub.texte, v, genre === 'PowerShell' ? 'PowerShell' : 'Bash', etat, cwd, transmises);
+      // PowerShell évalue $( … ) dans la même session : un Set-Location y vaut ensuite.
+      if (genre === 'PowerShell' && fin !== cwd) {
+        suivi.changer(s, fin);
+        cwd = fin;
+      }
+    }
+    const textesBruts = s.mots.map((w) => w.texte);
+    // Affectation de ce segment : retenue pour les segments suivants, sauf dans un tube
+    // (chaque côté d'un tube est un sous-shell). Une valeur calculée reste inconnue.
+    // Toutes celles d'un segment fait d'affectations (`T=a F=b`, T24).
+    const affectations = affectationsLocales(textesBruts, genre, s.mots.map((w) => w.brut ?? w.texte));
+    const dansUnTube = s.avant === '|' || segs[n + 1]?.avant === '|';
+    const m = textesBruts.map((t) => developper(t, cwd, locales));
+    if (lanceDesTests(m)) etat.tests = true;
+    for (const c of commandesDifferees(m)) examinerCommandeGit(ctx, c, v, 'Bash', etat, cwd, transmises);
+    for (const affectation of dansUnTube ? [] : affectations) {
+      const valeur = affectation.valeur === null || s.substitutions.length ? null : developper(affectation.valeur, cwd, locales);
+      affectees.push({ nom: affectation.nom, valeur: valeur === null || variableRestante(valeur) ? null : valeur, groupe: s.groupe || [] });
+    }
+    // Réaffectée par read, for X, printf -v, -OutVariable… (G-06) : valeur inconnue, même dans un tube.
+    for (const nom of variablesReaffectees(textesBruts, genre, s.texte)) affectees.push({ nom, valeur: null, groupe: s.groupe || [] });
+    const dep = argumentCd(m, genre);
+    if (dep) {
+      const cible = cibleCd(m, cwd, genre);
+      if (dep.retour) suivi.revenir(s);
+      else if (cible && dep.empile) suivi.empiler(s, cible);
+      else if (cible) suivi.changer(s, cible);
+      continue;
+    }
+    const g = appelGit(m, cwd, ctx);
+    if (g) examinerAppel(ctx, g, v, etat);
+    examinerHorsGit(ctx, m, v);
+  }
+  return suivi.final();
+}
+
+/**
+ * Variables visibles d'un segment (Map nom → valeur, null si inconnue) : celles
+ * affectées avant lui dans un sous-shell qui le contient, ou hors de tout
+ * sous-shell. Pourquoi : `(W=x); git -C $W …` ne voit pas W, comme bash.
+ * PowerShell ignore la casse des noms (`locales.insensible`, voir developper).
+ */
+function localesVisibles(affectees, groupe = [], genre) {
+  const locales = new Map();
+  locales.insensible = genre === 'PowerShell';
+  for (const a of affectees) {
+    if (a.groupe.every((g, i) => groupe[i] === g)) locales.set(a.nom, a.valeur);
+  }
+  return locales;
+}
+
+/** Applique les règles git à une commande shell complète. */
+export function verifierGit(ctx, commandeBrute, v, outil = 'Bash') {
+  // Corps de heredoc : données (ceux donnés à un shell sont examinés par garde.mjs).
+  const { commande } = outil === 'PowerShell' || outil === 'Cmd' ? { commande: commandeBrute } : heredocs(commandeBrute);
+  // branches : branche suivie par dépôt (G-05) ; crees : worktrees créés par la commande ;
+  // bascule : la commande change de branche ; ecritures : sous-commandes qui écrivent la branche courante.
+  const etat = { branches: new Map(), crees: [], bascule: false, ecritures: [], commit: false, tests: false };
+  examinerCommandeGit(ctx, commande, v, outil, etat, ctx.cwd);
+  // Pour le contrôle croisé des shells de la même commande (verifierBasculesCroisees).
+  if (ctx.lectures) {
+    ctx.lectures.git ??= { portees: [] };
+    ctx.lectures.git.portees.push({ bascule: etat.bascule, ecritures: etat.ecritures });
+  }
+  // Tests lancés par un segment (verbe effectif, R-GARDE-24), pas cités dans un message.
+  if (etat.commit && etat.tests) {
+    v.ajouter('deny', 'Tests et commit dans la même commande : lance les tests, lis le résultat, puis commite dans une commande séparée si tout est vert.');
+  }
+}

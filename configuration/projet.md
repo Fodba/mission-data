@@ -1,0 +1,44 @@
+# Mission Data — configuration de lancement
+
+| Paramètre | Valeur |
+|---|---|
+| Produit | Mission Data |
+| Dossier | `mission-data` |
+| Kit greffé le | 2026-12-21, avec le kit agentique v0.5.0 |
+| Origine | projet existant, greffé le 2026-12-21 (branche principale `main`) |
+| Mode de cadrage | autonome |
+| Moteur de Grapho | Codex |
+| Nombre de Codo | 2 (Codo-1, Codo-2) |
+| Budget Codex | 6 appels |
+| Niveau de sécurité | complet |
+| Validation des maquettes par Fef | non |
+| État du run | adoption |
+
+Niveau de sécurité : quand Piloto fait appel à Securo — `complet` : phases 1, 3, 4 et 5 ; `léger` : phases 1 et 5 ; `aucun` : jamais (détail dans `configuration/phases.md`).
+
+États du run : `adoption` (projet existant greffé : Piloto mène d'abord la phase d'adoption, voir ses consignes), `en préparation` (Fef et Piloto font le point avant de lancer), `lancé` (Piloto avance seul et reprend sans attendre après une coupure), `en pause`, `en attente de validation`, `livré`.
+
+## Modèles des agents au lancement
+
+Répartition par défaut du kit (`configuration/modeles-par-defaut.json`), sauf choix de Fef. Les modèles en vigueur sont dans les fiches de `configuration/agents/` (historique compris).
+
+| Rôle | Modèle | Effort | Origine |
+|---|---|---|---|
+| Piloto | `claude-sonnet-5-5` | `medium` | répartition par défaut |
+| Concepto | `claude-opus-5-5` | `high` | répartition par défaut |
+| Testo | `claude-opus-5-5` | `high` | répartition par défaut |
+| Codo | `claude-sonnet-5-5` | `medium` | répartition par défaut |
+| Codo (renfort) | `claude-opus-5-5` | `high` | répartition par défaut |
+| Exécuto | `claude-haiku-5-5` | `low` | répartition par défaut |
+| Securo | `claude-opus-5-5` | `high` | répartition par défaut |
+| Grapho (relève) | `claude-opus-5-5` | `high` | répartition par défaut |
+
+## Besoin
+
+Un jeu pour s'entraîner au machine learning sur n'importe quel fichier CSV.
+
+<!-- Fef : décris ici le besoin, ou indique le fichier qui le contient. C'est l'entrée de la phase de cadrage. -->
+
+## Notes de lancement
+
+<!-- Décisions de Fef au lancement : contraintes, priorités, ce qu'il veut voir en premier. -->
