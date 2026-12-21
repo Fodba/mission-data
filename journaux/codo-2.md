@@ -50,3 +50,7 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 23:57 · test_partie 4/4 verts ; commit
 - 23:57 · commit 073d95d ; messages à Testo (relecture courte) et Piloto
 - 23:57 · FIN : corrections de la revue T17 faites et commitées (073d95d) ; ciblés verts (parcours 4/4, recit 43/43, partie 4/4) ; en attente de la relecture de Testo
+- 00:52 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 00:52 · lecture ticket boutons de cellule
+- 00:54 · style.css : padding-right 132px sur .cm-line:nth-child(-n+2) ; test_mise_en_page_cellule 12/12 verts (51 s) ; commit fait
+- 00:54 · FIN : boutons de cellule corrigés et commités ; en attente de revue de Testo
