@@ -75,7 +75,8 @@ M_NO_06_FONCTION = ("Votre fonction « {fonction} » a rendu un résultat que le
                     "compté.")
 M_NO_06_MODELE = ("La mission n'a pas pu utiliser le modèle que vous avez préparé : ses prédictions ne sont pas des "
                   "valeurs que le jeu sait relire. Vérifiez que le modèle est bien entraîné (`.fit(...)`) et "
-                  "enregistré comme le demande l'énoncé ; un modèle scikit-learn ordinaire convient. Cet essai n'est pas compté.")
+                  "enregistré comme le demande l'énoncé ; un modèle scikit-learn ordinaire convient. "
+                  "Cet essai n'est pas compté.")
 """Variante « expression de la mission » de M-NO-06 (R-NO-11, D-43) : la valeur refusée vient d'une expression
 écrite par la mission (`Noyau.evaluer`). Ni l'expression, ni ses noms internes (`_chemin`, `_X`…), ni le type ne
 paraissent : ils ne disent rien au joueur, qui n'a écrit que sa fonction ou son modèle."""
