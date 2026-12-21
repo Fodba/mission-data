@@ -27,6 +27,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from starlette.websockets import WebSocket, WebSocketDisconnect
 
 from .conftest import ENTETE_APPLICATION, PORT, client_securise, origine
 
@@ -362,6 +363,27 @@ def test_rsec03_route_json_refuse_un_autre_type_de_contenu(client, serveur, rout
     r = client.post(route, content=json.dumps(corps), headers={"Content-Type": type_contenu})
     assert 400 <= r.status_code < 500, (route, type_contenu, r.status_code)
     assert serveur.registre.lister() == []
+
+
+@pytest.mark.parametrize("cas", ["page_etrangere", "page_du_jeu"])
+def test_rsec01_03_websocket_refuse_meme_sur_une_route_declaree(client, serveur, cas):
+    """Une page web ouvre un websocket vers tout hôte sans préliminaire CORS ni en-tête propre : le jeu n'en
+    sert aucun, et une route websocket ajoutée un jour ne doit pas échapper à la garde (M-01, M-03)."""
+    atteinte = []
+
+    @serveur.app.websocket("/api/ws-temoin")
+    async def temoin(ws: WebSocket):
+        atteinte.append(True)
+        await ws.accept()
+        await ws.send_text("ouvert")
+        await ws.close()
+
+    entetes = {"page_etrangere": {"Host": f"evil.example:{PORT}", "Origin": "http://evil.example"},
+               "page_du_jeu": {}}[cas]
+    with pytest.raises(WebSocketDisconnect):
+        with client.websocket_connect("/api/ws-temoin", headers=entetes) as ws:
+            ws.receive_text()
+    assert not atteinte, "la route websocket a été atteinte"
 
 
 def test_rsec03_le_client_web_envoie_l_entete_application():
