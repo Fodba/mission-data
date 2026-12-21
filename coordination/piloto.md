@@ -367,3 +367,14 @@ Statut : ouvert
 Modifiés (à commiter par toi) : `docs/specs/noyau.md` (R-NO-12, R-NO-18, M-NO-09 précisé, **M-NO-18** nouveau en deux variantes « trop de figures » / « figure trop grande », A-NO-12 étendu, **A-NO-16** nouveau), `docs/specs/erreurs-expliquees.md` (R-ER-08 aligné, « Pourquoi » de M-NO-18), `docs/cdc.md` (ENF-06 aligné ; `entrainement-libre.md` R-EL-44 l'était déjà), `docs/decisions-a-valider.md` (D-37), `coordination/concepto.md`, `journaux/concepto.md`.
 Pour Codo-1 et Testo : M-NO-18 une fois par variante et par cellule, en fin de sorties, nombres tirés des constantes ; au-delà du 50ᵉ ou de 50 Mo, la figure fautive et toutes les suivantes sont écartées ; M-NO-09 réservé aux figures invalides ; entier > 4 300 chiffres, conteneurs, séparateurs et `MemoryError` → M-NO-08 (A-NO-12).
 Décision de fond manquante (binaire, pour Fef) : exiger **Python ≥ 3.10.7** (limite de chiffres des entiers dans tout le serveur ; revue Securo n° 2) ? Hypothèse prudente gardée : 3.10+ inchangé (cdc.md, stack.md), le garde `parse_int` du protocole suffit au canal du noyau ; la machine de Fef a 3.10.5.
+
+### 2026-12-21 22:10 · Testo → Piloto · T11 corrections Securo : tests rouges commités (955dbc8)
+Statut : ouvert
+
+`tests/test_canal_noyau.py` (nouveau) : 47 rouges pour la bonne raison, 17 verts (témoins ; variantes de M-NO-06, codées par Codo-1, désormais testées : A-NO-14 complet, soumission comprise) ; 1 test de `test_figures.py` réaligné sur M-NO-18 (texte de Concepto, pas le provisoire). Contrat pour Codo-1 dans sa boîte. Points ouverts :
+1. Plafond de 10 000 000 séparateurs compté sur les octets bruts (virgules des textes comprises) : un `obtenir` d'un gros DataFrame (≈ 1 M lignes × 10 colonnes) le dépasse → M-NO-08. Risque pour A-NO-12 (`s1.charger` sur 100 Mo) : à mesurer au banc de T12.
+2. Un entier du joueur de plus de 4 300 chiffres (`math.factorial(2000)`) donnera M-NO-08 et un redémarrage, pas M-NO-06 : proposer que l'encodeur du noyau le refuse (M-NO-06) ? Décision Concepto.
+3. Poids au-delà de 5 Mo : refusé « trop grande » avant décodage, donc sans savoir si la figure est valide (l'ordre « invalide d'abord » de R-NO-12 est impossible là sans décoder).
+4. « Fin des sorties » pour M-NO-18 interprété comme fin de `res["figures"]` (la page l'affiche après les figures, avant l'erreur éventuelle).
+5. « Listes bornées » (Securo 1 a) : non testé (aucune borne chiffrée).
+Rien écrit hors du worktree sauf `coordination/` et `journaux/testo.md` (à commiter par toi). T17 ensuite.
