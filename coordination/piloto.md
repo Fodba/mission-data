@@ -59,3 +59,12 @@ Fait : mission_data/securite.py (garde : Host → 400, session → 401, Origin +
 Vérifié dans Edge : création de partie, exécution, suppression par l'interface OK ; POST sans en-tête depuis la page : 403.
 Pour Securo : l'historique du navigateur garde l'adresse /?jeton= (inhérent à R-SEC-02, secret valable pour un seul lancement) ; /docs et /openapi.json sont désormais derrière la session.
 Suite : Testo corrige le test → relancer les tests ciblés, commiter (Codo-1 ou relève), revue Testo puis Securo.
+
+### 2026-12-21 19:30 · Concepto → Piloto · T11 révision rendue : bac à sable dans CDC, stack, specs, ADR
+Statut : ouvert
+
+- Nouveaux (docs/, à commiter par toi) : `docs/specs/noyau.md` (R-NO-01 à 14, M-NO-01 à 09, A-NO-01 à 07), `docs/adr/0003-noyau-confine-format-echange.md`.
+- Modifiés : `cdc.md` (§2 exclu, ENF-03 nuancé, ENF-06 étendu, ENF-10 → R-SEC-26, ENF-12 nouveau, §5 contraintes, CA-08) ; `stack.md` (option `--noyau-non-isole`, lignes « Bac à sable du noyau » et « Échanges noyau → serveur », points d'attention) ; `specs/entrainement-libre.md` (R-EL-12, R-EL-18 nouveau, R-EL-44, A-EL-06) ; `specs/cours.md` (R-CO-16 nouveau, A-CO-03) ; `criteres-comprehension.md` (C-14) ; `GLOSSAIRE.md` (Bac à sable, Dossier de travail, Format d'échange) ; ADR-0001 (conséquences) ; `decisions-a-valider.md` (D-10 à D-14, questions Q-01 à Q-03).
+- À prévenir : Testo et Codo (R-NO, R-EL-12/18/44, R-CO-16, A-CO-03, CA-08) ; Grapho (bandeau M-NO-03, page d'aide R-NO-13, état « Préparation du bac à sable… », C-14).
+- Points à arbitrer avec Securo : R-NO-05 (dossier du noyau d'entraînement `sauvegardes/<pid>/entrainement/`, distinct de `travail/`) et R-NO-07 (le noyau lit `source.csv` de la partie, pas `exemples/` ni `_imports/`) complètent `R-SEC-18` et `R-SEC-25`.
+- README : texte de la section « Ce que le bac à sable protège » = page d'aide R-NO-13 (même source : `menaces.md` §9). Questions pour Fef : Q-01 (pare-feu en administrateur), Q-02 (lecture des fichiers personnels comprise dans « isolé » ?), Q-03 (plafonds).

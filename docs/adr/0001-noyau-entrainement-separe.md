@@ -14,5 +14,5 @@ Les exercices s'exécutent dans un **noyau d'entraînement** distinct du noyau d
 
 - Les variables de mission ne sont jamais écrasées par un exercice (R-EL-12, A-EL-03).
 - Un processus Python de plus au plus (ENF-08) ; premier exercice plus lent (démarrage du noyau, préambule).
-- Mêmes protections d'API que l'exécution de mission (`R-SEC-01` à `R-SEC-03`).
+- Mêmes protections d'API que l'exécution de mission (`R-SEC-01` à `R-SEC-03`) et même bac à sable, avec son propre dossier de travail (ADR-0003, R-NO-05).
 - Rejeté : même noyau avec des noms réservés (`reponse` partagée, `df` modifiable : vérifications de mission faussées) ; un noyau d'entraînement par partie (mémoire).

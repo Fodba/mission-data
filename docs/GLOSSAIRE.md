@@ -29,6 +29,9 @@ Vocabulaire du domaine, tiré de `CONCEPTION.md`, du code et des spécifications
 | Noyau | Processus Python qui exécute les cellules et garde les variables ; un par partie. | kernel (dans l'interface) |
 | Noyau d'entraînement | Noyau à part, unique pour tout le jeu, réservé aux exercices (ADR-0001). | — |
 | Variables fournies | Variables placées par le jeu dans le noyau à l'ouverture (`df`, `df_brut`, `X`, `y`…). | — |
+| Bac à sable | Confinement Windows de tout noyau : faible intégrité, Job Object, écriture limitée au dossier de travail (ADR-0003, `docs/specs/noyau.md`). | « isolé du système » sans réserve (`R-SEC-26`) |
+| Dossier de travail | Seul dossier où un noyau écrit : `sauvegardes/<pid>/travail/` (partie) ou `sauvegardes/<pid>/entrainement/` (exercices) (R-NO-05). | — |
+| Format d'échange | Forme des valeurs que le noyau renvoie au jeu : liste fermée de types, sans pickle (R-NO-10). | — |
 | `reponse` | Variable où le joueur range sa réponse à une mission de code ou à un exercice. | — |
 | Indice | Aide graduée ; coûte 20 points en mission. | astuce |
 | Essai | Une soumission ; chaque essai raté après le premier coûte 10 points. | tentative |
