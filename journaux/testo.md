@@ -14,3 +14,4 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 18:12 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 18:16 · T10 relecture finale f4cab74 : 3 corrections conformes, 52/52 verts, import et regex de captures contrôlés ; verdict accepté dans piloto.md
 - 18:16 · FIN : T10 accepté par Testo ; merge à Piloto
+- 20:01 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)

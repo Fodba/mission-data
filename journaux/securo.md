@@ -16,3 +16,5 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 18:10 · T10 : diff lu (securite.py, serveur.py, __main__.py, outils.js, conftest, captures) ; StaticFiles vérifié (commonpath) ; tests sécurité relancés dans le worktree : 49 verts (lancer.mjs : interpréteur à donner en chemin absolu, `.venv` relatif non résolu avec --dans)
 - 18:12 · Verdict accepté, 2 mineurs (cookie partagé entre ports locaux ; /docs + CDN) ; message à Piloto. Skill security-review non lancé (revue manuelle)
 - 18:12 · FIN : revue T10 faite. À reprendre au ticket de révision : R-SEC-02 à renforcer (jeton aussi en en-tête, stockage lié à l'origine)
+- 20:01 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 20:01 · Lecture du ticket T11 bis (niveau B obligatoire, pare-feu, fichiers/, PNG)
