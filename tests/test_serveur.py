@@ -1,23 +1,10 @@
-"""Parcours de l'API : import d'un CSV « à la française », partie, cellule, soumission."""
-import importlib
+"""Parcours de l'API : import d'un CSV « à la française », partie, cellule, soumission.
+
+Le client (`tests/conftest.py`) a l'hôte, le secret de session et les en-têtes du navigateur du joueur.
+"""
 from pathlib import Path
 
-import pytest
-from fastapi.testclient import TestClient
-
 JEUX = Path(__file__).parent / "jeux"
-
-
-@pytest.fixture()
-def client(tmp_path, monkeypatch):
-    monkeypatch.setenv("MISSION_DATA_SAUVEGARDES", str(tmp_path))
-    import mission_data.partie as P
-    import mission_data.serveur as S
-    importlib.reload(P)
-    importlib.reload(S)
-    with TestClient(S.app) as c:
-        yield c
-    S.registre.fermer_tout()
 
 
 def test_import_cadrage_et_mission(client):
