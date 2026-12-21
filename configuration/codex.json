@@ -2,7 +2,12 @@
   "modele": null,
   "effort": null,
   "budget_appels": 6,
-  "appels": 0,
+  "appels": 1,
   "session": null,
-  "appel_en_cours": null
+  "appel_en_cours": {
+    "numero": 1,
+    "objet": "T05 charte globale et maquettes des écrans nouveaux",
+    "debut": "2026-12-21 20:02",
+    "brief": "coordination/briefs/grapho-01.md"
+  }
 }

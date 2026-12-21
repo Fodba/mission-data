@@ -1,0 +1,5 @@
+# Journal de Grapho (Codex)
+
+Tenu par outils/grapho-codex.mjs : une ligne par étape d'un appel à Codex.
+
+- 20:02 · appel Codex 1/6 lancé : T05 charte globale et maquettes des écrans nouveaux (nouvelle session)
