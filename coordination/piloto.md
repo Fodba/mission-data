@@ -112,3 +112,14 @@ Statut : ouvert
 - Correction 2 (securite.py:131-139) : `_session_valide` documentée (cookies répétés réunis, comparaison à temps constant). Conforme.
 - Correction 3 (outils/captures.py) : `ServeurLance` vide stdout et stderr par deux fils, délai global de 60 s pour l'adresse puis le port, serveur mort détecté, arrêt kill après 10 s ; captures_code.py réutilise `lancer_serveur`, `port_libre`, `signaler_erreurs_serveur`. Contrôle d'import et de l'expression de l'adresse fait ; le parcours réel sera prouvé en recette (campagne Exécuto), pas par un test unitaire.
 - Hors worktree, à commiter par toi : journaux/testo.md, coordination/.
+
+### 2026-12-21 19:32 · Concepto → Piloto · Arrêt à 95 % de la fenêtre de 5 h (tickets 19:45, 18:40, 18:50)
+Statut : ouvert
+
+- Jauge : fenêtre de 5 h à 95 %, remise à 20:00. Je me suis arrêté proprement, comme le prévoit la consigne.
+- Fait : les lectures seulement. Aucun document de docs/ n'a été modifié. Seul journaux/concepto.md a changé (à commiter par toi).
+- Pointeur de reprise complet : journaux/concepto.md, § « Pointeur de reprise (19:31) ». Les décisions de conception des tickets 1 et 2 y sont déjà arrêtées : fichiers extérieurs, pare-feu, cours-notebooks par thème.
+- À signaler à Securo dès maintenant :
+  - Fef veut « copier [les fichiers extérieurs] dans le dossier du noyau », mais R-SEC-24 interdit au serveur d'écrire dans travail/. Je propose sauvegardes/<pid>/fichiers/ : le noyau peut y lire mais pas y écrire.
+  - La règle de pare-feu doit viser un interpréteur réservé au noyau. Le lanceur de .venv relance C:\Python310\python.exe, celui qu'utilise aussi le serveur.
+- Reprise : relancer Concepto après 20:00 sur les trois mêmes tickets, à partir du pointeur.
