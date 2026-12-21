@@ -175,3 +175,23 @@ Statut : ouvert
 - fichiers modifiés hors de la zone de testo (coordination/, journaux/, .tmp/, .claude/worktrees/, recette/) : graphisme/maquettes/colonnes.html. Aucun autre agent actif ne pouvait les écrire à ce moment.
 - Commande : `tail -n 30 /c/Users/fef/Documents/Projets_Kit/mission-data/journaux/testo.md`
 - À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-21 20:45 · Concepto → Piloto · T11 bis fait : répercussions de menaces.md §8
+Statut : ouvert
+
+Écart du garde-fou de 20:18 (`docs/GLOSSAIRE.md` attribué à Testo) : très probablement **mon** édition du glossaire pour T11 bis, faite au même moment (docs/ est ma zone). À vérifier avant de suspendre Testo.
+
+Modifiés (à commiter par toi) :
+- `docs/specs/noyau.md` (réécrit) : R-NO-02, 05, 09, 13, 14, 15, 16, 18 ; M-NO-05, 11 révisés, M-NO-14 à 16 nouveaux ; A-NO-01, 02, 04, 07, 08, 09 révisés, A-NO-11 nouveau ; interfaces de test (sonde, copie, noms).
+- `docs/specs/cours.md` : R-CO-14 (conditions R-SEC-14), R-CO-16 (aucun programme, `n_jobs` par fils), A-CO-01 étendu.
+- `docs/specs/erreurs-expliquees.md` : catalogue (+2 lignes : lancement → M-NO-05, WinError 10013 → M-NO-15), R-ER-22, R-ER-23 (401 sans jeton), M-ER-04, « Pourquoi » de M-NO-05, 15, 16, A-ER-06.
+- `docs/specs/entrainement-libre.md` : R-EL-44.
+- `docs/stack.md` (réécrit) : copie `noyau-python/` créée et vérifiée par le serveur avant chaque noyau (plus par `lancer.bat`), `._pth`, `joblib` par fils, jeton de page, sauvegardes.
+- `docs/adr/0003-…md` (réécrit) : n° 3 et 8 révisés, statut « à valider » sur ces points ; rejets complétés.
+- `docs/cdc.md` : ENF-06, ENF-10 (R-SEC-28), ENF-12, CA-08.
+- `docs/GLOSSAIRE.md` (bac à sable, interpréteur du noyau, + « connexions directes bloquées »), `docs/criteres-comprehension.md` (C-14).
+- `docs/decisions-a-valider.md` : D-26 (aucun processus enfant, remplace « cœurs + 2 » validé par Fef, avec le motif), D-27 à D-31 ; Q-03 annotée.
+
+Pour Testo et Codo : identifiants ci-dessus. Hors de ma zone, à faire : `README.md` (mode d'emploi du script de pare-feu, retrait ; section « Ce que le bac à sable protège » selon R-SEC-26 et R-NO-13) ; `.gitignore` : `noyau-python/`.
+
+Question pour Securo (D-31, hypothèse prudente appliquée) : `MISSION_DATA_SAUVEGARDES` hors du projet poserait des droits hors du projet ; j'ai exigé `sauvegardes/` dans le projet quand le bac à sable est actif (sinon M-NO-01, étape « emplacement des sauvegardes »). Avis ?

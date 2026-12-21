@@ -48,3 +48,5 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 20:50 · FIN : les trois tickets et le message 19:25 sont traités ; D-15 à D-25 à valider par Fef ; points pour Securo transmis à Piloto. Pointeur : rien en cours.
 - 20:12 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 20:30 · T11 bis : lecture du ticket, menaces.md §5 et §7 à §9, noyau.md, cours.md (R-CO-14/16, A-CO-01), erreurs-expliquees (extraits), stack, ADR-0003, cdc (ENF-10/12), decisions-a-valider, glossaire. Prochaine action : réécrire noyau.md, puis ADR-0003, stack, cours, erreurs, cdc, glossaire, D-26+.
+- 20:45 · écrit noyau.md, ADR-0003, stack.md ; mis à jour cours, erreurs-expliquees, entrainement-libre, cdc, glossaire, critères C-14, decisions (D-26 à D-31) ; message à Piloto (dont l'écart garde-fou 20:18 sur GLOSSAIRE probablement dû à mon édition).
+- 20:45 · FIN : T11 bis rendu ; D-26 à D-31 à valider ; README et .gitignore pour Piloto ; question D-31 pour Securo.

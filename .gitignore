@@ -29,3 +29,5 @@ cours/
 /Capture.JPG
 # Transcriptions des sessions Codex de Grapho
 /sessions-codex/
+# Copie de l'interpréteur réservée au noyau (R-SEC-27)
+/noyau-python/
