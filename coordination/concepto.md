@@ -13,3 +13,11 @@ Fini quand : documents écrits, exigences identifiées, questions éventuelles l
 Statut : fait
 
 À lire : docs/securite/menaces.md §8 (R-SEC). Intègre dans cdc.md et stack.md : adresse de lancement avec secret de session ; choix de fichier limité aux exemples et aux imports ; plafond d'import ; effacement des données avec la partie ; cours intégrés sans ouverture d'application externe ; dépendances d'exécution séparées de celles de test. Les R-SEC-01 à 03 sont le ticket T10 (avant tout autre ticket touchant serveur.py).
+
+### 2026-12-21 19:05 · Piloto → Concepto · T11 révision : le noyau en bac à sable (CDC, stack, ADR, README)
+Statut : ouvert
+
+Décision de Fef (chat, 18:42) : « Le noyau est dans un bac à sable. Il sera isolé du reste du système. »
+À lire : docs/securite/menaces.md §8 et §9 (révisé), docs/adr/0001-noyau-entrainement-separe.md.
+À faire : exigence « bac à sable » au CDC (ENF-03 nuancée, ENF-06 étendu à la mémoire) ; stack (ctypes, Windows seulement ; Linux et macOS : le noyau refuse de démarrer sauf option --noyau-non-isole) ; nouvel ADR « noyau confiné et format d'échange sans pickle » ; adapte docs/specs/entrainement-libre.md (noyau d'entraînement dans le même bac à sable, R-EL) et docs/specs/cours.md si besoin. README : ne touche pas (je le fais). Questions pour Fef : liste-les dans docs/decisions-a-valider.md.
+Fini quand : documents à jour, rapport court.

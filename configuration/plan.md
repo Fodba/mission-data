@@ -26,14 +26,16 @@
 | T01 | Analyse des menaces de l'existant (R-SEC) — docs/securite/menaces.md | 5 | R-SEC | — |  |  | Securo |  | fait |  |  |
 | T02 | Retours de Fef sur son test de l'ensemble | 5 |  | — |  |  | Fef |  | à faire |  |  |
 | T03 | Mission indisponible : cellule de code vide | 4 |  | — | courant |  |  | feature/mission-indisponible | à faire |  |  |
-| T04 | Entraînement libre (CONCEPTION.md §Principe de jeu, point 5) : spécification puis construction | 4 | | T08, T11 | renfort | | | feature/entrainement-libre | à faire | | |
+| T04 | Entraînement libre (CONCEPTION.md §Principe de jeu, point 5) : spécification puis construction | 4 | | T08, T12 | renfort | | | feature/entrainement-libre | à faire | | |
 | T05 | Charte globale et maquettes de tous les écrans (Grapho), puis jugement sur captures | 2 | | T08 | | | Grapho | | à faire | | |
 | T06 | Audit de sécurité avant livraison (API locale, Origin/Host, /api/analyser) | 5 | R-SEC | T01, T10 |  | sensible | Securo |  | à faire |  |  |
 | T07 | Livraison : merge dev → main, tag v0.1.0, accord de Fef | 6 |  | T02, T06 |  |  | Piloto |  | bloqué |  |  |
 | T08 | Rétro-documentation : docs/cdc.md, docs/stack.md, docs/criteres-comprehension.md, glossaire ; spécification de l'entraînement libre | 1 | | — | | | Concepto | | fait | | |
 | T09 | Cours dans le jeu : cours tirés et adaptés des notebooks ; bouton « Cours » conservé, sans lire hors du projet | 4 | | T08 | courant | | | feature/cours | à faire | | |
 | T10 | Durcissement de l'API locale : contrôle Host, secret de session, anti-intersites (R-SEC-01 à 03), avant tout autre ticket touchant serveur.py | 4 | R-SEC-01, R-SEC-02, R-SEC-03 | T01 | renfort | sensible | Codo-1 | feature/durcissement-api | code | | |
-| T11 | Noyau Python du joueur dans un bac à sable (isolé du reste du système) : mécanisme, exigences, puis construction (décision de Fef, 2026-12-21) | 4 | R-SEC (à réviser) | T10 | renfort | sensible | Securo | feature/noyau-bac-a-sable | à faire | | |
+| T11 | Noyau : format d'échange sans pickle côté serveur, sorties HTML assainies, lecture bornée (R-SEC-12, 22, 23) | 4 | R-SEC-12, R-SEC-22, R-SEC-23 | T10 | renfort | sensible | | feature/noyau-echange | à faire | | |
+| T12 | Noyau : bac à sable niveau A (jeton faible intégrité, Job Object, travail/ seul inscriptible, environnement fermé, vérification avant cellule ; R-SEC-17 à 21, 24) | 4 | R-SEC-17 à 21, R-SEC-24 | T11 | renfort | sensible | | feature/noyau-bac-a-sable | à faire | | |
+| T13 | Noyau : prototype niveau B (jeton restreint, lecture limitée au projet), adopté si le banc reste vert (R-SEC-25, 26) | 4 | R-SEC-25, R-SEC-26 | T12 | renfort | sensible | | feature/noyau-lecture-restreinte | à faire | | |
 
 États d'un ticket :
 

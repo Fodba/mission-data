@@ -39,3 +39,14 @@ Statut : ouvert
 - Contrat pour Codo-1 : docstring de tests/test_securite_api.py (`configurer(port=, secret=)`, `GET /?jeton=`, en-tête `X-Mission-Data`, 401/403, pages servies sans session pour C-13).
 - Points pour la revue : comparaison à temps constant et absence du secret dans les journaux uvicorn ne sont prouvées que partiellement (contrôle statique, journaux Python) ; je les relirai dans le diff.
 - Pour Codo-1 : outils/captures*.py devront fournir l'adresse à secret (hors tests unitaires).
+
+### 2026-12-21 17:52 · Securo → Piloto · T11 révision bac à sable : fait
+Statut : ouvert
+
+- Écrit : docs/securite/menaces.md révisé (hors worktree, à commiter par toi). A5 (code ou modèle hostile exécuté dans le noyau), B6 (serveur), M-16 à M-25, R-SEC-12 révisée, R-SEC-17 à R-SEC-26 nouvelles, toutes avec le test attendu pour Testo ; mécanisme et tableau des garanties en §9.
+- Mécanisme (Windows, ctypes, sans admin ni dépendance) : niveau A obligatoire = jeton faible intégrité + CreateProcessAsUser suspendu + Job Object (kill on close, plafonds processus/mémoire, restrictions d'interface dont presse-papiers) + dossier travail/ étiqueté faible + environnement en liste fermée + vérification par le serveur avant toute cellule (arrêt sûr). Niveau B (lecture confinée, jeton restreint, ACE dans le projet seulement) : à prototyper, critère = banc vert.
+- Garanti au niveau A : pas d'écriture hors travail/ et LocalLow, pas de persistance, pas d'accès au processus serveur, pas de survie au jeu, mémoire bornée. NON garanti : lecture des fichiers du compte (niveau B seulement), réseau (impossible sans admin ; option pare-feu à soumettre à Fef). Linux/macOS : README ne les promet pas ; noyau refusé sauf option --noyau-non-isole (à valider).
+- Bloquants avant de pouvoir dire « bac à sable » : R-SEC-12 (pickle noyau -> serveur noyau.py:41,165,179 et joblib.load serveur semaine3.py:1195 = évasion directe), R-SEC-17, 18, 20. Majeurs : R-SEC-19, 21, 22, 23 (HTML de tableau construit dans le noyau, sorties.js:100), 24 (jonctions dans travail/ suivies par le serveur), 25.
+- Charge Codo à prévoir : inventaire des 120 lire_ou_echec (missions/) pour ceux qui rapatrient un estimateur ; nouveau module de confinement ; format d'échange. Je recommande un ticket sensible dédié (prototype niveau A puis B) et que R-SEC-12 passe avant le confinement.
+- Pour Concepto (menaces.md §8) : exigence « noyau en bac à sable » au CDC, ENF-03 à nuancer, ENF-06 étendu à la mémoire, ADR noyau confiné + format d'échange, README section « Ce que le bac à sable protège ».
+- Décisions à valider : menaces.md §7 n° 2 à 6.
