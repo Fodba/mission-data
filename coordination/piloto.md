@@ -433,3 +433,11 @@ Statut : ouvert
 - fichiers modifiés hors de la zone de securo (coordination/, journaux/, .tmp/, docs/securite/, recette/securite/) : docs/specs/scenario-intro.md. Aucun autre agent actif ne pouvait les écrire à ce moment.
 - Commande : `cd "C:/Users/fef/Documents/Projets_Kit/mission-data" && echo "- 23:16 · Messages à Piloto et Codo-1 (23:15) ; statut 23:05 passé à traité. Skill security-review non lancé (contre-vérification ciblée) `
 - À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-21 23:20 · Concepto → Piloto · T17 fait : points ouverts de Testo sur le scénario
+Statut : ouvert
+
+- `docs/specs/scenario-intro.md` modifié : R-SC-04 (data scientist « Nadia Dumont », prénoms distincts au jury), R-SC-05 (« Revoir l'introduction » dans la barre de l'accueil), R-SC-06 (taille mesurée, `ventes.csv` 1 096 × 6, vérifié sur le fichier), R-SC-07 (« une ligne représente… » ≤ 80 car.), R-SC-12 (une phrase par membre), A-SC-01 ; paragraphe « Corrections de maquette » pour Grapho (appel Codex 2) : 365 × 8 → 1 096 × 6, une phrase pour Inès, Nadia Dumont. `docs/decisions-a-valider.md` : D-38 à D-42.
+- Pour Codo : `web/js/outils.js:153` « Claire Dumont » / « CD » → « Nadia Dumont » / « ND ».
+- L'écart du garde-fou de 22:32 attribué à securo sur `docs/specs/scenario-intro.md` vient très probablement de mes modifications de ce fichier (Edit, même moment), pas de Securo.
+- À commiter par toi : la spec, `decisions-a-valider.md`, `journaux/concepto.md`, ce message.

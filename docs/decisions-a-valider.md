@@ -4,7 +4,7 @@
 >
 > **Validées par Fef (chat, 2026-12-21 21:45)** : D-15 à D-34 et Q-01 à Q-03, « Tout valider » (groupes Noyau : D-26, D-27, D-32, D-33, D-34 ; Fichiers : D-15, D-16, D-29, D-30, D-31 ; Cours, erreurs, scénario : D-17 à D-25, avec D-28). **Aucune décision en attente.**
 >
-> **Prises à la place de Fef (21:35, Piloto, sans validation requise, réversibles)** : D-35 et D-36 (clés scalaires du format d'échange, messages M-NO-06 / M-NO-17) ; D-37 (22:50, figures hors plafond, M-NO-18 en deux variantes) ; version minimale de Python laissée à « 3.10 ou plus récent » (le garde `parse_int` protège le canal du noyau, 3.10.5 n'ayant pas la limite des entiers).
+> **Prises à la place de Fef (21:35, Piloto, sans validation requise, réversibles)** : D-35 et D-36 (clés scalaires du format d'échange, messages M-NO-06 / M-NO-17) ; D-37 (22:50, figures hors plafond, M-NO-18 en deux variantes) ; D-38 à D-42 (23:20, scénario : ligne de 80 caractères, Nadia Dumont, « Revoir l'introduction » dans la barre de l'accueil, une phrase par membre du jury, taille mesurée sur le fichier réel : prises à la place de Fef, sans validation requise) ; version minimale de Python laissée à « 3.10 ou plus récent » (le garde `parse_int` protège le canal du noyau, 3.10.5 n'ayant pas la limite des entiers).
 
 > **Validées par Fef (chat, 2026-12-21)** : D-01 à D-05, D-08 à D-14 (« le reste ok »), Q-01 à Q-03 (pare-feu accepté, niveau B obligatoire, plafonds acceptés). **Refusées** : D-06 et D-07 (cours). D-10 : niveau B désormais obligatoire.
 
@@ -66,6 +66,16 @@ T11 (2026-12-21, format d'échange, décision de Piloto notée par Concepto) :
 | D-35 | Dictionnaires à **clés scalaires** (`int`, `float`, `bool`, `str` ; clés NumPy rendues en Python) relus, codés en liste de paires, ordre et type de clé conservés ; refusés : clés `None`, `bytes`, `tuple`, objet, NaN, clés confondues (`1`/`True`, `1`/`1.0`, doublon). | R-NO-10, M-NO-06, A-NO-14, ADR-0003 n° 6 | `value_counts().to_dict()` ou un dictionnaire par classe a des clés entières : les refuser pénaliserait un joueur pour un usage courant ; JSON ne garde ni le type ni l'ordre des clés, d'où les paires ; clés confondues refusées pour qu'un message forgé ne change pas la valeur | clés texte seules : le joueur convertit (`{str(k): v …}`) |
 | D-36 | M-NO-06 en trois variantes (cas général, tableau NumPy de type objet avec conseil `.tolist()`, dictionnaire à clé refusée) ; nouveau M-NO-17 « Tableau illisible : il n'a pas été affiché. » | M-NO-06, M-NO-17, R-NO-12, A-NO-15 | « Rangez-y un tableau NumPy » dérouterait le joueur dont la valeur est justement un tableau NumPy ; le tableau malformé suit la règle des figures (M-NO-09) | message unique |
 | D-37 | Figures valides hors plafond (Securo, revue T11 (a)) : M-NO-18 en deux variantes (« trop de figures », « figure trop grande »), une fois par variante et par cellule, à la fin des sorties, avec le nombre écarté ; au-delà du 50ᵉ ou du total de 50 Mo, la figure fautive **et toutes les suivantes** sont écartées ; M-NO-09 réservé aux figures invalides. Ligne refusée avant décodage et `MemoryError` → M-NO-08. | R-NO-12, R-NO-18, M-NO-09, M-NO-18, A-NO-12, A-NO-16 (Concepto, T11 ter) | « illisible » serait faux pour une figure valide ; le conseil diffère selon la cause (moins de figures / plus petites) ; écarter les suivantes garde une règle simple et un ordre lisible ; un seul message par cause évite cinquante lignes d'avertissement | message unique ; mention à la place de chaque figure ; figures plus petites suivantes encore affichées |
+
+T17 (2026-12-21 23:15, points ouverts de Testo sur le scénario, décisions de Piloto notées par Concepto) :
+
+| Id | Décision | Où | Raison | Si Fef refuse |
+|---|---|---|---|---|
+| D-38 | Fiche du dossier : « une ligne représente… » limité à 80 caractères. | R-SC-07, A-SC-01 | même borne que le nom du client ; texte repris dans des phrases (`{lignes}`) | autre borne |
+| D-39 | Data scientist senior du jury renommée « Nadia Dumont » (était « Claire Dumont », `web/js/outils.js`) ; deux membres du jury n'ont jamais le même prénom. | R-SC-04 | deux Claire au jury du Titanic (interlocutrice Claire Vasseur) | autre prénom ; renommer la cliente du Titanic |
+| D-40 | « Revoir l'introduction » dans la barre de l'accueil (comme la maquette), plus dans l'aide. | R-SC-05, A-SC-01 | visible là où le joueur en a besoin ; test déjà écrit sur la maquette | dans l'aide, ou aux deux endroits |
+| D-41 | Retour du jury : exactement une phrase par membre, Inès comprise ; la maquette (deux phrases pour Inès) devra suivre. | R-SC-12 | retour court et équilibré entre les trois membres | deux phrases permises pour Inès |
+| D-42 | Taille des dossiers à l'accueil mesurée sur le fichier réel, jamais en dur (`ventes.csv` : 1 096 lignes, 6 colonnes) ; la maquette (365 × 8) devra suivre. | R-SC-06 | une taille fausse ruine la confiance dès l'accueil | — (correction de fait) |
 
 ## Questions tranchées par Fef (chat, 2026-12-21 19:42)
 
