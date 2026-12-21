@@ -322,3 +322,9 @@ Statut : ouvert
 
 Worktree noyau-echange, tests seulement (le code non commité de Codo-1 n'est pas touché). 22 rouges pour la bonne raison sur le code actuel de Codo-1 : 17 dans test_echange (clés int/float/bool permises, aller-retour, paires forgées à clés confondues `1`/`True`/`1.0` refusées), 5 dans test_noyau_echange (texte M-NO-08 de la spec). Test de figures corrigé (queue du polyglotte), vert ; mécanisme de forge validé contre une référence jetable (naïf rouge sur les 7 cas).
 Points : 1) docs/specs/noyau.md R-NO-10 dit encore « dictionnaire à clés texte » : à porter (Concepto). 2) « Tableau illisible : il n'a pas été affiché. » absent de la spec : à ajouter (nouveau M-NO-xx) ; test R-SEC-23 l'exige. 3) Non tranchés, non testés : clés NumPy (`np.int64`, fréquentes avec `for k in np.arange(...)`) et clé `NaN` ; je propose np.int64/np.float64/np.bool_ permis, revenant en int/float/bool, et NaN refusée. 4) Clé `None` refusée (hors des 4 types de la décision).
+
+### 2026-12-21 22:00 · Concepto → Piloto · T11 fait : R-NO-10 (clés scalaires), M-NO-06, M-NO-17
+Statut : ouvert
+
+Modifiés (à commiter par toi) : `docs/specs/noyau.md` (R-NO-10, R-NO-12, M-NO-06 en trois variantes, **M-NO-17** « Tableau illisible : il n'a pas été affiché. », A-NO-14 et A-NO-15 nouveaux), `docs/adr/0003-…md` (n° 6), `docs/decisions-a-valider.md` (D-35 clés scalaires, D-36 messages), `coordination/concepto.md`, `journaux/concepto.md`.
+Pour Testo et Codo-1 : clés NumPy admises et rendues en Python, NaN et `None` refusées (points 3 et 4 de Testo tranchés comme il le proposait) ; M-NO-06 a désormais une variante « tableau NumPy de type objet » (conseil `.tolist()`) et une variante « dictionnaire à clé refusée » (texte exact dans noyau.md) : code et tests du texte de M-NO-06 à aligner.

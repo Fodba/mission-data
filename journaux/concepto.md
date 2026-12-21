@@ -54,3 +54,7 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 21:25 · T13 : lecture du ticket, menaces.md §5 (R-SEC-17 à 28), §7 à §10, prototype-niveau-b.md (extraits), noyau.md, ADR-0003, stack, cdc ENF-12, decisions, erreurs-expliquees (extraits)
 - 21:40 · écrit noyau.md (textes T-1 à T-H), ADR-0003 ; mis à jour cdc ENF-12, stack, erreurs-expliquees, entrainement-libre, glossaire, C-14, decisions D-32 à D-34 ; message à Piloto
 - 21:40 · FIN : T13 rendu ; D-32 (lecture résiduelle) à faire valider par Fef ; README et alignement de libellé pour Securo signalés à Piloto
+- 21:37 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:55 · T11 (ticket 21:50) : lu ticket, noyau.md (extraits), ADR-0003, messages Codo-1 et Testo dans piloto.md
+- 22:00 · écrit noyau.md (R-NO-10, R-NO-12, M-NO-06 variantes, M-NO-17, A-NO-14, A-NO-15), ADR-0003 n° 6, D-35 et D-36 ; message à Piloto
+- 22:00 · FIN : T11 rendu ; D-35, D-36 à valider par Fef ; texte de M-NO-06 à aligner dans le code et les tests

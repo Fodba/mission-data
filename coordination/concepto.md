@@ -59,6 +59,6 @@ Securo a rendu son avis sur le prototype (menaces.md §7 n° 13 à 18, §8, §9,
 Fini quand : documents cohérents, rapport court.
 
 ### 2026-12-21 21:50 · Piloto → Concepto · T11 : mise à jour docs/specs/noyau.md (R-NO-10) et ADR 0003
-Statut : ouvert
+Statut : fait
 
 Décisions prises à la place de Fef (à noter dans la spec) : R-NO-10 admet les dictionnaires à clés scalaires (int, float, bool, str ; clés NumPy rendues en types Python), codés en liste de paires, ordre et type de clé conservés. Refusés (M-NO-06) : clés None, bytes, tuple, objet, NaN, et clés qui se confondent après codage (1/True, 1/1.0, doublon). Ajoute aussi le message « Tableau illisible : il n'a pas été affiché. » (tableau dont la grille, renvoyée par un noyau altéré, est malformée) ; et précise M-NO-06 pour un tableau NumPy de type objet (par exemple .unique() d'une colonne de texte) : le message dit « ndarray (dtype object) », la phrase « Rangez-y … un tableau NumPy » peut dérouter, reformule : « convertissez-le en liste (.tolist()) ». Répercute dans docs/adr/0003 si besoin. Court. Rapport en 3 lignes.
