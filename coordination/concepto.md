@@ -21,3 +21,8 @@ Décision de Fef (chat, 18:42) : « Le noyau est dans un bac à sable. Il sera i
 À lire : docs/securite/menaces.md §8 et §9 (révisé), docs/adr/0001-noyau-entrainement-separe.md.
 À faire : exigence « bac à sable » au CDC (ENF-03 nuancée, ENF-06 étendu à la mémoire) ; stack (ctypes, Windows seulement ; Linux et macOS : le noyau refuse de démarrer sauf option --noyau-non-isole) ; nouvel ADR « noyau confiné et format d'échange sans pickle » ; adapte docs/specs/entrainement-libre.md (noyau d'entraînement dans le même bac à sable, R-EL) et docs/specs/cours.md si besoin. README : ne touche pas (je le fais). Questions pour Fef : liste-les dans docs/decisions-a-valider.md.
 Fini quand : documents à jour, rapport court.
+
+### 2026-12-21 19:45 · Piloto → Concepto · Réponses de Fef Q-01 à Q-03 : mise à jour des documents
+Statut : ouvert
+
+Fef (chat, 19:42) : « 1. ok. 2. Isolé. Et pour les fichiers autres, il suffit de les copier dans le dossier [du noyau]. 3. ok. » Donc : pare-feu accepté (règle posée une fois en administrateur) ; niveau B obligatoire (lecture confinée) ; fichiers extérieurs copiés dans le dossier du noyau ; plafonds acceptés. Mets à jour ADR-0003, docs/specs/noyau.md, cdc.md (ENF-12), stack.md, decisions-a-valider.md (Q-01 à 03 tranchées) ; précise comment un fichier extérieur est choisi puis copié (interface, R-SEC-04).

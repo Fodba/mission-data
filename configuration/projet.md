@@ -48,3 +48,4 @@ Décisions de Fef (chat, 2026-12-21) :
 4. Charte globale et maquettes pour tous les écrans.
 5. `cours/` hors dépôt ; bouton « Cours » conservé dans le jeu, avec des cours tirés et adaptés des notebooks et autres ressources.
 6. Aucun autre dossier ni projet que le workspace ne compte (dossier `Game-Anything`, `cours/brief-machine-learning`, `cours/sessions-codex` : ignorés).
+7. Bac à sable du noyau (chat, 2026-12-21) : « Isolé » = écriture ET lecture confinées, donc niveau B obligatoire ; les autres fichiers dont le joueur a besoin sont copiés dans le dossier du noyau. Règle de pare-feu en administrateur : acceptée (Q-01). Plafonds de mémoire et de processus : acceptés (Q-03).

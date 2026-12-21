@@ -1,0 +1,1 @@
+- 2026-12-21 17:58 · ✋ testo · hors-projet : Commande refusée : elle vise C:\Users\fef\.venv\Scripts\python, hors du dossier du projet (C:\Users\fef\Documents\Projets_Kit\mission-data). Commande refusée : elle vise C:\Users\fef\.tmp\testo\pytest
