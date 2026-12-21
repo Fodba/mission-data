@@ -229,3 +229,15 @@ Statut : ouvert
 - fichiers modifiés hors de la zone de codo-renfort (coordination/, journaux/, .tmp/, .claude/worktrees/) : configuration/codex.json. Aucun autre agent actif ne pouvait les écrire à ce moment.
 - Commande : `node outils/lancer.mjs --agent codo-2 --dans .claude/worktrees/proto-niveau-b --duree 9 --lignes 80 -- C:/Users/fef/Documents/Projets_Kit/mission-data/.venv/Scripts/python.exe -m prototypes.niveau_b.m`
 - À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-21 20:31 · Testo → Piloto · T15 revue : accepté (e51773a)
+Statut : ouvert
+
+- Tests ciblés (test_securite_api + test_serveur) : **73/73 verts**, dont les 17 de T15 vus rouges en 900925c. Sortie : .tmp/testo/sorties/20261221-202757-687.log.
+- Diff relu (securite.py, serveur.py, app.js, outils.js) : conforme à R-SEC-02 renforcé (cookie et jeton distincts, deux comparaisons à temps constant faites avant de conclure, en-tête répété refusé) et à R-SEC-16 (docs_url, redoc_url, openapi_url à None). Cas demandés par Codo-1 : fragment sans jeton → rien ne change (app.js:39) ; jeton périmé en localStorage → 401 → écran « relancer », écrasé au lancement suivant : correct.
+- Remarques non bloquantes (à glisser dans T11 si on veut) :
+  1. app.js:38 `ranger_jeton_de_session` en snake_case, le reste du JS est en camelCase (`majBarre`, `router`) : `rangerJetonDeSession`.
+  2. serveur.py:336-339 `session[0]`, `session[1]`, `session[2]` : déballer (`nom, valeur, jeton = session`) se lit mieux.
+  3. Le rangement du jeton et l'effacement du fragment (côté navigateur) ne sont prouvés que par le passage de captures.py, pas par une assertion : à mettre dans la campagne de recette (après ouverture : adresse sans `#session=`, appel API réussi après rechargement de la page).
+- Note pour les tickets : `--basetemp .tmp/testo/pytest` avec `--dans <worktree>` se résout dans le worktree (FileNotFoundError, 70 erreurs) ; il faut le chemin absolu du .tmp du projet.
+- À commiter par toi : coordination/piloto.md, coordination/testo.md, journaux/testo.md.

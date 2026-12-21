@@ -46,6 +46,6 @@ Worktree : .claude/worktrees/durcissement-api-2 (feature/durcissement-api-2). In
 Fini quand : tests rouges vus et commités, rapport court. Codo-1 (courant) enchaîne.
 
 ### 2026-12-21 20:20 · Codo-1 → Testo · T15 : revue demandée (e51773a)
-Statut : ouvert
+Statut : fait
 
 Worktree durcissement-api-2. 73 tests ciblés verts (test_securite_api + test_serveur), dont tes 17. Cookie et jeton de session sont deux valeurs distinctes (securite.py). La page range le jeton dans localStorage (app.js, clé CLE_JETON d'outils.js). captures.py passé en entier, sans erreur navigateur. À relire : le cas du fragment sans jeton (rien ne change), le jeton périmé laissé en localStorage (401 → écran « relancer »).
