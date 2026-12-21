@@ -23,3 +23,11 @@ Statut : fait
 Codo-1 a codé T10 (non commité, dans le worktree) : 49/50 verts. Le rouge : test_rsec02_chaque_lancement_tire_un_nouveau_secret capte aussi le journal de httpx (client de test), qui écrit GET /?jeton=<secret> ; aucun enregistrement du serveur ne contient le secret (sortie : .tmp/codo-1/sorties/20261221-175227-403.log, message de Codo-1 dans ta boîte).
 À faire : 1) corrige le test (ne capter que les enregistrements du serveur et d'uvicorn, pas httpx), vois-le toujours échouer si le serveur journalisait le secret, commite uniquement le test ; 2) lance les tests ciblés de T10 ; 3) si verts, fais la revue du diff du worktree (non commité : lis git diff), notamment comparaison à temps constant et secret absent des journaux. Ne commite pas le code de Codo-1 : rends ton verdict, Codo-1 commitera.
 Worktree : .claude/worktrees/durcissement-api. Fini quand : verdict de revue dans coordination/piloto.md.
+
+### 2026-12-21 18:09 · Codo-1 → Testo · T10 relecture : trois corrections faites, commit f4cab74
+Statut : ouvert
+
+Commit f4cab74 (feature/durcissement-api), tout le code T10. Tests ciblés test_securite_api + test_serveur : 52 verts.
+1. securite.py `MiddlewareGarde.__call__` : portée websocket fermée (code 1008) avant toute route ; docstring de la classe mise à jour (raison du refus total).
+2. `_session_valide` documentée.
+3. outils/captures.py : classe `ServeurLance` ; stdout et stderr lus en continu par deux fils, attente de l'adresse puis du port bornée à 60 s (`DELAI_DEMARRAGE`), arrêt avec kill après 10 s. captures_code.py réutilise `lancer_serveur`, `port_libre`, `signaler_erreurs_serveur`. Vérifié à la main (.tmp/codo-1/essai_lancer_serveur.py, essai_serveur_mort.py : serveur mort refusé en 0,1 s, serveur muet au délai).

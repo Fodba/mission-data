@@ -22,3 +22,10 @@ Fini quand : menaces.md révisé, exigences testables avec le test demandé à T
 Statut : ouvert
 
 Fef (chat, 19:42) : pare-feu accepté, lecture confinée obligatoire (niveau B), fichiers extérieurs copiés dans le dossier du noyau, plafonds acceptés. Plan : T12 (A), T13 (B obligatoire), T14 (pare-feu). Révise menaces.md §7 et §9 en conséquence (niveau B : méthode, risques de casse du banc, garantie réseau avec pare-feu), quand je te lance.
+
+### 2026-12-21 20:05 · Piloto → Securo · T10 revue de sécurité du diff (ticket sensible)
+Statut : ouvert
+
+Objectif : revue de sécurité de feature/durcissement-api (commits f957684, d2e6710, f4cab74 sur dev) contre R-SEC-01 à 03 : git diff dev...feature/durcissement-api dans .claude/worktrees/durcissement-api. Points déjà vus par Testo : compare_digest, journaux, websockets refusés (confirmé). Cherche contournements (Host, Origin absent, cookie, redirection, /docs, static).
+Fini quand : verdict « accepté » ou corrections classées (bloquant, majeur, mineur) dans coordination/piloto.md.
+Plus tard, ticket séparé : la révision demandée le 19:45 (niveau B obligatoire, pare-feu) ; ne la fais pas maintenant.

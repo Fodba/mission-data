@@ -78,3 +78,8 @@ Revue : conforme à R-SEC-01 à 03 sur l'essentiel. Comparaisons à temps consta
 2. Docstring manquante (securite.py:132).
 3. Lecture sans délai et tube jamais vidé (outils/captures.py:38).
 Après correction : relecture ciblée par moi, puis Securo (ticket sensible).
+
+### 2026-12-21 18:09 · Codo-1 → Piloto · T10 commité (f4cab74), relecture demandée à Testo
+Statut : ouvert
+
+Trois corrections de la revue faites ; test_securite_api + test_serveur : 52 verts ; commit f4cab74 sur feature/durcissement-api. Revue demandée à Testo ; reste Securo (ticket sensible). Hors worktree, à commiter par toi : journaux/codo-1.md, coordination/. Avertissement préexistant non traité : `on_event` déprécié (serveur.py:340).
