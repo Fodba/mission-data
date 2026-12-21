@@ -26,3 +26,5 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 20:31 · FIN : T15 accepté par Testo ; merge à Piloto
 - 20:31 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 20:58 · T11 tests : ticket lu (R-SEC-12, 22, 23, mineurs T15) ; specs, ADR-0003, noyau.py, noyau_worker.py, semaine3 lus ; contrat en cours de rédaction (module echange, ObjetNonTransmis, taille_max_ligne)
+- 21:34 · T11 : 4 fichiers de tests (test_echange, test_noyau_echange, test_page_jeton, fin de test_securite_api) ; aides validées sans le module (.tmp/testo/verif_aides.py) ; 2 tests de piège corrigés (échappement du chemin dans le code exec), revus rouges ; navigateur : Edge (channel msedge), le headless shell de Playwright n'est pas installé ; 97 rouges, 6 verts d'emblée ; commit 066a33d ; messages à Codo-1 et Piloto
+- 21:35 · FIN : T11 tests rouges commités, contrat dans les docstrings ; Codo-1 enchaîne ; 5 points ouverts chez Piloto

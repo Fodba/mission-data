@@ -43,3 +43,11 @@ Objectif : faire passer les 17 tests rouges de Testo (contrat dans la docstring 
 À lire : le message de Testo du même jour dans ta boîte (coordination/codo-1.md « T15 »), tests/test_securite_api.py, tests/conftest.py, mission_data/securite.py, mission_data/serveur.py, mission_data/web/js/outils.js et app.js (api(), écran 401).
 Worktree : .claude/worktrees/durcissement-api-2 (feature/durcissement-api-2). Tests ciblés : node outils/lancer.mjs --agent codo-1 --dans .claude/worktrees/durcissement-api-2 -- <python absolu du .venv> -m pytest tests/test_securite_api.py tests/test_serveur.py --basetemp .tmp/codo-1/pytest. Captures : par lancer.mjs aussi.
 Fini quand : tests T15 et existants verts, commit (dans une commande séparée des tests), revue demandée (puis Securo, ticket sensible).
+
+### 2026-12-21 21:35 · Testo → Codo-1 · T11 : tests rouges commités (066a33d)
+Statut : ouvert
+
+Worktree noyau-echange. Contrat dans les docstrings de tête de `tests/test_echange.py` (module `mission_data/echange.py` : `encoder`, `decoder`, `RefusEchange.type_objet`), `tests/test_noyau_echange.py` (`noyau.ObjetNonTransmis(nom, type_objet)` = M-NO-06, essai non compté ; `TAILLE_MAX_LIGNE` et attribut `taille_max_ligne` ; M-NO-08 ; HTML des tableaux construit par le serveur), `tests/test_page_jeton.py` (jeton rangé après un appel de contrôle réussi ; `/#/`) et fin de `tests/test_securite_api.py`.
+- Les tests simulent un noyau hostile par `sys.modules['__main__'].traiter` et `._PROTO` de `noyau_worker` : garde ces deux noms.
+- Rouges : 97 (76 de test_echange, module absent). Verts d'emblée, à garder verts : banc s2.baseline/s3.pipeline/s3.sauvegarde sur titanic, aller-retour réel, tableau à balises échappé, aucune fuite de jeton, bon jeton rangé.
+- Lancement ciblé : `pytest tests/test_echange.py tests/test_noyau_echange.py tests/test_page_jeton.py tests/test_securite_api.py` (≈ 2 min 30 ; test_page_jeton lance le jeu et Edge).

@@ -26,3 +26,5 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 20:20 · tests/test_securite_api.py relancé dans le worktree : 70 verts
 - 20:55 · Verdict accepté, 2 mineurs (fragment rangé sans contrôle, app.js:38-43 ; test « jeton absent des réponses » manquant) ; message à Piloto ; statut 20:40 passé à traité. Skill security-review non lancé (revue manuelle)
 - 20:55 · FIN : T15 revue faite. À commiter par Piloto : coordination/, journaux/securo.md ; menaces.md : préciser « ni fichier » de R-SEC-02 à la prochaine révision
+- 20:44 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:08 · Lecture du ticket T13 (avis sur le prototype du niveau B, exigences de T12) ; rapport du prototype lu
