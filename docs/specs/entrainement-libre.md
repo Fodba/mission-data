@@ -59,6 +59,7 @@ Le joueur repère une compétence faible sur sa carte, clique « S'entraîner »
 |---|---|
 | R-EL-50 | Sur les 7 CSV de `tests/jeux/`, la solution officielle d'un exercice s'exécute en moins de 5 s et la vérification en moins de 5 s, démarrage du noyau exclu. Les gabarits de modèles (G23 à G26) travaillent sur un échantillon d'au plus 2 000 lignes tiré avec la graine. |
 | R-EL-51 | Chaque gabarit fournit une solution officielle et une réponse fausse plausible. Banc : pour chaque CSV de test et 3 tirages, la solution passe et la fausse échoue ; un gabarit indisponible donne sa raison. |
+| R-EL-52 | Sécurité : noms de colonnes et modalités insérés dans un énoncé, une solution ou une cellule passent par `repr()` (`R-SEC-08`) et par `esc()` à l'affichage (`R-SEC-09`) ; les routes d'entraînement qui modifient l'état ou exécutent du code sont des `POST` soumis à `R-SEC-01` à `R-SEC-03`, aucune `GET` ne modifie l'état (`R-SEC-04`). Le banc d'entraînement tourne aussi sur le CSV hostile de `R-SEC-08`. |
 
 ## Gabarits
 

@@ -9,3 +9,7 @@ Tenu en temps réel par Concepto : une ligne « - HH:MM · action » par étape,
 - 17:20 · FIN : état des lieux d'adoption rendu (docs/adoption.md), 6 questions pour Fef
 - 17:28 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 18:05 · T08 : lecture du ticket, adoption.md, CONCEPTION, README, JOURNAL (extraits), partie.py, competences.py, base.py, serveur (routes)
+- 18:25 · écrit cdc.md, specs/entrainement-libre.md, specs/cours.md, stack.md, adr 0001 et 0002
+- 18:35 · message de Piloto (effets de T01) : cdc, stack, specs mis à jour avec les R-SEC
+- 18:42 · écrit GLOSSAIRE.md, criteres-comprehension.md, uml/etats-mission.md, decisions-a-valider.md ; message à Piloto
+- 18:45 · FIN : T08 rendu, 11 documents dans docs/, 9 décisions à valider, aucune question bloquante

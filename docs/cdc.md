@@ -21,7 +21,7 @@ Le joueur est consultant junior : il ouvre un dossier client (un CSV), choisit l
 
 | Id | Exigence | Statut | Détail |
 |---|---|---|---|
-| EF-01 | Ouvrir un dossier client : déposer un CSV ou choisir un exemple (`exemples/assurance.csv`, `titanic.csv`, `ventes.csv`). Séparateur, décimale et encodage sont détectés. | livré | `donnees.py` |
+| EF-01 | Ouvrir un dossier client : déposer un CSV ou choisir un exemple (`exemples/assurance.csv`, `titanic.csv`, `ventes.csv`). Séparateur, décimale et encodage sont détectés. On ne joue que sur un exemple ou un fichier importé, désigné par identifiant, jamais par un chemin (`R-SEC-05`). Import plafonné à 100 Mo, refusé avec un message qui invite à échantillonner (`R-SEC-06`) ; nom de stockage généré (`R-SEC-07`). | livré, à durcir (T10 et suivants) | `donnees.py`, `docs/securite/menaces.md` |
 | EF-02 | Avant le cadrage, montrer un aperçu du fichier : lignes, colonnes, types, manquants. | livré | `/api/analyser` |
 | EF-03 | Cadrage : le joueur clique sur la cible ; le jeu en déduit le type de tâche (régression ou classification), prépare une tâche annexe de l'autre type et signale les pièges (identifiant, texte libre, date, constante, forte cardinalité, fuite). Une cible inutilisable est refusée avec la raison. | livré | `contexte.py` |
 | EF-04 | La partie travaille sur une version abîmée (graine fixe : doublons, trous, nombres en texte, catégories mal saisies), annoncée au joueur. Le fichier d'origine n'est jamais modifié. | livré | `donnees.salir` |
@@ -32,17 +32,17 @@ Le joueur est consultant junior : il ouvre un dossier client (un CSV), choisit l
 | EF-09 | Score d'une mission : 100 points, −20 par indice, −10 par essai raté après le premier, plancher 30 ; solution consultable, mais une mission « vue » rapporte 0. Seul le meilleur score compte. | livré | `docs/uml/etats-mission.md` |
 | EF-10 | Soutenances de fin de semaine : questions construites à partir des résultats réels du joueur. | livré | missions `demandeur = jury` |
 | EF-11 | Compétences : 93 compétences en 13 domaines, chacune reliée à un cours ; maîtrise = moyenne des scores des missions qui la travaillent (modifiée par l'entraînement, R-EL-30). | livré, à étendre | `competences.py`, `partie.maitrise` |
-| EF-12 | Parties : plusieurs parties, reprise à la dernière mission, suppression, sauvegarde automatique dans `sauvegardes/<id>/`. | livré | `partie.py` |
+| EF-12 | Parties : plusieurs parties, reprise à la dernière mission, sauvegarde automatique dans `sauvegardes/<id>/`. Supprimer une partie efface toutes les copies du fichier du joueur, copie d'import comprise (`R-SEC-13`). | livré, effacement à compléter | `partie.py` |
 | EF-13 | Onglet Données : explorer la version de travail du fichier. | livré | `web/js/donnees.js` |
 | EF-14 | Entraînement libre : exercices courts par compétence, tirés sur le fichier de la partie, pour retravailler un point faible. | à construire (T04) | `docs/specs/entrainement-libre.md` |
-| EF-15 | Cours dans le jeu : chaque compétence ouvre, dans le jeu, la section de cours adaptée des notebooks ; bibliothèque des cours. Plus aucune lecture hors du projet. | à construire (T09) | `docs/specs/cours.md` |
+| EF-15 | Cours dans le jeu : chaque compétence ouvre, dans le jeu, la section de cours adaptée des notebooks ; bibliothèque des cours. Plus aucune lecture hors du projet ni ouverture d'application externe (`R-SEC-14`). | à construire (T09) | `docs/specs/cours.md` |
 
 ## 4. Exigences non fonctionnelles
 
 | Id | Exigence |
 |---|---|
-| ENF-01 | Lancement par `lancer.bat` (vaut « sans installation », décision de Fef n° 2) ; commande de référence dans `docs/stack.md`. |
-| ENF-02 | Tout est local : serveur sur `127.0.0.1`, aucun appel réseau sortant, aucune ressource en ligne (pas de CDN). |
+| ENF-01 | Lancement par `lancer.bat` (vaut « sans installation », décision de Fef n° 2) ; commande de référence dans `docs/stack.md`. Le lancement ouvre une adresse qui porte un secret tiré à chaque lancement (`R-SEC-02`) : un favori ne suffit plus, on relance `lancer.bat`. |
+| ENF-02 | Tout est local : serveur sur `127.0.0.1` seulement, aucune requête réseau sortante, aucune ressource en ligne (pas de CDN, de police distante, de télémétrie) (`R-SEC-16`). |
 | ENF-03 | Aucune lecture ni écriture hors du dossier du projet, hors fichier choisi par le joueur à l'import (décisions de Fef n° 5 et 6). |
 | ENF-04 | Interface entièrement en français ; nombres de l'interface avec virgule décimale, données affichées avec le point (décision de Grapho, à valider : D-01). |
 | ENF-05 | Robustesse : chaque mission jouable passe sa solution officielle et refuse sa réponse fausse plausible sur les 7 CSV de `tests/jeux/` (banc). |
@@ -50,7 +50,7 @@ Le joueur est consultant junior : il ouvre un dossier client (un CSV), choisit l
 | ENF-07 | Les tests n'écrivent jamais dans `sauvegardes/` (`MISSION_DATA_SAUVEGARDES`). |
 | ENF-08 | Mémoire : au plus un noyau de mission par partie ouverte et un seul noyau d'entraînement pour tout le jeu (ADR-0001). |
 | ENF-09 | Rendu au niveau d'un produit : charte globale et maquettes de tous les écrans (T05), jugées sur captures. |
-| ENF-10 | Sécurité : exigences `R-SEC-…` de `docs/securite/menaces.md` (Securo). |
+| ENF-10 | Sécurité : exigences `R-SEC-01` à `R-SEC-16` de `docs/securite/menaces.md` (Securo), dont l'API locale protégée (`Host`, secret de session, `Origin`, CSP : `R-SEC-01` à `03`, `10`), à faire en T10 avant tout autre ticket qui touche `serveur.py`. Les nouvelles routes (entraînement, cours) y sont soumises. |
 | ENF-11 | Compréhension : `docs/criteres-comprehension.md` satisfait sur captures. |
 
 ## 5. Contraintes

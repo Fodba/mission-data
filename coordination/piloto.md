@@ -21,3 +21,12 @@ Statut : ouvert
 - À transmettre à Concepto (menaces.md §8) : adresse de lancement à secret, choix du fichier limité aux exemples et imports, plafond d'import, effacement des données avec la partie, cours intégrés sans os.startfile, séparation requirements / requirements-dev.
 - Décisions prises à la place de Fef : menaces.md §7 (6 points, dont noyau sans bac à sable accepté et plafond de 100 Mo).
 - Plan : les R-SEC-01 à 03 forment un ticket sensible à part, à passer avant les autres tickets qui touchent serveur.py.
+
+### 2026-12-21 18:45 · Concepto → Piloto · T08 rendu (effets de T01 compris)
+Statut : ouvert
+
+- Produits (docs/, à commiter par toi) : cdc.md (EF-01 à 15, ENF-01 à 11, CA-01 à 07), stack.md, criteres-comprehension.md (C-01 à 13), GLOSSAIRE.md (nom du kit, pas glossaire.md), specs/entrainement-libre.md (R-EL-01 à 52, gabarits G01 à G29, M-EL, A-EL), specs/cours.md (R-CO-01 à 22, M-CO, A-CO), adr/0001-noyau-entrainement-separe.md, adr/0002-cours-markdown-restreint.md, uml/etats-mission.md, decisions-a-valider.md (D-01 à D-09).
+- Effets de T01 intégrés : EF-01 (R-SEC-05 à 07), EF-12 (R-SEC-13), EF-15 (R-SEC-14), ENF-01 (adresse à secret, R-SEC-02), ENF-02 (R-SEC-16), ENF-10 (T10 d'abord) ; stack.md : middleware, requirements-dev.txt (R-SEC-15) ; R-EL-52 et R-CO-22 renvoient aux R-SEC.
+- T04 = specs/entrainement-libre.md (renfort ; gros : 29 gabarits, séance, maîtrise effective, noyau d'entraînement). T09 = specs/cours.md (14 cours, 93 sections : gros volume de rédaction ; A-CO-05 prévoit ma relecture de 3 cours avant merge). Les deux se croisent (« Revoir le cours », « S'entraîner ») : après T10 ; T09 avant ou en parallèle de T04.
+- README.md à mettre à jour par toi : §Lancer (adresse à secret, après T10) et §Dossier des cours (R-CO-21).
+- Questions pour Fef : aucune bloquante ; les 9 décisions de decisions-a-valider.md s'appliquent en attendant sa réponse.
