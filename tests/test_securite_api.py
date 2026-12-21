@@ -1,0 +1,397 @@
+"""Durcissement de l'API locale : R-SEC-01 (Host), R-SEC-02 (secret de session), R-SEC-03 (requêtes intersites).
+
+Exigences et tests attendus : docs/securite/menaces.md §5 (menaces M-01 à M-03, §4).
+
+Contrat fixé par ces tests pour le code (T10) :
+- `serveur.configurer(port=<port réel>, secret=<secret>)` vaut un lancement : il fixe le port permis dans `Host`
+  et `Origin` et le secret de session ; un nouvel appel invalide les sessions du lancement précédent.
+  `__main__.main()` l'appelle avant `uvicorn.run`, avec un secret tiré par le module `secrets`.
+- Adresse ouverte au lancement : `http://127.0.0.1:<port>/?jeton=<secret>`, affichée dans la console ;
+  `GET /?jeton=<secret>` (redirection permise) pose un cookie de session `HttpOnly`, `SameSite=Strict`.
+- Refus : `Host` étranger → 400 ou 403, avant tout traitement ; `/api/*` sans session valide → 401 ;
+  `/api/*` autre que `GET` sans `Origin` du serveur ou sans l'en-tête `X-Mission-Data` → 403 ;
+  route à corps JSON avec un autre `Content-Type` → 4xx, sans effet.
+- Les pages (`/`, `/static/…`) restent servies sans session, pour que la page explique quoi faire
+  (docs/criteres-comprehension.md C-13).
+"""
+from __future__ import annotations
+
+import importlib
+import json
+import logging
+import os
+import re
+import sys
+import time
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from starlette.websockets import WebSocket, WebSocketDisconnect
+
+from .conftest import ENTETE_APPLICATION, PORT, client_securise, origine
+
+JEUX = Path(__file__).parent / "jeux"
+RACINE = Path(__file__).resolve().parents[1]
+PAQUET = RACINE / "mission_data"
+REFUS_HOTE = (400, 403)
+
+
+def envoyer_sans(c: TestClient, methode: str, url: str, sans: tuple[str, ...], **kw):
+    """Envoie une requête du client en retirant certains de ses en-têtes par défaut."""
+    req = c.build_request(methode, url, **kw)
+    for nom in sans:
+        if nom in req.headers:
+            del req.headers[nom]
+    return c.send(req)
+
+
+def creer_partie(S):
+    """Partie sur le Titanic, créée sans passer par l'API."""
+    p = S.Partie.creer(JEUX / "titanic.csv", "Survived")
+    S.registre.ajouter(p)
+    return p
+
+
+def imports_vides(S) -> bool:
+    return not S.IMPORTS.exists() or not any(S.IMPORTS.iterdir())
+
+
+def importer(c: TestClient, **kw):
+    with (JEUX / "logements_fr.csv").open("rb") as f:
+        return c.post("/api/importer", files={"fichier": ("logements_fr.csv", f, "text/csv")}, **kw)
+
+
+# ---------------------------------------------------------------------------
+# R-SEC-01 : contrôle de l'en-tête Host (M-01, rebinding DNS)
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("hote", [f"127.0.0.1:{PORT}", f"localhost:{PORT}"])
+def test_rsec01_host_local_du_lancement_accepte(client, hote):
+    r = client.get("/api/parties", headers={"Host": hote})
+    assert r.status_code == 200, r.text
+
+
+@pytest.mark.parametrize("hote", [
+    f"evil.example:{PORT}",          # domaine de l'attaquant qui pointe vers 127.0.0.1
+    "evil.example",
+    f"127.0.0.1.evil.example:{PORT}",
+    "127.0.0.1:9999",                # bon hôte, autre port que celui du lancement
+    "localhost:9999",
+    "127.0.0.1",                     # sans port
+    "testserver",                    # hôte par défaut du client de test : aucune exception
+])
+def test_rsec01_host_etranger_refuse_sur_l_api(client, hote):
+    """La session est valide : seul l'hôte est en cause."""
+    r = client.get("/api/parties", headers={"Host": hote})
+    assert r.status_code in REFUS_HOTE, (hote, r.status_code)
+
+
+@pytest.mark.parametrize("chemin", ["/", "/static/js/app.js"])
+def test_rsec01_host_etranger_refuse_sur_les_pages_statiques(serveur, chemin):
+    with client_securise(serveur, session=False) as c:
+        assert c.get(chemin).status_code == 200  # témoin : la page est servie au bon hôte
+        r = c.get(chemin, headers={"Host": f"evil.example:{PORT}"})
+    assert r.status_code in REFUS_HOTE, r.status_code
+
+
+def test_rsec01_host_controle_avant_la_session(serveur):
+    """Sans cookie et avec un hôte étranger : refus d'hôte (400/403), pas 401."""
+    with client_securise(serveur, session=False) as c:
+        r = c.get("/api/parties", headers={"Host": f"evil.example:{PORT}"})
+    assert r.status_code in REFUS_HOTE, r.status_code
+
+
+def test_rsec01_host_etranger_refuse_avant_tout_traitement(client, serveur):
+    """Import complet (session, origine, en-tête) mais hôte étranger : rien n'est écrit."""
+    r = importer(client, headers={"Host": f"evil.example:{PORT}", "Origin": f"http://evil.example:{PORT}"})
+    assert r.status_code in REFUS_HOTE, r.status_code
+    assert imports_vides(serveur)
+
+
+# ---------------------------------------------------------------------------
+# R-SEC-02 : secret de session tiré à chaque lancement (M-01, M-02)
+# ---------------------------------------------------------------------------
+def routes_api(S) -> list[tuple[str, str]]:
+    """Toutes les routes /api/* déclarées, avec leurs méthodes ; paramètres de chemin remplacés par « x »."""
+    res = []
+    for route in S.app.routes:
+        chemin = getattr(route, "path", "")
+        if not chemin.startswith("/api/"):
+            continue
+        for methode in sorted(getattr(route, "methods", None) or ()):
+            if methode != "HEAD":
+                res.append((methode, re.sub(r"\{[^}]+\}", "x", chemin)))
+    return res
+
+
+def test_rsec02_toute_route_api_sans_secret_repond_401(serveur):
+    routes = routes_api(serveur) + [("GET", "/api/inexistante"), ("POST", "/api/inexistante")]
+    assert len(routes) >= 15  # garde-fou : l'inventaire des routes a bien fonctionné
+    with client_securise(serveur, session=False) as c:
+        codes = {(m, u): c.request(m, u, json={} if m != "GET" else None).status_code for m, u in routes}
+    assert {k: v for k, v in codes.items() if v != 401} == {}
+
+
+@pytest.mark.parametrize("faux", ["faux", "", "PREFIXE", "SUFFIXE"])
+def test_rsec02_mauvais_secret_repond_401(serveur, faux):
+    with client_securise(serveur, session=False) as c:
+        jeton = {"PREFIXE": c.secret[:-1], "SUFFIXE": c.secret + "A"}.get(faux, faux)
+        c.get(f"/?jeton={jeton}")
+        assert c.get("/api/parties").status_code == 401
+
+
+def test_rsec02_cookie_altere_repond_401(client):
+    assert client.get("/api/parties").status_code == 200  # témoin
+    assert len(client.cookies.jar) >= 1
+    for cookie in client.cookies.jar:
+        cookie.value = (cookie.value or "")[::-1] + "A"
+    assert client.get("/api/parties").status_code == 401
+
+
+def test_rsec02_bon_secret_pose_un_cookie_httponly_samesite_strict(serveur):
+    with client_securise(serveur, session=False) as c:
+        r = c.get(f"/?jeton={c.secret}", follow_redirects=False)
+        assert r.status_code in (200, 302, 303, 307), r.status_code
+        poses = r.headers.get_list("set-cookie")
+        assert poses, "aucun cookie de session posé"
+        for p in poses:
+            attributs = [a.strip().lower() for a in p.split(";")[1:]]
+            assert "httponly" in attributs, p
+            assert "samesite=strict" in attributs, p
+        if r.is_redirect:
+            c.get(r.headers["location"])
+        assert c.get("/api/parties").status_code == 200
+
+
+def test_rsec02_session_d_un_lancement_precedent_refusee(serveur):
+    """Un onglet ouvert avant un redémarrage du jeu ne fonctionne plus."""
+    with client_securise(serveur) as c:
+        ancien = c.secret
+        assert c.get("/api/parties").status_code == 200
+        serveur.configurer(port=PORT, secret="nouveau-secret-de-lancement-0123456789")
+        assert c.get("/api/parties").status_code == 401
+        c.get(f"/?jeton={ancien}")
+        assert c.get("/api/parties").status_code == 401
+        c.get("/?jeton=nouveau-secret-de-lancement-0123456789")
+        assert c.get("/api/parties").status_code == 200
+
+
+@pytest.mark.parametrize("chemin", ["/", "/static/js/outils.js"])
+def test_rsec02_pages_servies_sans_session(serveur, chemin):
+    """La page se charge sans secret pour pouvoir dire au joueur de relancer le jeu (C-13)."""
+    with client_securise(serveur, session=False) as c:
+        assert c.get(chemin).status_code == 200
+
+
+PORT_LANCEMENT = 8799
+
+
+def lancer(monkeypatch, capsys) -> tuple[str, str, object, dict]:
+    """Lance `python -m mission_data --sans-navigateur` sans démarrer uvicorn.
+
+    Rend la sortie console, le secret lu dans l'adresse affichée, l'application et les options passées à uvicorn.
+    """
+    import uvicorn
+
+    import mission_data.__main__ as M
+    appels = []
+    monkeypatch.setattr(M, "port_libre", lambda depart: PORT_LANCEMENT)
+    monkeypatch.setattr(sys, "argv", ["mission_data", "--sans-navigateur"])
+    monkeypatch.setattr(uvicorn, "run", lambda app, **kw: appels.append((app, kw)))
+    M.main()
+    sortie = capsys.readouterr().out
+    assert len(appels) == 1
+    app, options = appels[0]
+    if isinstance(app, str):
+        module, nom = app.split(":")
+        app = getattr(importlib.import_module(module), nom)
+    trouve = re.search(rf"http://127\.0\.0\.1:{PORT_LANCEMENT}/\?jeton=([A-Za-z0-9_\-]+)", sortie)
+    assert trouve, f"adresse à secret absente de la console : {sortie!r}"
+    return sortie, trouve.group(1), app, options
+
+
+CLIENT_DE_TEST = {"httpx", "httpcore"}
+"""Journaux du client de test (il écrit chaque URL demandée, `GET /?jeton=…` compris) : ils ne sont pas ceux du jeu."""
+
+NIVEAUX_SANS_ACCES = {"warning", "error", "critical"}
+"""Niveaux d'uvicorn qui taisent son journal d'accès (INFO), lequel écrirait `GET /?jeton=<secret>`."""
+
+
+def journaux_du_jeu(caplog) -> str:
+    """Texte des enregistrements journalisés pendant le test, hors ceux du client de test (serveur, uvicorn…)."""
+    return "\n".join(caplog.handler.format(r) for r in caplog.records
+                     if r.name.split(".")[0] not in CLIENT_DE_TEST)
+
+
+def journal_d_acces_coupe(options: dict) -> bool:
+    """Vrai si les options passées à `uvicorn.run` empêchent le journal d'accès d'écrire les adresses demandées."""
+    return options.get("access_log") is False or str(options.get("log_level", "info")).lower() in NIVEAUX_SANS_ACCES
+
+
+def test_rsec02_chaque_lancement_tire_un_nouveau_secret(serveur, monkeypatch, capsys, caplog, tmp_path):
+    caplog.set_level(logging.DEBUG)
+    debut = time.time() - 1
+    _, s1, app, options = lancer(monkeypatch, capsys)
+    _, s2, _, _ = lancer(monkeypatch, capsys)
+    assert s1 != s2
+    for s in (s1, s2):
+        assert len(s) >= 22, "secret de moins de 128 bits"  # 16 octets en base64 urlsafe = 22 caractères
+    assert options.get("host") == "127.0.0.1"  # R-SEC-16 : écoute locale seulement
+    assert journal_d_acces_coupe(options), f"journal d'accès d'uvicorn actif : {options}"
+
+    # le secret affiché est celui du serveur lancé, sur le port réel du lancement
+    hote = f"http://127.0.0.1:{PORT_LANCEMENT}"
+    with TestClient(app, base_url=hote) as c:
+        c.get(f"/?jeton={s1}")
+        assert c.get("/api/parties").status_code == 401  # secret du lancement précédent
+        c.get(f"/?jeton={s2}")
+        assert c.get("/api/parties").status_code == 200
+        assert c.get("/api/parties", headers={"Host": f"127.0.0.1:{PORT}"}).status_code in REFUS_HOTE
+
+    # ni journal du jeu ni fichier ne contient le secret
+    journaux = journaux_du_jeu(caplog)
+    assert s1 not in journaux and s2 not in journaux, "secret écrit dans un journal du jeu"
+    exclus = {".git", ".venv", "node_modules", "__pycache__"}
+    for dossier in {RACINE, tmp_path}:
+        for racine, sous, fichiers in os.walk(dossier):
+            sous[:] = [d for d in sous if d not in exclus]
+            for nom in fichiers:
+                f = Path(racine, nom)
+                try:
+                    if f.stat().st_mtime < debut:
+                        continue
+                    contenu = f.read_bytes()
+                except OSError:
+                    continue
+                assert s1.encode() not in contenu and s2.encode() not in contenu, f"secret écrit dans {f}"
+
+
+def test_rsec02_secret_tire_par_secrets_et_compare_a_temps_constant():
+    """Contrôle statique, complété en revue : tirage par le module `secrets`, comparaison `compare_digest`."""
+    sources = "\n".join(f.read_text(encoding="utf-8") for f in PAQUET.glob("*.py"))
+    assert re.search(r"^\s*(import secrets|from secrets import)", sources, re.M), "module secrets non utilisé"
+    assert "compare_digest" in sources, "comparaison du secret non faite à temps constant"
+
+
+# ---------------------------------------------------------------------------
+# R-SEC-03 : requêtes intersites refusées (M-03)
+# ---------------------------------------------------------------------------
+def test_rsec03_get_sans_origine_ni_entete_accepte(client):
+    r = envoyer_sans(client, "GET", "/api/parties", ("origin", ENTETE_APPLICATION))
+    assert r.status_code == 200, r.text
+
+
+@pytest.mark.parametrize("autre", [
+    "http://evil.example",
+    "null",                                  # iframe isolée, fichier local
+    "http://127.0.0.1:9999",                 # autre serveur local
+    f"https://127.0.0.1:{PORT}",
+    f"http://127.0.0.1:{PORT}.evil.example",
+])
+def test_rsec03_post_d_une_autre_origine_refuse(client, autre):
+    r = client.post("/api/parties", json={"chemin": "x", "cible": "y"}, headers={"Origin": autre})
+    assert r.status_code == 403, (autre, r.status_code)
+
+
+@pytest.mark.parametrize("retire", ["origin", ENTETE_APPLICATION])
+def test_rsec03_post_sans_origine_ou_sans_entete_application_refuse(client, retire):
+    r = envoyer_sans(client, "POST", "/api/parties", (retire,), json={"chemin": "x", "cible": "y"})
+    assert r.status_code == 403, (retire, r.status_code)
+
+
+def test_rsec03_delete_sans_entete_application_refuse_partie_gardee(client, serveur):
+    p = creer_partie(serveur)
+    r = envoyer_sans(client, "DELETE", f"/api/parties/{p.id}", (ENTETE_APPLICATION,))
+    assert r.status_code == 403, r.status_code
+    assert (p.dossier / "partie.json").exists()
+
+
+@pytest.mark.parametrize("cas", ["sans_entete", "origine_etrangere"])
+def test_rsec03_import_multipart_intersites_refuse(client, serveur, cas):
+    """Formulaire multipart envoyé par une autre page : requête simple, sans préliminaire CORS."""
+    if cas == "sans_entete":
+        with (JEUX / "logements_fr.csv").open("rb") as f:
+            r = envoyer_sans(client, "POST", "/api/importer", (ENTETE_APPLICATION,),
+                             files={"fichier": ("logements_fr.csv", f, "text/csv")})
+    else:
+        r = importer(client, headers={"Origin": "http://evil.example"})
+    assert r.status_code == 403, r.status_code
+    assert imports_vides(serveur)
+    assert importer(client).status_code == 200  # témoin : le jeu, lui, importe
+    assert not imports_vides(serveur)
+
+
+def test_rsec03_solution_intersites_refusee_score_inchange(client, serveur):
+    p = creer_partie(serveur)
+    etat = p.dossier / "partie.json"
+    avant = etat.read_bytes()
+    url = f"/api/parties/{p.id}/missions/s1.charger/solution"
+    r = envoyer_sans(client, "POST", url, (ENTETE_APPLICATION,), headers={"Origin": "http://evil.example"})
+    assert r.status_code == 403, r.status_code
+    assert etat.read_bytes() == avant
+    r = client.post(url)  # témoin : le joueur, lui, voit la solution
+    assert r.status_code == 200, r.text
+    assert r.json()["suivi"]["statut"] == "vue"
+
+
+@pytest.mark.parametrize("route", ["missions/s1.charger/indice", "redemarrer"])
+def test_rsec03_post_sans_corps_intersites_refuse(client, serveur, route):
+    p = creer_partie(serveur)
+    r = envoyer_sans(client, "POST", f"/api/parties/{p.id}/{route}", (ENTETE_APPLICATION,),
+                     headers={"Origin": "http://evil.example"})
+    assert r.status_code == 403, r.status_code
+
+
+def test_rsec03_executer_en_text_plain_refuse_code_non_execute(client, serveur, tmp_path):
+    p = creer_partie(serveur)
+    marqueur = tmp_path / "intrusion.txt"
+    code = f"open({str(marqueur)!r}, 'w').write('x')"
+    url = f"/api/parties/{p.id}/executer"
+    r = client.post(url, content=json.dumps({"code": code}), headers={"Content-Type": "text/plain"})
+    assert 400 <= r.status_code < 500, r.status_code
+    assert not marqueur.exists(), "code exécuté malgré le type de contenu"
+    r = client.post(url, json={"code": code})  # témoin : le même code, envoyé par le jeu, s'exécute
+    assert r.status_code == 200 and r.json()["ok"], r.text
+    assert marqueur.exists()
+
+
+@pytest.mark.parametrize("type_contenu", ["text/plain", "application/x-www-form-urlencoded",
+                                          "multipart/form-data; boundary=x"])
+@pytest.mark.parametrize("route", ["/api/analyser", "/api/parties"])
+def test_rsec03_route_json_refuse_un_autre_type_de_contenu(client, serveur, route, type_contenu):
+    corps = {"chemin": str(JEUX / "titanic.csv"), "cible": "Survived"}
+    r = client.post(route, content=json.dumps(corps), headers={"Content-Type": type_contenu})
+    assert 400 <= r.status_code < 500, (route, type_contenu, r.status_code)
+    assert serveur.registre.lister() == []
+
+
+@pytest.mark.parametrize("cas", ["page_etrangere", "page_du_jeu"])
+def test_rsec01_03_websocket_refuse_meme_sur_une_route_declaree(client, serveur, cas):
+    """Une page web ouvre un websocket vers tout hôte sans préliminaire CORS ni en-tête propre : le jeu n'en
+    sert aucun, et une route websocket ajoutée un jour ne doit pas échapper à la garde (M-01, M-03)."""
+    atteinte = []
+
+    @serveur.app.websocket("/api/ws-temoin")
+    async def temoin(ws: WebSocket):
+        atteinte.append(True)
+        await ws.accept()
+        await ws.send_text("ouvert")
+        await ws.close()
+
+    entetes = {"page_etrangere": {"Host": f"evil.example:{PORT}", "Origin": "http://evil.example"},
+               "page_du_jeu": {}}[cas]
+    with pytest.raises(WebSocketDisconnect):
+        with client.websocket_connect("/api/ws-temoin", headers=entetes) as ws:
+            ws.receive_text()
+    assert not atteinte, "la route websocket a été atteinte"
+
+
+def test_rsec03_le_client_web_envoie_l_entete_application():
+    """Toutes les requêtes de l'interface passent par `api()`, qui ajoute l'en-tête propre à l'application."""
+    scripts = sorted((PAQUET / "web" / "js").glob("*.js"))
+    avec_fetch = [f.name for f in scripts if "fetch(" in f.read_text(encoding="utf-8")]
+    assert avec_fetch == ["outils.js"], avec_fetch
+    outils = (PAQUET / "web" / "js" / "outils.js").read_text(encoding="utf-8")
+    api = outils[outils.index("export async function api"):]
+    api = api[:api.index("\n}\n")]
+    assert ENTETE_APPLICATION in api, "api() n'ajoute pas l'en-tête X-Mission-Data"

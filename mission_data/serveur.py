@@ -1,4 +1,8 @@
-"""Serveur local de Mission Data : API JSON et interface web."""
+"""Serveur local de Mission Data : API JSON et interface web.
+
+Toute requête passe d'abord par la garde de `securite.py` (hôte, session, requêtes intersites : R-SEC-01 à 03).
+Le serveur ne sert rien tant que `configurer` n'a pas été appelé : `__main__.main()` le fait à chaque lancement.
+"""
 from __future__ import annotations
 
 import mimetypes
@@ -11,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -20,6 +24,7 @@ from .competences import COMPETENCES, DOMAINES, chemin_cours
 from .missions import PAR_ID
 from .missions import prechauffer
 from .partie import RACINE, SAUVEGARDES, Partie, Registre
+from .securite import Garde, MiddlewareGarde
 
 warnings.filterwarnings("ignore", category=UserWarning)
 warnings.filterwarnings("ignore", category=FutureWarning)
@@ -39,6 +44,16 @@ IMPORTS = SAUVEGARDES / "_imports"
 
 app = FastAPI(title="Mission Data")
 registre = Registre()
+garde = Garde()
+app.add_middleware(MiddlewareGarde, garde=garde)
+
+
+def configurer(port: int, secret: str) -> None:
+    """Vaut un lancement : fixe le port réel (permis dans `Host` et `Origin`) et le secret de l'adresse ouverte.
+
+    Un nouvel appel invalide les sessions du lancement précédent (R-SEC-02).
+    """
+    garde.configurer(port, secret)
 
 
 def _partie(pid: str) -> Partie:
@@ -305,8 +320,21 @@ app.mount("/static", StaticFiles(directory=WEB), name="static")
 
 
 @app.get("/")
-def index():
-    return FileResponse(WEB / "index.html")
+def index(jeton: str | None = None):
+    """Page de l'interface ; `/?jeton=<secret>` (adresse ouverte au lancement) ouvre la session.
+
+    L'échange se termine par une redirection vers `/` : le secret quitte la barre d'adresse et n'est pas
+    renvoyé par la page. Un secret faux redirige aussi, sans cookie : la page explique alors qu'il faut
+    relancer le jeu (C-13).
+    """
+    if jeton is None:
+        return FileResponse(WEB / "index.html")
+    reponse = RedirectResponse("/", status_code=303, headers={"Cache-Control": "no-store"})
+    session = garde.ouvrir_session(jeton)
+    if session is not None:
+        nom, valeur = session
+        reponse.set_cookie(nom, valeur, path="/", httponly=True, samesite="strict")
+    return reponse
 
 
 @app.on_event("shutdown")

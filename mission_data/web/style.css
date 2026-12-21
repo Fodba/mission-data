@@ -523,6 +523,22 @@ table.donnees td.n { text-align: right; }
 .modale-fond { position: fixed; inset: 0; background: rgba(26, 31, 38, .35); display: grid; place-items: center; z-index: 50; animation: apparition .15s; }
 .modale { width: min(720px, 92vw); max-height: 86vh; overflow: auto; padding: 22px 24px; }
 .modale h2 { font-size: 19px; margin-bottom: 8px; }
+
+/* Session absente (favori, jeu redémarré) : écran plein qui dit quoi faire (C-13, R-SEC-02) */
+.session-expiree { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px;
+  background: var(--papier); animation: apparition .2s; }
+.session-expiree .carte { width: min(540px, 100%); padding: 32px 34px 28px; }
+.session-expiree .icone { width: 50px; height: 50px; border-radius: 13px; background: var(--accent-clair); display: grid; place-items: center; margin-bottom: 18px; }
+.session-expiree .icone svg { display: block; }
+.session-expiree h1 { font-size: 23px; line-height: 1.25; font-weight: 700; margin-bottom: 10px; }
+.session-expiree p { color: var(--encre-2); margin: 0 0 16px; }
+.session-expiree ol { list-style: none; counter-reset: etape; margin: 0 0 16px; padding: 0; display: grid; gap: 10px; }
+.session-expiree li { counter-increment: etape; display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: start; color: var(--encre); }
+.session-expiree li::before { content: counter(etape); width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff;
+  font: 650 13px/26px var(--police-titre); text-align: center; }
+.session-expiree li span { padding-top: 2px; }
+.session-expiree .aparte { font-size: 14px; color: var(--encre-3); }
+.session-expiree .rassurer { padding: 10px 14px; border-radius: 8px; background: var(--vert-clair); color: var(--vert); font-size: 14px; font-weight: 550; }
 @media (max-width: 1050px) {
   .hero, .cadrage, .campagne { grid-template-columns: 1fr; }
   .lateral, .panneau-cible { position: static; }
