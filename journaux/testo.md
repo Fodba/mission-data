@@ -31,3 +31,5 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 20:52 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 20:59 · T11 complément figures : tests/test_figures.py (45 tests : 44 rouges, 1 témoin vert), contrat validé contre une référence jetable (32/32 unitaires) ; commit 5516fb5 ; messages Piloto et Codo-1 ; T13 de Codo-2 passé à fait (sans objet)
 - 20:59 · FIN : T11 complément commité ; Codo-1 enchaîne (lancé par Piloto) ; 3 points ouverts chez Piloto
+- 21:31 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:36 · T11 décision R-NO-10 : début (test faux figures, clés scalaires, textes M-NO-08) ; code de Codo-1 non commité dans le worktree : je n'ajoute que des tests
