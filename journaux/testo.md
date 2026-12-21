@@ -57,3 +57,4 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 00:20 · FIN : tests A-NO-17 commités (6dbf912) ; Codo-1 peut corriger ; prochaine action : revue finale de T11 quand Piloto la demandera
 - 23:27 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 23:28 · T11 revue finale : début (worktree noyau-echange à 3bf3fb6) ; d'abord correction du test rsec22 200 000 figures (chauffe avant mesure)
+- 23:29 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
