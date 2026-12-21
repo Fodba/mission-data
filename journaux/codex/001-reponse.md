@@ -1,0 +1,3 @@
+Livré dans `graphisme/` : la [charte globale](C:/Users/fef/Documents/Projets_Kit/mission-data/graphisme/charte.md), les [tokens CSS](C:/Users/fef/Documents/Projets_Kit/mission-data/graphisme/tokens.css), le [cahier des illustrations](C:/Users/fef/Documents/Projets_Kit/mission-data/graphisme/illustrations.md), le [verdict du brief](C:/Users/fef/Documents/Projets_Kit/mission-data/graphisme/verdict-brief-1.md) et huit [maquettes HTML autonomes](C:/Users/fef/Documents/Projets_Kit/mission-data/graphisme/maquettes).
+
+**Verdict :** tous les nouveaux écrans et états demandés sont maquettés. Les PNG restent à dessiner selon le cahier. Point ouvert : aligner le texte définitif de l’aide « bac à sable » sur la référence de sécurité lors de l’implémentation.

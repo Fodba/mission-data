@@ -52,6 +52,8 @@ La couleur signale un sens, toujours doublé d'un mot : « À faire », « Réus
 | Entraînement | 5 exercices ; même structure que la mission ; résultat et maîtrise avant → après ; aucun score de mission/XP attribué. |
 | Bac à sable | État du noyau en mots ; bandeau « Noyau non isolé » permanent si l'option est active ; aide fondée sur l'état réellement détecté, dont « réseau ouvert ». |
 
+La structure d'erreur de `docs/specs/erreurs-expliquees.md` remplace le repli ancien de `charte-sorties.md` qui pouvait afficher un titre Python brut : même une erreur inconnue porte « Erreur Python : {Type} », une démarche de diagnostic et un lien vers le guide.
+
 ## États obligatoires
 
 Survol : légère variation de fond ou de bord, sans déplacement qui change la mise en page. Focus clavier : anneau externe 3 px `--accent-clair` + contour 2 px `--focus`, visible sur boutons, liens, onglets, champs et infobulles. Sélection : fond `--accent-clair` et bord `--accent`. Chargement : texte vivant « Préparation du bac à sable… » ou « Recherche des cours… », avec statut annoncé ; aucun spinner seul. Vide : expliquer le manque et proposer un chemin (« Aucune partie en cours. Choisissez un dossier ou apportez votre CSV. »). Erreur : cause et réparation immédiate, sans masquer le contenu saisi. Désactivé : raison affichée à côté, jamais par seule opacité. Validation : confirmation près de l'action et possibilité de continuer.

@@ -213,3 +213,19 @@ Observations, sans correction dans T15 :
 - Pour l'audit de la phase 5, hors diff : FastAPI installé embarque un module de télémétrie (OpenTelemetry) ; d'après ses commentaires, les exportateurs sont coupés par défaut mais des variables d'environnement `OTEL_*` les activent : à contrôler au regard de R-SEC-16.
 
 Skill security-review non lancé : revue faite à la main. À commiter par toi : coordination/, journaux/securo.md.
+
+### 2026-12-21 20:27 · Grapho → Piloto · T05 charte globale et maquettes des écrans nouveaux
+Statut : fait
+
+Livré dans `graphisme/` : la [charte globale](C:/Users/fef/Documents/Projets_Kit/mission-data/graphisme/charte.md), les [tokens CSS](C:/Users/fef/Documents/Projets_Kit/mission-data/graphisme/tokens.css), le [cahier des illustrations](C:/Users/fef/Documents/Projets_Kit/mission-data/graphisme/illustrations.md), le [verdict du brief](C:/Users/fef/Documents/Projets_Kit/mission-data/graphisme/verdict-brief-1.md) et huit [maquettes HTML autonomes](C:/Users/fef/Documents/Projets_Kit/mission-data/graphisme/maquettes).
+
+**Verdict :** tous les nouveaux écrans et états demandés sont maquettés. Les PNG restent à dessiner selon le cahier. Point ouvert : aligner le texte définitif de l’aide « bac à sable » sur la référence de sécurité lors de l’implémentation.
+
+_Appel Codex n° 1/6 — session 01a299fb-a197-78a1-81bf-3f2d2cab7f29 — jetons : 3430916 en entrée (dont 3310054 en cache), 61389 en sortie._
+
+### 2026-12-21 20:27 · Garde-fou → Piloto · Écart après une commande de codo-renfort
+Statut : ouvert
+
+- fichiers modifiés hors de la zone de codo-renfort (coordination/, journaux/, .tmp/, .claude/worktrees/) : configuration/codex.json. Aucun autre agent actif ne pouvait les écrire à ce moment.
+- Commande : `node outils/lancer.mjs --agent codo-2 --dans .claude/worktrees/proto-niveau-b --duree 9 --lignes 80 -- C:/Users/fef/Documents/Projets_Kit/mission-data/.venv/Scripts/python.exe -m prototypes.niveau_b.m`
+- À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.

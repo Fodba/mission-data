@@ -4,10 +4,7 @@
   "budget_appels": 6,
   "appels": 1,
   "session": "01a299fb-a197-78a1-81bf-3f2d2cab7f29",
-  "appel_en_cours": {
-    "numero": 1,
-    "objet": "T05 charte globale et maquettes des écrans nouveaux",
-    "debut": "2026-12-21 20:02",
-    "brief": "coordination/briefs/grapho-01.md"
-  }
+  "appel_en_cours": null,
+  "dernier_appel": "2026-12-21 20:27",
+  "interruption": null
 }
