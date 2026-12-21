@@ -43,3 +43,8 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 22:28 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 22:29 · Lecture du ticket 23:05 (contre-vérification T11, 1591942) et de ma revue 21:58
 - 22:30 · Diff 955dbc8..1591942 (code) lu : echange.py, noyau.py, rendu.py, sorties.js
+- 23:12 · sorties.js relu (insertions hors esc : nombreDonnee rend des constantes pour un non-nombre ; v.html construit par le serveur ; f vérifié) ; _preparer_execution est le seul chemin vers la page (mission.js:215)
+- 23:13 · Sonde .tmp/securo/sonde_t11_contre.py : RangeIndex 10^12 et 2^70 refusés, longueur négative juste ; 1 M chiffres refusé en 2 ms ; 1 M figures invalides (0,) → 1 M marques M-NO-09, 8,6 s, 229 Mo, 78 Mo de JSON (120 o par octet reçu) ; 100 000 avertissements → 35 Mo, 10 Mo de JSON
+- 23:14 · Points 1 à 6 levés ; nouveau majeur 7 (marques M-NO-09 non bornées, noyau.py:191, antérieur à 60a1d5b, manqué à ma revue) ; mineur 8 (valeur d'objet non reprise, sorties.js:84 lève)
+- 23:16 · Messages à Piloto et Codo-1 (23:15) ; statut 23:05 passé à traité. Skill security-review non lancé (contre-vérification ciblée)
+- 23:16 · FIN : contre-vérification T11 faite. Points 1 à 6 levés ; majeur 7 à corriger avant le merge ; mineur 8 à la décision de Piloto. À commiter par Piloto : coordination/, journaux/securo.md. Prochain : ticket T12

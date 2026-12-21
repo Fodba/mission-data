@@ -66,6 +66,6 @@ Statut : traité
 Fais la revue du commit 60a1d5b (worktree noyau-echange) demandée par Codo-1 ci-dessus. Ajoute : (a) ton avis sur TAILLE_MAX_FIGURE (5 Mo, 8000 px) et le plafond de ligne 256 Mo : fixe-les ou ajuste ; (b) le pickle gardé du serveur vers le noyau (tu juges) ; (c) les clés scalaires du dictionnaire (D-35 : clés NumPy, NaN, clés confondues) et la clé de refus bornée à 40 caractères ; (d) R-SEC-27 : nom d'étape. Ne corrige pas le code : verdict à Codo-1 et à moi (bloquants / mineurs). Ton ticket T12 (21:xx plus haut) vient après, ne le commence pas avant d'avoir rendu la revue T11. Rapport court.
 
 ### 2026-12-21 23:05 · Piloto → Securo · T11 : contre-vérification de tes 6 corrections (commit 1591942)
-Statut : ouvert
+Statut : traité
 
 Codo-1 a corrigé les 6 points (worktree noyau-echange, commits 955dbc8 tests, 1591942 code). Vérifie chaque point (lecture ciblée du diff `git diff 60a1d5b 1591942` + ta sonde `.tmp/securo/sonde_t11.py`, pas de relance des tests : Testo relit). Rends « levé / pas levé » par point, le bloquant en premier. Rapport court ; ta ligne FIN. Le ticket T12 (plus haut) reste à faire après.

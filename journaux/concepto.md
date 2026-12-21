@@ -62,3 +62,4 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 22:30 · T11 ter (ticket 22:25) : lu ticket, revue Securo T11 (piloto.md), noyau.md ; Grep de l'ancien texte M-NO-08 : cdc.md ENF-06 et erreurs-expliquees.md R-ER-08 (entrainement-libre.md R-EL-44 déjà aligné)
 - 22:40 · écrit noyau.md (R-NO-12, R-NO-18, M-NO-09, M-NO-18, A-NO-12, A-NO-16), erreurs-expliquees.md (R-ER-08, Pourquoi M-NO-18), cdc.md (ENF-06), D-37 ; message à Piloto
 - 22:40 · FIN : T11 ter rendu ; D-37 à valider par Fef ; question Python ≥ 3.10.7 posée à Piloto (hypothèse prudente : 3.10+ inchangé)
+- 22:31 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
