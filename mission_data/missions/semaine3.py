@@ -166,6 +166,8 @@ class PipelineMission(Mission):
         X_train, X_test, y_train, y_test = ctx.decoupage
         try:
             pred = np.asarray(noyau.evaluer("pipeline.predict(_X).tolist()", _X=X_test))
+        except ObjetNonTransmis:
+            raise  # prédictions hors de la liste d'échange : M-NO-06, essai non compté (R-NO-10)
         except ErreurNoyau as exc:
             return Verdict.echec(f"Le pipeline ne sait pas prédire sur `X_test` brut : {exc}")
         try:
@@ -1193,6 +1195,8 @@ class Sauvegarde(Mission):
         _, X_test, _, _ = ctx.decoupage
         try:
             p = noyau.evaluer(f"{charger}.predict(_X).tolist()", _chemin=str(f_mod), _X=X_test)
+        except ObjetNonTransmis:
+            raise  # prédictions hors de la liste d'échange : M-NO-06, essai non compté (R-NO-10)
         except ErreurNoyau as exc:
             return Verdict.echec(f"Le modèle rechargé ne prédit pas sur des données brutes : {exc}")
         p_ref = pipeline_final(ctx).predict(X_test)
@@ -1292,7 +1296,9 @@ class FonctionPrediction(Mission):
             return Verdict.echec("La fonction `predire` n'est pas définie.")
         profils = self.profils(ctx)
         try:
-            sorties = noyau.evaluer("[predire(dict(p)) for p in PROFILS]", PROFILS=profils)
+            # Un profil par évaluation : l'expression est alors l'appel de la fonction du joueur, et un résultat hors
+            # de la liste d'échange donne M-NO-06 sous-variante « fonction » qui cite `predire` (R-NO-11, D-43).
+            sorties = [noyau.evaluer("predire(dict(_profil))", _profil=profil) for profil in profils]
         except ObjetNonTransmis:
             raise  # M-NO-06 : l'essai n'est pas compté (R-NO-10)
         except Exception as exc:

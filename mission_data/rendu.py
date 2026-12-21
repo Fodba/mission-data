@@ -274,7 +274,8 @@ def _array(a: np.ndarray) -> dict:
 # HTML des tableaux, construit dans le serveur (R-SEC-23)
 # ---------------------------------------------------------------------------
 TABLEAU_ILLISIBLE = "Tableau illisible : il n'a pas été affiché."
-"""M-NO-17 (docs/specs/noyau.md, A-NO-15). Remplace un tableau dont la description reçue du noyau est malformée (noyau altéré par une cellule)."""
+"""M-NO-17 (docs/specs/noyau.md, A-NO-15). Remplace un tableau dont la description reçue du noyau est malformée
+(noyau altéré par une cellule)."""
 
 _CLASSES_TABLE = {"df": "so-df", "serie": "so-df so-serie"}
 
@@ -292,6 +293,7 @@ def _txt(d: dict, cle: str) -> str:
 
 
 def _oui(d: dict, cle: str) -> bool:
+    """Booléen de la description (`zero`, `num`) ; tout autre type rend la grille invalide."""
     x = d.get(cle)
     if type(x) is not bool:
         raise GrilleInvalide(cle)
@@ -299,12 +301,16 @@ def _oui(d: dict, cle: str) -> bool:
 
 
 def _liste(x, maximum: int) -> list:
+    """Liste de la grille (colonnes, lignes, cases) d'au plus `maximum` éléments, sinon la grille est invalide."""
     if type(x) is not list or len(x) > maximum:
         raise GrilleInvalide("liste")
     return x
 
 
 def _td(c) -> str:
+    """Case `<td>` d'un tableau, d'après sa description (`_cellule`) : genre connu, classes fixes, textes échappés.
+
+    `None` est la colonne coupée (« … ») ; tout autre écart rend la grille invalide."""
     if c is None:
         return '<td class="ellipse">…</td>'
     if type(c) is not dict:
@@ -374,19 +380,107 @@ def html_tableau(grille) -> str:
             f'<tbody>{"".join(corps)}</tbody></table>')
 
 
-def completer(description):
-    """Description d'une valeur prête pour la page : un tableau reçoit le HTML construit ici depuis sa grille.
+_GENRES_SCALAIRES = ("litteral", "nombre", "chaine", "nan", "repr")
+_SORTES_TABLEAU = ("DataFrame", "Series", "array")
 
-    Appelé par le serveur sur ce que renvoie le noyau (`noyau.Noyau.executer`), après le retrait de tout HTML venu
-    du noyau. Un tableau à la grille malformée est remplacé par `TABLEAU_ILLISIBLE`, affiché en texte.
-    """
-    if type(description) is not dict or description.get("genre") != "tableau":
-        return description
+
+def _scalaire(d) -> dict | None:
+    """Description d'un scalaire (`decrire_court`) reconstruite champ par champ ; `None` si elle est malformée."""
+    if type(d) is not dict or d.get("genre") not in _GENRES_SCALAIRES:
+        return None
+    sure = {"genre": d["genre"], "texte": _texte(d.get("texte"))}
+    if d["genre"] == "nombre":
+        sure.update(exact=_texte(d.get("exact")), type=_texte(d.get("type")))
+    return sure
+
+
+def _scalaires(x, maximum: int) -> list[dict]:
+    """Éléments d'une liste ou d'un tableau 1D : les descriptions malformées sont retirées, la liste est bornée."""
+    if type(x) is not list:
+        return []
+    return [s for s in map(_scalaire, x[:maximum]) if s is not None]
+
+
+def _forme(x) -> list[int] | None:
+    """Forme d'un tableau : une ou deux dimensions entières positives, sinon `None`."""
+    if type(x) is list and len(x) in (1, 2) and all(type(n) is int and n >= 0 for n in x):
+        return list(x)
+    return None
+
+
+def _tableau(d: dict) -> dict:
+    """Tableau (`_tableau_df`, `_tableau_series`, `_array` en 2D) : HTML construit depuis la grille, champs vérifiés.
+
+    Une grille, une sorte ou une forme malformée → M-NO-17 en texte à la place du tableau."""
+    illisible = {"genre": "repr", "texte": TABLEAU_ILLISIBLE}
+    sorte, forme = d.get("sorte"), _forme(d.get("forme"))
+    if sorte not in _SORTES_TABLEAU or forme is None:
+        return illisible
     try:
-        contenu = html_tableau(description.pop("grille", None))
+        contenu = html_tableau(d.get("grille"))
     except GrilleInvalide:
-        return {"genre": "repr", "texte": TABLEAU_ILLISIBLE}
-    return {**description, "html": contenu}
+        return illisible
+    sur = {"genre": "tableau", "sorte": sorte, "forme": forme, "html": contenu,
+           "coupe": max(0, _entier(d.get("coupe"), 0))}
+    if "colonnes_coupees" in d:
+        sur["colonnes_coupees"] = max(0, _entier(d.get("colonnes_coupees"), 0))
+    for cle in ("nom", "dtype"):  # Series et tableau NumPy seulement ; texte ou absent (`None`)
+        if cle in d:
+            sur[cle] = _texte(d.get(cle), None)
+    return sur
+
+
+def completer(description):
+    """Description d'une valeur prête pour la page, reconstruite selon un schéma fermé (R-SEC-23, R-NO-12).
+
+    Appelé par le serveur sur ce que renvoie le noyau (`noyau.Noyau.executer` : résultat et sorties `objet`). Le
+    noyau exécute le code du joueur et peut forger sa réponse : seuls les genres et les champs que produit `_decrire`
+    sont gardés, avec leur type (textes, entiers, listes de descriptions de scalaires) ; tout le reste est retiré,
+    flottants compris (aucune description honnête n'en porte, et un `NaN` forgé ferait échouer la réponse JSON de
+    l'API). Un tableau reçoit le HTML construit ici depuis sa grille ; tableau malformé → M-NO-17 en texte. Une
+    description d'un genre inconnu devient `None` (rien n'est affiché).
+    """
+    if type(description) is not dict:
+        return None
+    genre = description.get("genre")
+    if genre in _GENRES_SCALAIRES:
+        return _scalaire(description)
+    if genre == "tableau":
+        return _tableau(description)
+    if genre == "liste":
+        return {"genre": "liste", "type": _texte(description.get("type")),
+                "elements": _scalaires(description.get("elements"), MAX_ELEMENTS)}
+    if genre == "array":
+        elements = _scalaires(description.get("elements"), MAX_CASES_ARRAY)
+        forme = _forme(description.get("forme"))
+        return {"genre": "array", "dtype": _texte(description.get("dtype")),
+                "forme": forme if forme is not None and len(forme) == 1 else [len(elements)], "elements": elements}
+    if genre == "dict":
+        lignes = description.get("lignes")
+        lignes = lignes[:MAX_ELEMENTS] if type(lignes) is list else []
+        return {"genre": "dict", "lignes": [{"cle": _texte(l.get("cle")), "valeur": _scalaire(l.get("valeur"))}
+                                            for l in lignes if type(l) is dict]}
+    return None
+
+
+def reprendre_variables(variables) -> list[dict]:
+    """Résumé des variables reçu du noyau (`noyau_worker._resume_variable`), reconstruit selon un schéma fermé.
+
+    Même raison que `completer` : le panneau des variables ne reçoit que `nom`, `type`, `forme` (entiers positifs
+    ou `None`) et `apercu`, en texte ; une entrée sans nom textuel est retirée.
+    """
+    if type(variables) is not list:
+        return []
+    repris = []
+    for v in variables:
+        if type(v) is not dict or type(v.get("nom")) is not str:
+            continue
+        forme = v.get("forme")
+        if not (type(forme) is list and all(type(n) is int and n >= 0 for n in forme)):
+            forme = None
+        repris.append({"nom": v["nom"], "type": _texte(v.get("type")), "forme": forme,
+                       "apercu": _texte(v.get("apercu"))})
+    return repris
 
 
 # ---------------------------------------------------------------------------
@@ -401,6 +495,7 @@ _GENRES_SEGMENT = ("texte", "nombre", "litteral")
 
 
 def _texte(x, defaut: str | None = "") -> str | None:
+    """Texte reçu tel quel, sinon `defaut` (texte vide ou `None` selon le champ)."""
     return x if type(x) is str else defaut
 
 
@@ -410,10 +505,12 @@ def _entier(x, defaut: int | None = None) -> int | None:
 
 
 def _textes(x) -> list[str]:
+    """Liste de textes (suggestions, colonnes) : seuls les textes sont gardés ; autre chose qu'une liste → vide."""
     return [t for t in x if type(t) is str] if type(x) is list else []
 
 
 def _segment(s) -> dict | None:
+    """Segment d'une sortie `ligne` (texte ou nombre mis en forme), reconstruit ; `None` s'il n'est pas un dict."""
     if type(s) is not dict:
         return None
     genre = s.get("genre")

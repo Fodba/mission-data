@@ -21,8 +21,10 @@ qui exécute déjà le code du joueur, qui les relit.
 """
 from __future__ import annotations
 
+import ast
 import base64
 import json
+import math
 import os
 import pickle
 import queue
@@ -51,8 +53,8 @@ SEPARATEURS_MAX_LIGNE = 10_000_000
 R-NO-18). Le plafond de la ligne borne les octets lus, pas la mémoire que `json.loads` alloue : jusqu'à 25 octets
 par octet reçu pour `[],` répété, 9 pour `1e1,`. Avec ces plafonds, le pire cas reste sous 1 Go. Les caractères
 comptés dans les textes surestiment la ligne, jamais l'inverse. Mesure (T11) : titanic relu entier par le format
-d'échange tient en 38 conteneurs et 11 631 séparateurs, soit 860 fois moins que le plafond. Copiés dans `Noyau.conteneurs_max_ligne` et `Noyau.separateurs_max_ligne`, lus à
-chaque démarrage du noyau."""
+d'échange tient en 38 conteneurs et 11 631 séparateurs, soit 860 fois moins que le plafond. Copiés dans
+`Noyau.conteneurs_max_ligne` et `Noyau.separateurs_max_ligne`, lus à chaque démarrage du noyau."""
 
 NOMBRE_MAX_FIGURES = 50
 TAILLE_MAX_FIGURES = 50 * 1024 * 1024
@@ -68,6 +70,15 @@ M_NO_06_CLE = ("Le dictionnaire « {nom} » a une clé que le jeu ne relit pas (
                "textes, toutes distinctes (1, 1.0 et True comptent pour la même clé). Cet essai n'est pas compté.")
 """Variantes de M-NO-06 (docs/specs/noyau.md) : le cas général ne dit pas quoi faire d'un `.unique()` ni d'une clé
 de dictionnaire refusée, les deux erreurs les plus probables chez un joueur qui débute."""
+M_NO_06_FONCTION = ("Votre fonction « {fonction} » a rendu un résultat que le jeu ne relit pas. Faites-lui rendre un "
+                    "nombre, un texte, une liste, un tableau NumPy, une Series ou un DataFrame. Cet essai n'est pas "
+                    "compté.")
+M_NO_06_MODELE = ("La mission n'a pas pu utiliser le modèle que vous avez préparé : ses prédictions ne sont pas des "
+                  "valeurs que le jeu sait relire. Vérifiez que le modèle est bien entraîné (`.fit(...)`) et "
+                  "enregistré comme le demande l'énoncé ; un modèle scikit-learn ordinaire convient. Cet essai n'est pas compté.")
+"""Variante « expression de la mission » de M-NO-06 (R-NO-11, D-43) : la valeur refusée vient d'une expression
+écrite par la mission (`Noyau.evaluer`). Ni l'expression, ni ses noms internes (`_chemin`, `_X`…), ni le type ne
+paraissent : ils ne disent rien au joueur, qui n'a écrit que sa fonction ou son modèle."""
 M_NO_08 = ("Le noyau a renvoyé une réponse trop volumineuse ou invalide : il a été redémarré. Vos cellules sont "
            "conservées. Si la cellule affichait un gros objet, affichez-en un extrait (`df.head()`).")
 M_NO_09 = "Figure illisible : elle n'a pas été affichée."
@@ -88,6 +99,7 @@ def m_no_18_grande(n: int) -> str:
         return f"1 figure trop grande n'a pas été affichée. Réduisez sa taille ou sa résolution, {exemple}"
     return f"{n} figures trop grandes n'ont pas été affichées. Réduisez leur taille ou leur résolution, {exemple}"
 
+
 LONGUEUR_MAX_TYPE = 200
 """Longueur maximale du nom de classe annoncé par le noyau pour un objet refusé (il entre dans M-NO-06)."""
 
@@ -99,13 +111,19 @@ class ErreurNoyau(RuntimeError):
 class ObjetNonTransmis(ErreurNoyau):
     """Valeur hors de la liste d'échange (R-NO-10) : elle reste dans le noyau. Le texte est M-NO-06.
 
-    `nom` : la variable lue (ou l'expression évaluée) ; `type_objet` : le nom de sa classe ; `variante` et `cle`
-    choisissent le texte (voir `echange.RefusEchange`). Une vérification qui le reçoit s'arrête sans compter l'essai
-    (`partie.Partie.soumettre`).
+    `nom` : la variable lue, ou l'expression évaluée (gardée pour le journal du serveur) ; `type_objet` : le nom de
+    sa classe ; `variante` et `cle` choisissent le texte (voir `echange.RefusEchange`). `expression` : la valeur vient
+    d'une expression de la mission (`Noyau.evaluer`) ; le texte est alors la variante « expression de la mission »,
+    quelle que soit la raison du refus : les autres variantes citent `nom`, qui ferait paraître l'expression
+    (R-NO-11, D-43). Une vérification qui le reçoit s'arrête sans compter l'essai (`partie.Partie.soumettre`).
     """
 
-    def __init__(self, nom: str, type_objet: str, variante: str | None = None, cle: str | None = None):
-        if variante == echange.VARIANTE_TABLEAU_OBJET:
+    def __init__(self, nom: str, type_objet: str, variante: str | None = None, cle: str | None = None, *,
+                 expression: bool = False):
+        if expression:
+            fonction = _fonction_du_joueur(nom)
+            texte = M_NO_06_FONCTION.format(fonction=fonction) if fonction else M_NO_06_MODELE
+        elif variante == echange.VARIANTE_TABLEAU_OBJET:
             texte = M_NO_06_TABLEAU_OBJET.format(nom=nom, type=type_objet)
         elif variante == echange.VARIANTE_CLE and cle is not None:
             texte = M_NO_06_CLE.format(nom=nom, cle=cle)
@@ -114,6 +132,20 @@ class ObjetNonTransmis(ErreurNoyau):
         super().__init__(texte)
         self.nom = nom
         self.type_objet = type_objet
+
+
+def _fonction_du_joueur(expr: str) -> str | None:
+    """Nom de la fonction du joueur qu'appelle `expr` à sa racine (`psi(_r, _c)` → `psi`), sinon `None`.
+
+    Seul l'appel d'un nom simple compte ; un nom en `_` est un nom injecté par la mission, pas une fonction du
+    joueur. Tout le reste (méthode d'un modèle, `__import__(...)`) relève de la sous-variante « modèle »."""
+    try:
+        racine = ast.parse(expr, mode="eval").body
+    except SyntaxError:
+        return None
+    if isinstance(racine, ast.Call) and isinstance(racine.func, ast.Name) and not racine.func.id.startswith("_"):
+        return racine.func.id
+    return None
 
 
 class Absent:
@@ -175,13 +207,22 @@ def _figures_verifiees(figures: list) -> list:
     """Figures d'une cellule prêtes pour la page, dans l'ordre de la cellule (R-NO-12, R-NO-18, R-SEC-22).
 
     Pour chaque figure : invalide → marque M-NO-09 à sa place ; valide mais hors plafond par figure → retirée
-    (« trop grande ») ; au-delà de `NOMBRE_MAX_FIGURES` figures gardées, ou si elle porterait leur total au-delà de
-    `TAILLE_MAX_FIGURES`, retirée avec toutes les suivantes valides (« trop de figures »). Les figures retirées ne
-    comptent ni dans le nombre ni dans le total. Une mention M-NO-18 par variante, avec son nombre, clôt la liste.
+    (« trop grande »). Une figure gardée et une marque M-NO-09 occupent chacune une des `NOMBRE_MAX_FIGURES` places :
+    une fois les places prises, ou dès qu'une figure porterait le total des figures gardées au-delà de
+    `TAILLE_MAX_FIGURES`, elle et toutes les suivantes sont retirées sans être examinées (« trop de figures »). Les
+    figures retirées n'occupent pas de place et ne comptent pas dans le total. Une mention M-NO-18 par variante, avec
+    son nombre, clôt la liste : `NOMBRE_MAX_FIGURES` + 2 entrées au plus.
+
+    Compter les marques M-NO-09 parmi les places borne la réponse et le travail du serveur : sans cela, un noyau
+    altéré qui envoie des centaines de milliers de figures invalides (deux octets chacune sur la ligne) ferait
+    examiner chacune et renverrait autant de marques à la page (contre-vérification Securo de T11, point 7).
     """
     nombre_max, total_max = NOMBRE_MAX_FIGURES, TAILLE_MAX_FIGURES
-    rendues, gardees, total, trop_grandes, en_trop = [], 0, 0, 0, 0
-    for figure in figures:
+    rendues, places, total, trop_grandes, en_trop = [], 0, 0, 0, 0
+    for rang, figure in enumerate(figures):
+        if places >= nombre_max:
+            en_trop = len(figures) - rang
+            break
         try:
             octets = echange.figure_png(figure)
         except echange.FigureTropGrande:
@@ -189,11 +230,12 @@ def _figures_verifiees(figures: list) -> list:
             continue
         except echange.RefusEchange:
             rendues.append({"ecartee": True, "message": M_NO_09})
+            places += 1
             continue
-        if en_trop or gardees >= nombre_max or total + len(octets) > total_max:
-            en_trop += 1
-            continue
-        gardees += 1
+        if total + len(octets) > total_max:
+            en_trop = len(figures) - rang
+            break
+        places += 1
         total += len(octets)
         rendues.append(figure)
     if trop_grandes:
@@ -356,11 +398,12 @@ class Noyau:
                 if rep.get("id") == requete["id"]:
                     return rep
 
-    def _valeur(self, rep: dict, nom: str):
+    def _valeur(self, rep: dict, nom: str, expression: bool = False):
         """Valeur transmise par une réponse à `get` ou `eval`, décodée sans pickle.
 
-        Refus du noyau (objet hors liste) : `ObjetNonTransmis`. Erreur du noyau (expression qui lève) : `ErreurNoyau`
-        avec son texte. Réponse malformée ou valeur indécodable : protocole rompu (M-NO-08).
+        Refus du noyau (objet hors liste) : `ObjetNonTransmis` (`expression` : `nom` est une expression de la
+        mission, voir sa docstring). Erreur du noyau (expression qui lève) : `ErreurNoyau` avec son texte. Réponse
+        malformée ou valeur indécodable : protocole rompu (M-NO-08).
         """
         refus = rep.get("refus")
         if refus is not None:
@@ -372,7 +415,7 @@ class Noyau:
                     or not (cle is None or (type(cle) is str and len(cle) <= echange.LONGUEUR_MAX_CLE
                                             and cle.isprintable()))):
                 self._rompre()
-            raise ObjetNonTransmis(nom, refus, variante, cle)
+            raise ObjetNonTransmis(nom, refus, variante, cle, expression=expression)
         if rep.get("ok") is not True:
             erreur = rep.get("erreur")
             if type(erreur) is not str:
@@ -391,6 +434,10 @@ class Noyau:
         try:
             rep = self._requete({"op": "exec", "code": code}, delai)
             if any(type(rep.get(cle)) not in types for cle, types in _CHAMPS_EXECUTION.items()):
+                self._rompre()
+            if not math.isfinite(rep["duree"]):
+                # `json.loads` accepte NaN et Infinity, que la réponse JSON de l'API refuse (R-SEC-23) : une durée
+                # non finie ne vient que d'un noyau altéré, elle rompt le protocole comme un type faux.
                 self._rompre()
         except ErreurNoyau as exc:
             return {
@@ -434,19 +481,22 @@ class Noyau:
     def evaluer(self, expr: str, delai: float = 120, **injections):
         """Évalue `expr` dans l'espace du joueur, avec `injections` en plus, sans rien y ajouter.
 
-        Lève `ErreurNoyau` si l'expression échoue, `ObjetNonTransmis` si son résultat sort de la liste d'échange :
-        pour un estimateur, on évalue ce qu'on veut en savoir (`modele.predict(X).tolist()`, `type(m).__name__`).
+        Lève `ErreurNoyau` si l'expression échoue, `ObjetNonTransmis` si son résultat sort de la liste d'échange
+        (variante « expression de la mission ») : pour un estimateur, on évalue ce qu'on veut en savoir
+        (`modele.predict(X).tolist()`, `type(m).__name__`). Pour qu'un refus cite la fonction du joueur, une
+        expression qui l'interroge doit être l'appel de cette fonction (`predire(dict(_profil))`, R-NO-11).
         """
         rep = self._requete({"op": "eval", "expr": expr, "injecter": {k: _emballer(v) for k, v in injections.items()}},
                             delai)
-        return self._valeur(rep, expr)
+        return self._valeur(rep, expr, expression=True)
 
     def variables(self) -> list[dict]:
-        """Résumé des variables du joueur (panneau Variables), calculé dans le noyau."""
+        """Résumé des variables du joueur (panneau Variables), calculé dans le noyau, reconstruit par le serveur
+        selon un schéma fermé (`rendu.reprendre_variables`, R-SEC-23) avant d'aller à la page."""
         variables = self._requete({"op": "vars"}, 30).get("variables")
         if type(variables) is not list:
             self._rompre()
-        return variables
+        return rendu.reprendre_variables(variables)
 
     def figures(self) -> list[dict]:
         """Description des figures de la dernière cellule, pour vérifier un graphique demandé."""

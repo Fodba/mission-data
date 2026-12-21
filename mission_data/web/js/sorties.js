@@ -38,21 +38,36 @@ const FIGURE_ECARTEE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="no
 // ---------------------------------------------------------------------------
 // Valeurs
 // ---------------------------------------------------------------------------
-function court(v) {
-  if (!v) return "";
-  if (v.genre === "nombre") return `<span title="${esc(v.exact)}">${esc(v.texte)}</span>`;
-  if (v.genre === "chaine") return `<span class="so-chaine">'${esc(v.texte)}'</span>`;
-  if (v.genre === "nan") return `<span class="so-nan" title="valeur manquante">NaN</span>`;
-  if (v.genre === "litteral") return `<span class="so-litteral">${esc(v.texte)}</span>`;
-  return `<span class="so-litteral">${esc(v.texte)}</span>`;
+// Une description de valeur vient du noyau, qui exécute le code du joueur : le serveur la reconstruit déjà selon un
+// schéma fermé (rendu.completer), mais la page ne compte pas sur lui seul (R-SEC-23). Chaque champ est donc lu par
+// les gardes ci-dessous : un champ absent ou d'un type faux donne un rendu sobre (texte vide, liste vide, forme
+// omise), jamais une exception, « undefined » ni « [object Object] ».
+
+/** Texte d'un champ : un texte tel quel, un nombre fini écrit, tout le reste vide. */
+const texteSur = (x) => (typeof x === "string" ? x : (Number.isFinite(x) ? String(x) : ""));
+
+/** Liste d'objets d'un champ : les éléments qui ne sont pas des objets sont retirés ; autre chose qu'une liste → vide. */
+const objetsSurs = (x) => (Array.isArray(x) ? x.filter((e) => e && typeof e === "object") : []);
+
+/** Forme d'un tableau : une ou deux dimensions entières positives, sinon null. */
+function formeSure(x) {
+  return Array.isArray(x) && (x.length === 1 || x.length === 2) && x.every((n) => Number.isInteger(n) && n >= 0) ? x : null;
 }
 
+function court(v) {
+  if (!v || typeof v !== "object") return "";
+  if (v.genre === "nombre") return `<span title="${esc(texteSur(v.exact))}">${esc(texteSur(v.texte))}</span>`;
+  if (v.genre === "chaine") return `<span class="so-chaine">'${esc(texteSur(v.texte))}'</span>`;
+  if (v.genre === "nan") return `<span class="so-nan" title="valeur manquante">NaN</span>`;
+  return `<span class="so-litteral">${esc(texteSur(v.texte))}</span>`;
+}
+
+/** Dimensions d'un tableau pour son en-tête (« 891 lignes × 12 colonnes »), vide si la forme est illisible. */
 function formeTableau(v) {
-  if (v.sorte === "DataFrame" || (v.sorte === "array" && v.forme.length === 2)) {
-    const [n, m] = v.forme;
-    return `${pluriel(n, "ligne")} × ${pluriel(m, "colonne")}`;
-  }
-  return pluriel(v.forme[0], "valeur");
+  const forme = formeSure(v.forme);
+  if (!forme) return "";
+  if (forme.length === 2) return `${pluriel(forme[0], "ligne")} × ${pluriel(forme[1], "colonne")}`;
+  return pluriel(forme[0], "valeur");
 }
 
 function entete(type, morceaux, legende = "") {
@@ -61,58 +76,70 @@ function entete(type, morceaux, legende = "") {
 }
 
 function puces(elements, cliquables = false) {
-  return `<div class="so-puces">${elements.map((e) => {
-    const texte = e.genre === "chaine" ? e.texte : (e.texte ?? "");
+  return `<div class="so-puces">${objetsSurs(elements).map((e) => {
+    const texte = texteSur(e.texte);
     return cliquables
       ? `<button type="button" class="so-puce" data-copier="${esc(texte)}" title="Copier le nom">${esc(texte)}</button>`
-      : `<span class="so-puce"${e.exact ? ` title="${esc(e.exact)}"` : ""}>${esc(texte)}</span>`;
+      : `<span class="so-puce"${e.exact ? ` title="${esc(texteSur(e.exact))}"` : ""}>${esc(texte)}</span>`;
   }).join("")}</div>`;
 }
 
 /** Une valeur décrite par le noyau, avec sa légende éventuelle (texte d'un print qui la précède). */
 export function rendreValeur(v, legende = "") {
-  if (!v) return "";
+  if (!v || typeof v !== "object") return "";
+  legende = texteSur(legende);
   switch (v.genre) {
     case "nombre":
-      if (legende) return `<div class="so-kv"><span class="lib">${esc(legende)}</span><span class="val" title="${esc(v.exact)}">${esc(v.texte)}</span></div>`;
-      return `<div class="so-nombre"><span class="val" title="${esc(v.exact)}">${esc(v.texte)}</span><span class="type">${esc(v.type)}</span></div>`;
+      if (legende) return `<div class="so-kv"><span class="lib">${esc(legende)}</span><span class="val" title="${esc(texteSur(v.exact))}">${esc(texteSur(v.texte))}</span></div>`;
+      return `<div class="so-nombre"><span class="val" title="${esc(texteSur(v.exact))}">${esc(texteSur(v.texte))}</span><span class="type">${esc(texteSur(v.type))}</span></div>`;
     case "chaine":
-      return `<pre class="so-texte">${legende ? `${esc(legende)} ` : ""}<span class="so-chaine">'${esc(v.texte)}'</span></pre>`;
+      return `<pre class="so-texte">${legende ? `${esc(legende)} ` : ""}<span class="so-chaine">'${esc(texteSur(v.texte))}'</span></pre>`;
     case "litteral":
-      return `<div class="so-kv">${legende ? `<span class="lib">${esc(legende)}</span>` : ""}<span class="so-litteral">${esc(v.texte)}</span></div>`;
-    case "dict":
-      return `<div>${entete("dict", [pluriel(v.lignes.length, "clé")], legende)}<table class="so-dict"><tbody>${v.lignes
-        .map((l) => `<tr><th>${esc(l.cle)}</th><td>${court(l.valeur)}</td></tr>`).join("")}</tbody></table></div>`;
+      return `<div class="so-kv">${legende ? `<span class="lib">${esc(legende)}</span>` : ""}<span class="so-litteral">${esc(texteSur(v.texte))}</span></div>`;
+    case "dict": {
+      const lignes = objetsSurs(v.lignes);
+      return `<div>${entete("dict", [pluriel(lignes.length, "clé")], legende)}<table class="so-dict"><tbody>${lignes
+        .map((l) => `<tr><th>${esc(texteSur(l.cle))}</th><td>${court(l.valeur)}</td></tr>`).join("")}</tbody></table></div>`;
+    }
     case "liste": {
-      const textes = v.elements.every((e) => e.genre === "chaine");
-      const corps = puces(v.elements);
-      if (legende && v.elements.length <= 20) {
+      const elements = objetsSurs(v.elements);
+      const textes = elements.every((e) => e.genre === "chaine");
+      const corps = puces(elements);
+      if (legende && elements.length <= 20) {
         return `<div class="so-kv"><span class="lib">${esc(legende)}</span>${corps}</div>`;
       }
-      return `<div>${entete(v.type, [pluriel(v.elements.length, "élément")], legende)}${textes ? corps : `<div class="so-array">${v.elements
-        .map((e) => `<span${e.exact ? ` title="${esc(e.exact)}"` : ""}>${e.genre === "chaine" ? `'${esc(e.texte)}'` : esc(e.texte)}</span>`).join("")}</div>`}</div>`;
+      return `<div>${entete(texteSur(v.type), [pluriel(elements.length, "élément")], legende)}${textes ? corps : `<div class="so-array">${elements
+        .map((e) => `<span${e.exact ? ` title="${esc(texteSur(e.exact))}"` : ""}>${e.genre === "chaine" ? `'${esc(texteSur(e.texte))}'` : esc(texteSur(e.texte))}</span>`).join("")}</div>`}</div>`;
     }
-    case "array":
-      return `<div>${entete("array", [pluriel(v.forme[0], "valeur"), `<span class="dt">${esc(v.dtype)}</span>`], legende)}<div class="so-array">${v.elements
-        .map((e) => `<span${e.exact ? ` title="${esc(e.exact)}"` : ""}>${e.genre === "nan" ? `<span class="so-nan">NaN</span>` : esc(e.texte)}</span>`).join("")}</div></div>`;
+    case "array": {
+      const elements = objetsSurs(v.elements);
+      const forme = formeSure(v.forme);
+      return `<div>${entete("array", [pluriel(forme ? forme[0] : elements.length, "valeur"), `<span class="dt">${esc(texteSur(v.dtype))}</span>`], legende)}<div class="so-array">${elements
+        .map((e) => `<span${e.exact ? ` title="${esc(texteSur(e.exact))}"` : ""}>${e.genre === "nan" ? `<span class="so-nan">NaN</span>` : esc(texteSur(e.texte))}</span>`).join("")}</div></div>`;
+    }
     case "tableau": {
+      const forme = formeSure(v.forme);
+      const coupe = Number.isInteger(v.coupe) && v.coupe > 0 && forme ? v.coupe : 0;
+      const sorte = texteSur(v.sorte);
       const morceaux = [
-        v.nom != null ? `<span class="nom">${esc(v.nom)}</span>` : "",
+        typeof v.nom === "string" ? `<span class="nom">${esc(v.nom)}</span>` : "",
         formeTableau(v),
-        v.coupe ? `${pluriel(v.forme[0] - v.coupe, "ligne affichée", "lignes affichées")}` : "",
-        v.dtype && v.sorte !== "DataFrame" ? `<span class="dt">${esc(v.dtype)}</span>` : "",
+        coupe ? `${pluriel(forme[0] - coupe, "ligne affichée", "lignes affichées")}` : "",
+        typeof v.dtype === "string" && v.dtype && sorte !== "DataFrame" ? `<span class="dt">${esc(v.dtype)}</span>` : "",
       ];
       // v.html est construit par le serveur depuis la grille du tableau, chaque texte échappé (R-SEC-23) ;
       // le serveur retire tout HTML venu du noyau.
-      return `<div>${entete(v.sorte === "array" ? "array" : v.sorte, morceaux, legende)}<div class="so-df-boite">${v.html}</div></div>`;
+      return `<div>${entete(sorte, morceaux, legende)}<div class="so-df-boite">${typeof v.html === "string" ? v.html : ""}</div></div>`;
     }
     default:
-      return `${legende ? `<div class="so-kv"><span class="lib">${esc(legende)}</span></div>` : ""}<pre class="so-repr">${esc(v.texte)}</pre>`;
+      return `${legende ? `<div class="so-kv"><span class="lib">${esc(legende)}</span></div>` : ""}<pre class="so-repr">${esc(texteSur(v.texte))}</pre>`;
   }
 }
 
+/** Petite Series (12 valeurs au plus) : plusieurs à la suite s'affichent côte à côte. */
 function petiteSerie(item) {
-  return item.type === "objet" && item.valeur?.genre === "tableau" && item.valeur.sorte === "Series" && item.valeur.forme[0] <= 12;
+  const forme = formeSure(item?.valeur?.forme);
+  return forme !== null && item.type === "objet" && item.valeur.genre === "tableau" && item.valeur.sorte === "Series" && forme[0] <= 12;
 }
 
 function rendreLigne(item) {
@@ -166,7 +193,8 @@ export function rendreErreur(e) {
 // ---------------------------------------------------------------------------
 export function rendreSorties(res, { nomFigure = "figure" } = {}) {
   const blocs = [];
-  const items = res.sorties || (res.stdout ? [{ type: "texte", contenu: res.stdout }] : []);
+  const items = Array.isArray(res.sorties)
+    ? objetsSurs(res.sorties) : (res.stdout ? [{ type: "texte", contenu: res.stdout }] : []);
   const techniques = [];
   for (let i = 0; i < items.length; i++) {
     const it = items[i];
@@ -190,9 +218,9 @@ export function rendreSorties(res, { nomFigure = "figure" } = {}) {
   // Une figure est un PNG en base64 vérifié par le serveur (R-SEC-22), ou la marque d'une figure écartée,
   // remplacée à sa place par son message (M-NO-09). Seules les images sont numérotées et comptées.
   let k = 0;
-  (res.figures || []).forEach((f) => {
+  (Array.isArray(res.figures) ? res.figures : []).forEach((f) => {
     if (typeof f !== "string") {
-      blocs.push(`<div class="so-figure-ecartee" role="note">${FIGURE_ECARTEE}<span>${esc(f?.message || "")}</span></div>`);
+      blocs.push(`<div class="so-figure-ecartee" role="note">${FIGURE_ECARTEE}<span>${esc(texteSur(f?.message))}</span></div>`);
       return;
     }
     k += 1;
@@ -208,7 +236,8 @@ export function rendreSorties(res, { nomFigure = "figure" } = {}) {
   return {
     html,
     affichages: items.filter((x) => x.type !== "avertissement").length,
-    avertissements: items.filter((x) => x.type === "avertissement").reduce((n, x) => n + x.nombre, 0),
+    avertissements: items.filter((x) => x.type === "avertissement")
+      .reduce((n, x) => n + (Number.isInteger(x.nombre) && x.nombre > 0 ? x.nombre : 1), 0),
     figures: k,
     libelleRepli: seulementTexte ? `Afficher tout · ${pluriel(lignesTexte, "ligne")}` : `Afficher les ${items.length} affichages`,
   };

@@ -1,4 +1,5 @@
-"""Format d'échange noyau → serveur sans pickle (R-NO-10, R-SEC-12, ADR-0003 n° 6) et vérification des figures (R-SEC-22).
+"""Format d'échange noyau → serveur sans pickle (R-NO-10, R-SEC-12, ADR-0003 n° 6) et vérification des figures
+(R-SEC-22).
 
 Le noyau exécute le code du joueur : tout ce qu'il renvoie est une donnée non fiable. Le serveur ne la relit donc
 jamais par un mécanisme qui exécute du code (pickle, joblib, `allow_pickle`). Les valeurs passent par une structure
@@ -153,6 +154,7 @@ def encoder(valeur):
 
 
 def _encoder(v, profondeur: int):
+    """Valeur `v` codée en types JSON, récursivement ; `RefusEchange` hors de la liste fermée ou trop imbriquée."""
     if profondeur > PROFONDEUR_MAX:
         raise RefusEchange("structure trop imbriquée", type(v).__name__)
     if v is None:
@@ -238,6 +240,7 @@ def _valeurs_plates(a: np.ndarray) -> list:
 
 
 def _encoder_scalaire_np(x: np.generic):
+    """Scalaire NumPy : texte rendu en `str` ; autre dtype permis gardé avec son nom, pour être relu tel quel."""
     if x.dtype.kind == "U":
         return str(x)
     nom = str(_dtype_natif(x.dtype))
@@ -247,6 +250,7 @@ def _encoder_scalaire_np(x: np.generic):
 
 
 def _encoder_tableau(a: np.ndarray) -> dict:
+    """Tableau NumPy de type non objet : dtype, forme et valeurs à plat ; un autre type (objet…) est refusé."""
     forme = [int(n) for n in a.shape]
     if a.dtype.kind == "U":
         return {"t": "ndarray", "dtype": "str", "largeur": a.dtype.itemsize // 4, "forme": forme,
@@ -288,6 +292,8 @@ def _encoder_nom(nom):
 
 
 def _encoder_index(idx: pd.Index) -> dict:
+    """Index pandas : `RangeIndex` sous sa forme compacte, Index simples par leur nom et leurs valeurs ; MultiIndex
+    et autres refusés."""
     if type(idx) is pd.RangeIndex:  # gardé sous sa forme compacte : début, fin, pas
         return {"t": "RangeIndex", "nom": _encoder_nom(idx.name), "debut": int(idx.start), "fin": int(idx.stop),
                 "pas": int(idx.step)}
@@ -314,6 +320,7 @@ def decoder(donnee):
 
 
 def _malforme(quoi: str) -> RefusEchange:
+    """Refus du décodeur pour une donnée qui ne suit pas le format (message forgé par un noyau altéré)."""
     return RefusEchange(f"donnée d'échange invalide : {quoi}")
 
 
