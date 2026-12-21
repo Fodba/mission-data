@@ -28,7 +28,8 @@ Le joueur repère une compétence faible sur sa carte, clique « S'entraîner »
 |---|---|
 | R-EL-10 | Écran : énoncé et consigne à gauche, carnet au centre (même composant que les missions, `Maj+Entrée`), variables fournies à droite. Le joueur range sa réponse dans `reponse`. |
 | R-EL-11 | Variables fournies : `df` = copie de la version nettoyée de référence (`ctx.propre`) ; `df_brut` = version abîmée, seulement pour les gabarits marqués « brut » ; plus les variables propres au gabarit. Chacune est décrite dans le panneau. |
-| R-EL-12 | Les exercices s'exécutent dans le **noyau d'entraînement** (ADR-0001), jamais dans le noyau de la partie : les variables du carnet de mission restent intactes. |
+| R-EL-12 | Les exercices s'exécutent dans le **noyau d'entraînement** (ADR-0001), jamais dans le noyau de la partie : les variables du carnet de mission restent intactes. Ce noyau est confiné comme celui de la partie (même lanceur, ADR-0003, R-NO-01, R-NO-02) ; son dossier de travail est `sauvegardes/<pid>/entrainement/`, vidé à chaque démarrage, distinct de `travail/` (R-NO-05). |
+| R-EL-18 | `reponse` et les variables relues par une vérification d'exercice sont d'un type du format d'échange (R-NO-10) ; les 29 gabarits n'attendent que des nombres, textes, listes, `Series` ou `DataFrame`. Autre type : M-NO-06, l'essai n'est pas compté (R-EL-15 inchangé). |
 | R-EL-13 | Soumettre : le jeu recalcule la réponse attendue sur les données fournies et compare avec tolérance (relative 1e-3 sauf mention ; `verif.py`). En cas d'écart, il explique l'écart (attendu, obtenu, piste) comme pour les missions. |
 | R-EL-14 | Au plus 2 indices par gabarit. Solution consultable à tout moment. « Passer » mène à l'exercice suivant. |
 | R-EL-15 | **Résultat** d'un exercice : `net` (réussi au premier essai sans indice), `aide` (réussi après indice ou essai raté), `vu` (solution affichée avant réussite), `passe`. Un exercice réussi après avoir vu la solution reste `vu`. |
@@ -51,7 +52,7 @@ Le joueur repère une compétence faible sur sa carte, clique « S'entraîner »
 | R-EL-41 | Rechargement de la page ou relance du jeu : la séance en cours reprend au même exercice, cellules comprises ; les variables fournies sont réinjectées dans un noyau d'entraînement neuf (M-EL-05). |
 | R-EL-42 | Une seule séance en cours par partie. En commencer une autre abandonne la précédente après confirmation (M-EL-07) ; les exercices non faits ne sont pas comptés. |
 | R-EL-43 | Une partie créée avant cette fonctionnalité (sans clé `entrainement`) s'ouvre sans erreur. |
-| R-EL-44 | Délai d'exécution, boucle infinie, noyau mort : même traitement que les missions (ENF-06), message M-EL-04. |
+| R-EL-44 | Délai d'exécution, boucle infinie, noyau mort : même traitement que les missions (ENF-06), message M-EL-04. Mémoire, processus, sortie trop volumineuse, confinement impossible : messages M-NO-01 à M-NO-08 (`docs/specs/noyau.md`) ; l'exercice reste ouvert, cellules gardées. |
 
 ### Performances et banc
 
@@ -126,6 +127,7 @@ La méthode n'est pas vérifiée, seulement le résultat (« à la main », « s
 | A-EL-03 | Test : une variable définie dans le carnet de mission existe toujours, inchangée, après une séance (R-EL-12). |
 | A-EL-04 | Parcours navigateur : partie `titanic.csv`, une mission ratée puis solution vue, onglet Entraînement, séance « Mes points faibles » de 5 exercices, récapitulatif, maîtrise affichée plus haute ; captures de chaque état. |
 | A-EL-05 | Critères C-08 et C-09 de `docs/criteres-comprehension.md` jugés sur captures. |
+| A-EL-06 | Noyau d'entraînement : tests de confinement A-NO-01 et A-NO-04 ; banc d'entraînement (A-EL-01) vert avec le noyau confiné. |
 
 ## Interfaces de test proposées
 

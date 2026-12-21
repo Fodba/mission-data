@@ -17,5 +17,6 @@ Ce qu'un apprenant qui découvre Mission Data doit voir, comprendre et savoir fa
 | C-11 | Données | la version de travail du fichier, colonne par colonne, avec de petits graphiques | la différence entre le fichier d'origine et la version abîmée | trier ou parcourir une colonne |
 | C-12 | Partout | une barre du haut qui dit où il est (partie, écran) ; des messages d'erreur en français, sans trace technique ni chemin | qu'aucune action ne casse la partie (noyau redémarré, cellules gardées) | revenir à la carte depuis n'importe quel écran |
 | C-13 | Lancement | la console qui donne l'adresse du jeu ; le navigateur qui s'ouvre seul | qu'un ancien onglet ou un favori ne marche plus après un redémarrage, et quoi faire (message clair, `R-SEC-02`) | relancer le jeu |
+| C-14 | Bac à sable | « Préparation du bac à sable… » au premier démarrage ; une écriture refusée expliquée (M-NO-07) ; la page d'aide « Ce que le bac à sable protège » (R-NO-13) ; le bandeau M-NO-03 si le noyau n'est pas isolé | que son code tourne isolé, où il peut écrire, et ce que le bac à sable ne bloque pas (réseau ; lecture au niveau A) | enregistrer un fichier par un chemin relatif ; retrouver la page d'aide |
 
 Jugement : chaque critère est « satisfait », « partiel » ou « non satisfait », avec la capture qui le prouve.

@@ -13,3 +13,4 @@ Tenu en temps réel par Concepto : une ligne « - HH:MM · action » par étape,
 - 18:35 · message de Piloto (effets de T01) : cdc, stack, specs mis à jour avec les R-SEC
 - 18:42 · écrit GLOSSAIRE.md, criteres-comprehension.md, uml/etats-mission.md, decisions-a-valider.md ; message à Piloto
 - 18:45 · FIN : T08 rendu, 11 documents dans docs/, 9 décisions à valider, aucune question bloquante
+- 17:53 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)

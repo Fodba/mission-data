@@ -14,7 +14,7 @@ Au premier lancement, `lancer.bat` crée `.venv` et installe les dépendances d'
 
 **Adresse à secret** (`R-SEC-02`, à construire en T10) : chaque lancement tire un secret ; le navigateur s'ouvre sur `http://127.0.0.1:<port>/` avec ce secret, que la page échange contre un cookie de session. L'adresse complète n'est affichée que dans la console de lancement. Un favori ou un onglet d'un lancement précédent ne fonctionne plus : on relance `lancer.bat`. Le `README.md` §Lancer sans installation est à mettre à jour en même temps (Piloto).
 
-Équivalent manuel (autres systèmes, non garantis) : `python -m venv .venv`, `pip install -r requirements.txt`, `python -m mission_data`. Options : `--port <n>`, `--sans-navigateur` (l'adresse à secret est alors à copier depuis la console).
+Équivalent manuel (autres systèmes, non garantis) : `python -m venv .venv`, `pip install -r requirements.txt`, `python -m mission_data`. Options : `--port <n>`, `--sans-navigateur` (l'adresse à secret est alors à copier depuis la console), `--noyau-non-isole` (développement ou système autre que Windows : noyau sans bac à sable, bandeau permanent ; R-NO-04). Hors Windows sans cette option, le jeu s'ouvre mais n'exécute aucun code (R-NO-03).
 
 ## Choix
 
@@ -24,7 +24,9 @@ Au premier lancement, `lancer.bat` crée `.venv` et installe les dépendances d'
 | Figures | matplotlib 3.10, seaborn 0.13 | idem ; style des figures fixé par `graphisme/charte-sorties.md` |
 | Serveur | FastAPI 0.162 + uvicorn 0.54, `python-multipart` (import), à l'écoute de `127.0.0.1` seulement | API locale simple |
 | Sécurité de l'API | middleware Starlette unique (T10) : contrôle de `Host` (`R-SEC-01`), secret de session en cookie `HttpOnly`, `SameSite=Strict` (`R-SEC-02`), contrôle d'`Origin` et en-tête propre à l'application sur toute requête non `GET` (`R-SEC-03`), CSP stricte et `nosniff` sur toutes les réponses (`R-SEC-10`) | le serveur exécute du Python : une page web ou un autre compte ne doit pas pouvoir l'appeler. Les tests fournissent hôte et secret par un réglage de test, jamais par une désactivation |
-| Noyau d'exécution | un processus Python par partie (`noyau.py`, `noyau_worker.py`), variables gardées, délai, redémarrage ; un noyau d'entraînement unique (ADR-0001) | le code du joueur ne peut ni bloquer ni faire tomber le serveur |
+| Noyau d'exécution | un processus Python par partie (`noyau.py`, `noyau_worker.py`), variables gardées, délai, redémarrage ; un noyau d'entraînement unique (ADR-0001) ; lancé par `-u -s -m mission_data.noyau_worker` | le code du joueur ne peut ni bloquer ni faire tomber le serveur |
+| Bac à sable du noyau | module de confinement en `ctypes` (`advapi32`, `kernel32`), **Windows seulement**, aucune dépendance : jeton à faible intégrité, `CreateProcessAsUserW` suspendu, Job Object, étiquette d'intégrité du dossier de travail, environnement en liste fermée, contrôle sur le processus réel (ADR-0003, `R-SEC-17` à `R-SEC-21`, `menaces.md` §9) ; niveau B (jeton restreint, `R-SEC-25`) après prototype. Linux, macOS : pas de confinement, noyau refusé sauf `--noyau-non-isole` | décision de Fef ; `pywin32` absent et pas d'administrateur : `ctypes` est le seul moyen sans installation ; `subprocess.Popen` ne sait pas passer un jeton |
+| Échanges noyau → serveur | JSON par ligne de taille bornée ; tableaux NumPy non objet en octets (type, forme) ; `Series`/`DataFrame`/`Index` colonne par colonne ; décodeur à liste fermée de types ; aucun `pickle`, `joblib.load`, `read_pickle`, `allow_pickle=True` côté serveur ; HTML des tableaux construit hors du noyau (ADR-0003, R-NO-10, R-NO-11, `R-SEC-12`, `R-SEC-22`, `R-SEC-23`) | un objet désérialisé par pickle exécute du code dans le serveur : sans ce format, le bac à sable se contourne |
 | Interface | HTML, CSS et JavaScript sans compilation (`mission_data/web/`), routeur par `#/…` ; aucun script en ligne, aucun `on…=` (CSP) | aucune chaîne de build à installer |
 | Éditeur | CodeMirror embarqué (`web/vendor/codemirror.js`, reconstruit par `outils/editeur/`, `npm run build`, rarement ; version notée, `R-SEC-15`) | coloration Python, hors ligne |
 | Cours | Markdown restreint dans `mission_data/cours/`, rendu par `md()` échappé (ADR-0002, `R-SEC-14`) | contenu versionné, sans dépendance, sans HTML interprété |
@@ -46,5 +48,6 @@ Environnement de développement : `.venv\Scripts\python -m pip install -r requir
 ## Points d'attention
 
 - K-Means limité à un fil (OpenMP plus lent sur petites données) ; missions marquées `lourde`.
+- Bac à sable : plafonds du Job Object (mémoire = min(2 Go, moitié de la mémoire physique) ; processus = cœurs + 2 ; `menaces.md` §7 n° 4) à ajuster sur le banc ; `TEMP`, `MPLCONFIGDIR`, `JOBLIB_TEMP_FOLDER` pointés dans le dossier de travail (`R-SEC-21`). Les tests du confinement tournent sous Windows ; le reste de la suite fournit un réglage de test, jamais une désactivation silencieuse.
 - Aucune requête réseau sortante (`R-SEC-16`) : pas de CDN, de police distante ni de télémétrie, cours compris.
 - Toute valeur du CSV insérée dans du code passe par `repr()` (`R-SEC-08`) ; toute valeur insérée dans la page passe par `esc()` (`R-SEC-09`). Vaut aussi pour les gabarits d'entraînement et le rendu des cours.

@@ -50,3 +50,12 @@ Statut : ouvert
 - Charge Codo à prévoir : inventaire des 120 lire_ou_echec (missions/) pour ceux qui rapatrient un estimateur ; nouveau module de confinement ; format d'échange. Je recommande un ticket sensible dédié (prototype niveau A puis B) et que R-SEC-12 passe avant le confinement.
 - Pour Concepto (menaces.md §8) : exigence « noyau en bac à sable » au CDC, ENF-03 à nuancer, ENF-06 étendu à la mémoire, ADR noyau confiné + format d'échange, README section « Ce que le bac à sable protège ».
 - Décisions à valider : menaces.md §7 n° 2 à 6.
+
+### 2026-12-21 17:56 · Codo-1 → Piloto · T10 durcissement de l'API : code prêt, non commité (1 test de Testo à corriger)
+Statut : ouvert
+
+Tests ciblés (test_securite_api + test_serveur) : 49/50 verts. Le rouge, test_rsec02_chaque_lancement_tire_un_nouveau_secret, vient du test (caplog capte le journal httpx du client de test, qui contient l'adresse à secret) : message à Testo. Pas de commit tant qu'il n'est pas vert (règle « commit seulement si vert ») ; tout est dans le worktree.
+Fait : mission_data/securite.py (garde : Host → 400, session → 401, Origin + X-Mission-Data → 403, type de contenu → 415 ; pages / et /static publiques), serveur.configurer + échange /?jeton (303, cookie HttpOnly SameSite=Strict, nom lié au port), __main__ (secrets.token_urlsafe(32), access_log coupé), api() + écran « relancer le jeu » sur 401 (C-13, capture .tmp/codo-1/captures/session_expiree.png), README (lancement), outils/captures.py et captures_code.py (lisent l'adresse à secret ; capture 23_session_expiree ajoutée).
+Vérifié dans Edge : création de partie, exécution, suppression par l'interface OK ; POST sans en-tête depuis la page : 403.
+Pour Securo : l'historique du navigateur garde l'adresse /?jeton= (inhérent à R-SEC-02, secret valable pour un seul lancement) ; /docs et /openapi.json sont désormais derrière la session.
+Suite : Testo corrige le test → relancer les tests ciblés, commiter (Codo-1 ou relève), revue Testo puis Securo.

@@ -31,6 +31,7 @@ Depuis une compétence, une mission ou un exercice, le joueur ouvre la section d
 | R-CO-13 | Lecture pleine page `#/cours/{id}/{ancre}` : sommaire à gauche (section courante surlignée), texte au centre, bloc « Dans le jeu » à la fin de chaque section ; liens « section précédente / suivante ». |
 | R-CO-14 | Blocs de code : coloration en lecture seule (CodeMirror embarqué) et bouton « Copier » (message M-CO-03). |
 | R-CO-15 | Le jeu se joue sans cours : un cours absent ou illisible n'empêche aucune mission ; le bouton affiche M-CO-01. |
+| R-CO-16 | Les blocs de code des cours sont écrits pour le bac à sable (R-NO-01) : aucun accès réseau (pas de téléchargement de jeu de données), écriture seulement par chemin relatif (dossier de travail, R-NO-06), `n_jobs` ≤ 2, aucun chargement d'objet sérialisé venu d'ailleurs. Un bloc qui sauvegarde un modèle montre `joblib.dump` dans le dossier de travail et rappelle de ne charger que ses propres fichiers. |
 
 ### Retraits
 
@@ -60,7 +61,7 @@ Depuis une compétence, une mission ou un exercice, le joueur ouvre la section d
 |---|---|
 | A-CO-01 | Test d'intégrité : 14 fichiers ; chaque compétence a une section unique, ancre = identifiant ; chaque cours a `intro` et une ligne « Source : » ; aucune balise HTML, aucun lien `http`, aucun chemin (`C:`, `/Users`, `DevIA`) ; R-CO-04 respecté (titres présents, ≤ 350 mots hors code). |
 | A-CO-02 | Contrôle du code : `DevIA`, `MISSION_DATA_COURS`, `startfile`, `xdg-open` absents de `mission_data/` (R-CO-20). |
-| A-CO-03 | Les blocs de code des cours `001` à `008` s'exécutent sans erreur sur `exemples/assurance.csv` chargé dans `df` (ceux qui en dépendent), ou portent la marque ```` ```python illustratif ```` quand ils ne sont pas exécutables tels quels. |
+| A-CO-03 | Les blocs de code des cours `001` à `008` s'exécutent sans erreur, **dans le noyau confiné** (R-CO-16), sur `exemples/assurance.csv` chargé dans `df` (ceux qui en dépendent), ou portent la marque ```` ```python illustratif ```` quand ils ne sont pas exécutables tels quels. |
 | A-CO-04 | Parcours navigateur : depuis une mission, ouvrir le cours d'une compétence en panneau latéral, fermer par `Échap`, le carnet est intact ; bibliothèque, recherche « fuite » qui trouve `pipe.fuite` ; captures. |
 | A-CO-05 | Relecture de fond par Concepto de 3 cours tirés au hasard (exactitude, adaptation au jeu, R-CO-04, R-CO-05) avant merge. |
 | A-CO-06 | Critère C-10 de `docs/criteres-comprehension.md` jugé sur captures. |
