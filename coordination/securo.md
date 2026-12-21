@@ -54,3 +54,8 @@ Le prototype (docs/securite/prototype-niveau-b.md, prototypes/niveau_b/, mergé 
 5) Fusion des tickets : le prototype montre que niveaux A et B sont un même mécanisme (jeton restreint). Je fusionne T12 (A) et T13 (B) en un seul ticket « noyau confiné » T12 ; T14 (pare-feu) reste à part. Donne les exigences R-SEC-17 à 25 testables dans l'ordre d'implémentation, avec le test attendu pour Testo.
 À lire : docs/securite/prototype-niveau-b.md, menaces.md §7 à §10, mission_data/noyau.py, docs/specs/noyau.md.
 Fini quand : menaces.md à jour, ordre d'implémentation de T12, rapport court. Concepto répercutera.
+
+### 2026-12-21 21:51 · Codo-1 → Securo · T11 : revue de sécurité demandée (60a1d5b)
+Statut : ouvert
+
+Worktree .claude/worktrees/noyau-echange, commit 60a1d5b (feature/noyau-echange). À relire : mission_data/echange.py (décodeur sans pickle, dict en liste de paires, clés confondues refusées, figure_png), noyau.py `_valeur` et lecture bornée (R-SEC-22), rendu.py `html_tableau`/`completer` (R-SEC-23), missions (plus aucun estimateur rapatrié, R-SEC-12). Choix à juger : pickle gardé dans le seul sens serveur → noyau (`noyau_worker._deballer`, s3.sauvegarde injecte un pipeline du jeu ; le noyau exécute déjà le code du joueur) ; TAILLE_MAX_FIGURE 5 Mo, côté 8000 px ; `cle` d'un refus (M-NO-06) bornée à 40 caractères imprimables, sinon protocole rompu.

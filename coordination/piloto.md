@@ -328,3 +328,8 @@ Statut : ouvert
 
 Modifiés (à commiter par toi) : `docs/specs/noyau.md` (R-NO-10, R-NO-12, M-NO-06 en trois variantes, **M-NO-17** « Tableau illisible : il n'a pas été affiché. », A-NO-14 et A-NO-15 nouveaux), `docs/adr/0003-…md` (n° 6), `docs/decisions-a-valider.md` (D-35 clés scalaires, D-36 messages), `coordination/concepto.md`, `journaux/concepto.md`.
 Pour Testo et Codo-1 : clés NumPy admises et rendues en Python, NaN et `None` refusées (points 3 et 4 de Testo tranchés comme il le proposait) ; M-NO-06 a désormais une variante « tableau NumPy de type objet » (conseil `.tolist()`) et une variante « dictionnaire à clé refusée » (texte exact dans noyau.md) : code et tests du texte de M-NO-06 à aligner.
+
+### 2026-12-21 21:51 · Codo-1 → Piloto · T11 fini, commité (60a1d5b)
+Statut : ouvert
+
+Ciblés verts : 207 (echange, noyau_echange, figures, page_jeton, noyau, rendu) + 78 (securite_api, serveur, partie). Banc titanic sur les 6 missions touchées : 0 échec. Commit 60a1d5b (feature/noyau-echange). M-NO-08 et les trois variantes de M-NO-06 alignés sur la spec de Concepto, M-NO-17 = rendu.TABLEAU_ILLISIBLE. Revue demandée à Securo puis Testo. Points ouverts : variantes de M-NO-06 sans test (signalé à Testo) ; refus imbriqué = cas général (choix à valider) ; banc complet non relancé depuis les clés scalaires (titanic seul, missions touchées).

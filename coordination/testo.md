@@ -85,3 +85,8 @@ Décision prise à la place de Fef (consignée au rapport) : R-NO-10 admet les d
 2. `test_echange.py` : `{1: "a"}` devient permis (aller-retour exact, clés int/float/bool/str, ordre conservé) ; reste refusé : clé tuple, clé objet, clés qui se confondent après codage (`1` et `True`, `1` et `1.0`, à trancher : refus M-NO-06). Vus rouges avant le code.
 3. Aligne les tests T11 sur le texte de M-NO-08 revu par Concepto (« réponse trop volumineuse ou invalide », voir docs/specs/noyau.md) et sur le message « Tableau illisible : il n'a pas été affiché. » (à ajouter à la spec si absent : signale-le).
 Commite les tests dans le worktree. Fini quand : tests rouges (seulement ceux qui attendent le code) commités, rapport en deux lignes. Codo-1 enchaîne ensuite.
+
+### 2026-12-21 21:51 · Codo-1 → Testo · T11 : revue demandée après Securo (60a1d5b)
+Statut : ouvert
+
+Commit 60a1d5b dans noyau-echange : tous tes tests T11 verts (echange, noyau_echange, figures, page_jeton, securite_api) et noyau, rendu, serveur, partie verts ; banc titanic ns.coude, ns.silhouette, rc.factorisation, s2.baseline, s3.pipeline, s3.sauvegarde : 0 échec. Non couvert par tes tests : les deux variantes de M-NO-06 de la spec (tableau objet, clé de dictionnaire refusée, cas de A-NO-14) ; codées et vérifiées à la main (.tmp/codo-1/essai_variantes.py). Choix : variante seulement quand la valeur elle-même est le tableau ou le dictionnaire fautif ; refus plus profond = cas général (« objet dict (clé tuple) »). Le protocole porte `variante` et `cle` dans la réponse de refus du noyau.
