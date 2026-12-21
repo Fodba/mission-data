@@ -6,13 +6,11 @@ Serveur lancé avec un dossier de sauvegarde temporaire, comme outils/captures.p
 from __future__ import annotations
 
 import os
-import socket
-import subprocess
 import sys
 import tempfile
-import time
 from pathlib import Path
 
+from captures import lancer_serveur, port_libre, signaler_erreurs_serveur
 from playwright.sync_api import sync_playwright
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -44,27 +42,14 @@ CELLULES = [
 ]
 
 
-def port_libre() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
 def main() -> None:
     SORTIE.mkdir(parents=True, exist_ok=True)
     port = port_libre()
     env = dict(os.environ, MISSION_DATA_SAUVEGARDES=tempfile.mkdtemp(prefix="md_code_"), PYTHONUTF8="1")
-    serveur = subprocess.Popen([sys.executable, "-m", "mission_data", "--port", str(port), "--sans-navigateur"],
-                               cwd=RACINE, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    serveur, adresse = lancer_serveur(port, env)  # adresse à secret du lancement (R-SEC-02), port ouvert
     url = f"http://127.0.0.1:{port}"
     erreurs = []
     try:
-        for _ in range(60):
-            try:
-                socket.create_connection(("127.0.0.1", port), timeout=0.5).close()
-                break
-            except OSError:
-                time.sleep(0.5)
         with sync_playwright() as pw:
             nav = pw.chromium.launch(channel="msedge")
             page = nav.new_page(viewport={"width": 1440, "height": 900})
@@ -77,7 +62,7 @@ def main() -> None:
                 page.screenshot(path=str(SORTIE / f"{nom}.png"), full_page=plein)
                 print("capture", nom, flush=True)
 
-            page.goto(url)
+            page.goto(adresse)  # ouvre la session, puis redirige vers l'accueil
             page.wait_for_selector(".hero")
             page.click(".exemple >> text=assurance.csv")
             page.wait_for_selector(".colonne")
@@ -129,13 +114,7 @@ def main() -> None:
             page.wait_for_selector(".cellule.en-cours", state="detached", timeout=60000)
             nav.close()
     finally:
-        serveur.terminate()
-        try:
-            _, err = serveur.communicate(timeout=10)
-            if err and b"Traceback" in err:
-                print("ERREURS SERVEUR :\n", err.decode("utf-8", "replace")[-3000:])
-        except subprocess.TimeoutExpired:
-            serveur.kill()
+        signaler_erreurs_serveur(serveur)
     if erreurs:
         print("ERREURS NAVIGATEUR :", *erreurs, sep="\n  ")
 

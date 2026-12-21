@@ -11,10 +11,12 @@ Double-cliquez sur `lancer.bat` (la première fois, il crée l'environnement Pyt
 ```bash
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python -m mission_data            # ouvre http://127.0.0.1:8765/
+.venv\Scripts\python -m mission_data            # ouvre http://127.0.0.1:8765/?jeton=<secret>
 ```
 
 Options : `--port 9000`, `--sans-navigateur`. Python 3.10 ou plus récent.
+
+Chaque lancement crée une **adresse secrète**, affichée dans la fenêtre de lancement et ouverte d'office dans le navigateur : elle relie la page au jeu (aucune autre page web, aucun autre compte de l'ordinateur ne peut piloter le jeu). Un favori ou un onglet d'un lancement précédent ne fonctionne plus : la page le dit, et il suffit de relancer `lancer.bat`. Avec `--sans-navigateur`, ouvrez l'adresse complète affichée dans la console.
 
 ## Jouer
 
@@ -46,8 +48,9 @@ Certaines missions ne sont pas jouables sur tous les fichiers (pas de date, pas 
 
 ```
 mission_data/
-  __main__.py        lancement (serveur + navigateur)
+  __main__.py        lancement (secret du lancement, serveur, navigateur)
   serveur.py         API FastAPI et interface
+  securite.py        garde de l'API locale : hôte, session, requêtes intersites (R-SEC-01 à 03)
   partie.py          parties, score, maîtrise, sauvegarde (sauvegardes/<id>/)
   contexte.py        cadrage d'un fichier et objets de référence (découpage, pipelines…)
   donnees.py         lecture de CSV quelconques, profil, pièges, version abîmée

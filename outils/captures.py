@@ -1,16 +1,21 @@
 """Parcours de l'application réelle dans un navigateur, avec captures d'écran.
 
 Usage : python outils/captures.py [dossier_captures]
-Le serveur est lancé avec un dossier de sauvegarde temporaire (aucune partie réelle touchée).
+Le serveur est lancé avec un dossier de sauvegarde temporaire (aucune partie réelle touchée). Le parcours ouvre
+l'adresse à secret que le serveur affiche au lancement (R-SEC-02), comme le navigateur du joueur.
 """
 from __future__ import annotations
 
 import os
+import queue
+import re
 import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+from collections import deque
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -20,25 +25,115 @@ SORTIE = Path(sys.argv[1]) if len(sys.argv) > 1 else RACINE / "captures"
 
 
 def port_libre() -> int:
+    """Port local libre choisi par le système, pour ne jamais gêner un jeu déjà lancé."""
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         return s.getsockname()[1]
+
+
+DELAI_DEMARRAGE = 60.0
+"""Secondes laissées au serveur pour afficher son adresse puis accepter les connexions."""
+
+ADRESSE_LANCEMENT = re.compile(r"http://127\.0\.0\.1:\d+/\?jeton=[\w-]+")
+
+
+class ServeurLance:
+    """Jeu lancé en sous-processus pour un parcours : son adresse à secret, ses consoles, son arrêt.
+
+    Les deux consoles du serveur sont lues en continu par des fils dédiés, du lancement à l'arrêt : un tube que
+    personne ne vide finit par se remplir, et le serveur, bloqué sur son écriture, se figerait en pleine campagne.
+    La sortie standard ne sert qu'à trouver l'adresse ; la sortie d'erreur est gardée (ses dernières lignes) pour
+    signaler une trace d'erreur du serveur à la fin du parcours.
+    """
+
+    def __init__(self, processus: subprocess.Popen) -> None:
+        self.processus = processus
+        self._adresses: queue.Queue[str | None] = queue.Queue()
+        self._erreurs: deque[str] = deque(maxlen=400)
+        self._fils = [threading.Thread(target=self._lire_sortie, daemon=True),
+                      threading.Thread(target=self._lire_erreurs, daemon=True)]
+        for fil in self._fils:
+            fil.start()
+
+    def _lire_sortie(self) -> None:
+        """Vide la sortie standard ; y repère l'adresse de lancement. `None` signale la fin de la sortie."""
+        for ligne in self.processus.stdout:
+            trouve = ADRESSE_LANCEMENT.search(ligne)
+            if trouve:
+                self._adresses.put(trouve.group(0))
+        self._adresses.put(None)
+
+    def _lire_erreurs(self) -> None:
+        """Vide la sortie d'erreur en n'en gardant que les dernières lignes."""
+        for ligne in self.processus.stderr:
+            self._erreurs.append(ligne)
+
+    def attendre_adresse(self, port: int) -> str:
+        """Rend l'adresse à secret une fois le port ouvert ; lève `RuntimeError` au-delà de `DELAI_DEMARRAGE`.
+
+        L'adresse est affichée avant que le serveur écoute : on attend ensuite que le port accepte une connexion.
+        """
+        fin = time.monotonic() + DELAI_DEMARRAGE
+        try:
+            adresse = self._adresses.get(timeout=DELAI_DEMARRAGE)
+        except queue.Empty:
+            raise RuntimeError(f"le serveur n'a pas donné son adresse en {DELAI_DEMARRAGE:.0f} s") from None
+        if adresse is None:
+            raise RuntimeError("le serveur s'est arrêté sans donner son adresse")
+        while True:
+            try:
+                socket.create_connection(("127.0.0.1", port), timeout=0.5).close()
+                return adresse
+            except OSError:
+                if self.processus.poll() is not None:
+                    raise RuntimeError("le serveur s'est arrêté avant d'écouter son port") from None
+                if time.monotonic() > fin:
+                    raise RuntimeError(f"le port {port} ne répond pas après {DELAI_DEMARRAGE:.0f} s") from None
+                time.sleep(0.5)
+
+    def arreter(self) -> str:
+        """Arrête le serveur (de force s'il ne s'arrête pas en 10 s) et rend la fin de sa sortie d'erreur."""
+        self.processus.terminate()
+        try:
+            self.processus.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            self.processus.kill()
+            self.processus.wait()
+        for fil in self._fils:
+            fil.join(timeout=5)
+        return "".join(self._erreurs)[-3000:]
+
+
+def lancer_serveur(port: int, env: dict) -> tuple[ServeurLance, str]:
+    """Lance le jeu sans navigateur ; rend le serveur et l'adresse à secret lue dans sa console, port ouvert.
+
+    L'adresse `http://127.0.0.1:<port>/?jeton=<secret>` ouvre la session du lancement ; sans elle, l'API répond 401.
+    En cas d'échec du démarrage, le serveur est arrêté et l'erreur cite la fin de sa sortie d'erreur.
+    """
+    serveur = ServeurLance(subprocess.Popen(
+        [sys.executable, "-m", "mission_data", "--port", str(port), "--sans-navigateur"],
+        cwd=RACINE, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        text=True, encoding="utf-8", errors="replace"))
+    try:
+        return serveur, serveur.attendre_adresse(port)
+    except RuntimeError as echec:
+        raise RuntimeError(f"{echec} :\n{serveur.arreter()}") from None
+
+
+def signaler_erreurs_serveur(serveur: ServeurLance) -> None:
+    """Arrête le serveur et affiche sa sortie d'erreur si elle contient une trace d'erreur Python."""
+    err = serveur.arreter()
+    if "Traceback" in err:
+        print("ERREURS SERVEUR :\n", err)
 
 
 def main() -> None:
     SORTIE.mkdir(parents=True, exist_ok=True)
     port = port_libre()
     env = dict(os.environ, MISSION_DATA_SAUVEGARDES=tempfile.mkdtemp(prefix="md_captures_"), PYTHONUTF8="1")
-    serveur = subprocess.Popen([sys.executable, "-m", "mission_data", "--port", str(port), "--sans-navigateur"],
-                               cwd=RACINE, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    serveur, adresse = lancer_serveur(port, env)
     url = f"http://127.0.0.1:{port}"
     try:
-        for _ in range(60):
-            try:
-                socket.create_connection(("127.0.0.1", port), timeout=0.5).close()
-                break
-            except OSError:
-                time.sleep(0.5)
         with sync_playwright() as pw:
             nav = pw.chromium.launch(channel="msedge")
             page = nav.new_page(viewport={"width": 1440, "height": 900})
@@ -53,7 +148,9 @@ def main() -> None:
                 print("capture", nom)
 
             try:
+                page.goto(adresse)  # ouvre la session, puis redirige vers l'accueil
                 parcours(page, url, capture)
+                capture_session_expiree(nav, url)
             except Exception:
                 page.screenshot(path=str(SORTIE / "erreur.png"))
                 print("ÉCHEC du parcours ; erreurs navigateur :", erreurs)
@@ -64,13 +161,7 @@ def main() -> None:
                 for e in erreurs:
                     print("  ", e)
     finally:
-        serveur.terminate()
-        try:
-            _, err = serveur.communicate(timeout=10)
-            if err and b"Traceback" in err:
-                print("ERREURS SERVEUR :\n", err.decode("utf-8", "replace")[-3000:])
-        except subprocess.TimeoutExpired:
-            serveur.kill()
+        signaler_erreurs_serveur(serveur)
 
 
 def parcours(page, url, capture):
@@ -158,6 +249,18 @@ def parcours(page, url, capture):
             capture("15_serie_indisponible")
 
             parcours_cours_009_013(page, url, capture)
+
+
+def capture_session_expiree(nav, url: str) -> None:
+    """C-13 : un onglet sans la session du lancement (favori, jeu redémarré) explique qu'il faut relancer le jeu."""
+    contexte = nav.new_context(viewport={"width": 1440, "height": 900})  # cookies vierges
+    page = contexte.new_page()
+    page.goto(url)
+    page.wait_for_selector(".session-expiree")
+    page.wait_for_timeout(400)
+    page.screenshot(path=str(SORTIE / "23_session_expiree.png"))
+    print("capture 23_session_expiree")
+    contexte.close()
 
 
 def executer_solution(page, mid: str, url: str, pid: str, attente: str = ".sortie img") -> None:

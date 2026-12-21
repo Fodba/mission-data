@@ -1,16 +1,55 @@
 // Outils partagés : requêtes, échappement, Markdown, nombres, petits composants.
 
+/** Erreur levée quand le serveur refuse la session (401) : l'écran « relancer le jeu » est déjà affiché. */
+export class SessionExpiree extends Error {}
+
+/**
+ * Seule porte de l'interface vers le serveur. Elle ajoute l'en-tête propre à l'application, sans lequel le
+ * serveur refuse toute requête qui modifie l'état (R-SEC-03) : une autre page web ne peut pas l'ajouter.
+ * Une réponse 401 veut dire que la session de ce lancement manque (favori, jeu redémarré) : on l'explique.
+ */
 export async function api(chemin, options = {}) {
-  const init = { method: options.method || (options.corps !== undefined ? "POST" : "GET"), headers: {} };
+  const init = { method: options.method || (options.corps !== undefined ? "POST" : "GET"), headers: { "X-Mission-Data": "1" } };
   if (options.corps !== undefined) {
     if (options.corps instanceof FormData) init.body = options.corps;
     else { init.body = JSON.stringify(options.corps); init.headers["Content-Type"] = "application/json"; }
   }
   const rep = await fetch(chemin, init);
+  if (rep.status === 401) {
+    afficherSessionExpiree();
+    throw new SessionExpiree("Cette page n'est plus reliée au jeu : relancez Mission Data.");
+  }
   let donnees = null;
   try { donnees = await rep.json(); } catch { /* réponse vide */ }
   if (!rep.ok) throw new Error((donnees && donnees.detail) || `Erreur ${rep.status}`);
   return donnees;
+}
+
+const CADENAS = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1d6b66" stroke-width="1.9"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.6"/>
+  <path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9"/><circle cx="12" cy="15" r="1.3" fill="#1d6b66" stroke="none"/><path d="M12 16.2v1.8"/></svg>`;
+
+/**
+ * Écran plein qui remplace l'interface quand la session manque (critère C-13) : il dit ce qui s'est passé et
+ * comment reprendre, et rassure sur les parties. Il recouvre tout, toasts compris, et ne s'affiche qu'une fois.
+ */
+function afficherSessionExpiree() {
+  if (document.querySelector(".session-expiree")) return;
+  document.body.appendChild(el(`<div class="session-expiree" role="alertdialog" aria-labelledby="se-titre">
+    <div class="carte">
+      <div class="icone">${CADENAS}</div>
+      <h1 id="se-titre">Cette page n'est plus reliée au jeu</h1>
+      <p>Pour protéger votre ordinateur, chaque lancement de Mission Data ouvre une adresse secrète, valable jusqu'à
+        sa fermeture. Cet onglet vient d'un lancement précédent ou d'un favori.</p>
+      <ol>
+        <li><span>Relancez Mission Data : double-cliquez sur <code>lancer.bat</code>, dans le dossier du jeu.</span></li>
+        <li><span>Le jeu s'ouvre de lui-même dans un nouvel onglet. Vous pouvez fermer celui-ci.</span></li>
+      </ol>
+      <p class="aparte">Le jeu tourne déjà ? Ouvrez l'adresse complète affichée dans sa fenêtre de lancement
+        (elle commence par <code>http://127.0.0.1</code>).</p>
+      <div class="rassurer">Vos parties sont enregistrées : vous les retrouverez à l'accueil.</div>
+    </div>
+  </div>`));
 }
 
 export function esc(t) {

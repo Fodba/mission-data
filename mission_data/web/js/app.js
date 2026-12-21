@@ -1,5 +1,5 @@
 // Routeur de l'application (adresses en #/…) et barre du haut.
-import { esc } from "./outils.js";
+import { esc, SessionExpiree } from "./outils.js";
 import { pageAccueil } from "./accueil.js";
 import { pageCadrage } from "./cadrage.js";
 import { pageCampagne } from "./campagne.js";
@@ -46,6 +46,7 @@ async function router() {
     else if (morceaux[0] === "p" && morceaux[2] === "donnees") nettoyage = await pageDonnees(app, morceaux[1], params.get("vue"));
     else location.hash = "#/";
   } catch (e) {
+    if (e instanceof SessionExpiree) { app.innerHTML = ""; return; }  // l'écran « relancer le jeu » est affiché
     app.innerHTML = `<div class="page"><div class="carte" style="padding:24px"><h2>Impossible d'afficher cette page</h2>
       <p class="muet">${esc(e.message)}</p><a class="btn" href="#/">Revenir à l'accueil</a></div></div>`;
   }
