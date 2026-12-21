@@ -9,3 +9,11 @@ Objectif : analyse des menaces dans docs/securite/menaces.md, exigences R-SEC (n
 À lire : docs/adoption.md §5, mission_data/serveur.py, noyau.py, noyau_worker.py, donnees.py.
 Contexte : application locale 127.0.0.1:8765 ; Fef a décidé de la rendre exploitable (API sans contrôle Origin/Host, /api/analyser lit tout chemin, import sans limite).
 Branche : aucune (docs/ seulement ; je commite). Fini quand : menaces.md écrit, chaque R-SEC avec gravité, rapport court.
+
+### 2026-12-21 18:45 · Piloto → Securo · T11 révision : le noyau passe en bac à sable
+Statut : ouvert
+
+Décision de Fef (chat, 18:42) : « Le noyau est dans un bac à sable. Il sera isolé du reste du système. C'est plus sûr pour un jeu. » Elle remplace ton choix « noyau sans bac à sable, risque accepté » (menaces.md §7).
+Objectif : réviser docs/securite/menaces.md (menaces d'exécution de code, exigences R-SEC, décisions §7) et proposer le mécanisme réaliste sous Windows 10 Home, en Python, sans administrateur ni dépendance lourde (jeton restreint, Job Object, AppContainer/faible intégrité, dossier de travail dédié, réseau coupé, lecture limitée aux données de la partie et aux bibliothèques, mémoire et temps bornés, pickle du noyau à revoir). Indique ce qui est réellement garanti et ce qui ne l'est pas, par plateforme (Linux/macOS : README promet-il d'autres systèmes ?).
+À lire : docs/securite/menaces.md, mission_data/noyau.py, noyau_worker.py, docs/stack.md.
+Fini quand : menaces.md révisé, exigences testables avec le test demandé à Testo, rapport court. Je répercute sur Concepto (cdc/stack).
