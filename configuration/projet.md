@@ -12,7 +12,7 @@
 | Budget Codex | 6 appels |
 | Niveau de sécurité | complet |
 | Validation des maquettes par Fef | non |
-| État du run | en préparation |
+| État du run | lancé |
 
 Niveau de sécurité : quand Piloto fait appel à Securo — `complet` : phases 1, 3, 4 et 5 ; `léger` : phases 1 et 5 ; `aucun` : jamais (détail dans `configuration/phases.md`).
 
@@ -41,4 +41,10 @@ Voir `docs/adoption.md`, `CONCEPTION.md` (conception d'origine) et `README.md`. 
 
 ## Notes de lancement
 
-<!-- Décisions de Fef au lancement : contraintes, priorités, ce qu'il veut voir en premier. -->
+Décisions de Fef (chat, 2026-12-21) :
+1. Rétro-documenter (cdc, stack, critères de compréhension, glossaire).
+2. `lancer.bat` vaut « lancement sans installation ».
+3. Entraînement libre : à construire.
+4. Charte globale et maquettes pour tous les écrans.
+5. `cours/` hors dépôt ; bouton « Cours » conservé dans le jeu, avec des cours tirés et adaptés des notebooks et autres ressources.
+6. Aucun autre dossier ni projet que le workspace ne compte (dossier `Game-Anything`, `cours/brief-machine-learning`, `cours/sessions-codex` : ignorés).

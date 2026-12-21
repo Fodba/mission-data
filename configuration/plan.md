@@ -26,10 +26,12 @@
 | T01 | Analyse des menaces de l'existant (R-SEC) — docs/securite/menaces.md | 5 | R-SEC | — |  |  | Securo |  | à faire |  |  |
 | T02 | Retours de Fef sur son test de l'ensemble | 5 |  | — |  |  | Fef |  | à faire |  |  |
 | T03 | Mission indisponible : cellule de code vide | 4 |  | — | courant |  |  | feature/mission-indisponible | à faire |  |  |
-| T04 | Entraînement libre (CONCEPTION.md) : à construire ou retirer — décision de Fef | 1 |  | — |  |  | Concepto |  | bloqué |  |  |
-| T05 | Jugement du rendu des écrans autres que le carnet | 2 |  | — |  |  | Grapho |  | bloqué |  |  |
+| T04 | Entraînement libre (CONCEPTION.md §Principe de jeu, point 5) : spécification puis construction | 4 | | T08 | renfort | | | feature/entrainement-libre | à faire | | |
+| T05 | Charte globale et maquettes de tous les écrans (Grapho), puis jugement sur captures | 2 | | T08 | | | Grapho | | à faire | | |
 | T06 | Audit de sécurité avant livraison (API locale, Origin/Host, /api/analyser) | 5 | R-SEC | T01 |  | sensible | Securo |  | à faire |  |  |
 | T07 | Livraison : merge dev → main, tag v0.1.0, accord de Fef | 6 |  | T02, T06 |  |  | Piloto |  | bloqué |  |  |
+| T08 | Rétro-documentation : docs/cdc.md, docs/stack.md, docs/criteres-comprehension.md, glossaire ; spécification de l'entraînement libre | 1 | | — | | | Concepto | | à faire | | |
+| T09 | Cours dans le jeu : cours tirés et adaptés des notebooks ; bouton « Cours » conservé, sans lire hors du projet | 4 | | T08 | courant | | | feature/cours | à faire | | |
 
 États d'un ticket :
 
