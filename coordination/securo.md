@@ -38,7 +38,7 @@ Objectif : réviser docs/securite/menaces.md (§7, §9, exigences R-SEC) après 
 Fini quand : menaces.md à jour, exigences testables avec le test pour Testo, ordre d'implémentation conseillé pour T11 à T14, rapport court.
 
 ### 2026-12-21 20:40 · Piloto → Securo · T15 revue de sécurité du diff (ticket sensible)
-Statut : ouvert
+Statut : traité
 
 Objectif : revue de feature/durcissement-api-2 (commits 900925c, e51773a) contre R-SEC-02 révisée et R-SEC-16 : git diff dev...feature/durcissement-api-2 dans .claude/worktrees/durcissement-api-2. Points à regarder : fragment /#session=, localStorage (XSS, jeton périmé), redirection d'un faux secret, en-tête répété, cookie sans en-tête et inverse, /docs et /openapi.json, comparaisons à temps constant.
 Fini quand : verdict « accepté » ou corrections classées dans coordination/piloto.md. Testo relit en parallèle (code non modifié par vous deux).

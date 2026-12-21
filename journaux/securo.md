@@ -22,3 +22,7 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 20:11 · menaces.md révisé (R-SEC-02, 11, 14, 17-19, 21, 25, 26 révisées ; R-SEC-27, 28 nouvelles ; §7, §9, §10) ; message à Piloto ; statuts 19:45 et 20:02 passés à fait
 - 20:11 · FIN : T11 bis fait. menaces.md à commiter par Piloto ; décisions §7 n° 2-7 à valider ; prototype du niveau B conseillé avant T12
 - 20:17 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 20:18 · T15 : diff dev...feature/durcissement-api-2 relu (securite.py, serveur.py, app.js, outils.js, tests) ; aucun autre appel au serveur hors api()
+- 20:20 · tests/test_securite_api.py relancé dans le worktree : 70 verts
+- 20:55 · Verdict accepté, 2 mineurs (fragment rangé sans contrôle, app.js:38-43 ; test « jeton absent des réponses » manquant) ; message à Piloto ; statut 20:40 passé à traité. Skill security-review non lancé (revue manuelle)
+- 20:55 · FIN : T15 revue faite. À commiter par Piloto : coordination/, journaux/securo.md ; menaces.md : préciser « ni fichier » de R-SEC-02 à la prochaine révision

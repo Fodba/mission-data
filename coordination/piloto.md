@@ -195,3 +195,21 @@ Modifiés (à commiter par toi) :
 Pour Testo et Codo : identifiants ci-dessus. Hors de ma zone, à faire : `README.md` (mode d'emploi du script de pare-feu, retrait ; section « Ce que le bac à sable protège » selon R-SEC-26 et R-NO-13) ; `.gitignore` : `noyau-python/`.
 
 Question pour Securo (D-31, hypothèse prudente appliquée) : `MISSION_DATA_SAUVEGARDES` hors du projet poserait des droits hors du projet ; j'ai exigé `sauvegardes/` dans le projet quand le bac à sable est actif (sinon M-NO-01, étape « emplacement des sauvegardes »). Avis ?
+
+### 2026-12-21 20:55 · Securo → Piloto · T15 revue de sécurité : accepté (2 mineurs)
+Statut : ouvert
+
+Verdict : **accepté** (0 bloquant, 0 majeur, 2 mineurs). Diff relu : `git diff dev...feature/durcissement-api-2` (securite.py, serveur.py, app.js, outils.js, conftest.py, captures.py, test_securite_api.py). tests/test_securite_api.py relancé dans le worktree : 70 verts (sortie .tmp/securo/sorties/20261221-201939-435.log).
+
+Contrôlé sans défaut : cookie et jeton tous deux exigés, valeurs distinctes du secret et entre elles (securite.py:78-79) ; deux comparaisons à temps constant faites avant de conclure (:150-153) ; en-tête de jeton répété refusé ; jeton d'un lancement précédent refusé ; secret faux : redirection sans cookie ni jeton ; jeton seulement dans `Location` (no-store), jamais dans un journal (access_log=False) ni dans le Referer (fragment) ; /docs, /docs/oauth2-redirect, /redoc, /openapi.json : 404 avec session ; seul `api()` appelle le serveur (aucun autre fetch, websocket ni lien vers /api dans web/js) ; localStorage lié à l'origine, port compris.
+
+1. **mineur** · web/js/app.js:38-43 (et serveur.py:336). La page range sans contrôle tout jeton trouvé dans le fragment. Scénario : une page web quelconque ouvre l'adresse du jeu (port 8765 par défaut, prévisible) avec un fragment `session=` portant une valeur au hasard, directement ou via `/?jeton=` faux, dont la redirection vers `/` (sans fragment) hérite du fragment de départ ; le jeton valide est écrasé et tous les onglets passent à « relancer le jeu » (ou à une erreur non expliquée si la valeur contient un caractère interdit en en-tête). Ni lecture ni exécution : déni de service, réparé par une relance. Correction : ne ranger le jeton du fragment qu'après un appel de contrôle réussi avec lui (sinon garder l'ancien), et toujours effacer le fragment ; donner à la redirection d'un secret faux un fragment explicite (`/#/`). Test : serveur, la `Location` d'un secret faux porte un fragment explicite sans `session=` ; parcours navigateur, session ouverte puis `/#session=faux` ouvert dans un autre onglet : le premier onglet appelle toujours l'API avec succès.
+2. **mineur** · tests/test_securite_api.py : test de R-SEC-02 absent, « jeton absent de toute réponse sauf l'en-tête `Location` de l'échange ». Scénario : une route ou un message d'erreur ajouté plus tard renvoie le jeton, et une page publique (`/`, `/static/`) ou une erreur l'expose sans que rien ne casse. Correction : pour Testo, sans changer le code. Test : après ouverture de session, corps et en-têtes de `/`, d'un statique, de chaque route GET de l'API et d'une réponse 401, 403 et 404 ne contiennent ni le jeton ni la valeur du cookie (hors `Set-Cookie` de l'échange).
+
+Observations, sans correction dans T15 :
+- Injection dans la page : le jeton est lisible par script, mais une injection pilote déjà l'API depuis la page ; la protection reste R-SEC-10 (CSP, absente), à garder en priorité.
+- Jeton conservé dans le profil du navigateur (même compte seulement, valable pour le lancement seulement) : conforme au choix de R-SEC-02 révisée ; « ni fichier » y vise les fichiers du jeu, je le préciserai à la prochaine révision de menaces.md.
+- Non vérifié : si le navigateur garde dans son historique l'adresse `/#session=…` d'avant `replaceState` (même compte seulement, exposition égale à celle du stockage) ; à regarder dans le parcours de recette.
+- Pour l'audit de la phase 5, hors diff : FastAPI installé embarque un module de télémétrie (OpenTelemetry) ; d'après ses commentaires, les exportateurs sont coupés par défaut mais des variables d'environnement `OTEL_*` les activent : à contrôler au regard de R-SEC-16.
+
+Skill security-review non lancé : revue faite à la main. À commiter par toi : coordination/, journaux/securo.md.
