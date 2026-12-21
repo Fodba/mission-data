@@ -23,25 +23,25 @@ Décision de Fef (chat, 18:42) : « Le noyau est dans un bac à sable. Il sera i
 Fini quand : documents à jour, rapport court.
 
 ### 2026-12-21 19:45 · Piloto → Concepto · Réponses de Fef Q-01 à Q-03 : mise à jour des documents
-Statut : ouvert
+Statut : fait
 
 Fef (chat, 19:42) : « 1. ok. 2. Isolé. Et pour les fichiers autres, il suffit de les copier dans le dossier [du noyau]. 3. ok. » Donc : pare-feu accepté (règle posée une fois en administrateur) ; niveau B obligatoire (lecture confinée) ; fichiers extérieurs copiés dans le dossier du noyau ; plafonds acceptés. Mets à jour ADR-0003, docs/specs/noyau.md, cdc.md (ENF-12), stack.md, decisions-a-valider.md (Q-01 à 03 tranchées) ; précise comment un fichier extérieur est choisi puis copié (interface, R-SEC-04).
 
 ### 2026-12-21 18:40 · Piloto → Concepto · T09 reconception des cours (D-06 et D-07 refusées)
-Statut : ouvert
+Statut : fait
 
 Fef (chat) : « D6 et D7 : Il faut un "notebook" (version du jeu) repris et adapté par notion/thème plutôt qu'un notebook pas notebook source. Le jeu s'adresse à un public qui n'est pas forcément développeur. Le reste ok. »
 À faire : réécris docs/specs/cours.md et ADR-0002 : cours-notebooks du jeu organisés par notion/thème (plus par compétence ni par ordre des notebooks sources), mêlant explications, exemples de code et sorties, avec figures si utile (rendu sûr, R-SEC-14 / R-CO-16) ; vocabulaire pour non-développeur (glossaire, analogies, pas de jargon non expliqué) ; liens thème ↔ compétences ↔ missions ; exemples exécutables dans le noyau confiné seulement si tu le juges utile (dis pourquoi). Ajuste CDC (EF cours), critères de compréhension, glossaire. Sources : cours/notebooksLM et fichiers de cours à la racine de cours/ seulement. Décisions D-01 à D-05, D-08 à D-14 et Q-01 à Q-03 validées par Fef (voir docs/decisions-a-valider.md). Traite aussi le message du 19:45 (réponses Q-01 à Q-03) si pas fait.
 Fini quand : documents à jour, rapport court.
 
 ### 2026-12-21 18:50 · Piloto → Concepto · T08 bis : erreurs expliquées et scénario d'introduction
-Statut : ouvert
+Statut : fait
 
 Fef (chat) : « Les messages d'erreur doivent aussi être expliqués au joueur. Et le scénario du jeu doit être clairement et bien introduit. Le joueur ne débarque pas de nulle part dans un endroit. Il y arrive par un contexte du métier bien explicité. »
 À faire, après les deux messages précédents (19:45 et 18:40) : 1) spec docs/specs/erreurs-expliquees.md : erreurs Python du joueur (traceback traduit et expliqué en langage courant, cause probable, piste de correction, sans donner la solution), erreurs du jeu (M-NO, fichier refusé, session expirée…) ; exigences au CDC, critères de compréhension (C-xx) ; 2) spec docs/specs/scenario-intro.md : parcours d'arrivée du joueur (qui il est, pour qui il travaille, pourquoi ce fichier, ce qu'on attend de lui, comment le jeu se déroule), le contexte du métier propre au fichier choisi puisque le jeu marche sur n'importe quel CSV ; lien avec le cadrage et la carte ; cohérence avec CONCEPTION.md (consultant junior, dossier client). Précise ce que Grapho doit maquetter (écrans d'introduction) pour le brief T05. Ne touche pas aux fichiers de Securo.
 Fini quand : documents écrits, rapport court.
 
 ### 2026-12-21 19:25 · Piloto → Concepto · Ressources de cours : tout cours/ est autorisé
-Statut : ouvert
+Statut : fait
 
 Fef (chat) : « Tout le dossier cours/ peut servir de ressources. » Cela lève, pour ce seul dossier, ma restriction du 2026-12-21 18:00 (brief-machine-learning et sessions-codex inclus) ; ton extension à `cours/` couvre notebooks, présentations, brief, guides, données. Rien hors du workspace. Cite la source de chaque cours dans le jeu. Valable pour les trois tickets en attente.

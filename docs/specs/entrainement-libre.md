@@ -33,7 +33,7 @@ Le joueur repère une compétence faible sur sa carte, clique « S'entraîner »
 | R-EL-13 | Soumettre : le jeu recalcule la réponse attendue sur les données fournies et compare avec tolérance (relative 1e-3 sauf mention ; `verif.py`). En cas d'écart, il explique l'écart (attendu, obtenu, piste) comme pour les missions. |
 | R-EL-14 | Au plus 2 indices par gabarit. Solution consultable à tout moment. « Passer » mène à l'exercice suivant. |
 | R-EL-15 | **Résultat** d'un exercice : `net` (réussi au premier essai sans indice), `aide` (réussi après indice ou essai raté), `vu` (solution affichée avant réussite), `passe`. Un exercice réussi après avoir vu la solution reste `vu`. |
-| R-EL-16 | Après réussite ou solution : bilan court (1 à 3 lignes) et lien « Revoir le cours » vers la section de la compétence (`docs/specs/cours.md`, R-CO-10). |
+| R-EL-16 | Après réussite ou solution : bilan court (1 à 3 lignes) et lien « Revoir le cours » vers la section de la compétence (`docs/specs/cours.md`, R-CO-20). |
 | R-EL-17 | Fin de séance : récapitulatif (exercices `net` / `aide` / `vu` / `passe`, maîtrise avant → après par compétence travaillée), boutons « Nouvelle séance » et « Retour aux missions ». |
 
 ### Effet sur la progression

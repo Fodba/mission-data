@@ -35,7 +35,10 @@ Le joueur est consultant junior : il ouvre un dossier client (un CSV), choisit l
 | EF-12 | Parties : plusieurs parties, reprise à la dernière mission, sauvegarde automatique dans `sauvegardes/<id>/`. Supprimer une partie efface toutes les copies du fichier du joueur, copie d'import comprise (`R-SEC-13`). | livré, effacement à compléter | `partie.py` |
 | EF-13 | Onglet Données : explorer la version de travail du fichier. | livré | `web/js/donnees.js` |
 | EF-14 | Entraînement libre : exercices courts par compétence, tirés sur le fichier de la partie, pour retravailler un point faible. | à construire (T04) | `docs/specs/entrainement-libre.md` |
-| EF-15 | Cours dans le jeu : chaque compétence ouvre, dans le jeu, la section de cours adaptée des notebooks ; bibliothèque des cours. Plus aucune lecture hors du projet ni ouverture d'application externe (`R-SEC-14`). | à construire (T09) | `docs/specs/cours.md` |
+| EF-15 | Cours dans le jeu : 20 notebooks du jeu, un par thème (notion du métier), tirés et adaptés de `cours/`, lisibles par un non-développeur (texte, code commenté, résultat, figures, lexique en infobulle) ; chaque compétence ouvre sa section, chaque section renvoie à ses missions ; bibliothèque et recherche. Plus aucune lecture hors du projet ni ouverture d'application externe (`R-SEC-14`). | à construire (T09) | `docs/specs/cours.md` |
+| EF-16 | Fichiers de la partie : le joueur ajoute à sa partie d'autres fichiers (csv, tsv, txt, json, 100 Mo au plus) par un bouton ou par copie dans le dossier de la partie, et les lit depuis son code par `FICHIERS / "nom"`. Effacés avec la partie. | à construire (T11) | R-NO-16, R-NO-17 |
+| EF-17 | Erreurs expliquées : toute erreur Python du joueur s'affiche en langage courant (ce qui s'est passé, pourquoi, comment avancer, ligne en cause, lien de cours), sans donner la solution, message d'origine replié ; avertissements distingués ; tout message d'erreur du jeu dit ce qui s'est passé, pourquoi et que faire, sans trace ni texte d'exception brut ; guide des erreurs dans l'aide. | partiel (explications de `rendu.py`), à construire | `docs/specs/erreurs-expliquees.md` |
+| EF-18 | Scénario introduit : premier jour au cabinet, dossiers clients présentés avec leur contexte métier, lettre du client, ordre de mission après le cadrage, récit des chapitres, transitions et épilogue ; fiche du dossier pour un fichier importé. | à construire | `docs/specs/scenario-intro.md` |
 
 ## 4. Exigences non fonctionnelles
 
@@ -43,7 +46,7 @@ Le joueur est consultant junior : il ouvre un dossier client (un CSV), choisit l
 |---|---|
 | ENF-01 | Lancement par `lancer.bat` (vaut « sans installation », décision de Fef n° 2) ; commande de référence dans `docs/stack.md`. Le lancement ouvre une adresse qui porte un secret tiré à chaque lancement (`R-SEC-02`) : un favori ne suffit plus, on relance `lancer.bat`. |
 | ENF-02 | Tout est local : serveur sur `127.0.0.1` seulement, aucune requête réseau sortante, aucune ressource en ligne (pas de CDN, de police distante, de télémétrie) (`R-SEC-16`). |
-| ENF-03 | Le jeu (serveur, page, cours) ne lit ni n'écrit hors du dossier du projet, hors fichier choisi par le joueur à l'import (décisions de Fef n° 5 et 6). Le code du joueur, dans le noyau, n'écrit que dans son dossier de travail (R-NO-05) et dans les emplacements « faible intégrité » du profil (`AppData\LocalLow`, `HKCU\Software\AppDataLow`), que Windows lui laisse (`R-SEC-18`) ; il peut lire hors du projet tant que le niveau B n'est pas en service (`R-SEC-25`). |
+| ENF-03 | Le jeu (serveur, page, cours) ne lit ni n'écrit hors du dossier du projet, hors fichier choisi par le joueur dans le sélecteur du navigateur (décisions de Fef n° 5 et 6). Le code du joueur, dans le noyau, ne lit que le système, l'interpréteur, `mission_data/` et le dossier de sa partie (`R-SEC-25`, niveau B obligatoire) ; il n'écrit que dans son dossier de travail (R-NO-05) et dans les emplacements « faible intégrité » du profil que Windows lui laisse (`R-SEC-18`). Un fichier extérieur se copie dans la partie (EF-16). |
 | ENF-04 | Interface entièrement en français ; nombres de l'interface avec virgule décimale, données affichées avec le point (décision de Grapho, à valider : D-01). |
 | ENF-05 | Robustesse : chaque mission jouable passe sa solution officielle et refuse sa réponse fausse plausible sur les 7 CSV de `tests/jeux/` (banc). |
 | ENF-06 | Une erreur du joueur (code faux, boucle infinie, noyau mort, mémoire ou nombre de processus du noyau dépassés, sortie trop volumineuse, objet non relisible) n'arrête jamais le jeu : message expliqué, noyau redémarré si besoin, cellules gardées, partie intacte (R-NO-08 à R-NO-12, `R-SEC-19`, `R-SEC-22`). |
@@ -52,7 +55,7 @@ Le joueur est consultant junior : il ouvre un dossier client (un CSV), choisit l
 | ENF-09 | Rendu au niveau d'un produit : charte globale et maquettes de tous les écrans (T05), jugées sur captures. |
 | ENF-10 | Sécurité : exigences `R-SEC-01` à `R-SEC-26` de `docs/securite/menaces.md` (Securo), dont l'API locale protégée (`Host`, secret de session, `Origin`, CSP : `R-SEC-01` à `03`, `10`), à faire en T10 avant tout autre ticket qui touche `serveur.py`. Les nouvelles routes (entraînement, cours) y sont soumises. |
 | ENF-11 | Compréhension : `docs/criteres-comprehension.md` satisfait sur captures. |
-| ENF-12 | **Noyau en bac à sable** (décision de Fef, 2026-12-21) : tout code du joueur s'exécute dans un noyau confiné, de partie ou d'entraînement ; sans confinement prouvé, aucun code n'est exécuté (hors option `--noyau-non-isole`, avec bandeau). Aucun objet ne revient du noyau au serveur par un mécanisme qui exécute du code. Le jeu dit exactement ce que le bac à sable protège et ce qu'il ne protège pas. Règles : `docs/specs/noyau.md` (R-NO) ; sécurité : `R-SEC-12`, `R-SEC-17` à `R-SEC-26` ; choix : ADR-0003. |
+| ENF-12 | **Noyau en bac à sable** (décision de Fef, 2026-12-21) : tout code du joueur s'exécute dans un noyau confiné, de partie ou d'entraînement ; sans confinement prouvé, aucun code n'est exécuté (hors option `--noyau-non-isole`, avec bandeau). Aucun objet ne revient du noyau au serveur par un mécanisme qui exécute du code. Lecture et écriture confinées ; réseau coupé par une règle de pare-feu posée une fois par Fef en administrateur, sinon « réseau ouvert » affiché (R-NO-15) ; plafonds validés (R-NO-18). Le jeu dit exactement ce que le bac à sable protège et ce qu'il ne protège pas. Règles : `docs/specs/noyau.md` (R-NO) ; sécurité : `R-SEC-12`, `R-SEC-17` à `R-SEC-26` ; choix : ADR-0003. |
 
 ## 5. Contraintes
 
@@ -72,4 +75,6 @@ Le joueur est consultant junior : il ouvre un dossier client (un CSV), choisit l
 | CA-05 | EF-15 : critères de `docs/specs/cours.md` §Acceptation ; aucun chemin hors projet dans le code (`grep DevIA`, `grep MISSION_DATA_COURS`, `grep startfile` vides). | Testo |
 | CA-06 | ENF-09, ENF-11 : verdict favorable de Grapho sur les captures de tous les écrans. | Grapho |
 | CA-07 | ENF-10 : audit de Securo sans point bloquant (T06). | Securo |
-| CA-08 | ENF-12 : critères A-NO-01 à A-NO-07 de `docs/specs/noyau.md` ; banc complet vert avec le noyau confiné. | Testo, Securo |
+| CA-08 | ENF-12 : critères A-NO-01 à A-NO-10 de `docs/specs/noyau.md` ; banc complet vert avec le noyau confiné. | Testo, Securo |
+| CA-09 | EF-17 : critères A-ER-01 à A-ER-07 de `docs/specs/erreurs-expliquees.md`. | Testo, Grapho |
+| CA-10 | EF-18 : critères A-SC-01 à A-SC-05 de `docs/specs/scenario-intro.md`. | Testo, Grapho |

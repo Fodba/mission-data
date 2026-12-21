@@ -1,45 +1,86 @@
-# Spécification : cours dans le jeu (EF-15, T09)
+# Spécification : les cours du jeu (EF-15, T09)
 
-Statut : proposition (cadrage autonome). Sources : décisions de Fef n° 5 et 6 (`configuration/projet.md`, notes de lancement). Décisions prises à la place de Fef : `docs/decisions-a-valider.md` (D-06 à D-08), ADR-0002.
+Statut : révisée après le refus de D-06 et D-07 par Fef (chat, 2026-12-21) : « un "notebook" (version du jeu) repris et adapté par notion/thème […]. Le jeu s'adresse à un public qui n'est pas forcément développeur. » Sources permises : tout `cours/` (Fef, 19:25). Format : ADR-0002. Décisions prises ici : D-17 à D-19 (`docs/decisions-a-valider.md`).
 
 ## Résultat attendu
 
-Depuis une compétence, une mission ou un exercice, le joueur ouvre la section de cours qui l'enseigne, dans le jeu, sans quitter son travail. Il peut aussi parcourir et chercher dans la bibliothèque des cours. Le jeu ne lit plus rien hors de son dossier.
+Un **cours** est un notebook du jeu sur un **thème** (une notion du métier, pas un notebook d'origine) : texte, code commenté, sortie de ce code et figures, dans l'ordre où on les lit. Un lecteur qui n'a jamais programmé comprend l'idée sans lire le code, puis voit sur un exemple ce que fait le code et comment lire son résultat. Chaque compétence du jeu renvoie à sa section ; chaque section renvoie aux missions et aux exercices qui la travaillent.
 
 ## Règles
 
-### Contenu
+### Thèmes
 
 | Id | Règle |
 |---|---|
-| R-CO-01 | 14 cours, rédigés dans le projet (`mission_data/cours/`, un fichier par cours), identifiés par les clés actuelles de `competences.NB` : `001` à `013` et `brief`. Titres : NumPy, Pandas, Analyse et visualisation, Préparation des données, Classification, Régression linéaire, Techniques avancées, Méthodes d'ensemble, Dérive des données, Non supervisé, Surveillance en production, Séries temporelles, Recommandation, La mission (méthode du brief). |
-| R-CO-02 | Sources permises, et elles seules : `cours/notebooksLM/001` à `013` pour les cours `001` à `013` ; pour `brief`, les fichiers à la racine de `cours/` (brief PDF, `guide_semaine3_comparatif.md`, présentations, notebooks de la racine). Interdits : `cours/brief-machine-learning/`, `cours/sessions-codex/`, `cours/coordination/`, tout dossier hors du projet. |
-| R-CO-03 | **Une section par compétence** : chacune des 93 compétences de `competences.py` a exactement une section, d'ancre égale à son identifiant (ex. `reg.metriques`), dans le cours de son notebook actuel. Chaque cours commence par une section d'introduction (ancre `intro`, « Ce que vous saurez faire »). |
-| R-CO-04 | Contenu d'une section, dans cet ordre : **L'idée** (2 à 4 phrases) ; **Quand s'en servir** ; **Le code** (au moins un bloc Python, sauf domaine « Communication métier ») ; **Le piège** (l'erreur fréquente, souvent celle que les missions repèrent). 350 mots au plus, code non compris. |
-| R-CO-05 | **Adapté, pas recopié** : reformulé en français, pour le jeu (on parle de `df`, de la cible, du dossier client) ; code mis à jour pour les versions de `requirements.txt` ; aucune cellule de notebook recopiée telle quelle au-delà de 10 lignes. Chaque cours se termine par « Source : notebook {n°} « {titre d'origine} », adapté. » |
-| R-CO-06 | Format : Markdown restreint (ADR-0002) : `#` titre, `##` section avec ancre explicite `{#id}`, paragraphes, listes, **gras**, *italique*, code en ligne, blocs ```` ```python ````, tableaux simples, encadrés `> À retenir :` et `> Piège :`. Interdits : HTML brut, images, liens externes, chemins de fichiers. |
-| R-CO-07 | Formules en texte Unicode, pas de LaTeX (ex. « RMSE = √ moyenne((y − ŷ)²) »). |
-| R-CO-08 | Le bloc « Dans le jeu » de chaque section (missions qui travaillent la compétence, exercice d'entraînement s'il existe) est **calculé** à partir des catalogues, jamais écrit dans le fichier de cours. |
+| R-CO-01 | **20 cours**, un par thème, dans `mission_data/cours/<id>.md`, dans l'ordre de la mission. Chaque compétence de `competences.py` est dans **un seul** thème (table ci-dessous ; total 93). |
+| R-CO-02 | La bibliothèque groupe les thèmes en 6 étapes : **Comprendre** (T01), **Explorer** (T02 à T08), **Préparer** (T09), **Modéliser** (T10 à T14), **Conclure** (T15), **Aller plus loin** (T16 à T20). |
+| R-CO-03 | Sources : tout `cours/` (notebooks `notebooksLM/001` à `013`, notebooks et présentations de la racine, brief PDF, `guide_semaine3_comparatif.md`, `brief-machine-learning/`, diapositives de `Pipeline et optimisation des modèles/`). Rien hors du projet. Les journaux `sessions-codex/` et `coordination/` ne sont pas du contenu de cours. Chaque cours finit par « Sources » : fichiers utilisés, nommés sans chemin absolu (`R-SEC-14`), avec la mention « adapté pour Mission Data ». |
+
+| Id | Thème (titre affiché) | Compétences | Sources principales |
+|---|---|---|---|
+| T01 `mission` | Comprendre la demande du client | prep.roles | brief PDF, `brief_assurance1.ipynb`, Présentation 1, `brief-machine-learning/README.md` |
+| T02 `lire` | Ouvrir et parcourir un tableau | pd.lecture, pd.apercu, pd.selection | 002, `01_exploration_structure.ipynb` |
+| T03 `calculer` | Calculer sur des colonnes entières | np.tableaux, np.masques, np.vectorisation, np.axes, np.broadcasting, np.algebre, np.simulation | 001, `001_numpy_fundamentals_exos.ipynb` |
+| T04 `nettoyer` | Réparer un fichier abîmé | pd.manquants, pd.doublons, pd.types, pd.textes | 002, 004, Présentation 2 et son discours |
+| T05 `resumer` | Résumer, croiser, assembler | pd.groupby, pd.pivot, pd.fusion, pd.export | 002 |
+| T06 `decrire` | Décrire une colonne | eda.descriptif, eda.aberrants, eda.graph_univarie | 003, Présentation 1, `brief-machine-learning/01_EDA_insurance.ipynb` |
+| T07 `liens` | Chercher des liens entre colonnes | eda.correlations, eda.graph_bivarie | 003, Présentation 1 |
+| T08 `raconter` | Raconter ce que disent les données | eda.storytelling, eda.constats, metier.vulgarisation | 003, Présentation 1 |
+| T09 `preparer` | Préparer les données pour un modèle | prep.imputation, prep.encodage, prep.echelle, prep.features | 004, Présentation 2, `brief-machine-learning/02_Preparation_donnees.ipynb`, `preprocessing.py` |
+| T10 `evaluer` | Juger un modèle honnêtement | prep.decoupage, pipe.baseline, pipe.surapprentissage, pipe.cv, pipe.fuite | 007, `02c_Regression_lineaire.ipynb`, `brief-machine-learning/02c_…`, `04_…`, Présentation 3 |
+| T11 `nombre` | Prédire un nombre (régression) | reg.metriques, reg.simple, reg.multiple, reg.coefficients, reg.residus, reg.regularisation, reg.polynome, reg.multicolinearite, reg.hypotheses | 006, Présentation 2 régression, `brief-machine-learning/05_Residus_et_importance.ipynb` |
+| T12 `categorie` | Prédire une catégorie (classification) | clf.logistique, clf.metriques, clf.confusion, clf.arbres, clf.desequilibre, clf.roc | 005 |
+| T13 `regler` | Assembler et régler un modèle | pipe.pipeline, pipe.grille, pipe.aleatoire, pipe.selection, pipe.importance | 007, Présentation 3, diapositives et `notes_slides_2-6.md`, `guide_semaine3_comparatif.md` |
+| T14 `ensembles` | Faire travailler plusieurs modèles ensemble | ens.foret, ens.boosting | 008 |
+| T15 `conclure` | Conclure pour le client | metier.significatif, metier.recommandation, metier.limites | `guide_semaine3_comparatif.md`, `RAPPORT_semaine3.md`, brief PDF |
+| T16 `groupes` | Trouver des groupes | ns.kmeans, ns.silhouette, ns.cah, ns.dbscan, ns.segmentation | 010 |
+| T17 `simplifier` | Simplifier et repérer l'inhabituel | ns.acp, ns.tsne, ns.anomalies | 010 |
+| T18 `service` | Mettre un modèle en service et le surveiller | pipe.sauvegarde, pipe.api, pipe.suivi, prod.qualite, prod.ks, prod.psi, prod.prediction, prod.tests, prod.reentrainement, prod.boucle | 009, 011, `brief-machine-learning/` (`train_model.py`, `predict.py`, `app_prediction.py`, `track_mlflow.py`) |
+| T19 `temps` | Prévoir dans le temps | ts.serie, ts.decomposition, ts.stationnarite, ts.reference, ts.arima, ts.retards, ts.validation | 012 |
+| T20 `recommander` | Recommander | rc.matrice, rc.metriques, rc.popularite, rc.collaboratif, rc.contenu, rc.factorisation, rc.choix | 013 |
+
+Comptes : 1+3+7+4+4+3+2+3+4+5+9+6+5+2+3+5+3+10+7+7 = 93.
+
+### Contenu d'un cours
+
+| Id | Règle |
+|---|---|
+| R-CO-04 | **Ouverture du thème** (ancre `intro`) : « De quoi parle ce cours » (2 à 4 phrases, situation du métier, le dossier client du cabinet, `docs/specs/scenario-intro.md`) ; « Ce que vous saurez faire » (une ligne par compétence) ; « À lire avant » (thèmes prérequis, liens internes) ; « Dans le jeu » calculé (R-CO-09). |
+| R-CO-05 | **Une section par compétence**, ancre = identifiant (`pd.manquants`), titre en langage courant (« Repérer et traiter les cases vides »), dans cet ordre : **L'essentiel** (sans code : l'idée, une analogie de la vie courante, pourquoi le client s'y intéresse ; 60 à 150 mots) ; **En pratique** (une à quatre cellules de code, chacune suivie de sa sortie, puis « Comment lire ce résultat » qui commente les chiffres affichés) ; **Le piège** (l'erreur fréquente, celle que les missions repèrent, et le message que le joueur verra s'il la commet) ; **À retenir** (1 à 3 puces). 450 mots au plus hors code et sorties. |
+| R-CO-06 | **Code pour un débutant** : cellule de 12 lignes au plus ; chaque ligne non évidente commentée en français au-dessus (`# on garde les lignes où l'âge est connu`) ; noms de variables en français quand ils sont créés dans le cours (`moyenne_charges`) ; une seule notion nouvelle par cellule ; `df` désigne le tableau de l'exemple, comme dans le jeu. Versions de `requirements.txt`. |
+| R-CO-07 | **Vocabulaire** : tout terme technique (Python, statistique ou ML) est défini dans le **lexique du joueur** (`mission_data/cours/lexique.md` : terme, définition en une ou deux phrases sans autre jargon, analogie si utile, thème où il est expliqué). Il est marqué `[[terme]]` à sa première occurrence dans chaque section ; le jeu l'affiche souligné en pointillé avec la définition en infobulle et un lien vers le lexique. Les termes anglais d'usage (`DataFrame`, *overfitting*) sont donnés une fois, après le terme français. |
+| R-CO-08 | **Adapté, pas recopié** : reformulé pour le jeu (le cabinet, le dossier client, la cible) ; aucune cellule d'origine reprise telle quelle au-delà de 10 lignes ; exemples sur les données du jeu (R-CO-12). |
+| R-CO-09 | Le bloc « Dans le jeu » (missions qui travaillent la compétence, exercice d'entraînement s'il existe, maîtrise dans la partie ouverte) est **calculé** à partir des catalogues, jamais écrit dans le fichier de cours. |
+| R-CO-10 | Formules : en texte Unicode et toujours précédées de leur traduction en mots (« l'erreur moyenne, sans signe : MAE = moyenne(|y − ŷ|) »). Pas de LaTeX. |
+
+### Cellules, sorties et figures
+
+| Id | Règle |
+|---|---|
+| R-CO-11 | Les cellules d'un cours s'enchaînent comme dans un notebook : les variables d'une cellule servent aux suivantes, du début à la fin du cours. Une cellule non exécutable telle quelle (API, extrait de fichier, code qui suppose un serveur) porte la marque `python illustratif` et n'a pas de sortie. |
+| R-CO-12 | Données des exemples : les fichiers de `exemples/` (fil rouge : `assurance.csv` ; `titanic.csv` pour la classification ; `ventes.csv` pour le temps) ou de petits tableaux construits dans la cellule (recommandation, dérive simulée, graine fixe). Aucun téléchargement, aucun réseau. |
+| R-CO-13 | **Sorties pré-calculées** (D-17) : l'outil `outils/cours/generer.py` exécute toutes les cellules d'un cours dans un **noyau confiné** (R-NO-01), dans l'ordre, et enregistre chaque sortie au format d'échange (R-NO-10 : texte, tableau en données, figure PNG vérifiée) dans `mission_data/cours/sorties/<id>.json` (+ `sorties/<id>/<cellule>.png`), avec l'empreinte du code de la cellule. Une cellule dont l'empreinte ne correspond plus a une **sortie périmée** : test rouge. Le jeu n'exécute rien à la lecture ; la sortie s'affiche avec le même rendu que dans les missions (`graphisme/charte-sorties.md`). |
+| R-CO-14 | **Schémas** (découpage apprentissage / test, validation croisée, pipeline, arbre…) : images PNG dessinées par Grapho dans `mission_data/cours/figures/`, insérées par `![texte alternatif](nom.png)` ; texte alternatif obligatoire, nom de fichier seul (pas de chemin, pas d'URL). Une diapositive de `cours/` peut être reprise si Grapho la juge lisible et conforme à la charte ; sa source est citée. Rendu : élément image construit par le DOM, `src` limité à `/static/cours/…` (avis de Securo demandé : `R-SEC-14` parle de cours sans image). |
+| R-CO-15 | Blocs de code : coloration en lecture seule (CodeMirror embarqué), bouton « Copier » (M-CO-03) et, si une mission ou un exercice est ouvert, « Copier dans mon carnet » : ajoute une cellule à la fin du carnet, précédée du commentaire `# Exemple du cours « {thème} » : adaptez les noms de colonnes à votre fichier`, sans l'exécuter (M-CO-05). |
+| R-CO-16 | Les cellules respectent le bac à sable : aucun accès réseau, écriture seulement par chemin relatif (R-NO-06), `n_jobs` ≤ 2, aucun chargement d'objet sérialisé venu d'ailleurs ; une cellule qui sauvegarde un modèle montre `joblib.dump` dans le dossier de travail et rappelle de ne charger que ses propres fichiers. |
 
 ### Accès et lecture
 
 | Id | Règle |
 |---|---|
-| R-CO-10 | Bouton « Cours » sur : chaque compétence (écran Compétences), chaque compétence travaillée par une mission (panneau de la mission), le bilan d'un exercice (« Revoir le cours », R-EL-16). Il ouvre la section de la compétence. |
-| R-CO-11 | Depuis une mission ou un exercice, le cours s'ouvre dans un **panneau latéral** sur la colonne de droite, sans quitter l'écran : carnet, cellules et noyau restent intacts. Le panneau se ferme par `Échap` ou sa croix. |
-| R-CO-12 | Bibliothèque `#/cours` (accessible depuis l'accueil et la barre du haut, avec ou sans partie ouverte) : les 14 cours groupés par domaine, et une recherche qui filtre sur les titres de section et les libellés de compétence, sans tenir compte des accents ni de la casse. |
-| R-CO-13 | Lecture pleine page `#/cours/{id}/{ancre}` : sommaire à gauche (section courante surlignée), texte au centre, bloc « Dans le jeu » à la fin de chaque section ; liens « section précédente / suivante ». |
-| R-CO-14 | Blocs de code : coloration en lecture seule (CodeMirror embarqué) et bouton « Copier » (message M-CO-03). |
-| R-CO-15 | Le jeu se joue sans cours : un cours absent ou illisible n'empêche aucune mission ; le bouton affiche M-CO-01. |
-| R-CO-16 | Les blocs de code des cours sont écrits pour le bac à sable (R-NO-01) : aucun accès réseau (pas de téléchargement de jeu de données), écriture seulement par chemin relatif (dossier de travail, R-NO-06), `n_jobs` ≤ 2, aucun chargement d'objet sérialisé venu d'ailleurs. Un bloc qui sauvegarde un modèle montre `joblib.dump` dans le dossier de travail et rappelle de ne charger que ses propres fichiers. |
+| R-CO-20 | Bouton « Cours » sur chaque compétence (écran Compétences), chaque compétence d'une mission (panneau de la mission), le bilan d'un exercice (« Revoir le cours », R-EL-16), un message d'erreur qui cite une notion (`docs/specs/erreurs-expliquees.md`). Il ouvre le thème à la section de la compétence. |
+| R-CO-21 | Depuis une mission ou un exercice : **panneau latéral** sur la colonne de droite (D-08, validée), carnet et noyau intacts ; fermeture par `Échap` ou la croix ; bouton « Ouvrir en grand » vers la lecture pleine page. |
+| R-CO-22 | Bibliothèque `#/cours` (accueil et barre du haut, avec ou sans partie) : les 6 étapes et leurs thèmes (titre, une phrase, nombre de compétences, maîtrise moyenne si une partie est ouverte) ; recherche sur les titres de thème et de section, les libellés de compétence et les termes du lexique, sans tenir compte des accents ni de la casse ; accès au lexique. |
+| R-CO-23 | Lecture pleine page `#/cours/{id}/{ancre}` : sommaire à gauche (sections, section courante surlignée), notebook au centre (texte, cellules, sorties), « Dans le jeu » à la fin de chaque section ; liens « section précédente / suivante » et « thème suivant ». |
+| R-CO-24 | Le jeu se joue sans cours : un cours absent, illisible ou à sortie manquante n'empêche aucune mission ; le bouton affiche M-CO-01 ; une sortie manquante affiche M-CO-06 à sa place. |
+| R-CO-25 | Les cours se lisent sans noyau : sans partie, hors Windows, noyau arrêté. |
 
-### Retraits
+### Retraits et sécurité
 
 | Id | Règle |
 |---|---|
-| R-CO-20 | Supprimés : `POST /api/cours/{cid}`, l'ouverture par l'application par défaut (`os.startfile`, `xdg-open`, `open`), `DOSSIER_ML`, `chemin_cours` et la variable `MISSION_DATA_COURS`. |
-| R-CO-21 | Les textes de l'interface qui parlent de « notebook ouvert dans votre application » et la section « Dossier des cours » du `README.md` sont remplacés (le `README.md` par Piloto). |
-| R-CO-22 | Lecture seule : l'API des cours ne prend en entrée qu'un identifiant de cours de la liste R-CO-01 ; tout autre identifiant donne 404 (M-CO-02), sans accès disque construit à partir de l'entrée. Rendu échappé côté client : aucun HTML du fichier n'est interprété. Exigences de Securo applicables : `docs/securite/menaces.md` (`R-SEC-…`). |
+| R-CO-30 | Supprimés : `POST /api/cours/{cid}`, l'ouverture par l'application par défaut (`os.startfile`, `xdg-open`, `open`), `DOSSIER_ML`, `chemin_cours`, `MISSION_DATA_COURS` ; les textes « notebook ouvert dans votre application » ; la section « Dossier des cours » du `README.md` (Piloto). |
+| R-CO-31 | API en lecture seule : un identifiant de thème de la liste R-CO-01 (sinon 404, M-CO-02), sans accès disque construit à partir de l'entrée ; images servies depuis `mission_data/cours/figures/` et `sorties/` seulement. Rendu échappé côté client : aucun HTML du fichier interprété (`R-SEC-14`, `R-SEC-23`). |
 
 ## Messages
 
@@ -48,20 +89,36 @@ Depuis une compétence, une mission ou un exercice, le joueur ouvre la section d
 | M-CO-01 | « Ce cours n'est pas disponible. Les missions restent jouables. » |
 | M-CO-02 | « Cours introuvable. » |
 | M-CO-03 | « Code copié. » |
-| M-CO-04 | Recherche sans résultat : « Aucune section ne parle de « {texte} ». » |
+| M-CO-04 | « Aucune section ni aucun mot du lexique ne parle de « {texte} ». » |
+| M-CO-05 | « Exemple ajouté à la fin de votre carnet. Il travaille sur les données du cours : adaptez les noms de colonnes avant de l'exécuter. » |
+| M-CO-06 | « Résultat de cet exemple indisponible. » |
 
-## Données
+## Gabarit d'une section (pour la rédaction)
 
-- Catalogue des compétences : les champs `notebook`, `section`, `fichier` cèdent la place à `cours` (clé R-CO-01) et `ancre` (identifiant de la compétence) ; la provenance (notebook, section d'origine) reste affichée en petit sous le titre de la section.
-- API proposée : liste des cours (id, titre, domaine, sections : ancre, titre, compétences) et contenu d'un cours (Markdown + métadonnées). Noms laissés à Codo.
+```
+## Repérer et traiter les cases vides {#pd.manquants}
+### L'essentiel
+Un tableau réel a des trous : une [[valeur manquante]] est une case où personne n'a rien saisi. C'est comme un questionnaire rendu avec des questions sautées : […]
+### En pratique
+```python
+# combien de cases vides dans chaque colonne ?
+df.isna().sum()
+```
+Comment lire ce résultat : la colonne `bmi` a 12 cases vides sur 1 338 lignes, soit moins de 1 % […]
+### Le piège
+[…] Si vous l'oubliez, la mission vous dira « … » (voir `erreurs-expliquees.md`).
+### À retenir
+- […]
+```
 
 ## Acceptation
 
 | Id | Critère |
 |---|---|
-| A-CO-01 | Test d'intégrité : 14 fichiers ; chaque compétence a une section unique, ancre = identifiant ; chaque cours a `intro` et une ligne « Source : » ; aucune balise HTML, aucun lien `http`, aucun chemin (`C:`, `/Users`, `DevIA`) ; R-CO-04 respecté (titres présents, ≤ 350 mots hors code). |
-| A-CO-02 | Contrôle du code : `DevIA`, `MISSION_DATA_COURS`, `startfile`, `xdg-open` absents de `mission_data/` (R-CO-20). |
-| A-CO-03 | Les blocs de code des cours `001` à `008` s'exécutent sans erreur, **dans le noyau confiné** (R-CO-16), sur `exemples/assurance.csv` chargé dans `df` (ceux qui en dépendent), ou portent la marque ```` ```python illustratif ```` quand ils ne sont pas exécutables tels quels. |
-| A-CO-04 | Parcours navigateur : depuis une mission, ouvrir le cours d'une compétence en panneau latéral, fermer par `Échap`, le carnet est intact ; bibliothèque, recherche « fuite » qui trouve `pipe.fuite` ; captures. |
-| A-CO-05 | Relecture de fond par Concepto de 3 cours tirés au hasard (exactitude, adaptation au jeu, R-CO-04, R-CO-05) avant merge. |
-| A-CO-06 | Critère C-10 de `docs/criteres-comprehension.md` jugé sur captures. |
+| A-CO-01 | Intégrité (test) : 20 fichiers ; chaque compétence a exactement une section, dans le thème de la table, ancre = identifiant ; chaque cours a `intro` et « Sources » ; chaque section a ses 4 titres (R-CO-05) et ≤ 450 mots hors code ; cellules ≤ 12 lignes ; aucune balise HTML, aucun lien `http`, aucun chemin (`C:`, `/Users`, `DevIA`) ; chaque image citée existe dans `figures/` ou `sorties/` et a un texte alternatif. |
+| A-CO-02 | Lexique (test) : chaque `[[terme]]` existe dans le lexique ; chaque terme du lexique présent dans une section y est marqué à sa première occurrence ; aucune définition du lexique n'emploie un autre terme du lexique sans le marquer. |
+| A-CO-03 | Sorties (test) : chaque cellule non illustrative a une sortie à empreinte à jour ; `outils/cours/generer.py` exécute les 20 cours sans erreur dans le noyau confiné ; au plus 10 % de cellules illustratives par cours. |
+| A-CO-04 | Contrôle du code : `DevIA`, `MISSION_DATA_COURS`, `startfile`, `xdg-open` absents de `mission_data/` (R-CO-30). |
+| A-CO-05 | Parcours navigateur : depuis une mission, ouvrir le cours d'une compétence en panneau latéral, survoler un terme du lexique, « Copier dans mon carnet », fermer par `Échap`, le carnet est intact avec une cellule de plus non exécutée ; bibliothèque, recherche « fuite » qui trouve `pipe.fuite` et le terme du lexique ; captures. |
+| A-CO-06 | Relecture de fond par Concepto de 3 thèmes tirés au hasard avant merge (exactitude, R-CO-05 à R-CO-08, lisibilité pour un non-développeur). |
+| A-CO-07 | Critère C-10 de `docs/criteres-comprehension.md` jugé sur captures. |

@@ -1,0 +1,115 @@
+# Spécification : erreurs expliquées au joueur (EF-17, T08 bis)
+
+Exigence de Fef (chat, 2026-12-21) : « Les messages d'erreur doivent aussi être expliqués au joueur. » Public : pas forcément développeur (EF-15). Existant : `rendu.expliquer_erreur`, `expliquer_syntaxe`, `pile_joueur` (`mission_data/rendu.py:375-520`), à étendre. Vocabulaire : lexique du joueur (R-CO-07). Décisions prises ici : D-20, D-21.
+
+## 1. Erreurs Python du joueur
+
+S'applique aux cellules d'une mission, d'un exercice, et au code copié depuis un cours.
+
+| Id | Règle |
+|---|---|
+| R-ER-01 | Toute erreur levée par une cellule s'affiche sous la cellule dans un **bloc d'erreur expliquée**, jamais comme une trace Python brute. |
+| R-ER-02 | Contenu du bloc, dans cet ordre : **titre** en langage courant (« Colonne introuvable ») ; **Ce qui s'est passé** (1 ou 2 phrases, cite l'objet en cause : `'Age'`) ; **Pourquoi c'est arrivé** (cause la plus probable dans ce contexte) ; **Comment avancer** (piste de vérification, suggestions de noms) ; **ligne en cause** (numéro, ligne surlignée dans l'éditeur) ; lien « Revoir le cours : {section} » si l'erreur relève d'une notion (colonne « Cours » du catalogue) ; **Message de Python** replié (type, message d'origine en anglais, lignes de la cellule seulement), avec la phrase « Python écrit ses erreurs en anglais : la dernière ligne est la plus utile. » |
+| R-ER-03 | Une erreur levée dans une bibliothèque se rapporte à la **ligne du joueur** qui l'a appelée ; la bibliothèque est nommée (« levée par pandas »), sans chemin ni lignes internes (`pile_joueur`). |
+| R-ER-04 | Les termes techniques des explications sont ceux du lexique et portent l'infobulle (R-CO-07). Une explication n'emploie pas de jargon absent du lexique. |
+| R-ER-05 | **Pas de solution** : une piste peut donner une commande de diagnostic (`df.columns`, `df.dtypes`, `df.isna().sum()`), une syntaxe générale, ou un nom existant (colonne, variable, méthode : « Vouliez-vous dire `age` ? ») ; elle ne donne jamais la ligne qui répond à la mission ni le code corrigé de la cellule. |
+| R-ER-06 | **Avertissements** (la cellule a réussi) : bloc distinct « Avertissement — ce n'est pas une erreur », couleur ambre, même structure courte (ce que ça veut dire, faut-il s'en soucier). Les avertissements identiques d'une cellule sont regroupés (« ×12 »). |
+| R-ER-07 | **Erreur inconnue du catalogue** : titre « Erreur Python : {Type} », explication générique : la ligne en cause, la méthode (lire la dernière ligne du message, afficher les variables utilisées, découper la cellule), lien vers le guide des erreurs. |
+| R-ER-08 | Délai dépassé, noyau arrêté, mémoire, processus, sortie trop volumineuse : messages du noyau (M-NO, M-EL-04) au format de R-ER-20, avec leur « Pourquoi » (§3). |
+| R-ER-09 | Les explications sont des **données** (titre, textes, objet, suggestions) renvoyées par le noyau et échappées à l'affichage (`R-SEC-23`, `R-SEC-09`) ; le noyau ne renvoie pas de HTML. |
+| R-ER-10 | **Guide des erreurs** (aide du jeu, et lien de chaque bloc) : une fiche par entrée du catalogue : exemple de code fautif, bloc tel que le joueur le voit, explication, comment l'éviter. Calculé à partir du catalogue (pas de texte en double). |
+
+### Catalogue (minimum)
+
+« Ligne » = cas reconnu par le type et le message. Les textes sont des modèles ; `{…}` est calculé.
+
+| Cas | Titre | Ce qui s'est passé / Pourquoi | Comment avancer | Cours |
+|---|---|---|---|---|
+| `KeyError` sur un `DataFrame` | Colonne introuvable | Le tableau `{df}` n'a pas de colonne `{clé}`. Les noms tiennent compte des majuscules, des accents et des espaces. | Afficher `{df}.columns` ; suggestions proches | T02 `pd.selection` |
+| `KeyError` autre | Clé introuvable | Cette clé n'existe pas dans le dictionnaire ou l'index consulté. | afficher les clés (`.keys()`, `.index`) | T02 |
+| `NameError` (`pd`, `np`, `plt`, `sns`) | Bibliothèque non chargée | `{nom}` n'est pas défini : le noyau a redémarré ou l'import n'a pas été exécuté. | exécuter la cellule d'import | — |
+| `NameError` autre | Nom inconnu | La variable `{nom}` n'existe pas encore : la cellule qui la crée n'a pas été exécutée, ou le nom est mal écrit. | exécuter les cellules du haut ; suggestions | — |
+| `AttributeError`, attribut = colonne | Colonne écrite comme un attribut | `{nom}` est une colonne ; cette écriture ne marche pas toujours. | écrire `df["{nom}"]` | T02 |
+| `AttributeError` autre | Méthode inconnue | Un objet `{type}` n'a pas de méthode `{nom}` (faute de frappe, ou méthode d'un autre type d'objet, ou méthode retirée dans cette version : `DataFrame.append` → `pd.concat`). | suggestions ; `type(objet)` | — |
+| `AttributeError: 'NoneType'` | Résultat vide | La ligne précédente n'a rien renvoyé (`None`) : souvent une méthode appelée avec `inplace=True`, ou une fonction sans `return`. | retirer `inplace=True` et garder le résultat dans une variable | T04 |
+| `TypeError` texte et nombre | Calcul sur du texte | La colonne contient des nombres stockés comme du texte. | `df.dtypes` ; convertir la colonne | T04 `pd.types` |
+| `ValueError: could not convert string to float` (pandas) | Texte dans une colonne de nombres | La valeur `{valeur}` n'est pas un nombre (virgule décimale, espace, unité). | repérer les valeurs fautives | T04 `pd.types` |
+| même message levé par scikit-learn | Le modèle reçoit du texte | Un modèle ne calcule que sur des nombres ; une colonne de catégories est restée en texte. | encoder les catégories | T09 `prep.encodage` |
+| `ValueError: Input … contains NaN` | Cases vides dans les données du modèle | Le modèle refuse les valeurs manquantes. | les compléter ou retirer les lignes | T09 `prep.imputation` |
+| `ValueError: … inconsistent numbers of samples` | X et y n'ont pas la même longueur | Les lignes de `X` et de `y` ne correspondent plus (filtrage d'un seul des deux). | comparer `len(X)` et `len(y)` | T10 `prep.decoupage` |
+| `ValueError: Unknown label type: continuous` | Cible numérique pour une classification | Un modèle de classification attend des catégories, pas un nombre continu. | vérifier la cible ou choisir une régression | T12 |
+| `ValueError: Length of values … index` | Longueurs différentes | La colonne ajoutée n'a pas autant de valeurs que le tableau de lignes. | comparer les longueurs | T05 |
+| `TypeError: … object is not callable` | Parenthèses en trop | `{nom}` est une valeur, pas une fonction (ex. `df.shape()` au lieu de `df.shape`). | retirer les parenthèses | T02 |
+| `TypeError: … unexpected keyword argument` | Option inconnue | La fonction n'a pas d'option `{nom}` dans cette version. | vérifier l'orthographe ; `help(fonction)` | — |
+| `IndexError` | Position hors limites | Cette position n'existe pas ; les positions commencent à 0. | `len(...)` | T03 |
+| `ZeroDivisionError` | Division par zéro | Un dénominateur vaut zéro. | vérifier les effectifs ou totaux | — |
+| `NotFittedError` | Modèle pas encore entraîné | On demande une prédiction à un modèle qui n'a pas appris. | appeler `fit` d'abord | T10 |
+| `FileNotFoundError` | Fichier introuvable | Le chemin ne mène à aucun fichier de la partie. | `CHEMIN` pour le dossier client ; `FICHIERS / "nom"` pour un fichier ajouté (R-NO-16) | — |
+| `PermissionError` (lecture) | Fichier hors du bac à sable | M-NO-10 | — | — |
+| `PermissionError` (écriture) | Écriture hors du dossier de travail | M-NO-07 | — | — |
+| `ModuleNotFoundError` | Bibliothèque non disponible | `{nom}` n'est pas dans le jeu, et on ne peut pas en installer (bac à sable). Disponibles : liste. | utiliser une bibliothèque disponible | — |
+| `SyntaxError`, `IndentationError` | Erreur d'écriture | Python ne comprend pas la ligne ; explication de `expliquer_syntaxe` (parenthèse non fermée, `:` manquant, décalage…), position du curseur dans la ligne. | — | — |
+| Avertissement `SettingWithCopyWarning` | Modification d'une copie | Vous modifiez peut-être une copie d'un extrait, pas le tableau d'origine. | `.loc[...]` ou `.copy()` | T02 |
+| Avertissement `ConvergenceWarning` | Le modèle n'a pas fini d'apprendre | L'apprentissage s'est arrêté avant d'être stable (données à des échelles différentes, trop peu d'itérations). | mettre à l'échelle ; `max_iter` | T09 `prep.echelle` |
+| Avertissement `FutureWarning`, `DeprecationWarning` | Écriture appelée à changer | Le code marche aujourd'hui, une version future l'écrira autrement. | rien d'urgent | — |
+| Avertissement `UndefinedMetricWarning` | Mesure incalculable | Une classe n'est jamais prédite : la mesure vaut 0 par convention. | regarder la matrice de confusion | T12 `clf.confusion` |
+| Avertissement `RuntimeWarning` (division, NaN) | Calcul sans résultat | Une division par zéro ou une case vide a produit `nan` ou `inf`. | chercher les zéros et les vides | T04 |
+
+## 2. Verdicts de soumission
+
+| Id | Règle |
+|---|---|
+| R-ER-15 | Une soumission impossible à évaluer n'est pas un essai raté et ne coûte rien : `reponse` absente (M-ER-01), type non relisible (M-NO-06), erreur dans la cellule au moment de soumettre (M-ER-02). |
+| R-ER-16 | Un écart (essai raté) suit EF-08 : attendu / obtenu, puis la cause probable en mots (« votre moyenne inclut les doublons »), sans la solution. |
+
+## 3. Erreurs du jeu
+
+| Id | Règle |
+|---|---|
+| R-ER-20 | Tout message d'erreur du jeu a trois parties, une phrase chacune : **Ce qui s'est passé**, **Pourquoi**, **Que faire** (un bouton quand l'action est dans le jeu : « Réessayer », « Relancer le noyau », « Choisir un autre fichier »). Pas de trace, pas de chemin absolu, pas de code HTTP seul. |
+| R-ER-21 | Aucun texte d'exception n'est affiché tel quel (`serveur.py:147` « Lecture impossible : {exc} », `:182`) : l'exception est classée (encodage, séparateur, fichier vide, binaire…) et donne son message ; sinon M-ER-09. Un code court de diagnostic (`E-LECTURE-03`) peut figurer dans un repli « Détails techniques ». |
+| R-ER-22 | Placement : au plus près de l'action (sous le bouton, sous la cellule, dans le panneau) ; bandeau en haut pour un état global (serveur injoignable, réseau ouvert) ; page entière seulement pour la session expirée. Jamais de boîte `alert()`. |
+| R-ER-23 | Le client web traduit chaque échec d'appel : pas de réponse → M-ER-03 ; 401 ou 403 de session (`R-SEC-02`) → M-ER-04 ; 404 de partie → M-ER-05 ; 413 → message d'import (R-SEC-06) ; autre → M-ER-09. |
+
+### Messages
+
+Format : Ce qui s'est passé / Pourquoi / Que faire.
+
+| Id | Situation | Texte |
+|---|---|---|
+| M-ER-01 | `reponse` absente | Le jeu n'a pas trouvé de réponse. / Il lit la variable `reponse` après vos cellules, et elle n'existe pas. / Rangez votre résultat dans `reponse` (`reponse = …`), exécutez la cellule, puis soumettez. Cet essai n'est pas compté. |
+| M-ER-02 | erreur à la soumission | La dernière exécution s'est terminée par une erreur. / Le jeu ne vérifie qu'un carnet qui s'exécute jusqu'au bout. / Corrigez l'erreur signalée sous la cellule, puis soumettez. Cet essai n'est pas compté. |
+| M-ER-03 | serveur injoignable | Le jeu ne répond plus. / La fenêtre de lancement (console noire) a sans doute été fermée, ou l'ordinateur s'est mis en veille. / Relancez `lancer.bat` ; votre partie est sauvegardée. |
+| M-ER-04 | session expirée | Cet onglet vient d'un lancement précédent du jeu. / Chaque lancement crée une nouvelle clé d'accès, pour qu'aucun autre site ne puisse piloter le jeu. / Fermez cet onglet et utilisez celui que `lancer.bat` vient d'ouvrir (ou relancez `lancer.bat`). |
+| M-ER-05 | partie introuvable | Cette partie n'existe plus. / Elle a été supprimée, ou son dossier a été déplacé. / Revenez à l'accueil pour choisir une autre partie. |
+| M-ER-06 | CSV illisible : encodage | Le fichier n'a pas pu être lu. / Ses caractères ne sont dans aucun encodage reconnu (le fichier est peut-être un Excel renommé). / Ouvrez-le dans votre tableur et enregistrez-le en « CSV UTF-8 ». |
+| M-ER-07 | CSV trop petit | Ce fichier est trop petit pour une mission. / Il faut au moins 2 colonnes et 30 lignes pour explorer et entraîner un modèle. / Choisissez un fichier plus complet ou un exemple. |
+| M-ER-08 | cible refusée | Cette colonne ne peut pas servir de cible : {raison}. / Le jeu doit pouvoir prédire une valeur qui varie et qui a un sens. / Choisissez une autre colonne ; les colonnes pièges sont signalées. |
+| M-ER-09 | erreur imprévue | Une erreur imprévue s'est produite dans le jeu. / Ce n'est pas dû à votre code. / Réessayez ; si elle revient, relancez le jeu. Votre partie est sauvegardée. |
+| M-ER-10 | partie illisible | Cette partie ne peut pas être ouverte. / Son fichier de sauvegarde est abîmé. / Vos autres parties ne sont pas touchées ; vous pouvez la supprimer depuis l'accueil. |
+
+### « Pourquoi » des messages existants
+
+À ajouter aux messages des autres spécifications, qui gardent leur texte (Ce qui s'est passé + Que faire).
+
+| Message | Pourquoi |
+|---|---|
+| M-NO-01, M-NO-02 | Votre code s'exécute dans un bac à sable qui protège votre ordinateur ; sans lui, le jeu préfère ne rien exécuter. |
+| M-NO-04 | Le bac à sable réserve une quantité de mémoire au noyau pour que votre ordinateur reste utilisable. |
+| M-NO-05 | Le bac à sable limite le nombre de calculs lancés en parallèle ; `n_jobs=-1` demande tous les cœurs de l'ordinateur. |
+| M-NO-06 | Le jeu ne relit que des valeurs simples, pour ne jamais exécuter de code venu du noyau. |
+| M-NO-07, M-NO-10 | Le bac à sable protège vos fichiers personnels : le noyau ne lit que la partie et n'écrit que dans son dossier de travail. |
+| M-NO-08 | Afficher un très gros objet ralentirait ou bloquerait la page. |
+| M-EL-04, délai de mission | Un calcul trop long (boucle sans fin, grille de réglages trop grande, fichier très gros) bloquerait le jeu. Que faire : travailler sur un échantillon (`df.sample(5000)`), réduire la grille. |
+
+## Acceptation
+
+| Id | Critère |
+|---|---|
+| A-ER-01 | Tests : chaque ligne du catalogue, provoquée par une cellule témoin, produit son titre, ses trois textes, la bonne ligne en cause et, s'il y a lieu, le lien de cours ; aucune explication ne contient le code de la solution d'une mission (contrôle sur le banc : aucun texte d'explication n'inclut une ligne de solution officielle). |
+| A-ER-02 | Erreur levée dans pandas ou scikit-learn : ligne du joueur désignée, aucun chemin de fichier dans le bloc (recherche de `site-packages`, `C:\`). |
+| A-ER-03 | Erreur inconnue (exception définie dans la cellule) : bloc générique R-ER-07. |
+| A-ER-04 | R-ER-15 : soumission sans `reponse`, puis avec une erreur : essais et score inchangés, M-ER-01 puis M-ER-02. |
+| A-ER-05 | R-ER-21 : recherche dans `mission_data/` : aucun `{exc}` ni `str(exc)` envoyé au client dans un message ; import d'un binaire renommé `.csv` : M-ER-06. |
+| A-ER-06 | R-ER-23 : serveur arrêté pendant un parcours : bandeau M-ER-03 ; cookie de session retiré : page M-ER-04. |
+| A-ER-07 | Critère C-16 de `docs/criteres-comprehension.md` jugé sur captures. |

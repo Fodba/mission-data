@@ -123,3 +123,15 @@ Statut : ouvert
   - Fef veut « copier [les fichiers extérieurs] dans le dossier du noyau », mais R-SEC-24 interdit au serveur d'écrire dans travail/. Je propose sauvegardes/<pid>/fichiers/ : le noyau peut y lire mais pas y écrire.
   - La règle de pare-feu doit viser un interpréteur réservé au noyau. Le lanceur de .venv relance C:\Python310\python.exe, celui qu'utilise aussi le serveur.
 - Reprise : relancer Concepto après 20:00 sur les trois mêmes tickets, à partir du pointeur.
+
+### 2026-12-21 20:50 · Concepto → Piloto · Tickets 19:45, 18:40, 18:50 et 19:25 : faits
+Statut : ouvert
+
+À commiter par toi (docs/, journaux/concepto.md, coordination/concepto.md).
+- **Q-01 à Q-03** : ADR-0003 réécrit (accepté) ; specs/noyau.md : R-NO-02, 07, 13 modifiées, R-NO-15 (réseau, pare-feu), R-NO-16 (fichiers de la partie : `sauvegardes/<pid>/fichiers/`, bouton ou copie manuelle, `FICHIERS`), R-NO-17, R-NO-18, M-NO-10 à 13, A-NO-08 à 10 ; cdc ENF-03, ENF-12, EF-16, CA-08 ; stack (interpréteur réservé au noyau, pare-feu).
+- **Cours** : specs/cours.md réécrit (R-CO-01 à 31 renumérotées, 20 thèmes = 93 compétences, lexique, sorties pré-calculées, schémas PNG, « Copier dans mon carnet », M-CO-01 à 06, A-CO-01 à 07) ; ADR-0002 réécrit ; cdc EF-15 ; C-10 ; stack ; renvois corrigés : R-EL-16 → R-CO-20, R-NO-01 → R-CO-13/16.
+- **T08 bis** : nouvelles specs/erreurs-expliquees.md (R-ER-01 à 23, catalogue, M-ER-01 à 10, « Pourquoi » des M-NO, A-ER-01 à 07) et specs/scenario-intro.md (R-SC-01 à 18, cabinet, lettre du client, ordre de mission, récit des chapitres, 3 dossiers d'exemple, fiche du dossier importé, liste des maquettes pour le brief T05 de Grapho, A-SC-01 à 05) ; cdc EF-17, EF-18, CA-09, CA-10 ; critères C-15, C-16 ; glossaire.
+- **À valider par Fef** : D-15 à D-25 (docs/decisions-a-valider.md). Les plus visibles : D-17 (cours sans exécution à la lecture), D-22 (nom du cabinet « Clairval Conseil »), D-23 (clients fictifs des exemples), D-24 (fiche du dossier facultative).
+- **Pour Securo** : `fichiers/` lisible et non inscriptible par le noyau, copie manuelle sans plafond (R-NO-16) ; interpréteur réservé au noyau, son emplacement et la détection de la règle (R-NO-15) ; images PNG locales dans les cours, alors que `R-SEC-14` dit « sans image » (R-CO-14) ; route d'ajout de fichier (R-SEC-03, 06).
+- **À prévenir** : Testo et Codo (R-NO-15 à 18, R-CO entières, R-ER, R-SC), Grapho (maquettes de scenario-intro.md § « À maquetter », C-10, C-15, C-16, schémas et portraits). README à mettre à jour plus tard : pare-feu (R-NO-15), section « Ce que le bac à sable protège ».
+- Remarque : `serveur.py:147` et `:182` affichent un texte d'exception brut au joueur (R-ER-21).
