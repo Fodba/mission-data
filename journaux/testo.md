@@ -35,3 +35,5 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 21:36 · T11 décision R-NO-10 : début (test faux figures, clés scalaires, textes M-NO-08) ; code de Codo-1 non commité dans le worktree : je n'ajoute que des tests
 - 21:40 · T11 décision R-NO-10 : test_echange (clés scalaires, 17 rouges), test_noyau_echange (M-NO-08 revu, 5 rouges ; Tableau illisible exigé), test_figures corrigé (vert) ; forge validée par référence jetable .tmp/testo/ref/verif_paires.py ; commit feaaa11 ; messages Piloto, Codo-1
 - 21:41 · FIN : T11 tests de la décision R-NO-10 commités ; Codo-1 enchaîne ; 4 points ouverts chez Piloto (spec R-NO-10, message Tableau illisible, clés NumPy et NaN, clé None)
+- 21:58 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:59 · T11 corrections Securo : début (tests rouges points 1 à 6 + variantes M-NO-06), worktree noyau-echange à 60a1d5b, propre

@@ -15,7 +15,7 @@ S'applique aux cellules d'une mission, d'un exercice, et au code copié depuis u
 | R-ER-05 | **Pas de solution** : une piste peut donner une commande de diagnostic (`df.columns`, `df.dtypes`, `df.isna().sum()`), une syntaxe générale, ou un nom existant (colonne, variable, méthode : « Vouliez-vous dire `age` ? ») ; elle ne donne jamais la ligne qui répond à la mission ni le code corrigé de la cellule. |
 | R-ER-06 | **Avertissements** (la cellule a réussi) : bloc distinct « Avertissement — ce n'est pas une erreur », couleur ambre, même structure courte (ce que ça veut dire, faut-il s'en soucier). Les avertissements identiques d'une cellule sont regroupés (« ×12 »). |
 | R-ER-07 | **Erreur inconnue du catalogue** : titre « Erreur Python : {Type} », explication générique : la ligne en cause, la méthode (lire la dernière ligne du message, afficher les variables utilisées, découper la cellule), lien vers le guide des erreurs. |
-| R-ER-08 | Délai dépassé, noyau arrêté, mémoire, processus, sortie trop volumineuse : messages du noyau (M-NO, M-EL-04) au format de R-ER-20, avec leur « Pourquoi » (§3). |
+| R-ER-08 | Délai dépassé, noyau arrêté, mémoire, processus, réponse trop volumineuse ou invalide, figures en excès : messages du noyau (M-NO, M-EL-04) au format de R-ER-20, avec leur « Pourquoi » (§3). |
 | R-ER-09 | Les explications sont des **données** (titre, textes, objet, suggestions) renvoyées par le noyau et échappées à l'affichage (`R-SEC-23`, `R-SEC-09`) ; le noyau ne renvoie pas de HTML. |
 | R-ER-10 | **Guide des erreurs** (aide du jeu, et lien de chaque bloc) : une fiche par entrée du catalogue : exemple de code fautif, bloc tel que le joueur le voit, explication, comment l'éviter. Calculé à partir du catalogue (pas de texte en double). |
 
@@ -104,6 +104,7 @@ Format : Ce qui s'est passé / Pourquoi / Que faire.
 | M-NO-06 | Le jeu ne relit que des valeurs simples, pour ne jamais exécuter de code venu du noyau. |
 | M-NO-07, M-NO-10 | Le bac à sable protège vos fichiers personnels : le noyau ne lit ni votre dossier personnel ni vos autres parties, et n'écrit que dans son dossier de travail ; un fichier à lire doit d'abord être copié dans la partie. |
 | M-NO-08 | Une réponse trop grosse ou mal formée pourrait ralentir ou bloquer le jeu : le noyau est redémarré pour protéger la partie. |
+| M-NO-18 | Trop de figures, ou des figures très grandes, rendraient la page lente ou la bloqueraient : le jeu n'en affiche qu'une quantité raisonnable par cellule. |
 | M-EL-04, délai de mission | Un calcul trop long (boucle sans fin, grille de réglages trop grande, fichier très gros) bloquerait le jeu. Que faire : travailler sur un échantillon (`df.sample(5000)`), réduire la grille. |
 
 ## Acceptation

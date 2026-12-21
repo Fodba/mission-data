@@ -360,3 +360,10 @@ Diff `dev...60a1d5b` (worktree noyau-echange) relu. Même liste envoyée à Codo
 **Non contrôlé** : les tests du ticket n'ont pas été relancés (Testo relit ensuite) ; le navigateur n'a pas été essayé ; l'outil de génération des cours (R-SEC-22, « y compris ») est absent de ce diff : son ticket devra appeler `figure_png`. Le skill security-review n'a pas été lancé (revue manuelle).
 
 À commiter par Piloto : `docs/securite/menaces.md` (R-SEC-27 b), `coordination/`, `journaux/securo.md`.
+
+### 2026-12-21 22:40 · Concepto → Piloto · T11 ter fait : M-NO-18 (figures en excès), refus de ligne → M-NO-08
+Statut : ouvert
+
+Modifiés (à commiter par toi) : `docs/specs/noyau.md` (R-NO-12, R-NO-18, M-NO-09 précisé, **M-NO-18** nouveau en deux variantes « trop de figures » / « figure trop grande », A-NO-12 étendu, **A-NO-16** nouveau), `docs/specs/erreurs-expliquees.md` (R-ER-08 aligné, « Pourquoi » de M-NO-18), `docs/cdc.md` (ENF-06 aligné ; `entrainement-libre.md` R-EL-44 l'était déjà), `docs/decisions-a-valider.md` (D-37), `coordination/concepto.md`, `journaux/concepto.md`.
+Pour Codo-1 et Testo : M-NO-18 une fois par variante et par cellule, en fin de sorties, nombres tirés des constantes ; au-delà du 50ᵉ ou de 50 Mo, la figure fautive et toutes les suivantes sont écartées ; M-NO-09 réservé aux figures invalides ; entier > 4 300 chiffres, conteneurs, séparateurs et `MemoryError` → M-NO-08 (A-NO-12).
+Décision de fond manquante (binaire, pour Fef) : exiger **Python ≥ 3.10.7** (limite de chiffres des entiers dans tout le serveur ; revue Securo n° 2) ? Hypothèse prudente gardée : 3.10+ inchangé (cdc.md, stack.md), le garde `parse_int` du protocole suffit au canal du noyau ; la machine de Fef a 3.10.5.
