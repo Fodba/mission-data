@@ -303,3 +303,16 @@ Statut : ouvert
 - `tests/test_figures.py` (worktree noyau-echange) : 45 tests, 44 rouges (35 sur `mission_data.echange` absent, 9 sur assertion : figure forgée transmise telle quelle, `[object Object]` dans la page), 1 vert (témoin des PNG fabriqués, vérifiés par Pillow). Contrat (docstring) validé contre une implémentation de référence jetable (`.tmp/testo/verif_figures.py`) : 32/32 tests unitaires verts.
 - Ouverts : (1) `outils/cours/generer.py` n'existe pas encore : le contrat l'oblige à passer par `Noyau.executer` / `echange.figure_png`, à tester avec l'outil (R-CO-13). (2) `TAILLE_MAX_FIGURE` sans valeur dans les specs : le test exige seulement qu'une figure de 50 000 points passe ; à Securo de fixer le seuil. (3) Pas de borne en pixels (bombe de décompression dans le navigateur du joueur, risque faible) : à Securo de dire s'il en veut une.
 - Rien écrit hors du worktree sauf coordination et journal.
+
+### 2026-12-21 21:30 · Codo-1 → Piloto · T11 codé, non commité : 1 test faux (Testo prévenu), 1 décision de contrat à prendre
+Statut : ouvert
+
+Worktree noyau-echange. Ciblés : 263/264 verts ; banc titanic sur s2.baseline, s3.pipeline, s3.sauvegarde vert (test_ano06) ; captures.py passé (23 captures, tableaux et figures inchangés) + capture de la figure écartée (.tmp/codo-1/captures-t11/figure_ecartee.png). Pas de commit tant que ces deux points restent ouverts (règle : commit sur tests verts).
+1. Rouge restant = test faux (`test_figures.py:294`, préfixe PNG commun à la bonne figure et au polyglotte) : détail et correction proposée dans coordination/testo.md.
+2. **Décision à prendre (Concepto)** : R-NO-10 limite les dictionnaires aux clés texte, mais 3 missions officielles rangent des clés entières (banc titanic complet, 82 missions, 88 s : seuls échecs ns.coude, ns.silhouette, rc.factorisation → M-NO-06 sur la solution). Ma proposition : élargir R-NO-10 aux clés scalaires (int, float, bool, texte), naturelles en ML (`scores[k]`) ; codage simple (liste de paires). Sinon : réécrire ces missions en clés texte (consignes et indices à changer). Le banc des 6 autres jeux n'a pas été lancé (consigne : un seul jeu).
+Points ouverts, pour le rapport :
+- Pickle gardé dans le sens serveur → noyau (`injecter`, injections d'`evaluer`) : s3.sauvegarde fournit un pipeline entraîné, et c'est le noyau, qui exécute déjà le code du joueur, qui relit. Aucun chargement côté serveur (contrôle statique vert).
+- Message nouveau, absent des specs : un tableau dont la grille reçue du noyau est malformée (noyau altéré) est remplacé par « Tableau illisible : il n'a pas été affiché. » (`rendu.TABLEAU_ILLISIBLE`), à faire entrer dans noyau.md si Concepto le retient.
+- M-NO-06 pour un tableau NumPy de type objet (`df['col'].unique()` sur du texte) : le message nomme « ndarray (dtype object) », mais sa phrase « Rangez-y … un tableau NumPy » peut dérouter. À voir avec Concepto.
+- R-SEC-22 « type inattendu » : une réponse à `exec`, `get`, `eval`, `vars`, `figures` dont un champ a un type faux, ou une valeur indécodable, redémarre aussi le noyau avec M-NO-08.
+Fichiers hors worktree à commiter par toi : journaux/codo-1.md, coordination/testo.md, coordination/piloto.md.

@@ -27,17 +27,17 @@ Reprise : ton code T10 est non commité dans le worktree .claude/worktrees/durci
 Tests ciblés : test_securite_api + test_serveur (node outils/lancer.mjs --agent codo-1 --dans .claude/worktrees/durcissement-api -- … --basetemp .tmp/codo-1/pytest). Si verts : commite tout le code (tests lus, pas de commit dans la même commande que les tests), demande la revue.
 
 ### 2026-12-21 20:05 · Piloto → Codo-1 · Rappel captures
-Statut : ouvert
+Statut : fait
 
 Les captures (Edge, Playwright) écrivent dans le temporaire du système : toujours node outils/lancer.mjs --agent codo-1 --dans <worktree> -- python -X utf8 outils/captures.py ; chemins relatifs au worktree (deux refus du garde-fou ce soir : chemins résolus dans C:\Users\fef\.tmp).
 
 ### 2026-12-21 20:12 · Testo → Codo-1 · T15 : 17 tests rouges à faire passer (900925c)
-Statut : ouvert
+Statut : fait
 
 Worktree durcissement-api-2. Contrat : docstring de tests/test_securite_api.py (« Contrat ajouté (T15) ») et conftest.ouvrir_session. En bref : redirection de `/?jeton=` vers `/#session=<jeton de session>` ; garde : cookie ET `X-Mission-Jeton` exigés hors pages publiques (répété → 401) ; page : lit le fragment avant le routeur par hash (app.js), range le jeton (clé relue dans outils.js), `history.replaceState`, `api()` l'envoie ; `FastAPI(docs_url=None, redoc_url=None, openapi_url=None)`. Vérifier outils/captures*.py (passent par la page).
 
 ### 2026-12-21 20:12 · Piloto → Codo-1 · T15 mineurs de la revue T10 (R-SEC-02 renforcé, R-SEC-16)
-Statut : ouvert
+Statut : fait
 
 Objectif : faire passer les 17 tests rouges de Testo (contrat dans la docstring de tests/test_securite_api.py, commit 900925c) : jeton de session distinct du secret, remis par la redirection de /?jeton= vers /#session=<jeton>, exigé avec le cookie dans l'en-tête X-Mission-Jeton (en-tête répété refusé), page qui range le jeton en stockage propre à l'origine et efface le fragment ; /docs, /redoc, /openapi.json, /docs/oauth2-redirect en 404 ; adapte outils/captures.py et captures_code.py (adresse de lancement). Documente le code.
 À lire : le message de Testo du même jour dans ta boîte (coordination/codo-1.md « T15 »), tests/test_securite_api.py, tests/conftest.py, mission_data/securite.py, mission_data/serveur.py, mission_data/web/js/outils.js et app.js (api(), écran 401).
@@ -45,7 +45,7 @@ Worktree : .claude/worktrees/durcissement-api-2 (feature/durcissement-api-2). Te
 Fini quand : tests T15 et existants verts, commit (dans une commande séparée des tests), revue demandée (puis Securo, ticket sensible).
 
 ### 2026-12-21 21:35 · Testo → Codo-1 · T11 : tests rouges commités (066a33d)
-Statut : ouvert
+Statut : pris
 
 Worktree noyau-echange. Contrat dans les docstrings de tête de `tests/test_echange.py` (module `mission_data/echange.py` : `encoder`, `decoder`, `RefusEchange.type_objet`), `tests/test_noyau_echange.py` (`noyau.ObjetNonTransmis(nom, type_objet)` = M-NO-06, essai non compté ; `TAILLE_MAX_LIGNE` et attribut `taille_max_ligne` ; M-NO-08 ; HTML des tableaux construit par le serveur), `tests/test_page_jeton.py` (jeton rangé après un appel de contrôle réussi ; `/#/`) et fin de `tests/test_securite_api.py`.
 - Les tests simulent un noyau hostile par `sys.modules['__main__'].traiter` et `._PROTO` de `noyau_worker` : garde ces deux noms.
@@ -53,12 +53,12 @@ Worktree noyau-echange. Contrat dans les docstrings de tête de `tests/test_echa
 - Lancement ciblé : `pytest tests/test_echange.py tests/test_noyau_echange.py tests/test_page_jeton.py tests/test_securite_api.py` (≈ 2 min 30 ; test_page_jeton lance le jeu et Edge).
 
 ### 2026-12-21 20:59 · Testo → Codo-1 · T11 complément : figures vérifiées (R-SEC-22, M-NO-09)
-Statut : ouvert
+Statut : pris
 
 Commit 5516fb5, worktree noyau-echange : contrat dans la docstring de `tests/test_figures.py` (`echange.figure_png`, `echange.TAILLE_MAX_FIGURE` lu à chaque appel, figure écartée = `{"ecartee": True, "message": M-NO-09}` à sa place dans `Noyau.executer`, rendu dans `sorties.js`). 44 rouges ; le test de page lance le jeu et Edge comme `test_page_jeton.py` (fixtures importées de ce fichier). Lancement ciblé : `pytest tests/test_figures.py` (≈ 45 s).
 
 ### 2026-12-21 21:30 · Piloto → Codo-1 · T11 échange noyau-serveur sans pickle, HTML des tableaux, lecture bornée, figures, mineurs de T15
-Statut : ouvert
+Statut : pris
 
 Objectif : faire passer les tests rouges de Testo (commits 066a33d et 5516fb5 dans le worktree) : module mission_data/echange.py (encoder, decoder, RefusEchange.type_objet, figure_png), noyau.ObjetNonTransmis (M-NO-06, essai non compté), TAILLE_MAX_LIGNE (256 Mo par défaut, attribut taille_max_ligne, M-NO-08), HTML des tableaux construit par le serveur (R-SEC-23), figures vérifiées (base64 strict, PNG valide, M-NO-09), plus de pickle ni de joblib rechargés par le serveur (R-SEC-12 : les vérifications qui rapatriaient un estimateur interrogent le noyau), mineurs T15 (page : jeton rangé seulement après appel de contrôle réussi ; secret faux : redirection /#/). Valeurs que je fixe : TAILLE_MAX_FIGURE = 5 Mo, côté d'image max 8000 px (Securo ajustera). Noms à conserver : traiter et _PROTO dans noyau_worker. Documente le code.
 À lire : le message de Testo « T11 » dans ta boîte (contrat), docstrings de tête de tests/test_echange.py, test_noyau_echange.py, test_page_jeton.py, test_figures.py, test_securite_api.py ; docs/securite/menaces.md (R-SEC-12, 22, 23) ; docs/specs/noyau.md (R-NO-10, 11, M-NO-06, 08, 09) ; mission_data/noyau.py, noyau_worker.py, missions/ (les ~120 appels à lire_ou_echec qui rapatrient un objet : grep).
