@@ -205,3 +205,36 @@ def test_a_sc_03_fichier_importe_fiche_a_balise_affichee_en_texte(jeu, page):
     expect(page.get_by_text("Apporter votre propre dossier").first).to_be_visible()
     assert BALISE in corps(page), "R-SC-06 : la partie en cours affiche son client"
     sans_script_injecte(page)
+
+
+def test_r_sc_15_fichier_importe_aucune_infobulle_meme_pour_une_colonne_nommee_constructor(jeu, page, tmp_path):
+    """R-SC-15/R-SC-16 (revue Testo T17) : un fichier importé n'a pas de sens de colonnes ; une colonne nommée
+    comme une propriété héritée des objets JavaScript (`constructor`, `toString`) ne doit pas faire paraître une
+    infobulle avec le code d'une fonction, ni au cadrage ni dans l'onglet Données."""
+    from playwright.sync_api import expect
+
+    lignes = ["constructor;toString;valeur"]
+    lignes += [f"{i % 17};{'abc'[i % 3]};{(i * 37) % 101}" for i in range(120)]
+    fichier = tmp_path / "proprietes.csv"
+    fichier.write_text("\n".join(lignes) + "\n", encoding="utf-8")
+
+    ouvrir(page, jeu)
+    passer_l_introduction(page)
+    page.locator("input[type=file]").first.set_input_files(str(fichier))
+    expect(bouton(page, "Plus tard").first).to_be_visible(timeout=DELAI_PARTIE)
+    bouton(page, "Plus tard").first.click()
+    bouton(page, "Passer au cadrage").first.click()
+    expect(page.locator('[data-col="constructor"]')).to_be_visible()
+    assert page.locator(".infobulle").count() == 0, "R-SC-15 : infobulle de sens sur un fichier importé (cadrage)"
+    assert "native code" not in page.content(), "R-SC-16 : le code d'une fonction JavaScript est affiché"
+
+    page.locator('[data-col="valeur"]').click()
+    page.locator("#lancer").click()
+    commencer = bouton(page, "Commencer la semaine 1")
+    expect(commencer.first).to_be_visible(timeout=DELAI_PARTIE)
+    commencer.first.click()
+    expect(page.get_by_text(RECIT_S1).first).to_be_visible()
+    page.evaluate("location.hash = location.hash + '/donnees'")
+    expect(page.locator("th", has_text="constructor").first).to_be_visible()
+    assert page.locator(".infobulle").count() == 0, "R-SC-15 : infobulle de sens sur un fichier importé (Données)"
+    assert "native code" not in page.content(), "R-SC-16 : le code d'une fonction JavaScript est affiché"

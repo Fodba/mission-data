@@ -54,3 +54,39 @@ def test_solution_vue_ne_rapporte_rien(partie):
     partie.noyau.executer("reponse = int(df_brut.duplicated().sum())")
     r = partie.soumettre("s1.doublons")
     assert r["ok"] and r["gain"] == 0 and r["suivi"]["statut"] == "vue"
+
+
+def test_contexte_construit_une_seule_fois_sous_acces_concurrents(tmp_path, monkeypatch):
+    """T17 (revue Testo) : le préchauffage lancé par `_partie()` et la première requête demandent `Partie.ctx`
+    ensemble ; construit deux fois, le contexte réécrit l'export abîmé pendant que l'autre fil le relit
+    (EmptyDataError). Un `Contexte` lent rend la course certaine : il ne doit être construit qu'une fois."""
+    import json
+    import time
+
+    import mission_data.partie as P
+
+    (tmp_path / "partie.json").write_text(json.dumps({"id": "course", "cible": "charges", "missions": {}}),
+                                          encoding="utf-8")
+    constructions = []
+
+    class ContexteLent:
+        def __init__(self, *args):
+            constructions.append(args)
+            time.sleep(0.3)  # assez long pour que l'autre fil trouve le contexte encore absent
+
+    monkeypatch.setattr(P, "Contexte", ContexteLent)
+    p = P.Partie(tmp_path)
+    depart = threading.Barrier(3)
+    obtenus = []
+
+    def lire():
+        depart.wait()
+        obtenus.append(p.ctx)
+
+    fils = [threading.Thread(target=lire) for _ in range(3)]
+    for f in fils:
+        f.start()
+    for f in fils:
+        f.join(5)
+    assert len(constructions) == 1
+    assert len(obtenus) == 3 and all(o is obtenus[0] for o in obtenus)
