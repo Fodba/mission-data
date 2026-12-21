@@ -40,3 +40,4 @@ Tenu par outils/grapho-codex.mjs : une ligne par étape d'un appel à Codex.
 - 20:07 · fichier : C:\Users\fef\Documents\Projets_Kit\mission-data\graphisme\maquettes\introduction.html (add)
 - 20:08 · fichier : C:\Users\fef\Documents\Projets_Kit\mission-data\graphisme\maquettes\accueil-dossier.html (add)
 - 20:09 · message : L’introduction en trois volets et le parcours accueil → fiche → courrier → ordre de mission sont maintenant maquettés. …
+- 20:10 · fichier : C:\Users\fef\Documents\Projets_Kit\mission-data\graphisme\maquettes\carte-recit.html (add)

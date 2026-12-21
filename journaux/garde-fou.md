@@ -2,3 +2,4 @@
 - 2026-12-21 18:07 · ✋ codo-renfort · hors-projet : Commande refusée : elle vise C:\Users\fef\.tmp\codo-1\essai_lancer_serveur.py, hors du dossier du projet (C:\Users\fef\Documents\Projets_Kit\mission-data).
 - 2026-12-21 18:11 · ✋ securo · hors-projet : Commande refusée : elle vise C:\Users\fef\.venv\Scripts\python.exe, hors du dossier du projet (C:\Users\fef\Documents\Projets_Kit\mission-data).
 - 2026-12-21 20:07 · ℹ graphisme/maquettes/introduction.html modifié pendant la commande de testo, attribué à piloto (actif dans sa zone à ce moment). Pas d'alerte. Commande : `node outils/lancer.mjs --agent testo --dans .claude/worktrees/durcissement-api-2 -- C:/Users/fef/Documents/Projets_Kit/m`
+- 2026-12-21 20:11 · ✋ codo · chemins-clairs,lancer : Par lancer : Commande refusée : son verbe est dans une variable ou une expression que le garde-fou ne connaît pas ; il ne peut pas savoir quel programme elle lance. Écris la commande en clair.

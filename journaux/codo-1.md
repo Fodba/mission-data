@@ -16,3 +16,5 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 18:08 · tests ciblés test_securite_api + test_serveur : 52 verts (dont websocket x2) ; essais manuels .tmp/codo-1/essai_lancer_serveur.py (adresse lue, arrêt, fils terminés) et essai_serveur_mort.py (mort : 0,1 s, silence : délai respecté) OK
 - 18:09 · commit f4cab74 (code T10 complet) ; relecture demandée à Testo, Piloto prévenu ; statuts de ma boîte passés à fait
 - 18:09 · FIN : T10 commité (f4cab74), 52/52 tests ciblés verts, en attente de la relecture de Testo puis de Securo
+- 20:09 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 20:10 · T15 : code écrit (securite.py jeton+cookie distincts, serveur.py redirection fragment + docs coupées, app.js/outils.js stockage) ; lancement des tests ciblés

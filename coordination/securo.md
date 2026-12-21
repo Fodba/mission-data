@@ -19,7 +19,7 @@ Objectif : réviser docs/securite/menaces.md (menaces d'exécution de code, exig
 Fini quand : menaces.md révisé, exigences testables avec le test demandé à Testo, rapport court. Je répercute sur Concepto (cdc/stack).
 
 ### 2026-12-21 19:45 · Piloto → Securo · Réponses de Fef : niveau B obligatoire, pare-feu accepté
-Statut : ouvert
+Statut : fait
 
 Fef (chat, 19:42) : pare-feu accepté, lecture confinée obligatoire (niveau B), fichiers extérieurs copiés dans le dossier du noyau, plafonds acceptés. Plan : T12 (A), T13 (B obligatoire), T14 (pare-feu). Révise menaces.md §7 et §9 en conséquence (niveau B : méthode, risques de casse du banc, garantie réseau avec pare-feu), quand je te lance.
 
@@ -31,7 +31,7 @@ Fini quand : verdict « accepté » ou corrections classées (bloquant, majeur, 
 Plus tard, ticket séparé : la révision demandée le 19:45 (niveau B obligatoire, pare-feu) ; ne la fais pas maintenant.
 
 ### 2026-12-21 20:02 · Piloto → Securo · T11 bis : révision niveau B obligatoire, pare-feu, fichiers/, PNG des cours
-Statut : ouvert
+Statut : fait
 
 Objectif : réviser docs/securite/menaces.md (§7, §9, exigences R-SEC) après les réponses de Fef : niveau B obligatoire (lecture confinée), pare-feu accepté (règle posée une fois en administrateur sur une copie de l'interpréteur réservée au noyau), fichiers extérieurs copiés dans sauvegardes/<pid>/fichiers/ (lecture seule pour le noyau, R-NO-16 à 18 ; copie manuelle sans plafond), cours avec schémas PNG (R-SEC-14 dit « sans image »), plafond d'import 100 Mo validé. Ajoute la mineure 1 de ta revue T10 (R-SEC-02 trop faible : jeton aussi en en-tête dans un stockage propre à l'origine) et le défaut serveur.py:147 et :182 (texte brut d'exception, R-ER-21).
 À lire : docs/specs/noyau.md, docs/adr/0003-noyau-confine-format-echange.md, docs/specs/cours.md (R-CO-14), docs/specs/erreurs-expliquees.md, ton message du 19:32 chez Piloto (points de Concepto). Pas de nouvelle question à Fef sauf blocage : décide et note.

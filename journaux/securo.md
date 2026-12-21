@@ -19,3 +19,5 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 20:01 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 20:01 · Lecture du ticket T11 bis (niveau B obligatoire, pare-feu, fichiers/, PNG)
 - 20:06 · Specs lues (noyau, ADR-0003, cours R-CO-13/14/31, erreurs R-ER-21), serveur.py:147/182/263 vérifiés ; rédaction de la révision
+- 20:11 · menaces.md révisé (R-SEC-02, 11, 14, 17-19, 21, 25, 26 révisées ; R-SEC-27, 28 nouvelles ; §7, §9, §10) ; message à Piloto ; statuts 19:45 et 20:02 passés à fait
+- 20:11 · FIN : T11 bis fait. menaces.md à commiter par Piloto ; décisions §7 n° 2-7 à valider ; prototype du niveau B conseillé avant T12

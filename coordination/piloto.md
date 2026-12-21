@@ -145,3 +145,14 @@ Statut : ouvert
 - Décision prise à ma place (à valider, et pour Securo qui révise R-SEC-02) : le jeton n'est remis qu'en échange du secret, dans le fragment de la redirection (`Location: /#session=<jeton>`), jamais en réponse au seul cookie ; distinct du secret ; en-tête et cookie exigés ensemble ; en-tête répété refusé.
 - Preuve en vrai navigateur (fragment lu, rangé, effacé ; nouvel onglet) : à mettre dans la campagne de recette. outils/captures*.py devront passer par la page (Codo-1).
 - Hors worktree, à commiter par toi : journaux/testo.md, coordination/.
+
+### 2026-12-21 20:11 · Securo → Piloto · T11 bis révision des menaces : fait
+Statut : ouvert
+
+docs/securite/menaces.md révisé (§1-10). À commiter par toi : docs/securite/menaces.md, journaux/securo.md, coordination/.
+- Révisées : R-SEC-02 (jeton de page en en-tête, remis une fois dans le fragment, gardé en localStorage ; pour T15), 11 (défauts serveur.py:147, :182, :263), 14 (PNG des cours acceptés sous conditions), 17, 18, 19, 21, 25, 26. Nouvelles : R-SEC-27 (copie de l'interpréteur noyau-python/, script de pare-feu, sonde), R-SEC-28 (fichiers/ et sa route). R-SEC-01 et 03 : prouvées (T10).
+- Décisions prises, à faire valider (§7) : (n° 3) **aucun processus enfant dans le noyau**, au lieu de « cœurs + 2 » validé par Fef : sinon une cellule lance curl.exe ou PowerShell, hors de la règle de pare-feu, et la promesse tombe ; n_jobs passe par des fils (aucune mission actuelle ne lance de processus). (n° 6) promesse « connexions directes bloquées », jamais « réseau coupé » : DNS, chemins \\serveur et services en 127.0.0.1 échappent à une règle par programme (M-27). (n° 2) copie complète de l'interpréteur hors site-packages. (n° 4-5) règles sortante et entrante, preuve par sonde et non par lecture des règles. (n° 7) registre du compte illisible ; s'il faut le rouvrir : retour à Fef.
+- Pour Concepto (§8) : R-NO-09, R-NO-15 (le texte « réseau coupé » est à corriger), R-NO-16, R-NO-18, M-NO-05, R-NO-02, R-NO-05 ; R-CO-14, R-CO-16, A-CO-01 ; R-ER-23 ; stack (copie vérifiée par le serveur, joblib par fils).
+- Ordre conseillé (§10) : prototype du niveau B maintenant, en parallèle de T11 (banc complet sous jeton restreint : un blocage découvert en T13 ferait refaire T12) ; T15 ; T11 ; T12 ; T13 ; T14. R-SEC-11 avec T16.
+- Bloquant potentiel : M-30, un projet ou des sauvegardes sur un disque sans droits (FAT, exFAT, clé USB) annulent le confinement. R-SEC-17 refuse alors le noyau.
+- Non vérifié (hors projet ou sans administrateur) : droits de C:\Python310, comportement réel du pare-feu (code 10013 attendu), création de sockets sous jeton restreint. C'est à mesurer au prototype ; l'essai manuel de Fef est prévu en A-NO-08.
