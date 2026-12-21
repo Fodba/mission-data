@@ -55,3 +55,5 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 00:06 · T11 variante M-NO-06 « expression de la mission » (A-NO-17, D-43) : début ; worktree noyau-echange à e50f7cc, semaine3.py modifié non commité (travail de Codo-1, je n'y touche pas)
 - 00:20 · T11 A-NO-17 : tests/test_expression_mission.py, 14 rouges vus (message actuel = expression + cas général), 1 témoin vert ; commit 6dbf912 ; messages Codo-1, Piloto (point ouvert s3.api : compréhension de liste → sous-variante modèle)
 - 00:20 · FIN : tests A-NO-17 commités (6dbf912) ; Codo-1 peut corriger ; prochaine action : revue finale de T11 quand Piloto la demandera
+- 23:27 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 23:28 · T11 revue finale : début (worktree noyau-echange à 3bf3fb6) ; d'abord correction du test rsec22 200 000 figures (chauffe avant mesure)

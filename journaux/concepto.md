@@ -70,3 +70,7 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 23:55 · ticket 23:50 (T11, M-NO-06 expression interne) : lu R-NO-10/11, M-NO-06, point (a) de Testo ; vérifié les `evaluer` (production.py:358, 575 ; semaine2.py:1402) : fonctions du joueur aussi, d'où deux sous-variantes
 - 23:58 · écrit R-NO-11, M-NO-06, A-NO-17 (noyau.md), D-43 ; message à Piloto
 - 23:58 · FIN : T11 rendu ; D-43 à valider par Fef ; Testo (A-NO-17) et Codo-1 à prévenir par Piloto
+- 23:27 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 00:25 · ticket 00:20 (T11, R-NO-12) : lu R-NO-12, R-NO-18, M-NO-18, A-NO-16, `_figures_verifiees` (worktree noyau-echange) ; aucun autre document ne reprend la règle
+- 00:28 · écrit R-NO-12 (ordre de décision 0 à 4, places/total), A-NO-16 (deux cas ajoutés), D-44 ; message à Piloto
+- 00:28 · FIN : T11 rendu ; D-44 à valider par Fef ; Testo (A-NO-16) à prévenir par Piloto

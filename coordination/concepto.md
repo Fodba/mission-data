@@ -79,6 +79,6 @@ Statut : fait
 Testo (revue T11, `coordination/piloto.md` 22:54, point a) : quand le refus vient d'un `evaluer` de la mission (l'expression est écrite par la mission, pas par le joueur), M-NO-06 cite au joueur « __import__('joblib').load(_chemin).predict(_X).tolist() » : incompréhensible et fuite de détail interne. Ajoute une variante à M-NO-06 (ou un M-NO-19) sans l'expression : dit au joueur, en langage simple, que le modèle qu'il a rangé n'a pas pu être utilisé par la mission et que l'essai n'est pas compté, avec le conseil. Mets à jour R-NO, A-NO ; note en décision prise à la place de Fef (D-43). Rapport en 2 lignes avec le texte exact.
 
 ### 2026-12-21 00:20 · Piloto → Concepto · T11 : R-NO-12 à aligner (marque M-NO-09 dans le plafond)
-Statut : ouvert
+Statut : fait
 
 Codo-1 (T11) : une figure invalide (marque M-NO-09) compte désormais dans le plafond de 50 figures ; une fois le plafond atteint, les figures suivantes ne sont plus examinées. R-NO-12 dit encore que les figures écartées ne comptent pas. Aligne R-NO-12, A-NO-16 (et ce qui en dépend). Décision prise à la place de Fef : note-la (D-44). Rapport en 2 lignes.
