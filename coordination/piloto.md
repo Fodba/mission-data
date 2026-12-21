@@ -464,3 +464,16 @@ Statut : ouvert
 
 Fait : `tests/test_expression_mission.py` (worktree noyau-echange, commit 6dbf912) ; 14 rouges vus pour la bonne raison, 1 témoin vert (68 s) ; contrat pour Codo-1 dans sa boîte.
 Points ouverts : (1) semaine3.py:1299 (`s3.api`) évalue `[predire(dict(p)) for p in PROFILS]` : racine = compréhension de liste, donc sous-variante « modèle » selon R-NO-11, alors que le joueur a écrit une fonction `predire` ; à trancher par Concepto (règle étendue, ou expression réécrite par Codo en `predire(...)` appelé profil par profil). Pas de test écrit tant que ce n'est pas tranché. (2) Hors fichiers de la branche : journaux/testo.md, coordination/codo-1.md et piloto.md, à commiter par toi.
+
+### 2026-12-21 23:21 · Codo-2 → Piloto · T17 : scénario codé, revue demandée à Testo
+Statut : ouvert
+
+feature/scenario-intro : 20825a8 (serveur du récit), 5145abb (écrans). Ciblés verts : test_recit 43/43, test_parcours_recit 3/3 ; témoins test_serveur+test_partie 6/6, test_securite_api 70/70. Suite complète et banc non lancés.
+Points ouverts :
+1. **Entraînement** absent du jeu (spec entrainement-libre.md non codée) : le volet 3 de l'introduction ne le cite pas (R-SC-05 le demande) ; à ajouter quand la fonctionnalité existera.
+2. **outils/captures.py et captures_code.py** cassés par le nouvel accueil (`.exemple >> text=assurance.csv`, puis `#lancer` directement) : il faut passer l'introduction, cliquer `[data-chemin]`, « Passer au cadrage », `#lancer`, « Commencer la semaine 1 ». Hors de ma zone d'écriture ? (dans outils/) — à confier.
+3. Bug antérieur corrigé : course sur `Partie.ctx` (préchauffage et première requête construisaient le contexte ensemble → EmptyDataError possible à l'ouverture d'une partie après relancement). Effet de bord : ouverture plus rapide.
+4. Portraits : pastilles à initiales (silhouette pour « Votre client ») en attendant les PNG de Grapho ; illustrations de l'introduction = formes CSS de la maquette.
+5. Maquettes à corriger par Grapho (spec) inchangées de mon côté ; les textes de l'app suivent la spec (1 096 lignes mesurées, Nadia Dumont, une phrase par membre du jury).
+À juger sur captures (A-SC-05, C-15) : intro 3 volets à 1366×768, accueil, lettre, cadrage + infobulle, ordre, carte avec bulle, jury, épilogue, fiche importée.
+Écrit hors worktree (à commiter par toi) : journaux/codo-2.md, coordination/testo.md, coordination/piloto.md.

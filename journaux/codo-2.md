@@ -34,3 +34,11 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 22:49 · commit 20825a8 (serveur du récit) ; passage à l'interface
 - 22:52 · choix : entraînement absent du jeu (spec entrainement-libre.md non codée) → volet 3 de l'introduction sans carte « entraînement » (point ouvert) ; barème de l'introduction lu dans /api/accueil (pas écrit en dur)
 - 22:57 · incident : un « python - » sans entrée a bloqué une commande (arrêté par son PID 14584, le mien) ; modification de recit.js appliquée ensuite, vérifiée par grep
+- 23:03 · interface écrite : recit.js (intro, fiche, lettre, ordre, épilogue, modales), accueil/cadrage/campagne/mission/donnees/app.js, style.css (section récit, ancien accueil retiré), README ; contrôle de syntaxe JS
+- 23:07 · parcours : 1er essai rouge (« Commencer la semaine 1 » était un lien, le contrat veut un bouton) → bouton ; test_parcours_recit 3 verts (68 s). Captures de contrôle du rendu
+- 23:10 · captures de contrôle 1 jugées : intro 3 trop haute (compactée, focus sans défilement), « vins.csv » coupé (espaces insécables), liens-boutons en couleur d'accent (corrigé)
+- 23:11 · captures 2 (intro 3, carte, jury, épilogue, accueil avec partie) jugées conformes aux maquettes ; relance des tests ciblés
+- 23:14 · test_recit 40/43 : 3 échecs EmptyDataError après relancer (verts seuls) → course : le fil de préchauffage (lambda: prechauffer(p.ctx)) et la requête construisent le Contexte en même temps, l'un vide l'export pendant que l'autre le lit. Correction : verrou à double contrôle sur Partie.ctx (bug antérieur à T17, à signaler)
+- 23:16 · test_recit 43 verts (48 s, contexte construit une fois) ; test_parcours_recit 3 verts (34 s) ; lancement test_serveur + test_partie (modules touchés)
+- 23:21 · commits 20825a8 et 5145abb ; doc vérifiée par AST/regex (fonctions touchées documentées) ; messages à Testo (revue) et Piloto
+- 23:21 · FIN : T17 codé dans feature/scenario-intro (20825a8, 5145abb) ; test_recit 43/43, test_parcours_recit 3/3 ; revue demandée à Testo ; ouverts : entraînement absent de l'intro, outils/captures*.py à adapter au nouvel accueil, rendu à juger sur captures (A-SC-05)

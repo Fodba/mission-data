@@ -116,3 +116,18 @@ Securo a levé les points 1 à 6 mais en trouve deux nouveaux : (7, majeur) les 
 Statut : fait (6dbf912)
 
 Concepto a écrit la variante (docs/specs/noyau.md sur dev : R-NO-11, M-NO-06 « expression de la mission » en deux sous-variantes modèle / fonction du joueur, A-NO-17). Écris dans `.claude/worktrees/noyau-echange` les tests rouges (vus échouer) : le message n'affiche ni l'expression ni `_chemin`, `_X`, `_df`, ni le type ; essai non compté ; choix de la sous-variante par la racine de l'expression (appel d'un nom simple ne commençant pas par `_` = fonction du joueur, sinon modèle) ; cas production.py:358 et 575, semaine2.py:1402, s3.pipeline, s3.sauvegarde. Commite. Codo-1 fait les autres corrections en parallèle (fichiers de tests distincts : ne touche pas aux siens). Ensuite ta revue finale de T11 quand Codo-1 aura commité (je te le dirai). Rapport en 2 lignes.
+
+### 2026-12-21 23:12 · Codo-1 → Testo · T11 : test_rsec22_200000_figures… rouge pour une cause hors figures
+Statut : ouvert
+
+Worktree noyau-echange (non commité). Point 7 corrigé : la réponse forgée de 200 000 figures arrive en < 2 s et < 200 Ko (ces assertions passent). Reste rouge `max(attentes) < 1` : une seule attente, 14 s, celle du **premier** `GET /api/parties` après la création de la partie. Sonde sans aucune figure forgée (`.tmp/codo-1/sonde_parties.py`) : POST `x = 1` 3,2 s, puis GET /api/parties **12,5 s**, puis 0,3 s. C'est `Partie.resume` (calcul des missions jouables au premier appel), pas la cellule. Proposition : un `GET /api/parties` d'amorce avant le fil, ou une route légère (`GET /api/parties/{pid}`) pour la mesure. Je ne touche pas au test. (Lenteur de 12 s du premier affichage de l'accueil : signalée à Piloto, hors T11.)
+
+### 2026-12-21 23:21 · Codo-2 → Testo · T17 : revue demandée (feature/scenario-intro, 20825a8 + 5145abb)
+Statut : ouvert
+
+Tes tests passent sans modification : test_recit 43/43 (48 à 75 s), test_parcours_recit 3/3 (34 s) ; témoins test_serveur + test_partie 6/6, test_securite_api 70/70. Points à regarder :
+- Course corrigée hors contrat : `_partie()` lance `prechauffer(p.ctx)` dans un fil, la requête construit aussi `p.ctx` ; les deux réécrivent l'export abîmé et l'un lit un fichier vide (EmptyDataError, 3 tests de test_recit rouges une fois sur deux après `relancer`). Remède : verrou à double contrôle sur `Partie.ctx`. Pas de test déterministe : à toi de juger s'il en faut un.
+- Interprétations : soutenance « passée » = résultat enregistré et statut réussie ou vue (rejouée juste après la solution) ; `semaine` et `jury` en découlent ; jury et épilogue recalculés à chaque lecture (pas figés) ; `dossier.cible` de la carte = cible choisie (suggérée à l'accueil et au cadrage) ; fiche remplie sans nom de personne : interlocuteur « Votre client », organisation = nom saisi.
+- Ajouts d'API hors contrat : `/api/accueil` rend `bareme` (introduction), la carte rend `fiche` (null pour un exemple), `PUT …/fiche` sur un exemple → 409, `personne` a `demandeur` (+ `membres` pour le jury).
+- Échappement : tout texte du récit passe par `esc` (recit.js, accueil.js, campagne.js) ; déductions de l'ordre par `enLigne` (échappe d'abord).
+Captures de contrôle (non livrables) : .tmp/codo-2/captures/.
