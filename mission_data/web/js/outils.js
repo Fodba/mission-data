@@ -156,21 +156,41 @@ export function md(source) {
   return html.join("");
 }
 
-// -- Personnages qui formulent les demandes
-export const PERSONNES = {
-  cheffe: { nom: "Inès Garnier", role: "Cheffe de projet, cabinet", couleur: "#1d6b66", initiales: "IG" },
-  client: { nom: "Marc Roussel", role: "Client, direction métier", couleur: "#2f5f9e", initiales: "MR" },
-  jury: { nom: "Le jury", role: "Cheffe de projet, data scientist senior, client", couleur: "#1d2530", initiales: "J" },
-};
-export const JURY = [
-  { nom: "Inès Garnier", role: "Cheffe de projet", couleur: "#1d6b66", initiales: "IG" },
-  { nom: "Claire Dumont", role: "Data scientist senior", couleur: "#a8681a", initiales: "CD" },
-  { nom: "Marc Roussel", role: "Client", couleur: "#2f5f9e", initiales: "MR" },
-];
+// -- Personnages. Leurs noms et rôles viennent du serveur (`recit.py`) : ils changent avec le dossier du client.
+// L'interface ne choisit que la pastille : une couleur par rôle et les initiales du nom, en attendant les
+// portraits PNG du cahier des illustrations.
+const COULEURS_ROLES = { cheffe: "#1d6b66", senior: "#a8681a", client: "#2f5f9e", jury: "#1d2530" };
+/** Rôle de chaque membre du jury, dans l'ordre où le serveur les donne (R-SC-04). */
+export const ROLES_JURY = ["cheffe", "senior", "client"];
+const SILHOUETTE = `<svg viewBox="0 0 24 24" width="56%" height="56%" fill="none" stroke="currentColor" stroke-width="2"
+  stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg>`;
 
-export function avatar(p, taille = 38) {
-  return `<div class="avatar" style="background:${p.couleur};width:${taille}px;height:${taille}px">${esc(p.initiales)}</div>`;
+/** Initiales d'un nom de personne ; vide pour une désignation (« Votre client », « Le jury »). */
+export function initiales(nom) {
+  const t = String(nom || "").trim();
+  if (/^(votre|le|la|les)\s/i.test(t)) return "";
+  const mots = t.split(/[\s-]+/).filter((m) => /^\p{L}/u.test(m));
+  return mots.slice(0, 2).map((m) => m[0].toUpperCase()).join("");
 }
+
+/** Pastille d'une personne `{nom}` : couleur du rôle (`cheffe`, `senior`, `client`, `jury`), initiales ou silhouette. */
+export function avatar(p, taille = 38, role = p.demandeur || "cheffe") {
+  const ini = initiales(p.nom);
+  return `<div class="avatar" aria-hidden="true" style="background:${COULEURS_ROLES[role] || COULEURS_ROLES.cheffe};width:${taille}px;height:${taille}px">${ini ? esc(ini) : SILHOUETTE}</div>`;
+}
+
+let compteurInfobulles = 0;
+/**
+ * Infobulle accessible (charte) : un bouton « i » qui l'ouvre au survol, au focus ou au clic ; `Échap` la ferme.
+ * Sert au sens des colonnes (R-SC-15). Titre et texte sont échappés.
+ */
+export function infobulle(titre, texte) {
+  const id = `ib-${++compteurInfobulles}`;
+  return `<span class="infobulle"><button type="button" class="ib-bouton" aria-describedby="${id}" aria-label="Sens de la colonne ${esc(titre)}">i</button><span class="ib-bulle" role="tooltip" id="${id}"><b>${esc(titre)}</b>${esc(texte)}</span></span>`;
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && document.activeElement?.closest?.(".infobulle")) document.activeElement.blur();
+});
 
 // -- Anneau de progression (SVG)
 export function anneau(fraction, taille = 46, couleur = "#1d6b66") {

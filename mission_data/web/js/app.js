@@ -6,6 +6,7 @@ import { pageCampagne } from "./campagne.js";
 import { pageMission } from "./mission.js";
 import { pageCompetences } from "./competences.js";
 import { pageDonnees } from "./donnees.js";
+import { pageIntroduction, pageFiche, pageLettre, pageLettrePartie, pageOrdre, pageEpilogue } from "./recit.js";
 
 const app = document.getElementById("app");
 const barre = document.getElementById("barre");
@@ -14,18 +15,26 @@ let nettoyage = null;
 const LOGO = `<svg width="26" height="26" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1d6b66"/>
   <path d="M8 22l5-7 4 4 7-9" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
-export function majBarre({ partie = null, onglet = null, titre = null, xp = null } = {}) {
+/**
+ * Barre du haut. Dans une partie : fil d'Ariane au nom du client (R-SC-11), onglets, XP. Avant la partie
+ * (introduction, fiche, lettre, cadrage) : `etapes`, le chemin parcouru. À l'accueil (`accueil`) : le lien
+ * « Revoir l'introduction » (D-40).
+ */
+export function majBarre({ partie = null, onglet = null, titre = null, xp = null, etapes = null, accueil = false } = {}) {
   let fil = "";
   let onglets = "";
   if (partie) {
-    fil = `<span class="sep">/</span><a href="#/p/${esc(partie.id)}"><strong>${esc(partie.nom)}</strong></a>
+    fil = `<span class="sep">/</span><a href="#/p/${esc(partie.id)}"><strong>${esc(partie.client || partie.nom)}</strong></a>
       <span class="muet">cible <code>${esc(partie.cible)}</code></span>`;
     if (titre) fil += `<span class="sep">/</span><strong>${esc(titre)}</strong>`;
     const o = (id, lib, lien) => `<a href="${lien}" class="${onglet === id ? "actif" : ""}">${lib}</a>`;
     onglets = `<nav class="onglets">${o("carte", "Missions", `#/p/${partie.id}`)}${o("donnees", "Données", `#/p/${partie.id}/donnees`)}${o("competences", "Compétences", `#/p/${partie.id}/competences`)}</nav>`;
+  } else if (etapes) {
+    fil = etapes.map((e) => `<span class="sep">/</span><strong>${esc(e)}</strong>`).join("");
   }
+  const liens = accueil ? `<a class="lien-barre" href="#/introduction">Revoir l'introduction</a>` : "";
   barre.innerHTML = `<a class="marque" href="#/">${LOGO}<span>Mission Data</span></a>
-    <div class="fil">${fil}</div><div class="espace"></div>${onglets}
+    <div class="fil">${fil}</div><div class="espace"></div>${onglets}${liens}
     ${xp !== null ? `<div class="xp" title="Points d'expérience">★ ${xp} XP</div>` : ""}`;
 }
 
@@ -44,21 +53,33 @@ async function recevoirJetonDeSession() {
   if (candidat && await jetonAccepte(candidat)) localStorage.setItem(CLE_JETON, candidat);
 }
 
+/** Pages d'une partie : `#/p/<id>/<sous-page>`. */
+const PAGES_PARTIE = {
+  lettre: (pid) => pageLettrePartie(app, pid),
+  ordre: (pid) => pageOrdre(app, pid),
+  epilogue: (pid) => pageEpilogue(app, pid),
+  competences: (pid) => pageCompetences(app, pid),
+};
+
 async function router() {
   if (nettoyage) { try { nettoyage(); } catch { /* rien */ } nettoyage = null; }
+  document.querySelector(".modale-fond")?.remove();
   const h = location.hash.replace(/^#/, "") || "/";
   const [chemin, requete] = h.split("?");
   const params = new URLSearchParams(requete || "");
   const morceaux = chemin.split("/").filter(Boolean);
-  app.innerHTML = `<div class="chargement"><div class="rond"></div><span>Chargement…</span></div>`;
+  app.innerHTML = `<div class="chargement" role="status"><div class="rond"></div><span>Chargement…</span></div>`;
   window.scrollTo(0, 0);
   try {
     if (morceaux.length === 0) nettoyage = await pageAccueil(app);
+    else if (morceaux[0] === "introduction") nettoyage = await pageIntroduction(app);
+    else if (morceaux[0] === "fiche") nettoyage = await pageFiche(app, params.get("chemin"));
+    else if (morceaux[0] === "lettre") nettoyage = await pageLettre(app, params.get("chemin"));
     else if (morceaux[0] === "cadrage") nettoyage = await pageCadrage(app, params.get("chemin"));
     else if (morceaux[0] === "p" && morceaux.length === 2) nettoyage = await pageCampagne(app, morceaux[1]);
     else if (morceaux[0] === "p" && morceaux[2] === "m") nettoyage = await pageMission(app, morceaux[1], morceaux[3]);
-    else if (morceaux[0] === "p" && morceaux[2] === "competences") nettoyage = await pageCompetences(app, morceaux[1]);
     else if (morceaux[0] === "p" && morceaux[2] === "donnees") nettoyage = await pageDonnees(app, morceaux[1], params.get("vue"));
+    else if (morceaux[0] === "p" && PAGES_PARTIE[morceaux[2]]) nettoyage = await PAGES_PARTIE[morceaux[2]](morceaux[1]);
     else location.hash = "#/";
   } catch (e) {
     if (e instanceof SessionExpiree) { app.innerHTML = ""; return; }  // l'écran « relancer le jeu » est affiché

@@ -1,0 +1,30 @@
+{
+  "organisation": "Fondation Mémoire de l'Atlantique",
+  "secteur": "Musée",
+  "interlocuteur": {"nom": "Claire Vasseur", "fonction": "Conservatrice"},
+  "ligne": "un passager du Titanic (1912)",
+  "lignes": "passagers",
+  "colonnes": {
+    "PassengerId": "Numéro d'ordre du passager dans le registre : un repère, sans information sur la personne.",
+    "Survived": "Le passager a-t-il survécu au naufrage ? 1 pour oui, 0 pour non.",
+    "Pclass": "Classe du billet : 1 pour la première, 2 pour la deuxième, 3 pour la troisième.",
+    "Name": "Nom du passager, précédé de son titre (Mr, Mrs, Miss, Master…).",
+    "Sex": "Sexe du passager : male pour un homme, female pour une femme.",
+    "Age": "Âge du passager, en années ; il manque pour une partie des passagers.",
+    "SibSp": "Nombre de frères, sœurs ou conjoints du passager à bord.",
+    "Parch": "Nombre de parents ou d'enfants du passager à bord.",
+    "Ticket": "Référence du billet.",
+    "Fare": "Prix payé pour le billet, en livres sterling de 1912.",
+    "Cabin": "Numéro de cabine, connu pour peu de passagers.",
+    "Embarked": "Port d'embarquement : C pour Cherbourg, Q pour Queenstown, S pour Southampton."
+  },
+  "question": "Qui a survécu au naufrage du Titanic, et pourquoi ?",
+  "decision": "construire le parcours d'une exposition sur des faits vérifiés",
+  "cible": "Survived",
+  "objet": "Les survivants du naufrage du Titanic",
+  "lettre": [
+    "Je suis Claire Vasseur, conservatrice à la Fondation Mémoire de l'Atlantique. Nous préparons une exposition consacrée aux passagers du Titanic, qui a sombré en avril 1912, et nous voulons comprendre qui a survécu au naufrage, et pourquoi.",
+    "Dans le fichier joint, chaque ligne représente un passager : sa classe, son âge, sa famille à bord, son billet et son port d'embarquement. Ce sont des personnes réelles : nous attendons une analyse sobre, qui distingue ce que les données établissent de ce qu'elles laissent dans l'ombre. Elle nous servira à construire le parcours de l'exposition sur des faits vérifiés.",
+    "Nous confions ce dossier à Clairval Conseil pour trois semaines : un premier constat sur la fiabilité du fichier, puis un modèle comparé, enfin une recommandation argumentée, avec une soutenance à la fin de chaque semaine."
+  ]
+}

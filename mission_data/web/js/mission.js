@@ -1,5 +1,6 @@
 // Écran de mission : brief à gauche, carnet de code (ou formulaire) au centre, variables à droite.
-import { api, esc, el, md, enLigne, nombre, toast, toastAction, avatar, PERSONNES, JURY } from "./outils.js";
+import { api, esc, el, md, enLigne, nombre, toast, toastAction, avatar, ROLES_JURY } from "./outils.js";
+import { bulleInes, bulleVue, montrerJury } from "./recit.js";
 import { creerEditeur } from "./editeur.js";
 import { majBarre } from "./app.js";
 import { rendreSorties, brancherSorties, ajusterFigures, duree, nombreDonnee } from "./sorties.js";
@@ -365,7 +366,8 @@ export async function pageMission(app, pid, mid) {
   majBarre({ partie, titre: d.titre, xp: partie.xp });
   const toutes = carte.chapitres.flatMap((ch) => ch.missions);
   const position = toutes.findIndex((m) => m.id === mid) + 1;
-  const personne = PERSONNES[d.demandeur] || PERSONNES.cheffe;
+  const personne = d.personne;  // qui formule la demande, selon le dossier du client (R-SC-18)
+  const chapitre = carte.chapitres.find((ch) => ch.missions.some((m) => m.id === mid));
   const reponses = JSON.parse(JSON.stringify(d.suivi.reponses || {}));
   let variablesOuvertes = localStorage.getItem("variables") === "1";
   let empreintesVars = null;
@@ -384,7 +386,8 @@ export async function pageMission(app, pid, mid) {
   const comps = (d.competences_detail || []).map((c) => `<div class="comp"><span>${esc(c.libelle)}</span>
     <button class="btn petit discret cours" data-cours="${esc(c.id)}" title="Ouvrir ${esc(c.fichier)}, section « ${esc(c.section)} »">${c.notebook === "brief" ? "Brief" : `Cours ${esc(c.notebook)}`} ↗</button></div>`).join("");
   brief.innerHTML = `
-    <div class="demandeur">${avatar(personne)}<div><b>${esc(personne.nom)}</b><span>${esc(personne.role)}</span></div></div>
+    ${chapitre && !chapitre.bulle_vue ? bulleInes(chapitre, "Compris, au travail") : ""}
+    <div class="demandeur">${avatar(personne, 38, personne.demandeur)}<div><b>${esc(personne.nom)}</b><span>${esc(personne.role)}</span></div></div>
     <div class="sur-titre">Mission ${position} sur ${toutes.length}</div>
     <h1>${esc(d.titre)}</h1>
     ${d.disponible ? `<div class="md">${md(d.enonce)}</div>` : `<div class="indispo-msg">Mission indisponible sur ce fichier : ${esc(d.raison)}.</div>`}
@@ -399,6 +402,11 @@ export async function pageMission(app, pid, mid) {
     <div class="zone-verdict"></div>
     <div class="bloc"><div class="etiquette">Compétences travaillées</div><div class="comp-liste">${comps}</div></div>`;
 
+  // Bulle d'Inès à la première ouverture du chapitre (R-SC-12) : fermée, elle ne revient plus d'elle-même.
+  brief.querySelector(".bulle-ines [data-vu]")?.addEventListener("click", (e) => {
+    e.currentTarget.closest(".bulle-ines").remove();
+    bulleVue(pid, chapitre.id);
+  });
   const zoneIndices = brief.querySelector(".indices");
   const zoneVerdict = brief.querySelector(".zone-verdict");
   const suiviTxt = brief.querySelector("[data-suivi]");
@@ -447,7 +455,7 @@ export async function pageMission(app, pid, mid) {
       <button type="button" class="ajout" data-a="ajout">+ Cellule de code</button></div>`;
   } else {
     const jury = d.demandeur === "jury"
-      ? `<div class="jury-bande">${JURY.map((j) => `<div class="membre">${avatar(j, 34)}<div>${esc(j.nom)}<span>${esc(j.role)}</span></div></div>`).join("")}</div>` : "";
+      ? `<div class="jury-bande">${personne.membres.map((j, k) => `<div class="membre">${avatar(j, 34, ROLES_JURY[k])}<div>${esc(j.nom)}<span>${esc(j.role)}</span></div></div>`).join("")}</div>` : "";
     travail.innerHTML = `<div class="formulaire">${jury}<div class="questions"></div></div>
       <details class="brouillon" ${d.type === "constats" ? "open" : ""}><summary>Brouillon de calcul (Python)</summary>${barreOutils}<div class="cellules"><div class="liste-cellules"></div>
       <button type="button" class="ajout" data-a="ajout">+ Cellule de code</button></div></details>`;
@@ -556,7 +564,10 @@ export async function pageMission(app, pid, mid) {
 
   function afficherVerdict(r) {
     const details = (r.details || []).map((x) => `<li>${md(x).replace(/^<p>|<\/p>$/g, "")}</li>`).join("");
-    const suite = r.ok ? `<div class="actions">${r.suivante ? `<a class="btn primaire" href="#/p/${pid}/m/${r.suivante}">Mission suivante →</a>` : ""}
+    const epilogue = r.epilogue ? `#/p/${pid}/epilogue` : null;
+    const suite = r.ok ? `<div class="actions">${epilogue ? `<a class="btn primaire" href="${epilogue}">Lire la lettre du client →</a>` : ""}
+      ${r.suivante && !epilogue ? `<a class="btn primaire" href="#/p/${pid}/m/${r.suivante}">Mission suivante →</a>` : ""}
+      ${r.jury ? `<button type="button" class="btn" data-a="jury">Relire le retour du jury</button>` : ""}
       <a class="btn" href="#/p/${pid}">Carte des missions</a></div>` : "";
     zoneVerdict.innerHTML = `<div class="verdict ${r.ok ? "ok" : "ko"}">
       <div class="titre">${r.ok ? "✓ Mission réussie" : "✗ Pas encore"}${r.gain ? `<span class="gain">+${r.gain} XP</span>` : ""}</div>
@@ -565,6 +576,14 @@ export async function pageMission(app, pid, mid) {
       ${r.bilan ? `<div class="retenir"><b>À retenir</b>${md(r.bilan)}</div>` : ""}
       ${suite}</div>`;
     (zoneVerdict.querySelector(".actions") || zoneVerdict).scrollIntoView({ behavior: "smooth", block: "nearest" });
+    // Soutenance réussie : le jury répond (R-SC-12), puis, après la finale, la lettre de livraison (R-SC-13).
+    if (r.jury) {
+      montrerJury(r.jury, chapitre.nom.toLowerCase(), epilogue);
+      zoneVerdict.querySelector("[data-a=jury]").addEventListener("click", (e) => {
+        e.stopPropagation();
+        montrerJury(r.jury, chapitre.nom.toLowerCase(), epilogue);
+      });
+    }
   }
 
   function afficherSolution(r) {

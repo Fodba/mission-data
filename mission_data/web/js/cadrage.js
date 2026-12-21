@@ -1,9 +1,12 @@
-// Cadrage : découvrir les colonnes et choisir la cible.
-import { api, esc, enLigne, nombre, miniGraphique, GENRES, toast } from "./outils.js";
+// Cadrage (EF-03, R-SC-09) : découvrir les colonnes et choisir avec Inès ce que le client veut prévoir.
+// Pour un exemple, la cible de son dossier est suggérée (encadrée) et le sens de chaque colonne s'affiche en
+// infobulle (R-SC-15) ; le choix reste libre. Valider ouvre l'ordre de mission (R-SC-10).
+import { api, esc, enLigne, nombre, miniGraphique, GENRES, toast, avatar, infobulle } from "./outils.js";
 import { majBarre } from "./app.js";
+import { ficheEnCours } from "./recit.js";
 
+/** Cadrage d'un fichier (`chemin`) : colonnes, cible, tâche déduite ; crée la partie, puis montre l'ordre de mission. */
 export async function pageCadrage(app, chemin) {
-  majBarre();
   let a = null;
   const enCache = sessionStorage.getItem("analyse");
   if (enCache) {
@@ -11,8 +14,16 @@ export async function pageCadrage(app, chemin) {
     if (x.chemin === chemin) a = x;
   }
   if (!a) a = await api("/api/analyser", { corps: { chemin } });
-  let cible = a.cibles.length ? a.cibles[0].nom : null;
+  const dossier = a.dossier;  // null pour un fichier importé : le jeu n'en connaît pas le sujet
+  const fiche = dossier ? null : ficheEnCours(chemin);
+  majBarre({ etapes: [dossier ? dossier.organisation : (fiche?.client || `${a.nom}.csv`), "Cadrage"] });
+  const jouable = (nom) => a.taches[nom]?.utilisable;
+  let cible = dossier && jouable(dossier.cible) ? dossier.cible : (a.cibles.length ? a.cibles[0].nom : null);
   const suggeree = cible;
+  const sens = dossier ? dossier.colonnes : {};
+  const conseil = dossier
+    ? `Dans sa lettre, le client parle de <code>${esc(dossier.cible)}</code> : je l'ai encadrée, mais le choix vous revient.`
+    : "Cliquez sur la colonne à prédire : le jeu en déduit la tâche et les pièges à éviter.";
 
   const f = a.format;
   const formatTxt = `${a.nom_separateur} · décimale « ${f.decimal} » · ${f.encodage}`;
@@ -22,11 +33,11 @@ export async function pageCadrage(app, chemin) {
     const ecartees = new Set((t?.pieges || []).map((p) => p.colonne));
     const cartes = a.profil.map((c) => {
       const possible = a.taches[c.nom];
-      const classes = ["carte", "colonne", c.nom === cible ? "choisie" : "", ecartees.has(c.nom) ? "ecartee" : ""].join(" ");
+      const classes = ["carte", "colonne", c.nom === cible ? "choisie" : "", c.nom === suggeree ? "suggeree" : "", ecartees.has(c.nom) ? "ecartee" : ""].join(" ");
       const manq = c.manquants ? ` · ${c.manquants} manquant${c.manquants > 1 ? "s" : ""}` : "";
       return `<div class="${classes}" data-col="${esc(c.nom)}" title="${possible ? "Cliquer pour en faire la cible" : "Ne peut pas servir de cible"}">
         ${c.nom === suggeree ? '<span class="suggere">suggérée</span>' : ""}
-        <h4>${esc(c.nom)}</h4>
+        <h4><span>${esc(c.nom)}</span>${Object.hasOwn(sens, c.nom) ? infobulle(c.nom, sens[c.nom]) : ""}</h4>
         <div class="genre"><span>${esc(GENRES[c.genre] || c.genre)}</span><span>${c.uniques} valeurs${manq}</span></div>
         ${miniGraphique(c, { couleur: c.nom === cible ? "#1d6b66" : "#9aa5ae" })}
         ${c.alerte ? `<div class="alerte">${esc(c.alerte)}</div>` : ""}
@@ -46,20 +57,24 @@ export async function pageCadrage(app, chemin) {
           <dt>Annexe</dt><dd>${t.annexe ? enLigne(t.annexe) : '<span class="muet">aucune sur ce fichier</span>'}</dd></dl>
         ${pieges}
         <div class="note">Le jeu prépare un <b>export « abîmé »</b> de ce fichier (doublons, trous, textes incohérents) : le nettoyage fait partie de la mission.</div>
-        <button class="btn primaire grand" id="lancer" style="width:100%" ${t.utilisable ? "" : "disabled"}>Ouvrir le dossier client</button>
+        <button class="btn primaire grand" id="lancer" style="width:100%" ${t.utilisable ? "" : "disabled"}>Établir l'ordre de mission</button>
       </div>`;
     }
     app.innerHTML = `<div class="page">
       <div class="cadrage">
         <div>
-          <div class="cadrage-tete"><div class="sur-titre">Nouveau dossier client</div><h1>${esc(a.nom)}</h1>
+          <div class="cadrage-tete"><div class="sur-titre">Cadrage · ${esc(dossier ? dossier.organisation : `${a.nom}.csv`)}</div>
+            <h1>Quelle colonne le client veut-il prévoir ?</h1>
+            <div class="consigne-ines">${avatar({ nom: "Inès Garnier", demandeur: "cheffe" }, 36)}
+              <p><strong>Inès Garnier</strong>${conseil}</p></div>
             <div class="puces"><span class="puce">${nombre(a.lignes, 0)} lignes</span><span class="puce">${a.colonnes.length} colonnes</span>
               <span class="puce accent">${esc(formatTxt)}</span></div></div>
           <div class="grille-colonnes">${cartes}</div>
         </div>
         ${panneau}
       </div></div>`;
-    app.querySelectorAll(".colonne").forEach((c) => c.addEventListener("click", () => {
+    app.querySelectorAll(".colonne").forEach((c) => c.addEventListener("click", (e) => {
+      if (e.target.closest(".infobulle")) return;  // lire le sens d'une colonne ne la choisit pas
       if (!a.taches[c.dataset.col]) { toast("Cette colonne ne peut pas servir de cible (identifiant, texte libre, date ou constante)."); return; }
       cible = c.dataset.col;
       rendre();
@@ -68,12 +83,12 @@ export async function pageCadrage(app, chemin) {
       e.target.disabled = true;
       e.target.textContent = "Préparation du dossier…";
       try {
-        const r = await api("/api/parties", { corps: { chemin: a.chemin, cible, nom: a.nom } });
-        location.hash = `#/p/${r.id}`;
+        const r = await api("/api/parties", { corps: { chemin: a.chemin, cible, nom: a.nom, ...(fiche ? { fiche } : {}) } });
+        location.hash = `#/p/${r.id}/ordre`;
       } catch (err) {
         toast(err.message, 6000);
         e.target.disabled = false;
-        e.target.textContent = "Ouvrir le dossier client";
+        e.target.textContent = "Établir l'ordre de mission";
       }
     });
   }

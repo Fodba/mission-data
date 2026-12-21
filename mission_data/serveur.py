@@ -20,10 +20,13 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import donnees as D
+from . import preferences as PREF
+from . import recit as R
 from .competences import COMPETENCES, DOMAINES, chemin_cours
 from .missions import PAR_ID
 from .missions import prechauffer
-from .partie import RACINE, SAUVEGARDES, Partie, Registre
+from .missions.base import CHAPITRES
+from .partie import COUT_ESSAI, COUT_INDICE, PLANCHER, POINTS_BASE, SAUVEGARDES, Partie, Registre
 from .securite import Garde, MiddlewareGarde
 
 warnings.filterwarnings("ignore", category=UserWarning)
@@ -39,7 +42,7 @@ mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/css", ".css")
 
 WEB = Path(__file__).resolve().parent / "web"
-EXEMPLES = RACINE / "exemples"
+EXEMPLES = R.EXEMPLES
 IMPORTS = SAUVEGARDES / "_imports"
 
 # Pas de documentation d'API (R-SEC-16) : Swagger UI et ReDoc chargent leurs fichiers depuis un CDN, et le jeu ne
@@ -112,15 +115,31 @@ def lignes(df: pd.DataFrame, n: int = 60) -> list[list]:
 # ---------------------------------------------------------------------------
 @app.get("/api/accueil")
 def accueil():
+    """Exemples présentés en dossiers clients, taille mesurée sur le fichier (R-SC-06, D-42), et parties en cours
+    avec leur client et leur question."""
     exemples = []
     for f in sorted(EXEMPLES.glob("*.csv")):
         try:
             df, fmt = D.lire_csv(f)
-            exemples.append({"chemin": str(f), "nom": f.stem, "lignes": len(df), "colonnes": len(df.columns),
-                             "apercu": list(df.columns)[:8]})
-        except Exception:
+        except Exception:  # un exemple illisible ne doit pas empêcher d'afficher les autres
             continue
-    return {"exemples": exemples, "parties": registre.lister()}
+        nom = R.nom_exemple(f)
+        exemples.append({"chemin": str(f), "nom": f.stem, "lignes": len(df), "colonnes": len(df.columns),
+                         "apercu": list(df.columns)[:8], "dossier": R.presentation(nom) if nom else None})
+    bareme = {"points": POINTS_BASE, "indice": COUT_INDICE, "essai": COUT_ESSAI, "plancher": PLANCHER}
+    return {"exemples": exemples, "parties": registre.lister(), "bareme": bareme}  # barème : introduction
+
+
+@app.get("/api/preferences")
+def lire_preferences():
+    """Préférences de l'installation (R-SC-05) : `introduction_vue` est faux au premier lancement."""
+    return PREF.lire(SAUVEGARDES)
+
+
+@app.post("/api/preferences")
+def ecrire_preferences(req: PREF.Preferences):
+    """Enregistre les préférences dans le dossier des sauvegardes, hors de toute partie (schéma fermé)."""
+    return PREF.ecrire(SAUVEGARDES, req)
 
 
 class Chemin(BaseModel):
@@ -140,6 +159,7 @@ async def importer(fichier: UploadFile = File(...)):
 
 @app.post("/api/analyser")
 def analyser(req: Chemin):
+    """Aperçu et cadrage possible d'un fichier ; `dossier` : celui de l'exemple (cible suggérée, sens des colonnes)."""
     chemin = Path(req.chemin)
     if not chemin.exists():
         raise HTTPException(404, "Fichier introuvable.")
@@ -164,22 +184,51 @@ def analyser(req: Chemin):
         taches[c["nom"]] = {"type": t.type, "description": t.description, "classes": [str(x) for x in t.classes][:12],
                             "annexe": annexe.description if annexe else None, "pieges": pieges,
                             "variables": num + cat, "utilisable": bool(num or cat)}
+    exemple = R.nom_exemple(chemin)
     return {"chemin": str(chemin), "nom": chemin.stem, "lignes": len(df), "colonnes": list(df.columns),
             "format": vars(fmt), "nom_separateur": D.NOMS_SEPARATEURS.get(fmt.separateur, fmt.separateur),
             "profil": apercu_colonnes(df_profil, profil), "cibles": cibles, "taches": taches,
-            "apercu": lignes(df, 12)}
+            "apercu": lignes(df, 12),
+            "dossier": R.presentation(exemple, colonnes=True) if exemple else None}  # R-SC-09, R-SC-15
+
+
+class DemandeLettre(BaseModel):
+    """Corps de `POST /api/lettre` : le fichier, et la fiche saisie s'il est importé."""
+    chemin: str
+    fiche: R.Fiche | None = None
+
+
+@app.post("/api/lettre")
+def lettre(req: DemandeLettre):
+    """Lettre du client avant le cadrage (R-SC-08) : celle de l'exemple, ou une lettre construite à partir de la
+    fiche et des faits mesurés sur le fichier importé (R-SC-16)."""
+    chemin = Path(req.chemin)
+    if not chemin.is_file():
+        raise HTTPException(404, "Fichier introuvable.")
+    try:
+        df, _ = D.lire_csv(chemin)
+    except Exception as exc:
+        raise HTTPException(400, f"Lecture impossible : {exc}") from None
+    exemple = R.nom_exemple(chemin)
+    fiche = None if exemple or req.fiche is None else req.fiche.propre()
+    dossier = R.resoudre(exemple, fiche, None)
+    fichier = {"nom": chemin.name, "lignes": len(df), "colonnes": len(df.columns)}
+    return {"dossier": R.public(dossier), "lettre": R.lettre(dossier, fichier, fiche)}
 
 
 class Creation(BaseModel):
+    """Corps de `POST /api/parties` : fichier, cible retenue au cadrage, fiche d'un fichier importé."""
     chemin: str
     cible: str
     nom: str | None = None
+    fiche: R.Fiche | None = None  # fichier importé seulement (R-SC-07) ; ignorée pour un exemple
 
 
 @app.post("/api/parties")
 def creer_partie(req: Creation):
+    """Crée la partie ; une fiche hors limites a déjà été refusée (422) par le schéma, avant toute écriture."""
     try:
-        p = Partie.creer(Path(req.chemin), req.cible, req.nom)
+        p = Partie.creer(Path(req.chemin), req.cible, req.nom, req.fiche.propre() if req.fiche else None)
     except Exception as exc:
         raise HTTPException(400, f"Impossible de créer la partie : {exc}") from None
     registre.ajouter(p)
@@ -201,17 +250,42 @@ def supprimer_partie(pid: str):
 
 @app.get("/api/parties/{pid}")
 def carte(pid: str):
+    """Carte de la partie : chapitres, missions et récit (dossier, lettre, ordre, jury, épilogue)."""
     return _partie(pid).carte()
+
+
+@app.put("/api/parties/{pid}/fiche")
+def modifier_fiche(pid: str, req: R.Fiche):
+    """Modifie la fiche d'un fichier importé depuis la carte (R-SC-07) ; un exemple a son dossier rédigé (409)."""
+    p = _partie(pid)
+    try:
+        p.modifier_fiche(req.propre())
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from None
+    return {"dossier": R.public(p.dossier_client()), "fiche": p.fiche()}
+
+
+@app.post("/api/parties/{pid}/chapitres/{cid}/vu")
+def bulle_vue(pid: str, cid: str):
+    """Bulle d'Inès vue à la première ouverture du chapitre (R-SC-12) : elle ne s'ouvrira plus d'elle-même."""
+    if cid not in {c for c, _, _ in CHAPITRES}:
+        raise HTTPException(404, "chapitre inconnu")
+    _partie(pid).marquer_bulle_vue(cid)
+    return {"ok": True}
 
 
 @app.get("/api/parties/{pid}/donnees")
 def donnees(pid: str, vue: str = "propre"):
+    """Export brut ou données nettoyées ; `sens` : sens de chaque colonne pour un exemple, rien pour un fichier
+    importé, dont le jeu ne connaît pas le sujet (R-SC-15)."""
     p = _partie(pid)
     ctx = p.ctx
     df = {"brut": ctx.brut, "propre": ctx.propre}.get(vue, ctx.propre)
     profil = D.profiler(df)
+    exemple = (p.etat.get("dossier") or {}).get("exemple")
     return {"vue": vue, "lignes": len(df), "colonnes": list(df.columns), "profil": apercu_colonnes(df, profil),
-            "apercu": lignes(df, 200), "cible": ctx.cible}
+            "apercu": lignes(df, 200), "cible": ctx.cible,
+            "sens": R.exemple(exemple)["colonnes"] if exemple else {}}
 
 
 # ---------------------------------------------------------------------------

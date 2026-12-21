@@ -1,0 +1,24 @@
+{
+  "organisation": "Fournil Saint-Martin",
+  "secteur": "Boulangerie-café",
+  "interlocuteur": {"nom": "Julien Morel", "fonction": "Gérant"},
+  "ligne": "une journée d'ouverture",
+  "lignes": "journées",
+  "colonnes": {
+    "date": "Date de la journée, au format année-mois-jour.",
+    "jour": "Jour de la semaine.",
+    "temperature": "Température relevée dans la journée, en degrés Celsius.",
+    "meteo": "Temps de la journée : soleil, nuages ou pluie.",
+    "promo": "Une promotion était-elle en cours ? 1 pour oui, 0 pour non.",
+    "ventes": "Ventes de la journée, en nombre d'articles."
+  },
+  "question": "Combien vendra-t-on demain, selon le jour, la météo et les promotions ?",
+  "decision": "produire juste assez et moins jeter",
+  "cible": "ventes",
+  "objet": "Prévoir les ventes du lendemain",
+  "lettre": [
+    "Je suis Julien Morel, gérant du Fournil Saint-Martin, une boulangerie-café de quartier. Chaque soir, nous décidons de la production du lendemain : trop, et nous devons jeter ; pas assez, et des clients repartent les mains vides.",
+    "Dans le fichier joint, chaque ligne représente une journée d'ouverture : la date, le jour de la semaine, la température, la météo, la présence d'une promotion et les ventes de la journée. Nous aimerions savoir combien nous vendrons demain, pour produire juste assez et moins jeter.",
+    "Nous confions ce dossier à Clairval Conseil pour trois semaines : un premier constat sur la fiabilité du fichier, puis un modèle comparé, enfin une recommandation argumentée, avec une soutenance à la fin de chaque semaine."
+  ]
+}

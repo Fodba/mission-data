@@ -1,0 +1,25 @@
+{
+  "organisation": "Mutuelle Horizon Santé",
+  "secteur": "Assurance santé",
+  "interlocuteur": {"nom": "Marc Roussel", "fonction": "Directeur technique"},
+  "ligne": "un assuré",
+  "lignes": "assurés",
+  "colonnes": {
+    "age": "Âge de l'assuré, en années.",
+    "sex": "Sexe de l'assuré : female pour une femme, male pour un homme.",
+    "bmi": "Indice de masse corporelle : le poids divisé par le carré de la taille (kg/m²).",
+    "children": "Nombre d'enfants couverts par le contrat.",
+    "smoker": "L'assuré fume-t-il ? yes pour oui, no pour non.",
+    "region": "Zone de résidence de l'assuré, parmi quatre : northeast, northwest, southeast, southwest.",
+    "charges": "Frais médicaux de l'année pris en charge pour cet assuré."
+  },
+  "question": "Peut-on prévoir les frais médicaux annuels d'un assuré, et qu'est-ce qui les fait varier ?",
+  "decision": "fixer des tarifs justes et explicables",
+  "cible": "charges",
+  "objet": "Prévision des frais médicaux annuels",
+  "lettre": [
+    "Je suis Marc Roussel, directeur technique de la Mutuelle Horizon Santé. Nous souhaitons comprendre ce qui fait varier les frais médicaux annuels de nos assurés, et savoir si nous pouvons les prévoir.",
+    "Dans le fichier joint, chaque ligne représente un assuré : son âge, son sexe, sa corpulence, ses enfants couverts, s'il fume, sa région et les frais pris en charge sur l'année. Nous voulons nous appuyer sur votre analyse pour fixer des tarifs justes et explicables. Votre recommandation devra aussi dire ce que les données ne permettent pas d'affirmer.",
+    "Nous confions ce dossier à Clairval Conseil pour trois semaines : un premier constat sur la fiabilité du fichier, puis un modèle comparé, enfin une recommandation argumentée, avec une soutenance à la fin de chaque semaine."
+  ]
+}

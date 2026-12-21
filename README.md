@@ -20,11 +20,13 @@ Chaque lancement crée une **adresse secrète**, affichée dans la fenêtre de l
 
 ## Jouer
 
-1. **Accueil** : déposez un CSV, ou partez d'un exemple (`exemples/assurance.csv`, `exemples/titanic.csv`, `exemples/ventes.csv` : ventes quotidiennes sur trois ans, le seul exemple avec une date, pour le chapitre Séries temporelles). Séparateur, décimale et encodage sont détectés.
-2. **Cadrage** : cliquez sur la colonne à prédire. Le jeu en déduit le type de problème (régression ou classification), repère les colonnes pièges (identifiant, texte libre, date, constante, fuite) et prépare une tâche annexe de l'autre type.
-3. **Missions** : la carte présente neuf chapitres. Dans une mission, le brief est à gauche, les cellules de code au centre (`Maj+Entrée` exécute), les variables à droite. **Soumettre** vérifie ; un indice coûte 20 points, un essai raté 10 ; la solution reste consultable mais ne rapporte rien.
-4. **Soutenances** : en fin de semaine, le jury pose des questions construites à partir des résultats réels du fichier.
-5. **Compétences** : la maîtrise de chaque compétence, avec un lien qui ouvre le notebook de cours correspondant.
+1. **Premier jour au cabinet** : au premier lancement, une introduction en trois volets présente le cabinet Clairval Conseil, Inès Garnier (votre cheffe de projet), le déroulé d'une mission et vos outils. Elle ne s'ouvre qu'une fois (préférence dans `sauvegardes/preferences.json`) ; « Revoir l'introduction », dans la barre de l'accueil, la rouvre.
+2. **Accueil** : choisissez un dossier client (Mutuelle Horizon Santé sur `exemples/assurance.csv`, Fondation Mémoire de l'Atlantique sur `exemples/titanic.csv`, Fournil Saint-Martin sur `exemples/ventes.csv` : ventes quotidiennes sur trois ans, le seul exemple avec une date, pour le chapitre Séries temporelles), ou « Apportez votre propre dossier » : un CSV, dont séparateur, décimale et encodage sont détectés, puis une fiche facultative (nom du client, secteur, ce que représente une ligne, décision à éclairer).
+3. **Lettre du client** : le client expose sa question et sa décision ; Inès annonce le fichier brut. Pour un fichier importé, la lettre est construite d'après la fiche, sans rien inventer sur le sujet.
+4. **Cadrage** : cliquez sur la colonne à prédire (pour un exemple, celle du dossier est suggérée, et le sens de chaque colonne s'affiche en infobulle). Le jeu en déduit le type de problème (régression ou classification), repère les colonnes pièges (identifiant, texte libre, date, constante, fuite) et prépare une tâche annexe de l'autre type. L'**ordre de mission** récapitule le tout avant la semaine 1.
+5. **Missions** : la carte présente le dossier et neuf chapitres, chacun avec sa phrase de récit ; Inès ouvre chaque chapitre d'une courte bulle. Lettre et ordre de mission restent relisibles depuis la carte. Dans une mission, le brief est à gauche, les cellules de code au centre (`Maj+Entrée` exécute), les variables à droite. **Soumettre** vérifie ; un indice coûte 20 points, un essai raté 10 ; la solution reste consultable mais ne rapporte rien.
+6. **Soutenances** : en fin de semaine, le jury (Inès Garnier, Nadia Dumont, data scientist senior, et le client) pose des questions construites à partir des résultats réels du fichier, puis donne son retour. Après la soutenance finale, le client écrit sa lettre de livraison.
+7. **Compétences** : la maîtrise de chaque compétence, avec un lien qui ouvre le notebook de cours correspondant.
 
 Le jeu travaille sur une **version abîmée** de votre fichier (doublons, trous, nombres écrits en texte, catégories mal saisies), produite avec une graine fixe : le nettoyage fait partie de la mission. Votre fichier d'origine n'est jamais modifié.
 
@@ -52,6 +54,9 @@ mission_data/
   serveur.py         API FastAPI et interface
   securite.py        garde de l'API locale : hôte, session, requêtes intersites (R-SEC-01 à 03)
   partie.py          parties, score, maîtrise, sauvegarde (sauvegardes/<id>/)
+  recit.py           récit : dossier du client, fiche, lettre, ordre de mission, bulles, jury, épilogue
+  preferences.py     préférences de l'installation (introduction vue)
+  dossiers/          dossiers rédigés des exemples (client, question, sens des colonnes, lettre)
   contexte.py        cadrage d'un fichier et objets de référence (découpage, pipelines…)
   donnees.py         lecture de CSV quelconques, profil, pièges, version abîmée
   noyau.py           processus Python du joueur (variables gardées, délai, redémarrage) ; lit ses réponses
