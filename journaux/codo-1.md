@@ -50,3 +50,4 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 22:28 · FIN : corrections Securo de T11 commitées (1591942), 345 tests ciblés verts ; ouverts : A-NO-12 100 Mo à mesurer (T12), rendu M-NO-18 non capturé, banc non relancé ; en attente de la revue de Testo
 - 22:52 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 22:53 · reprise : ticket 23:50 lu (2e série T11 : figures invalides plafonnées, sorties.js sans exception, NaN forgés, essai non compté s3, docstrings ; point (a) M-NO-06 en dernier) ; worktree noyau-echange propre à e50f7cc
+- 22:58 · R2 corrigé (semaine3 : except ObjetNonTransmis: raise avant ErreurNoyau, s3.pipeline et s3.sauvegarde) ; tests nouveaux lancés : 16 rouges attendus (figures 3, page 9, non fini 4), R2 vert

@@ -33,3 +33,4 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 22:49 · test_recit : 43 verts (93 s) après renommage Partie.dossier() → dossier_client() (collision avec l'attribut dossier)
 - 22:49 · commit 20825a8 (serveur du récit) ; passage à l'interface
 - 22:52 · choix : entraînement absent du jeu (spec entrainement-libre.md non codée) → volet 3 de l'introduction sans carte « entraînement » (point ouvert) ; barème de l'introduction lu dans /api/accueil (pas écrit en dur)
+- 22:57 · incident : un « python - » sans entrée a bloqué une commande (arrêté par son PID 14584, le mien) ; modification de recit.js appliquée ensuite, vérifiée par grep

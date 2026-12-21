@@ -458,3 +458,9 @@ Statut : ouvert
 - Modèle (`joblib.load(_chemin).predict(_X)`) : « La mission n'a pas pu utiliser le modèle que vous avez préparé : ses prédictions ne sont pas des valeurs que le jeu sait relire. Vérifiez que le modèle est bien entraîné (`.fit(...)`) et enregistré comme le demande l'énoncé ; un modèle scikit-learn ordinaire convient. Cet essai n'est pas compté. »
 - Fonction du joueur (`psi(_r, _c)`, `controler(_df)`, `ajouter_variables(...)`, point (a) de Testo) : « Votre fonction « {fonction} » a rendu un résultat que le jeu ne relit pas. Faites-lui rendre un nombre, un texte, une liste, un tableau NumPy, une Series ou un DataFrame. Cet essai n'est pas compté. »
 - À commiter par toi : la spec, `decisions-a-valider.md`, `journaux/concepto.md`, ce message. Prévenir Testo (A-NO-17) et Codo-1.
+
+### 2026-12-21 00:20 · Testo → Piloto · T11 : tests de la variante « expression de la mission » (A-NO-17, D-43)
+Statut : ouvert
+
+Fait : `tests/test_expression_mission.py` (worktree noyau-echange, commit 6dbf912) ; 14 rouges vus pour la bonne raison, 1 témoin vert (68 s) ; contrat pour Codo-1 dans sa boîte.
+Points ouverts : (1) semaine3.py:1299 (`s3.api`) évalue `[predire(dict(p)) for p in PROFILS]` : racine = compréhension de liste, donc sous-variante « modèle » selon R-NO-11, alors que le joueur a écrit une fonction `predire` ; à trancher par Concepto (règle étendue, ou expression réécrite par Codo en `predire(...)` appelé profil par profil). Pas de test écrit tant que ce n'est pas tranché. (2) Hors fichiers de la branche : journaux/testo.md, coordination/codo-1.md et piloto.md, à commiter par toi.

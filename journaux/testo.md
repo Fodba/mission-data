@@ -51,3 +51,7 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 22:50 · T11 revue : diff dev...1591942 relu (echange, noyau, rendu, worker, missions, sorties.js, app.js) ; sonde .tmp/testo/sonde_nan.py : NaN/Infinity forgés → HTTP 500 ; tests R1 (4) et R2 (2) rouges vus, commit c696458 ; test du point 3 (listes_vides) instable selon l'ordre (tracemalloc compte les autres fils) → remplacé par un espion de json.loads, vu rouge plafonds levés ; relance ciblée en cours
 - 22:54 · T11 revue : ciblés 186 verts après stabilisation (commit e50f7cc) ; verdict refusé en l'état, 5 corrections à Codo-1 (22:53), rapport à Piloto (22:54) avec 3 points ouverts
 - 22:55 · FIN : T11 points 7-8 commités (bfc86f2), revue rendue (c696458, e50f7cc) ; prochaine action : relire la correction de Codo-1 après la contre-vérification de Securo
+- 22:55 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 00:06 · T11 variante M-NO-06 « expression de la mission » (A-NO-17, D-43) : début ; worktree noyau-echange à e50f7cc, semaine3.py modifié non commité (travail de Codo-1, je n'y touche pas)
+- 00:20 · T11 A-NO-17 : tests/test_expression_mission.py, 14 rouges vus (message actuel = expression + cas général), 1 témoin vert ; commit 6dbf912 ; messages Codo-1, Piloto (point ouvert s3.api : compréhension de liste → sous-variante modèle)
+- 00:20 · FIN : tests A-NO-17 commités (6dbf912) ; Codo-1 peut corriger ; prochaine action : revue finale de T11 quand Piloto la demandera
