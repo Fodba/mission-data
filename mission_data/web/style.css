@@ -309,6 +309,10 @@ a.btn:not(.primaire) { color: var(--encre); }
 .cm-matchingBracket { background: var(--accent-clair) !important; outline: none !important; }
 .cm-tooltip-autocomplete { font-family: var(--police-code); font-size: 12.5px; }
 .cm-lineWrapping .cm-line { padding-left: calc(4ch + 6px) !important; text-indent: -4ch; }
+/* La barre d'actions flotte en haut à droite de l'éditeur, sur les deux premières lignes du code (28 px de
+   bouton x 4, écarts et marge = 132 px). Ces lignes réservent sa place à droite : le retour à la ligne s'arrête
+   avant la barre, le code reste lisible. Les lignes suivantes gardent toute la largeur. */
+.cm-content .cm-line:nth-child(-n+2) { padding-right: 132px !important; }
 
 .outils-cellule { position: absolute; top: 6px; right: 6px; display: flex; gap: 2px; padding: 2px; border-radius: 8px;
   background: rgba(255, 255, 255, .92); opacity: 0; transition: opacity .1s; z-index: 4; }
