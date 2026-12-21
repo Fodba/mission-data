@@ -390,6 +390,103 @@ def completer(description):
 
 
 # ---------------------------------------------------------------------------
+# Sorties et erreur reprises par le serveur, selon un schéma fermé (R-SEC-23)
+# ---------------------------------------------------------------------------
+# Le noyau peut être altéré par une cellule et forger sa réponse : la page ne reçoit que des dictionnaires
+# reconstruits ici, champ par champ, d'après la forme que produisent `Sorties` et `pile_joueur`. Un champ d'un type
+# inattendu est remplacé (par `None`, un texte vide ou un entier neutre), une sortie de genre inconnu ou malformée est
+# retirée. On remplace plutôt que de redémarrer le noyau : la cellule reste lisible et le joueur garde ses variables,
+# alors qu'aucun écart ne vient d'un noyau honnête.
+_GENRES_SEGMENT = ("texte", "nombre", "litteral")
+
+
+def _texte(x, defaut: str | None = "") -> str | None:
+    return x if type(x) is str else defaut
+
+
+def _entier(x, defaut: int | None = None) -> int | None:
+    """Entier exact (un booléen n'en est pas un ici), sinon `defaut`."""
+    return x if type(x) is int else defaut
+
+
+def _textes(x) -> list[str]:
+    return [t for t in x if type(t) is str] if type(x) is list else []
+
+
+def _segment(s) -> dict | None:
+    if type(s) is not dict:
+        return None
+    genre = s.get("genre")
+    return {"genre": genre if genre in _GENRES_SEGMENT else "texte", "texte": _texte(s.get("texte")),
+            "exact": _texte(s.get("exact"), None), "type": _texte(s.get("type"), None)}
+
+
+def _sortie(it) -> dict | None:
+    """Une sortie reconstruite selon son genre, ou `None` si elle doit être retirée."""
+    if type(it) is not dict:
+        return None
+    genre = it.get("type")
+    if genre == "texte":
+        contenu = it.get("contenu")
+        return {"type": "texte", "contenu": contenu} if type(contenu) is str else None
+    if genre == "ligne":
+        segments = it.get("segments")
+        if type(segments) is not list:
+            return None
+        return {"type": "ligne", "segments": [s for s in map(_segment, segments) if s is not None]}
+    if genre == "avertissement":
+        nombre = _entier(it.get("nombre"), 1)
+        return {"type": "avertissement", "categorie": _texte(it.get("categorie")), "message": _texte(it.get("message")),
+                "nombre": nombre if nombre >= 1 else 1, "ligne": _entier(it.get("ligne")),
+                "technique": it.get("technique") is True}
+    if genre == "objet":
+        return {"type": "objet", "legende": _texte(it.get("legende")), "valeur": completer(it.get("valeur"))}
+    return None
+
+
+def reprendre_sorties(items) -> list[dict]:
+    """Sorties d'une cellule reçues du noyau, reconstruites selon le schéma fermé (voir le commentaire de section).
+
+    `objet` : la valeur passe par `completer` (HTML des tableaux construit ici, tout HTML reçu étant déjà retiré).
+    """
+    if type(items) is not list:
+        return []
+    return [s for s in map(_sortie, items) if s is not None]
+
+
+def _ligne_de_pile(l: dict) -> dict:
+    """Ligne de la cellule citée par une erreur ; la colonne n'existe que pour une erreur de syntaxe."""
+    ligne = {"ligne": _entier(l.get("ligne")), "code": _texte(l.get("code"))}
+    if "colonne" in l:
+        ligne["colonne"] = _entier(l["colonne"])
+    return ligne
+
+
+def reprendre_erreur(erreur) -> dict | None:
+    """Erreur d'une cellule reçue du noyau, reconstruite selon la forme de `pile_joueur` et `expliquer_erreur`."""
+    if type(erreur) is not dict:
+        return None
+    lignes = erreur.get("lignes")
+    colonnes = erreur.get("colonnes")
+    internes = _entier(erreur.get("internes"), 0)
+    return {
+        "type": _texte(erreur.get("type")),
+        "titre": _texte(erreur.get("titre")),
+        "message": _texte(erreur.get("message")),
+        "explication": _texte(erreur.get("explication"), None),
+        "lignes": [_ligne_de_pile(l) for l in (lignes if type(lignes) is list else []) if type(l) is dict],
+        "objet": _texte(erreur.get("objet"), None),
+        "suggestions": _textes(erreur.get("suggestions")),
+        "colonnes": _textes(colonnes) if type(colonnes) is list else None,
+        "df": _texte(erreur.get("df"), None),
+        "internes": internes if internes >= 0 else 0,
+        "bibliotheque": _texte(erreur.get("bibliotheque"), None),
+        "trace": _texte(erreur.get("trace")),
+        "ligne": _entier(erreur.get("ligne")),
+    }
+
+
+# ---------------------------------------------------------------------------
 # Capture des sorties d'une cellule
 # ---------------------------------------------------------------------------
 def _riche(v) -> bool:

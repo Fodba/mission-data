@@ -116,16 +116,18 @@ function petiteSerie(item) {
 }
 
 function rendreLigne(item) {
-  const s = item.segments;
+  const s = Array.isArray(item.segments) ? item.segments.filter((x) => x && typeof x === "object") : [];
   if (s.length === 2 && s[0].genre === "texte" && s[1].genre === "nombre") {
     return `<div class="so-kv"><span class="lib">${esc(s[0].texte)}</span><span class="val" title="${esc(s[1].exact)}">${esc(s[1].texte)}</span></div>`;
   }
   return `<div class="so-ligne">${s.map((x) => (x.genre === "nombre" ? `<span class="val" title="${esc(x.exact)}">${esc(x.texte)}</span>` : esc(x.texte))).join(" ")}</div>`;
 }
 
+// Chaque champ inséré dans le HTML passe par esc(), numéros compris : le serveur reconstruit déjà les sorties selon
+// un schéma fermé (rendu.reprendre_sorties), la page ne compte pas sur lui seul (R-SEC-23).
 function rendreAvertissement(a) {
-  return `<div class="so-avert"><span class="ico">⚠</span><div><b>Avertissement${a.ligne ? ` · ligne ${a.ligne}` : ""}</b>
-    <span class="cat">${esc(a.categorie)}</span>${a.nombre > 1 ? `<span class="nb">×${a.nombre}</span>` : ""}<div>${esc(a.message)}</div></div></div>`;
+  return `<div class="so-avert"><span class="ico">⚠</span><div><b>Avertissement${a.ligne ? ` · ligne ${esc(a.ligne)}` : ""}</b>
+    <span class="cat">${esc(a.categorie)}</span>${a.nombre > 1 ? `<span class="nb">×${esc(a.nombre)}</span>` : ""}<div>${esc(a.message)}</div></div></div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -139,11 +141,13 @@ function ligneFautive(ligne, objet) {
       if (code.includes(e)) { code = code.replace(e, `<mark>${e}</mark>`); break; }
     }
   }
-  return `<div class="ligne-fautive"><span class="no">ligne ${ligne.ligne}</span><span>${code}</span></div>`;
+  return `<div class="ligne-fautive"><span class="no">ligne ${esc(ligne.ligne)}</span><span>${code}</span></div>`;
 }
 
 export function rendreErreur(e) {
-  const derniere = (e.lignes || [])[e.lignes.length - 1];
+  // Une erreur du noyau lui-même (redémarrage, M-NO-08, délai) n'a pas de lignes de cellule.
+  const lignes = Array.isArray(e.lignes) ? e.lignes.filter((l) => l && typeof l === "object") : [];
+  const derniere = lignes[lignes.length - 1];
   const titre = e.explication || e.titre !== e.type ? esc(e.titre) : `${esc(e.type)}`;
   const objet = e.objet ? `<code>${esc(e.objet)}</code>` : "";
   const colonnes = e.colonnes?.length
@@ -153,8 +157,8 @@ export function rendreErreur(e) {
   const expl = e.explication ? `<p>${enLigne(e.explication)}</p>` : `<p>${esc(e.message)}</p>`;
   const internes = e.internes ? `\n(${e.internes} étape${e.internes > 1 ? "s" : ""} interne${e.internes > 1 ? "s" : ""} de ${e.bibliotheque || "bibliothèque"} masquée${e.internes > 1 ? "s" : ""})` : "";
   return `<div class="so-erreur"><div class="titre"><span class="ico">!</span>${titre}${objet ? ` : ${objet}` : ""}</div>
-    ${expl}<div class="bloc">${derniere ? ligneFautive(derniere, e.objet) : ""}${colonnes}${sugg}</div>
-    <details><summary>Détails techniques · ${esc(e.type)}</summary><pre>${esc(`${e.type} : ${e.message}`)}\n${esc((e.trace || "").replace(/\n\s*\(.*masquée.*\)$/, ""))}${esc(internes)}</pre></details></div>`;
+    ${expl}<div class="bloc">${derniere ? ligneFautive(derniere, typeof e.objet === "string" ? e.objet : "") : ""}${colonnes}${sugg}</div>
+    <details><summary>Détails techniques · ${esc(e.type)}</summary><pre>${esc(`${e.type} : ${e.message}`)}\n${esc(String(e.trace || "").replace(/\n\s*\(.*masquée.*\)$/, ""))}${esc(internes)}</pre></details></div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -166,7 +170,7 @@ export function rendreSorties(res, { nomFigure = "figure" } = {}) {
   const techniques = [];
   for (let i = 0; i < items.length; i++) {
     const it = items[i];
-    if (it.type === "texte") blocs.push(`<pre class="so-texte">${esc(it.contenu.replace(/\n$/, ""))}</pre>`);
+    if (it.type === "texte") blocs.push(`<pre class="so-texte">${esc(String(it.contenu ?? "").replace(/\n$/, ""))}</pre>`);
     else if (it.type === "ligne") blocs.push(rendreLigne(it));
     else if (it.type === "avertissement") (it.technique ? techniques : blocs).push(rendreAvertissement(it));
     else if (it.type === "objet") {
@@ -198,7 +202,7 @@ export function rendreSorties(res, { nomFigure = "figure" } = {}) {
   });
   if (res.erreur) blocs.push(rendreErreur(res.erreur));
   const seulementTexte = items.length > 0 && items.every((x) => x.type === "texte");
-  const lignesTexte = items.filter((x) => x.type === "texte").reduce((n, x) => n + x.contenu.replace(/\n$/, "").split("\n").length, 0);
+  const lignesTexte = items.filter((x) => x.type === "texte").reduce((n, x) => n + String(x.contenu ?? "").replace(/\n$/, "").split("\n").length, 0);
   const html = (flux.length ? `<div class="flux">${flux.join("")}</div><div class="deplier" hidden><button type="button"></button></div>` : "")
     + blocs.join("");
   return {

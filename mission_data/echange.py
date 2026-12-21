@@ -25,8 +25,8 @@ vérifie chaque nœud (type, dtype de la liste, forme cohérente avec le nombre 
 quoi que ce soit : une donnée forgée ou altérée donne `RefusEchange` ou une valeur de la liste, jamais une autre
 exception, et aucune allocation ne dépend d'une taille déclarée sans les valeurs qui la justifient.
 
-`figure_png` vérifie une figure envoyée par le noyau (base64 strict, PNG bien formé, taille et côtés bornés) avant
-qu'elle n'atteigne la page.
+`figure_png` vérifie une figure envoyée par le noyau (base64 strict, PNG bien formé, poids, côtés et surface bornés)
+avant qu'elle n'atteigne la page.
 """
 from __future__ import annotations
 
@@ -44,7 +44,18 @@ TAILLE_MAX_FIGURE = 5 * 1024 * 1024
 
 COTE_MAX_FIGURE = 8000
 """Largeur et hauteur maximales d'une figure, en pixels : au-delà, l'image ne sert à rien dans un carnet et coûterait
-cher au navigateur à décompresser."""
+cher au navigateur à décompresser. Lue à chaque appel."""
+
+SURFACE_MAX_FIGURE = 16_000_000
+"""Surface maximale d'une figure, en pixels (R-NO-18) : un PNG uni de 8000 × 8000 pèse quelques dizaines de Ko mais
+occupe 256 Mo une fois décompressé par le navigateur. Une figure de 10 × 6 pouces à 300 dpi en fait 5,4 millions.
+Lue à chaque appel."""
+
+LONGUEUR_MAX_RANGE_INDEX = 10_000_000
+"""Longueur maximale d'une `RangeIndex` décodée : c'est la seule forme dont la taille est déclarée sans les valeurs
+qui la justifient, et une vérification qui la convertit allouerait cette taille dans le serveur."""
+
+_INT64_MIN, _INT64_MAX = -(2 ** 63), 2 ** 63 - 1
 
 PROFONDEUR_MAX = 100
 """Imbrication maximale de listes, tuples et dictionnaires : protège la pile du serveur d'une structure forgée."""
@@ -83,6 +94,14 @@ class RefusEchange(Exception):
         self.type_objet = type_objet
         self.cle = cle
         self.variante = None
+
+
+class FigureTropGrande(RefusEchange):
+    """Figure hors plafond (côté, surface ou poids, R-NO-18) : le joueur lit M-NO-18 « trop grande », pas M-NO-09.
+
+    Jamais levée pour une figure invalide : côté et surface ne sont jugés qu'une fois tout le PNG vérifié. Le poids
+    fait exception par nécessité : un texte trop long est refusé avant d'être décodé, sans savoir s'il est valide.
+    """
 
 
 VARIANTE_TABLEAU_OBJET = "tableau_objet"
@@ -456,10 +475,17 @@ class _Decodeur:
         """`RangeIndex` (début, fin, pas non nul) ou `Index` construit sur une colonne vérifiée."""
         genre = d.get("t")
         if genre == "RangeIndex":
-            pas = _champ(d, "pas", int)
+            # Seule forme dont la taille est déclarée sans les valeurs qui la justifient : sa longueur est bornée,
+            # et ses bornes tiennent dans un int64, sans quoi pandas lèverait autre chose que RefusEchange.
+            debut, fin, pas = _champ(d, "debut", int), _champ(d, "fin", int), _champ(d, "pas", int)
             if pas == 0:
                 raise _malforme("pas nul")
-            return pd.RangeIndex(_champ(d, "debut", int), _champ(d, "fin", int), pas, name=self.nom(d))
+            if not all(_INT64_MIN <= x <= _INT64_MAX for x in (debut, fin, pas)):
+                raise _malforme("RangeIndex hors des entiers 64 bits")
+            longueur = max(0, (fin - debut + pas - (1 if pas > 0 else -1)) // pas)
+            if longueur > LONGUEUR_MAX_RANGE_INDEX:
+                raise _malforme("RangeIndex trop long")
+            return pd.RangeIndex(debut, fin, pas, name=self.nom(d))
         if genre != "Index":
             raise _malforme("index")
         valeurs = self.colonne(_champ(d, "v", dict))
@@ -492,30 +518,37 @@ class _Decodeur:
 # Figures (R-SEC-22)
 # ---------------------------------------------------------------------------
 def figure_png(texte) -> bytes:
-    """Octets du PNG que représente `texte`, après vérification ; sinon `RefusEchange`.
+    """Octets du PNG que représente `texte`, après vérification ; sinon `RefusEchange` (`FigureTropGrande` si la
+    figure est valide mais hors plafond).
 
     Exigé : un `str` en base64 strict (alphabet standard, remplissage exact, ni espace, ni saut de ligne, ni préfixe),
     au plus `TAILLE_MAX_FIGURE` octets une fois décodé (un texte trop long est refusé avant d'être décodé), et un PNG
-    bien formé : signature, `IHDR` en tête (côtés non nuls, au plus `COTE_MAX_FIGURE`), au moins un `IDAT`, `IEND` en
-    dernier et rien après, chaque bloc complet et de CRC exact. Ainsi, ce que la page place dans
-    `src="data:image/png;base64,…"` ne peut ni sortir de l'attribut ni être autre chose qu'une image.
+    bien formé : signature, `IHDR` en tête (côtés non nuls), au moins un `IDAT`, `IEND` en dernier et rien après,
+    chaque bloc complet et de CRC exact ; puis des côtés d'au plus `COTE_MAX_FIGURE` et une surface d'au plus
+    `SURFACE_MAX_FIGURE`. Ainsi, ce que la page place dans `src="data:image/png;base64,…"` ne peut ni sortir de
+    l'attribut ni être autre chose qu'une image, ni coûter au navigateur plus que la surface permise.
     """
-    if type(texte) is not str:
-        raise RefusEchange("figure : un texte base64 est attendu")
+    if type(texte) is not str or not texte:
+        raise RefusEchange("figure : un texte base64 non vide est attendu")
     plafond = TAILLE_MAX_FIGURE
-    if not texte or len(texte) % 4 or len(texte) > 4 * ((plafond + 2) // 3):
-        raise RefusEchange("figure : longueur de base64 invalide ou au-delà du plafond")
-    if not _BASE64_STRICT.fullmatch(texte):
+    if len(texte) > 4 * ((plafond + 2) // 3):
+        raise FigureTropGrande("figure : texte au-delà du plafond de poids")
+    if len(texte) % 4 or not _BASE64_STRICT.fullmatch(texte):
         raise RefusEchange("figure : base64 non strict")
     octets = base64.b64decode(texte, validate=True)
     if len(octets) > plafond:
-        raise RefusEchange("figure : au-delà du plafond")
-    _verifier_png(octets)
+        raise FigureTropGrande("figure : au-delà du plafond de poids")
+    largeur, hauteur = _verifier_png(octets)
+    if largeur > COTE_MAX_FIGURE or hauteur > COTE_MAX_FIGURE:
+        raise FigureTropGrande("figure : côté au-delà du plafond")
+    if largeur * hauteur > SURFACE_MAX_FIGURE:
+        raise FigureTropGrande("figure : surface au-delà du plafond")
     return octets
 
 
-def _verifier_png(octets: bytes) -> None:
-    """Parcourt les blocs du PNG et lève `RefusEchange` au premier écart (voir `figure_png`)."""
+def _verifier_png(octets: bytes) -> tuple[int, int]:
+    """Parcourt les blocs du PNG, lève `RefusEchange` au premier écart (voir `figure_png`) ; rend largeur et
+    hauteur, que `figure_png` compare aux plafonds une fois la validité établie."""
     if not octets.startswith(_SIGNATURE_PNG):
         raise RefusEchange("figure : signature PNG absente")
     vue = memoryview(octets)
@@ -537,8 +570,8 @@ def _verifier_png(octets: bytes) -> None:
             if genre != b"IHDR" or longueur != 13:
                 raise RefusEchange("figure : IHDR attendu en tête")
             largeur, hauteur = struct.unpack(">II", vue[pos + 8:pos + 16])
-            if not (0 < largeur <= COTE_MAX_FIGURE and 0 < hauteur <= COTE_MAX_FIGURE):
-                raise RefusEchange("figure : dimensions hors limites")
+            if largeur == 0 or hauteur == 0:
+                raise RefusEchange("figure : dimension nulle")
             premier = False
         elif genre == b"IHDR":
             raise RefusEchange("figure : IHDR répété")
@@ -547,4 +580,4 @@ def _verifier_png(octets: bytes) -> None:
         if genre == b"IEND":
             if longueur != 0 or pos != total or not idat:
                 raise RefusEchange("figure : fin de PNG invalide")
-            return
+            return largeur, hauteur
