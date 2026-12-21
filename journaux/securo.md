@@ -40,3 +40,6 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 21:57 · menaces.md R-SEC-27 (b) : étape « copie de l'interpréteur » (alignée sur R-NO-02)
 - 21:58 · Verdict à Piloto et Codo-1 : 1 bloquant, 2 majeurs, 3 mineurs ; pickle serveur → noyau accepté sous conditions ; clés scalaires acceptées ; plafonds fixés. Statuts 21:51 et 22:10 passés à traité. Skill security-review non lancé (revue manuelle)
 - 21:58 · FIN : revue T11 rendue, corrections attendues de Codo-1 (1 à 3 avant merge). À commiter par Piloto : docs/securite/menaces.md, coordination/, journaux/securo.md. Prochain : ticket T12 quand Piloto le lance
+- 22:28 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 22:29 · Lecture du ticket 23:05 (contre-vérification T11, 1591942) et de ma revue 21:58
+- 22:30 · Diff 955dbc8..1591942 (code) lu : echange.py, noyau.py, rendu.py, sorties.js

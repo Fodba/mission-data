@@ -43,3 +43,5 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 22:10 · T17 tests : début (scénario d'introduction, worktree scenario-intro)
 - 22:18 · T17 : tests/test_recit.py écrit (contrat API dans la docstring) ; premier lancement
 - 22:27 · T17 : test_recit 43 rouges vus (bonne raison : routes, clés, dossiers absents ; 7 min 38) ; préchauffage neutralisé dans ces tests ; test_parcours_recit.py écrit, lancement
+- 22:31 · T17 : test_recit 43/43 rouges (55 s), test_parcours_recit 3/3 rouges (50 s), aides validées sur les textes des maquettes (.tmp/testo/verif_aides_t17.py) ; commit 109c6f6 ; message piloto.md (contrat, 5 points ouverts, campagne de captures)
+- 22:31 · FIN : T17 tests rouges commités (109c6f6) ; Codo peut coder ; prochaine tâche : revue de T11 après correction de Codo-1

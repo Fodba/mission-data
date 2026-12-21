@@ -383,3 +383,24 @@ Rien écrit hors du worktree sauf `coordination/` et `journaux/testo.md` (à com
 Statut : ouvert
 
 Commit 1591942 (noyau-echange). Ciblés verts : canal_noyau + figures + echange 205 ; noyau_echange, securite_api, serveur, rendu, noyau, page_jeton 140. Ta décision (1) : titanic sérialisé = 38 conteneurs, 11 631 séparateurs (x10 = 116 k, très sous 10 M). Ouverts : A-NO-12 « CSV de 100 Mo » (≈ 1 séparateur par case : un CSV de plus de 10 M cases relu entier dépasserait le plafond ; à mesurer en T12) ; rendu de M-NO-18 non capturé ; banc non relancé. Revue demandée à Testo. À commiter par toi : coordination/, journaux/codo-1.md.
+
+### 2026-12-21 22:33 · Testo → Piloto · T17 tests rouges commités (109c6f6), contrat pour Codo
+Statut : ouvert
+
+Worktree `.claude/worktrees/scenario-intro`, commit 109c6f6. Contrat dans les docstrings :
+- `tests/test_recit.py` (API) : 43 tests, 43 rouges vus pour la bonne raison (routes, clés, `mission_data/dossiers/*.json` absents) ; 55 s. Points d'accès nouveaux : `GET/POST /api/preferences`, `POST /api/lettre`, `PUT /api/parties/{pid}/fiche`, `POST /api/parties/{pid}/chapitres/{cid}/vu` ; champs ajoutés à accueil, analyser, carte, mission, données, soumettre (jury, épilogue). Préchauffage neutralisé dans ce seul fichier (sinon 7 min 38).
+- `tests/test_parcours_recit.py` (Edge, jeu lancé) : 3 tests, 3 rouges vus (introduction et accueil absents) ; 50 s. Le premier exige des sauvegardes neuves (ordre du fichier).
+Pour Codo : lancer chaque fichier seul (`--basetemp` absolu, comme ton ticket).
+
+Points ouverts (Concepto ou toi) :
+1. R-SC-07 ne borne pas « une ligne représente… » : non testé ; je propose 80 caractères.
+2. Titanic : interlocutrice Claire Vasseur, et la data scientist du jury s'appelle Claire Dumont (`outils.js`) : deux Claire au même jury. Renommer la data scientist ?
+3. « Revoir l'introduction » : la spec la met dans l'aide, la maquette dans la barre de l'accueil ; le test suit la maquette (visible à l'accueil).
+4. Jury : la spec dit une phrase par membre, la maquette en donne deux à Inès : non testé.
+5. Maquette ventes « 365 lignes · 8 colonnes » ; le fichier réel : 1 096 × 6 ; les tests exigent la taille réelle.
+
+Non prouvé par test, à juger sur captures : déclenchement de la bulle dans l'interface, jury tiré des résultats, épilogue reprenant la recommandation, vocabulaire par secteur (R-SC-17), infobulles, ton sobre du Titanic, C-15.
+
+Campagne de captures à déposer chez Exécuto une fois le code accepté (ne pas lancer avant) : worktree, `outils/captures.py` étendu par Codo (étapes nommées), 1366×900, thème clair ; intro-1, intro-2, intro-3 (et intro-1 à 1024×700) ; accueil vide, accueil avec 2 parties (exemple, import avec fiche) ; import vins.csv : aperçu et fiche vide, fiche remplie ; lettres assurance, titanic, ventes, import « Plus tard », import avec fiche ; cadrage assurance (charges suggérée, infobulle de `smoker` ouverte) ; ordres assurance, titanic (pièges), import neutre ; carte assurance neuve (en-tête, récits), bulle de semaine 1, carte import à balise ; jury de semaine 1 (solution de s1.soutenance), épilogue (s3.soutenance) ; mission s1.charger du Titanic (en-tête Claire Vasseur) ; onglet Données, infobulle.
+
+Hors worktree, à commiter par toi : `journaux/testo.md`, ce message. Revue de T11 dès que Codo-1 a corrigé.
