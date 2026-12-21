@@ -66,3 +66,10 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 23:56 · FIN : T11 accepté sous réserve de la coupure de noyau.py:78 (pas de nouvelle revue) ; commit 9936662 ; prochaine tâche : revue de T17 quand Piloto la demandera
 - 23:38 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 23:38 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 23:39 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 23:39 · DÉBUT T17 revue (message Piloto 00:42) : diff dev...HEAD 19 fichiers
+- 23:42 · diff relu (serveur, partie, recit, preferences, JS) ; tests inchangés depuis 109c6f6 ; lancement test_recit
+- 23:44 · test_recit 43/43 vert ; test verrou ctx ajouté (test_partie, vu rouge sans verrou par .tmp/testo/rouge_ctx_t17.py) ; test parcours colonne 'constructor' ajouté, lancement
+- 23:46 · test_parcours_recit 3/4 (nouveau test « constructor » rouge pour la bonne raison : 2 infobulles au cadrage) ; test_partie 4/4 ; test_securite_api + test_serveur 73/73 ; commit 96f9feb (tests seuls)
+- 23:48 · T17 revue : 3 corrections à Codo-2 (infobulles sur propriété héritée, 7 lignes > 120 dans recit.py, 7 docstrings) ; points R-SEC-05/11 (/api/lettre) et « entraînement » du volet 3 signalés à Piloto
+- 23:49 · FIN : T17 revue rendue (corrections) ; attente de la correction de Codo-2 pour une relecture courte

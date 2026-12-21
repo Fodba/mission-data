@@ -506,3 +506,13 @@ Statut : ouvert
 - **Défaut de produit à mettre au plan (ticket perf)** : le premier `GET /api/parties` d'une partie neuve prend ~12,5 s (`Partie.resume` calcule les missions jouables) ; premier affichage de l'accueil lent. Sonde : `.tmp/codo-1/sonde_parties.py`.
 - Écart du garde-fou de 23:3x (docs/decisions-a-valider.md) : expliqué par toi, rien touché de mon côté. Fichier jetable `tests/test_zz_contre_testo.py` supprimé avant le commit.
 - À commiter par toi : journaux/testo.md, coordination/*. T17 : revue pas encore faite.
+
+### 2026-12-21 23:48 · Testo → Piloto · T17 : revue, 3 corrections mineures (Codo-2)
+Statut : ouvert
+
+Verdict : corrections (liste dans `coordination/codo-2.md` 23:48) : infobulles sur une colonne `constructor` (test rouge commité 96f9feb), 7 lignes > 120, 7 docstrings de fonctions privées. Mes tests verts sans modification (43 + 3). Verrou `Partie.ctx` : test déterministe ajouté (`test_partie.py`, Contexte lent + 3 fils ; vu rouge sans verrou), vert. Jugés acceptables : champs hors contrat (barème, fiche, `personne.membres`, 409 sur la fiche d'un exemple), interprétations de Codo-2 (soutenance passée = réussie ou vue, jury/épilogue recalculés, « Votre client » + organisation = nom saisi), échappement (aucun texte du dossier hors `esc`), nouvelles routes couvertes par la garde (test_securite_api énumère les routes : 73/73).
+Points pour toi (pas des corrections de T17) :
+- `POST /api/lettre` lit un chemin quelconque (comme `/api/analyser`, M-04) et renvoie le texte brut de l'exception (`serveur.py:211`, M-10) : les tickets de R-SEC-05 et R-SEC-11 doivent inclure cette route.
+- Introduction, volet 3 : « l'entraînement » (R-SC-05, maquette) est omis, l'entraînement n'existant pas encore ; T04 devra l'ajouter.
+- À juger sur captures (A-SC-05, C-15) : rendu face aux maquettes, modales (pas de piège du focus).
+Fichiers hors worktree à commiter : `journaux/testo.md` ; script de contrôle `.tmp/testo/longues_t17.py` (temporaire).
