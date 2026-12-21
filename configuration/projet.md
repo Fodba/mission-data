@@ -12,7 +12,7 @@
 | Budget Codex | 6 appels |
 | Niveau de sécurité | complet |
 | Validation des maquettes par Fef | non |
-| État du run | adoption |
+| État du run | en préparation |
 
 Niveau de sécurité : quand Piloto fait appel à Securo — `complet` : phases 1, 3, 4 et 5 ; `léger` : phases 1 et 5 ; `aucun` : jamais (détail dans `configuration/phases.md`).
 
@@ -37,7 +37,7 @@ Répartition par défaut du kit (`configuration/modeles-par-defaut.json`), sauf 
 
 Un jeu pour s'entraîner au machine learning sur n'importe quel fichier CSV.
 
-<!-- Fef : décris ici le besoin, ou indique le fichier qui le contient. C'est l'entrée de la phase de cadrage. -->
+Voir `docs/adoption.md`, `CONCEPTION.md` (conception d'origine) et `README.md`. Projet existant : 95 missions en 9 chapitres, développé et mergé sur `dev` le 2026-12-18.
 
 ## Notes de lancement
 

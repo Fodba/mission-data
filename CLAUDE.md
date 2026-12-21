@@ -37,3 +37,13 @@ Ce projet est réalisé par une équipe d'agents. Ce fichier est lu par tous les
 ## Lancer le programme
 
 La commande de lancement sans installation est donnée dans le `README.md`, section « Lancer sans installation ». Elle est fixée pendant la conception et doit toujours fonctionner sur `dev`.
+
+## Spécificités de Mission Data (projet greffé le 2026-12-21)
+
+État des lieux : `docs/adoption.md`. Le métier du projet fait foi (`CONCEPTION.md`, `README.md`, `JOURNAL.md` figé comme historique).
+
+- **Tests** : pytest, le banc et les captures écrivent dans le temporaire du système : toujours `node outils/lancer.mjs --agent <agent> -- <commande>`, pytest avec `--basetemp .tmp/<agent>/pytest`. Banc et captures : `python -X utf8` obligatoire ; captures : Edge et Playwright.
+- **Mémoire** : le banc prend ~0,55 Go et la machine en a peu : on le lance seul, ou fichier par fichier.
+- **Parties** : les tests isolent les sauvegardes avec `MISSION_DATA_SAUVEGARDES` ; ne jamais lancer de test sur `sauvegardes/`.
+- **Ne pas toucher** à `cours/` (sources de cours, dépôts git imbriqués, sessions Codex) ni à `Game-Anything/` (ancien emplacement, hors projet).
+- **Python du joueur** : les missions sont calculées sur le CSV du joueur ; chaque mission se prouve par le banc (solution officielle passe, réponse fausse plausible échoue).

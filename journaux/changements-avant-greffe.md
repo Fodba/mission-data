@@ -1,6 +1,8 @@
 # Changements en cours avant la greffe — Mission Data
 
-Statut : à traiter
+Statut : traité
+
+**Décision (Piloto, 2026-12-21)** : les deux fichiers `sessions/*.md` sont déjà couverts par la ligne `sessions/` du `.gitignore` (donc « ignorés », aucun commit). Rien à décider avec Fef.
 
 **2 changements en cours** (2 non suivis), trouvés le 2026-12-21 sur `dev` (commit 493d59d). Les fichiers ignorés par `.gitignore` n'en font pas partie.
 

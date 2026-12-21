@@ -1,4 +1,9 @@
 {
   "_lisezmoi": "Dossiers lourds ignorés par git (node_modules, runtime embarqué…) que outils/worktree.mjs relie par une jonction dans chaque worktree, au lieu de les recopier. dossier : chemin relatif à la racine, dans le projet ; temoin (facultatif) : fichier de ce dossier revérifié après la fermeture d'un worktree. Liste vide : aucune liaison.",
-  "liaisons": []
+  "liaisons": [
+    {
+      "dossier": ".venv",
+      "temoin": ".venv/Scripts/python.exe"
+    }
+  ]
 }
