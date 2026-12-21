@@ -21,3 +21,4 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 20:19 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
 - 20:19 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 20:19 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 20:27 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
