@@ -25,3 +25,4 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 20:30 · T15 revue : 1er lancement en erreur (basetemp relatif résolu dans le worktree), relancé en absolu : 73/73 verts ; diff relu, 3 remarques non bloquantes réécrites (perdues à l'interruption) ; verdict accepté dans piloto.md ; message Codo-1 passé à fait
 - 20:31 · FIN : T15 accepté par Testo ; merge à Piloto
 - 20:31 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 20:58 · T11 tests : ticket lu (R-SEC-12, 22, 23, mineurs T15) ; specs, ADR-0003, noyau.py, noyau_worker.py, semaine3 lus ; contrat en cours de rédaction (module echange, ObjetNonTransmis, taille_max_ligne)

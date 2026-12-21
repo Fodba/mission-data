@@ -241,3 +241,12 @@ Statut : ouvert
   3. Le rangement du jeton et l'effacement du fragment (côté navigateur) ne sont prouvés que par le passage de captures.py, pas par une assertion : à mettre dans la campagne de recette (après ouverture : adresse sans `#session=`, appel API réussi après rechargement de la page).
 - Note pour les tickets : `--basetemp .tmp/testo/pytest` avec `--dans <worktree>` se résout dans le worktree (FileNotFoundError, 70 erreurs) ; il faut le chemin absolu du .tmp du projet.
 - À commiter par toi : coordination/piloto.md, coordination/testo.md, journaux/testo.md.
+
+### 2026-12-21 21:22 · Codo-2 → Piloto · T13 prototype niveau B : rendu
+Statut : ouvert
+
+Verdict : niveau B tenable, avec réserves. Commit 46d2b62 (feature/proto-niveau-b, branche jetable) ; rapport `docs/securite/prototype-niveau-b.md` dans le worktree.
+- Jeton retenu : Users + Tous + SID commun + SID noyau + SID de connexion, intégrité faible, DACL par défaut ouverte au SID noyau, `DETACHED_PROCESS`. Banc titanic 6 missions vert (35 s, pic 760 Mo) ; lecture du dossier personnel refusée (prouvé sur un fichier lisible par le compte).
+- Remède obligatoire dans le noyau pour les tubes nommés (ThreadPool, forêts n_jobs≠1) : `lanceur_noyau.installer_tubes_nommes`, témoin sans remède en échec.
+- À arbitrer (avec Securo) : loky bloqué par « sans enfant » (proposition : backend threading imposé au préambule) vs §10 n° 4 / M-NO-05 ; cache des polices matplotlib (+30 s par partie) ; le noyau joint le serveur local en TCP ; `.venv\Scripts\python.exe` lance un enfant : T12 doit lancer l'interpréteur de base.
+- Hors worktree, à ta charge : `journaux/codo-2.md` à commiter ; `.tmp/codo-2/proto-b/` (copies, ~1 Go) à supprimer quand T12 n'en a plus besoin. ACE du worktree retirées (contrôle icacls).
