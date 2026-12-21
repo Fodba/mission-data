@@ -494,3 +494,15 @@ Statut : ouvert
 - fichiers modifiés hors de la zone de testo (coordination/, journaux/, .tmp/, .claude/worktrees/, recette/) : docs/decisions-a-valider.md. Aucun autre agent actif ne pouvait les écrire à ce moment.
 - Commande : `cd /c/Users/fef/Documents/Projets_Kit/mission-data/.claude/worktrees/noyau-echange && cat > tests/test_zz_contre_testo.py <<'EOF' """Contre-épreuve jetable (Testo, non commitée) : plafond de figures l`
 - À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-21 23:55 · Testo → Piloto · T11 revue finale (3bf3fb6) : acceptée après 1 correction mineure
+Statut : ouvert
+
+- **Test rouge restant** : `test_rsec22_200000_figures…` corrigé (test seul) : un `GET /api/parties` de chauffe avant la mesure ; vert (21 s). Contre-épreuve : plafond de figures relevé à 10**9 → rouge pour la bonne raison (« réponse en 5,6 s »). Commit 9936662 (worktree noyau-echange).
+- **Ciblés** (lancés par moi, un seul pytest) : test_canal_noyau + test_expression_mission + test_figures : 142/142 verts (4 min 42). Les autres ciblés : relevé de Codo-1 (103/103, 55/55, banc titanic 0 échec), non relancés.
+- **Revue de la 2e série** (1591942..3bf3fb6 ; la 1re a été revue à 22:52) : les 5 corrections sont faites et prouvées par les tests vus rouges (figures invalides comptées dans le plafond et non examinées au-delà, conforme à D-44 ; sorties.js sans exception sur valeur forgée ; NaN/Infinity : `duree` non finie → M-NO-08, `completer` et `reprendre_variables` reconstruisent par schéma fermé ; `except ObjetNonTransmis: raise` dans s3.pipeline et s3.sauvegarde ; docstrings). A-NO-17 : sous-variante choisie par `ast` sur la racine de l'expression, ni l'expression ni le type dans le texte ; s3.api évalue profil par profil. `figure_png` ne décompresse pas (structure et CRC seulement) : coût linéaire, borné par la ligne.
+- **1 correction (mineure)** chez Codo-1 : `noyau.py:78`, ligne de 135 caractères (nouvelle). Une fois coupée, **merge possible sans nouvelle revue** (contrôle `.tmp/testo/controle_t11.py` suffit).
+- Lignes > 120 et docstrings manquantes restantes dans rendu.py et semaine3.py : antérieures à T11 (blame 89e3486), hors ticket.
+- **Défaut de produit à mettre au plan (ticket perf)** : le premier `GET /api/parties` d'une partie neuve prend ~12,5 s (`Partie.resume` calcule les missions jouables) ; premier affichage de l'accueil lent. Sonde : `.tmp/codo-1/sonde_parties.py`.
+- Écart du garde-fou de 23:3x (docs/decisions-a-valider.md) : expliqué par toi, rien touché de mon côté. Fichier jetable `tests/test_zz_contre_testo.py` supprimé avant le commit.
+- À commiter par toi : journaux/testo.md, coordination/*. T17 : revue pas encore faite.

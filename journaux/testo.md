@@ -58,3 +58,11 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 23:27 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 23:28 · T11 revue finale : début (worktree noyau-echange à 3bf3fb6) ; d'abord correction du test rsec22 200 000 figures (chauffe avant mesure)
 - 23:29 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 23:29 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 23:35 · écart garde-fou (docs/decisions-a-valider.md) : écrit par Concepto et Piloto, confirmé par Piloto ; reprise : contre-épreuve du test rsec22 200 000 figures
+- 23:38 · contre-épreuve : plafond relevé → rouge (réponse en 5,6 s) ; fichier jetable supprimé ; commit 9936662 ; revue finale : diff 1591942..3bf3fb6 (2e série)
+- 23:45 · revue 2e série : noyau, rendu, echange, semaine3, sorties.js relus ; contrôle : noyau.py:78 à 135 caractères (nouvelle) ; lancement ciblé canal_noyau + expression_mission + figures
+- 23:56 · T11 revue finale : 142/142 ciblés verts ; 1 correction mineure (noyau.py:78 > 120) à Codo-1 ; messages piloto.md et codo-1.md ; ticket perf (12,5 s du 1er GET /api/parties) signalé
+- 23:56 · FIN : T11 accepté sous réserve de la coupure de noyau.py:78 (pas de nouvelle revue) ; commit 9936662 ; prochaine tâche : revue de T17 quand Piloto la demandera
+- 23:38 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 23:38 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
