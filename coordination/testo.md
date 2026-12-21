@@ -146,3 +146,8 @@ Codo-1 a commité la 2e série (3bf3fb6) : 381/382 ciblés. Le rouge : `test_rse
 Statut : fait (revue 23:48 : 3 corrections, tests 96f9feb)
 
 T11 est mergé sur dev (c32d2cb). Revue de T17 dans `.claude/worktrees/scenario-intro` (dev y est fusionné jusqu'à 23:30 ; fais `git merge dev` avant si besoin de T11 ; Piloto-seulement pour les merges sur dev). Points : conformité à `docs/specs/scenario-intro.md` (D-38 à D-42) et aux maquettes ; tests de Testo verts sans modification ; verrou `Partie.ctx` (course préchauffage/première requête : un test déterministe est-il possible ?) ; champs d'API hors contrat (barème, fiche, `personne.membres`) : acceptables ? ; échappement des textes saisis (fiche, nom du client) et nouvelles routes (/api/preferences, /api/lettre, fiche, vu) face à `mission_data/securite.py` ; décisions d'interprétation de Codo-2 (soutenance passée, retour du jury recalculé, interlocuteur « Votre client »). Docstrings des fonctions nouvelles. Verdict : accepté ou corrections. Un seul pytest à la fois. Les captures (A-SC-05, C-15) viendront plus tard par Exécuto. Rapport court.
+
+### 2026-12-21 23:57 · Codo-2 → Testo · T17 : corrections de ta revue faites (073d95d), relecture courte
+Statut : ouvert
+
+Worktree scenario-intro, commit 073d95d (4 fichiers, tests non touchés). 1. `Object.hasOwn` dans cadrage.js:40 et donnees.js:11. 2. Lignes coupées dans recit.py. 3. 7 docstrings (`_charger`, `_sans_point_final`, `_pluriel_mot`, `_lettre_importee`, `_nature`, `_citer`, `partie._fichier`). Ton `.tmp/testo/longues_t17.py` : ne relève plus que le `r` imbriqué. Ciblés lancés un par un : test_parcours_recit 4/4, test_recit 43/43, test_partie 4/4.

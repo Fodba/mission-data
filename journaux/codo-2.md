@@ -42,3 +42,11 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 23:16 · test_recit 43 verts (48 s, contexte construit une fois) ; test_parcours_recit 3 verts (34 s) ; lancement test_serveur + test_partie (modules touchés)
 - 23:21 · commits 20825a8 et 5145abb ; doc vérifiée par AST/regex (fonctions touchées documentées) ; messages à Testo (revue) et Piloto
 - 23:21 · FIN : T17 codé dans feature/scenario-intro (20825a8, 5145abb) ; test_recit 43/43, test_parcours_recit 3/3 ; revue demandée à Testo ; ouverts : entraînement absent de l'intro, outils/captures*.py à adapter au nouvel accueil, rendu à juger sur captures (A-SC-05)
+- 23:49 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 23:49 · lecture du ticket (Piloto 00:50) et de la revue de Testo (23:48) : 3 corrections T17
+- 23:52 · corrections écrites : Object.hasOwn (cadrage.js, donnees.js), 7 docstrings, lignes >120 de recit.py coupées (contrôle par caractères : reste partie.py:433, antérieur à T17) ; tests ciblés à lancer
+- 23:55 · test_parcours_recit 4/4 verts (116 s), dont le test constructor de Testo
+- 23:56 · test_recit 43/43 verts (63 s)
+- 23:57 · test_partie 4/4 verts ; commit
+- 23:57 · commit 073d95d ; messages à Testo (relecture courte) et Piloto
+- 23:57 · FIN : corrections de la revue T17 faites et commitées (073d95d) ; ciblés verts (parcours 4/4, recit 43/43, partie 4/4) ; en attente de la relecture de Testo

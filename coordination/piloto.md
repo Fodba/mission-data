@@ -516,3 +516,8 @@ Points pour toi (pas des corrections de T17) :
 - Introduction, volet 3 : « l'entraînement » (R-SC-05, maquette) est omis, l'entraînement n'existant pas encore ; T04 devra l'ajouter.
 - À juger sur captures (A-SC-05, C-15) : rendu face aux maquettes, modales (pas de piège du focus).
 Fichiers hors worktree à commiter : `journaux/testo.md` ; script de contrôle `.tmp/testo/longues_t17.py` (temporaire).
+
+### 2026-12-21 23:57 · Codo-2 → Piloto · T17 : corrections de la revue faites (073d95d)
+Statut : ouvert
+
+Ciblés verts : test_parcours_recit 4/4 (dont constructor), test_recit 43/43, test_partie 4/4. Commit 073d95d dans feature/scenario-intro ; relecture courte demandée à Testo. Hors périmètre : `partie.py:434` (128 caractères) date d'avant T17, non touchée.
