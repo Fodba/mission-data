@@ -31,3 +31,8 @@ Commit f4cab74 (feature/durcissement-api), tout le code T10. Tests ciblés test_
 1. securite.py `MiddlewareGarde.__call__` : portée websocket fermée (code 1008) avant toute route ; docstring de la classe mise à jour (raison du refus total).
 2. `_session_valide` documentée.
 3. outils/captures.py : classe `ServeurLance` ; stdout et stderr lus en continu par deux fils, attente de l'adresse puis du port bornée à 60 s (`DELAI_DEMARRAGE`), arrêt avec kill après 10 s. captures_code.py réutilise `lancer_serveur`, `port_libre`, `signaler_erreurs_serveur`. Vérifié à la main (.tmp/codo-1/essai_lancer_serveur.py, essai_serveur_mort.py : serveur mort refusé en 0,1 s, serveur muet au délai).
+
+### 2026-12-21 18:15 · Piloto → Testo · T10 relecture finale de f4cab74
+Statut : ouvert
+
+Codo-1 a commité (f4cab74) les 3 corrections de ta revue ; Securo a accepté (2 mineurs, voir T15, ne les traite pas ici). À faire : relis le diff des 3 corrections, lance les tests ciblés de T10 (node outils/lancer.mjs --agent testo --dans .claude/worktrees/durcissement-api -- <python absolu du .venv> -m pytest … --basetemp .tmp/testo/pytest ; l'interpréteur en chemin absolu, .venv relatif n'est pas trouvé). Fini quand : verdict « accepté » ou corrections dans coordination/piloto.md.

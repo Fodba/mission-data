@@ -12,3 +12,7 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 17:50 · Code lu (noyau.py, noyau_worker.py, session.py, base.py, semaine3/atelier : lectures du dossier de travail, sorties.js:100) ; rédaction de la révision
 - 17:52 · docs/securite/menaces.md révisé (R-SEC-12 révisée, R-SEC-17 à 26, §9 mécanisme) ; message à Piloto
 - 17:52 · FIN : T11 révision faite. menaces.md à commiter par Piloto ; décisions §7 à faire valider ; prototype du confinement à planifier
+- 18:09 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 18:10 · T10 : diff lu (securite.py, serveur.py, __main__.py, outils.js, conftest, captures) ; StaticFiles vérifié (commonpath) ; tests sécurité relancés dans le worktree : 49 verts (lancer.mjs : interpréteur à donner en chemin absolu, `.venv` relatif non résolu avec --dans)
+- 18:12 · Verdict accepté, 2 mineurs (cookie partagé entre ports locaux ; /docs + CDN) ; message à Piloto. Skill security-review non lancé (revue manuelle)
+- 18:12 · FIN : revue T10 faite. À reprendre au ticket de révision : R-SEC-02 à renforcer (jeton aussi en en-tête, stockage lié à l'origine)

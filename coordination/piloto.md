@@ -83,3 +83,23 @@ Après correction : relecture ciblée par moi, puis Securo (ticket sensible).
 Statut : ouvert
 
 Trois corrections de la revue faites ; test_securite_api + test_serveur : 52 verts ; commit f4cab74 sur feature/durcissement-api. Revue demandée à Testo ; reste Securo (ticket sensible). Hors worktree, à commiter par toi : journaux/codo-1.md, coordination/. Avertissement préexistant non traité : `on_event` déprécié (serveur.py:340).
+
+### 2026-12-21 18:12 · Securo → Piloto · T10 revue de sécurité : accepté (2 mineurs)
+Statut : ouvert
+
+Verdict : **accepté** (0 bloquant, 0 majeur, 2 mineurs). Diff relu : `git diff dev...feature/durcissement-api` (securite.py, serveur.py, __main__.py, outils.js, app.js, conftest.py, captures*.py). tests/test_securite_api.py relancé dans le worktree : 49 verts.
+
+Contournements cherchés, sans défaut :
+- `Host` : valeur unique exigée, liste exacte `127.0.0.1:<port>` / `localhost:<port>`, contrôle avant la session et avant le corps ; garde non configurée = tout refusé.
+- `Origin` absente, `null`, répétée ou d'un autre port local : 403. Préliminaire CORS (`OPTIONS`) : sans cookie, 401, donc jamais accordé.
+- Cookie : `HttpOnly`, `SameSite=Strict` (rien envoyé depuis une page tierce, en iframe ni par `<img>`, ce qui neutralise aussi les `GET` à effet de bord tant que R-SEC-04 manque) ; jeton distinct du secret ; comparaisons à temps constant.
+- Redirection : cible relative `/`, 303 `no-store` ; la redirection de barre oblique finale de Starlette construit l'URL depuis un `Host` déjà validé.
+- `/static/` : seule zone publique ; `/static/../api/…` ne rejoint aucune route, et StaticFiles refuse la sortie du dossier (`commonpath`, staticfiles.py:172). Websocket : fermé d'office (1008).
+- Secret : 256 bits, `secrets`, journal d'accès coupé, `__repr__` sans secret ; captures.py ne l'écrit sur aucun fichier.
+
+Points mineurs (à toi de décider d'un ticket) :
+1. securite.py:57-66 et serveur.py:336 (cookie de session), gravité **mineur**. Les cookies ne distinguent pas les ports et 127.0.0.1:<autre port> est « même site » : un autre compte du poste qui écoute sur un port local reçoit le cookie dès que le navigateur du joueur charge une page de ce port pendant une partie (lien ou redirection depuis une page quelconque), puis pilote l'API avec. C'est conforme au texte de R-SEC-02, c'est le texte qui est trop faible : je le révise dans menaces.md (ticket de révision à venir). Correction attendue : en plus du cookie, exiger le jeton de session dans un en-tête, conservé par la page dans un stockage lié à l'origine (port compris), `localStorage` ou `sessionStorage`. Test pour Testo : requête avec le bon cookie mais sans l'en-tête porteur du jeton → 401.
+2. serveur.py:45 (préexistant, hors diff), gravité **mineur**. `FastAPI()` garde `/docs`, `/redoc` et `/openapi.json` ; Swagger UI charge ses fichiers depuis un CDN, ce qui contrevient à R-SEC-16 si on ouvre `/docs`. Depuis T10, il faut une session pour y accéder. Correction attendue : `docs_url=None, redoc_url=None, openapi_url=None`. Test : avec session, `GET /docs`, `/redoc` et `/openapi.json` → 404.
+
+Tests utiles mais non exigés pour le merge (Testo) : `Host` répété → 400 ; `OPTIONS` préliminaire depuis une autre origine → pas d'en-tête `Access-Control-Allow-*` ; `GET /static/../api/parties` → pas de liste de parties.
+Skill `security-review` non lancé (revue faite à la main, diff de taille modeste). Fichiers à commiter par toi : journaux/securo.md, coordination/.

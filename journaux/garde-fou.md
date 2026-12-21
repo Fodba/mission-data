@@ -1,2 +1,3 @@
 - 2026-12-21 17:58 · ✋ testo · hors-projet : Commande refusée : elle vise C:\Users\fef\.venv\Scripts\python, hors du dossier du projet (C:\Users\fef\Documents\Projets_Kit\mission-data). Commande refusée : elle vise C:\Users\fef\.tmp\testo\pytest
 - 2026-12-21 18:07 · ✋ codo-renfort · hors-projet : Commande refusée : elle vise C:\Users\fef\.tmp\codo-1\essai_lancer_serveur.py, hors du dossier du projet (C:\Users\fef\Documents\Projets_Kit\mission-data).
+- 2026-12-21 18:11 · ✋ securo · hors-projet : Commande refusée : elle vise C:\Users\fef\.venv\Scripts\python.exe, hors du dossier du projet (C:\Users\fef\Documents\Projets_Kit\mission-data).
