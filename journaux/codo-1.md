@@ -23,3 +23,4 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 20:17 · FIN : T15 commité, 73/73 tests ciblés verts, en attente de la revue puis de Securo
 - 20:59 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 20:59 · ticket T11 lu (échange sans pickle, HTML tableaux, lecture bornée, figures, mineurs T15), worktree .claude/worktrees/noyau-echange
+- 21:05 · contrat lu (tests echange, noyau_echange, figures, page_jeton, securite_api ; specs noyau, menaces) ; lancement des tests ciblés avant code
