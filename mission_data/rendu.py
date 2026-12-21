@@ -1,4 +1,4 @@
-"""Rendu des sorties du joueur, exécuté dans le noyau (charte : graphisme/charte-sorties.md).
+"""Rendu des sorties du joueur, décrit dans le noyau et achevé par le serveur (charte : graphisme/charte-sorties.md).
 
 Au lieu d'un bloc de texte brut, chaque cellule renvoie une liste ordonnée de sorties typées :
 - `texte`  : ce qui est écrit tel quel (print de textes, df.info(), journaux des bibliothèques) ;
@@ -8,6 +8,10 @@ Au lieu d'un bloc de texte brut, chaque cellule renvoie une liste ordonnée de s
 
 Les données s'affichent comme en Python (point décimal), avec une espace fine pour les milliers ; chaque
 nombre garde sa valeur exacte (`exact`), montrée au survol et copiée.
+
+Aucun HTML produit dans le noyau n'atteint la page (R-SEC-23) : le noyau décrit un tableau par sa grille (textes
+déjà mis en forme), et le serveur en construit le HTML avec `completer`, qui vérifie la grille et échappe chaque
+texte. Les autres descriptions ne contiennent que du texte, que la page échappe (`esc`).
 """
 from __future__ import annotations
 
@@ -118,8 +122,18 @@ def _manquant(x) -> bool:
         return False
 
 
-def decrire(v) -> dict | None:
-    """Description typée d'une valeur, pour l'interface."""
+def decrire(v, avec_html: bool = True) -> dict | None:
+    """Description typée d'une valeur, pour l'interface.
+
+    Un tableau est décrit par sa grille (textes et nombres déjà mis en forme). Le noyau passe `avec_html=False` :
+    il n'envoie que la grille, et le serveur en construit le HTML (`completer`, R-SEC-23). Appelée hors du noyau,
+    la fonction rend directement la description complète, HTML compris.
+    """
+    d = _decrire(v)
+    return completer(d) if avec_html else d
+
+
+def _decrire(v) -> dict | None:
     if v is None:
         return None
     if isinstance(v, (bool, np.bool_)):
@@ -164,23 +178,24 @@ def decrire_court(v) -> dict:
     return {"genre": "repr", "texte": _repr(v, 300)}
 
 
-def _dtype_classe(dtype) -> str:
-    return "dt-num" if getattr(dtype, "kind", "O") in "biufc" else "dt-txt"
+def _num_dtype(dtype) -> bool:
+    """Vrai pour un type numérique : son nom s'affiche dans la couleur des nombres (charte des sorties)."""
+    return getattr(dtype, "kind", "O") in "biufc"
 
 
-def _td(x, zero_estompe: bool = False) -> str:
+def _cellule(x, zero_estompe: bool = False) -> dict:
+    """Case d'un tableau, décrite sans HTML (le serveur la met en forme, R-SEC-23)."""
     if _manquant(x):
-        return '<td class="nan"><span class="so-nan" title="valeur manquante">NaN</span></td>'
+        return {"genre": "nan"}
     if isinstance(x, (bool, np.bool_)):
-        return f'<td class="lit">{x}</td>'
+        return {"genre": "lit", "texte": str(bool(x))}
     if est_nombre(x):
-        cls = "num zero" if zero_estompe and x == 0 else "num"
-        return f'<td class="{cls}" title="{html.escape(exact(x))}">{nombre_lisible(x)}</td>'
-    return f'<td class="txt">{html.escape(str(x))}</td>'
+        return {"genre": "num", "texte": nombre_lisible(x), "exact": exact(x), "zero": bool(zero_estompe and x == 0)}
+    return {"genre": "txt", "texte": str(x)}
 
 
 def _etiquette(x) -> str:
-    return nombre_lisible(x) if est_nombre(x) else html.escape(str(x))
+    return nombre_lisible(x) if est_nombre(x) else str(x)
 
 
 def _lignes_visibles(n: int) -> tuple[list, int]:
@@ -197,32 +212,24 @@ def _tableau_df(df) -> dict:
     else:
         colonnes = list(range(m))
     lignes, coupe = _lignes_visibles(n)
-    nom_index = html.escape(str(df.index.name)) if df.index.name is not None else ""
-    tete = "".join(
-        '<th class="ellipse">…</th>' if j is None else
-        f'<th>{_etiquette(df.columns[j])}'
-        f'<small class="{_dtype_classe(df.dtypes.iloc[j])}">{html.escape(str(df.dtypes.iloc[j]))}</small></th>'
-        for j in colonnes)
+    tete = [None if j is None else {"texte": _etiquette(df.columns[j]), "dtype": str(df.dtypes.iloc[j]),
+                                    "num": _num_dtype(df.dtypes.iloc[j])} for j in colonnes]
     valeurs = df.to_numpy(dtype=object)
-    corps = []
-    for i in lignes:
-        if i is None:
-            corps.append(f'<tr class="coupe"><td colspan="{len(colonnes) + 1}">⋯ {nombre_lisible(coupe)} lignes non '
-                         "affichées ⋯</td></tr>")
-            continue
-        cellules = "".join('<td class="ellipse">…</td>' if j is None else _td(valeurs[i, j]) for j in colonnes)
-        corps.append(f"<tr><th>{_etiquette(df.index[i])}</th>{cellules}</tr>")
-    contenu = (f'<table class="so-df"><thead><tr><th class="idx">{nom_index}</th>{tete}</tr></thead>'
-               f"<tbody>{''.join(corps)}</tbody></table>")
-    return {"genre": "tableau", "sorte": "DataFrame", "forme": [int(n), int(m)], "html": contenu, "coupe": coupe,
+    corps = [{"coupe": coupe} if i is None else
+             {"entete": _etiquette(df.index[i]),
+              "cellules": [None if j is None else _cellule(valeurs[i, j]) for j in colonnes]}
+             for i in lignes]
+    grille = {"classe": "df", "index": "" if df.index.name is None else str(df.index.name), "colonnes": tete,
+              "lignes": corps}
+    return {"genre": "tableau", "sorte": "DataFrame", "forme": [int(n), int(m)], "grille": grille, "coupe": coupe,
             "colonnes_coupees": max(0, m - MAX_COLONNES_TABLE) if m > MAX_COLONNES_TABLE else 0}
 
 
 def _tableau_series(s) -> dict:
     n = len(s)
     lignes, coupe = _lignes_visibles(n)
-    nom = html.escape(str(s.name)) if s.name is not None else ""
-    nom_index = html.escape(str(s.index.name)) if s.index.name is not None else ""
+    nom = str(s.name) if s.name is not None else ""
+    nom_index = str(s.index.name) if s.index.name is not None else ""
     valeurs = s.to_numpy(dtype=object)
     types_colonnes = n > 0 and all(isinstance(x, np.dtype) or type(x).__name__.endswith("Dtype") for x in valeurs)
     entiers = s.dtype.kind in "iu" and n > 0
@@ -231,25 +238,23 @@ def _tableau_series(s) -> dict:
     corps = []
     for i in lignes:
         if i is None:
-            corps.append(f'<tr class="coupe"><td colspan="2">⋯ {nombre_lisible(coupe)} lignes non '
-                         "affichées ⋯</td></tr>")
+            corps.append({"coupe": coupe})
             continue
         x = valeurs[i]
         if comptage and not _manquant(x):
-            p = (float(x) / maximum) if maximum else 0
-            zero = " zero" if x == 0 else ""
-            cellule = (f'<td class="num proportion{zero}" style="--p:{p:.3f}" title="{html.escape(exact(x))}">'
-                       f"<span>{nombre_lisible(x)}</span></td>")
+            cellule = {"genre": "proportion", "texte": nombre_lisible(x), "exact": exact(x),
+                       "p": (float(x) / maximum) if maximum else 0.0, "zero": bool(x == 0)}
         elif types_colonnes:
-            cls = "dt-num" if getattr(x, "kind", "O") in "biufc" else "dt-txt"
-            cellule = f'<td class="txt type {cls}">{html.escape(str(x))}</td>'
+            cellule = {"genre": "type", "texte": str(x), "num": _num_dtype(x)}
         else:
-            cellule = _td(x, zero_estompe=entiers)
-        corps.append(f"<tr><th>{_etiquette(s.index[i])}</th>{cellule}</tr>")
-    tete = f'<tr><th class="idx">{nom_index}</th><th>{nom}</th></tr>' if (nom or nom_index) else ""
-    contenu = f'<table class="so-df so-serie"><thead>{tete}</thead><tbody>{"".join(corps)}</tbody></table>'
+            cellule = _cellule(x, zero_estompe=entiers)
+        corps.append({"entete": _etiquette(s.index[i]), "cellules": [cellule]})
+    grille = {"classe": "serie", "index": nom_index,
+              "colonnes": [{"texte": nom, "dtype": None, "num": False}] if (nom or nom_index) else None,
+              "lignes": corps}
     return {"genre": "tableau", "sorte": "Series", "nom": None if s.name is None else str(s.name),
-            "dtype": "types des colonnes" if types_colonnes else str(s.dtype), "forme": [n], "html": contenu, "coupe": coupe}
+            "dtype": "types des colonnes" if types_colonnes else str(s.dtype), "forme": [n], "grille": grille,
+            "coupe": coupe}
 
 
 def _array(a: np.ndarray) -> dict:
@@ -266,6 +271,319 @@ def _array(a: np.ndarray) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# HTML des tableaux, construit dans le serveur (R-SEC-23)
+# ---------------------------------------------------------------------------
+TABLEAU_ILLISIBLE = "Tableau illisible : il n'a pas été affiché."
+"""M-NO-17 (docs/specs/noyau.md, A-NO-15). Remplace un tableau dont la description reçue du noyau est malformée
+(noyau altéré par une cellule)."""
+
+_CLASSES_TABLE = {"df": "so-df", "serie": "so-df so-serie"}
+
+
+class GrilleInvalide(ValueError):
+    """Description de tableau qui ne suit pas le format de `_tableau_df` / `_tableau_series`."""
+
+
+def _txt(d: dict, cle: str) -> str:
+    """Texte de la description, échappé pour le HTML ; tout autre type rend la grille invalide."""
+    x = d.get(cle)
+    if type(x) is not str:
+        raise GrilleInvalide(cle)
+    return html.escape(x)
+
+
+def _oui(d: dict, cle: str) -> bool:
+    """Booléen de la description (`zero`, `num`) ; tout autre type rend la grille invalide."""
+    x = d.get(cle)
+    if type(x) is not bool:
+        raise GrilleInvalide(cle)
+    return x
+
+
+def _liste(x, maximum: int) -> list:
+    """Liste de la grille (colonnes, lignes, cases) d'au plus `maximum` éléments, sinon la grille est invalide."""
+    if type(x) is not list or len(x) > maximum:
+        raise GrilleInvalide("liste")
+    return x
+
+
+def _td(c) -> str:
+    """Case `<td>` d'un tableau, d'après sa description (`_cellule`) : genre connu, classes fixes, textes échappés.
+
+    `None` est la colonne coupée (« … ») ; tout autre écart rend la grille invalide."""
+    if c is None:
+        return '<td class="ellipse">…</td>'
+    if type(c) is not dict:
+        raise GrilleInvalide("case")
+    genre = c.get("genre")
+    if genre == "nan":
+        return '<td class="nan"><span class="so-nan" title="valeur manquante">NaN</span></td>'
+    if genre == "lit":
+        return f'<td class="lit">{_txt(c, "texte")}</td>'
+    if genre == "num":
+        return (f'<td class="num{" zero" if _oui(c, "zero") else ""}" title="{_txt(c, "exact")}">'
+                f'{_txt(c, "texte")}</td>')
+    if genre == "txt":
+        return f'<td class="txt">{_txt(c, "texte")}</td>'
+    if genre == "type":
+        return f'<td class="txt type {"dt-num" if _oui(c, "num") else "dt-txt"}">{_txt(c, "texte")}</td>'
+    if genre == "proportion":
+        p = c.get("p")
+        if type(p) not in (int, float) or not 0 <= p <= 1:
+            raise GrilleInvalide("p")
+        return (f'<td class="num proportion{" zero" if _oui(c, "zero") else ""}" style="--p:{p:.3f}" '
+                f'title="{_txt(c, "exact")}"><span>{_txt(c, "texte")}</span></td>')
+    raise GrilleInvalide("genre de case")
+
+
+def html_tableau(grille) -> str:
+    """HTML d'un tableau à partir de sa grille, chaque texte échappé (`html.escape`).
+
+    La grille vient du noyau, donc d'un processus qui exécute le code du joueur : chaque champ est vérifié (types,
+    genres de case connus, tailles bornées) et seules des classes fixes sont écrites. `GrilleInvalide` sinon.
+    """
+    if type(grille) is not dict or grille.get("classe") not in _CLASSES_TABLE:
+        raise GrilleInvalide("grille")
+    serie = grille["classe"] == "serie"
+    colonnes = grille.get("colonnes")
+    tete = ""
+    if colonnes is not None:
+        ths = []
+        for c in _liste(colonnes, MAX_COLONNES_TABLE + 1):
+            if c is None:
+                ths.append('<th class="ellipse">…</th>')
+                continue
+            if type(c) is not dict:
+                raise GrilleInvalide("colonne")
+            dtype = c.get("dtype")
+            petit = "" if dtype is None else (f'<small class="{"dt-num" if _oui(c, "num") else "dt-txt"}">'
+                                              f'{_txt(c, "dtype")}</small>')
+            ths.append(f'<th>{_txt(c, "texte")}{petit}</th>')
+        tete = f'<tr><th class="idx">{_txt(grille, "index")}</th>{"".join(ths)}</tr>'
+    elif not serie:
+        raise GrilleInvalide("colonnes")
+    largeur = 1 + (1 if serie else len(colonnes))
+    corps = []
+    for ligne in _liste(grille.get("lignes"), MAX_LIGNES_TABLE + 1):
+        if type(ligne) is not dict:
+            raise GrilleInvalide("ligne")
+        if "coupe" in ligne:
+            coupe = ligne["coupe"]
+            if type(coupe) is not int or coupe < 0:
+                raise GrilleInvalide("coupe")
+            corps.append(f'<tr class="coupe"><td colspan="{largeur}">⋯ {nombre_lisible(coupe)} lignes non '
+                         "affichées ⋯</td></tr>")
+            continue
+        cellules = "".join(_td(c) for c in _liste(ligne.get("cellules"), MAX_COLONNES_TABLE + 1))
+        corps.append(f'<tr><th>{_txt(ligne, "entete")}</th>{cellules}</tr>')
+    return (f'<table class="{_CLASSES_TABLE[grille["classe"]]}"><thead>{tete}</thead>'
+            f'<tbody>{"".join(corps)}</tbody></table>')
+
+
+_GENRES_SCALAIRES = ("litteral", "nombre", "chaine", "nan", "repr")
+_SORTES_TABLEAU = ("DataFrame", "Series", "array")
+
+
+def _scalaire(d) -> dict | None:
+    """Description d'un scalaire (`decrire_court`) reconstruite champ par champ ; `None` si elle est malformée."""
+    if type(d) is not dict or d.get("genre") not in _GENRES_SCALAIRES:
+        return None
+    sure = {"genre": d["genre"], "texte": _texte(d.get("texte"))}
+    if d["genre"] == "nombre":
+        sure.update(exact=_texte(d.get("exact")), type=_texte(d.get("type")))
+    return sure
+
+
+def _scalaires(x, maximum: int) -> list[dict]:
+    """Éléments d'une liste ou d'un tableau 1D : les descriptions malformées sont retirées, la liste est bornée."""
+    if type(x) is not list:
+        return []
+    return [s for s in map(_scalaire, x[:maximum]) if s is not None]
+
+
+def _forme(x) -> list[int] | None:
+    """Forme d'un tableau : une ou deux dimensions entières positives, sinon `None`."""
+    if type(x) is list and len(x) in (1, 2) and all(type(n) is int and n >= 0 for n in x):
+        return list(x)
+    return None
+
+
+def _tableau(d: dict) -> dict:
+    """Tableau (`_tableau_df`, `_tableau_series`, `_array` en 2D) : HTML construit depuis la grille, champs vérifiés.
+
+    Une grille, une sorte ou une forme malformée → M-NO-17 en texte à la place du tableau."""
+    illisible = {"genre": "repr", "texte": TABLEAU_ILLISIBLE}
+    sorte, forme = d.get("sorte"), _forme(d.get("forme"))
+    if sorte not in _SORTES_TABLEAU or forme is None:
+        return illisible
+    try:
+        contenu = html_tableau(d.get("grille"))
+    except GrilleInvalide:
+        return illisible
+    sur = {"genre": "tableau", "sorte": sorte, "forme": forme, "html": contenu,
+           "coupe": max(0, _entier(d.get("coupe"), 0))}
+    if "colonnes_coupees" in d:
+        sur["colonnes_coupees"] = max(0, _entier(d.get("colonnes_coupees"), 0))
+    for cle in ("nom", "dtype"):  # Series et tableau NumPy seulement ; texte ou absent (`None`)
+        if cle in d:
+            sur[cle] = _texte(d.get(cle), None)
+    return sur
+
+
+def completer(description):
+    """Description d'une valeur prête pour la page, reconstruite selon un schéma fermé (R-SEC-23, R-NO-12).
+
+    Appelé par le serveur sur ce que renvoie le noyau (`noyau.Noyau.executer` : résultat et sorties `objet`). Le
+    noyau exécute le code du joueur et peut forger sa réponse : seuls les genres et les champs que produit `_decrire`
+    sont gardés, avec leur type (textes, entiers, listes de descriptions de scalaires) ; tout le reste est retiré,
+    flottants compris (aucune description honnête n'en porte, et un `NaN` forgé ferait échouer la réponse JSON de
+    l'API). Un tableau reçoit le HTML construit ici depuis sa grille ; tableau malformé → M-NO-17 en texte. Une
+    description d'un genre inconnu devient `None` (rien n'est affiché).
+    """
+    if type(description) is not dict:
+        return None
+    genre = description.get("genre")
+    if genre in _GENRES_SCALAIRES:
+        return _scalaire(description)
+    if genre == "tableau":
+        return _tableau(description)
+    if genre == "liste":
+        return {"genre": "liste", "type": _texte(description.get("type")),
+                "elements": _scalaires(description.get("elements"), MAX_ELEMENTS)}
+    if genre == "array":
+        elements = _scalaires(description.get("elements"), MAX_CASES_ARRAY)
+        forme = _forme(description.get("forme"))
+        return {"genre": "array", "dtype": _texte(description.get("dtype")),
+                "forme": forme if forme is not None and len(forme) == 1 else [len(elements)], "elements": elements}
+    if genre == "dict":
+        lignes = description.get("lignes")
+        lignes = lignes[:MAX_ELEMENTS] if type(lignes) is list else []
+        return {"genre": "dict", "lignes": [{"cle": _texte(l.get("cle")), "valeur": _scalaire(l.get("valeur"))}
+                                            for l in lignes if type(l) is dict]}
+    return None
+
+
+def reprendre_variables(variables) -> list[dict]:
+    """Résumé des variables reçu du noyau (`noyau_worker._resume_variable`), reconstruit selon un schéma fermé.
+
+    Même raison que `completer` : le panneau des variables ne reçoit que `nom`, `type`, `forme` (entiers positifs
+    ou `None`) et `apercu`, en texte ; une entrée sans nom textuel est retirée.
+    """
+    if type(variables) is not list:
+        return []
+    repris = []
+    for v in variables:
+        if type(v) is not dict or type(v.get("nom")) is not str:
+            continue
+        forme = v.get("forme")
+        if not (type(forme) is list and all(type(n) is int and n >= 0 for n in forme)):
+            forme = None
+        repris.append({"nom": v["nom"], "type": _texte(v.get("type")), "forme": forme,
+                       "apercu": _texte(v.get("apercu"))})
+    return repris
+
+
+# ---------------------------------------------------------------------------
+# Sorties et erreur reprises par le serveur, selon un schéma fermé (R-SEC-23)
+# ---------------------------------------------------------------------------
+# Le noyau peut être altéré par une cellule et forger sa réponse : la page ne reçoit que des dictionnaires
+# reconstruits ici, champ par champ, d'après la forme que produisent `Sorties` et `pile_joueur`. Un champ d'un type
+# inattendu est remplacé (par `None`, un texte vide ou un entier neutre), une sortie de genre inconnu ou malformée est
+# retirée. On remplace plutôt que de redémarrer le noyau : la cellule reste lisible et le joueur garde ses variables,
+# alors qu'aucun écart ne vient d'un noyau honnête.
+_GENRES_SEGMENT = ("texte", "nombre", "litteral")
+
+
+def _texte(x, defaut: str | None = "") -> str | None:
+    """Texte reçu tel quel, sinon `defaut` (texte vide ou `None` selon le champ)."""
+    return x if type(x) is str else defaut
+
+
+def _entier(x, defaut: int | None = None) -> int | None:
+    """Entier exact (un booléen n'en est pas un ici), sinon `defaut`."""
+    return x if type(x) is int else defaut
+
+
+def _textes(x) -> list[str]:
+    """Liste de textes (suggestions, colonnes) : seuls les textes sont gardés ; autre chose qu'une liste → vide."""
+    return [t for t in x if type(t) is str] if type(x) is list else []
+
+
+def _segment(s) -> dict | None:
+    """Segment d'une sortie `ligne` (texte ou nombre mis en forme), reconstruit ; `None` s'il n'est pas un dict."""
+    if type(s) is not dict:
+        return None
+    genre = s.get("genre")
+    return {"genre": genre if genre in _GENRES_SEGMENT else "texte", "texte": _texte(s.get("texte")),
+            "exact": _texte(s.get("exact"), None), "type": _texte(s.get("type"), None)}
+
+
+def _sortie(it) -> dict | None:
+    """Une sortie reconstruite selon son genre, ou `None` si elle doit être retirée."""
+    if type(it) is not dict:
+        return None
+    genre = it.get("type")
+    if genre == "texte":
+        contenu = it.get("contenu")
+        return {"type": "texte", "contenu": contenu} if type(contenu) is str else None
+    if genre == "ligne":
+        segments = it.get("segments")
+        if type(segments) is not list:
+            return None
+        return {"type": "ligne", "segments": [s for s in map(_segment, segments) if s is not None]}
+    if genre == "avertissement":
+        nombre = _entier(it.get("nombre"), 1)
+        return {"type": "avertissement", "categorie": _texte(it.get("categorie")), "message": _texte(it.get("message")),
+                "nombre": nombre if nombre >= 1 else 1, "ligne": _entier(it.get("ligne")),
+                "technique": it.get("technique") is True}
+    if genre == "objet":
+        return {"type": "objet", "legende": _texte(it.get("legende")), "valeur": completer(it.get("valeur"))}
+    return None
+
+
+def reprendre_sorties(items) -> list[dict]:
+    """Sorties d'une cellule reçues du noyau, reconstruites selon le schéma fermé (voir le commentaire de section).
+
+    `objet` : la valeur passe par `completer` (HTML des tableaux construit ici, tout HTML reçu étant déjà retiré).
+    """
+    if type(items) is not list:
+        return []
+    return [s for s in map(_sortie, items) if s is not None]
+
+
+def _ligne_de_pile(l: dict) -> dict:
+    """Ligne de la cellule citée par une erreur ; la colonne n'existe que pour une erreur de syntaxe."""
+    ligne = {"ligne": _entier(l.get("ligne")), "code": _texte(l.get("code"))}
+    if "colonne" in l:
+        ligne["colonne"] = _entier(l["colonne"])
+    return ligne
+
+
+def reprendre_erreur(erreur) -> dict | None:
+    """Erreur d'une cellule reçue du noyau, reconstruite selon la forme de `pile_joueur` et `expliquer_erreur`."""
+    if type(erreur) is not dict:
+        return None
+    lignes = erreur.get("lignes")
+    colonnes = erreur.get("colonnes")
+    internes = _entier(erreur.get("internes"), 0)
+    return {
+        "type": _texte(erreur.get("type")),
+        "titre": _texte(erreur.get("titre")),
+        "message": _texte(erreur.get("message")),
+        "explication": _texte(erreur.get("explication"), None),
+        "lignes": [_ligne_de_pile(l) for l in (lignes if type(lignes) is list else []) if type(l) is dict],
+        "objet": _texte(erreur.get("objet"), None),
+        "suggestions": _textes(erreur.get("suggestions")),
+        "colonnes": _textes(colonnes) if type(colonnes) is list else None,
+        "df": _texte(erreur.get("df"), None),
+        "internes": internes if internes >= 0 else 0,
+        "bibliotheque": _texte(erreur.get("bibliotheque"), None),
+        "trace": _texte(erreur.get("trace")),
+        "ligne": _entier(erreur.get("ligne")),
+    }
+
+
+# ---------------------------------------------------------------------------
 # Capture des sorties d'une cellule
 # ---------------------------------------------------------------------------
 def _riche(v) -> bool:
@@ -276,9 +594,13 @@ def _riche(v) -> bool:
 
 
 class Sorties:
-    """Collecte ordonnée des sorties d'une cellule."""
+    """Collecte ordonnée des sorties d'une cellule.
 
-    def __init__(self):
+    `avec_html` est transmis à `decrire` pour les objets affichés : le noyau le met à `False` (R-SEC-23).
+    """
+
+    def __init__(self, avec_html: bool = True):
+        self.avec_html = avec_html
         self.items: list[dict] = []
         self.tampon = io.StringIO()
         self.flux = FluxCapture(self)
@@ -302,7 +624,8 @@ class Sorties:
             for a in args:
                 if _riche(a):
                     self._vider()
-                    self.items.append({"type": "objet", "legende": sep.join(legende).strip(), "valeur": decrire(a)})
+                    self.items.append({"type": "objet", "legende": sep.join(legende).strip(),
+                                       "valeur": decrire(a, self.avec_html)})
                     legende = []
                 else:
                     legende.append(str(a))

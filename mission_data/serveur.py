@@ -328,12 +328,13 @@ def index(jeton: str | None = None):
     L'échange se termine par une redirection vers `/#session=<jeton de session>` : le secret quitte la barre
     d'adresse, et le jeton arrive dans le fragment, qu'aucun serveur ne reçoit. La page le range, l'efface de
     la barre d'adresse et l'envoie dans `X-Mission-Jeton` (R-SEC-02 : le cookie seul ne suffit pas). Un secret
-    faux redirige aussi, sans cookie ni jeton : la page explique alors qu'il faut relancer le jeu (C-13).
+    faux redirige vers `/#/`, sans cookie ni jeton (un fragment `#session=` de l'adresse d'origine ne survit pas) :
+    la page explique alors qu'il faut relancer le jeu (C-13).
     """
     if jeton is None:
         return FileResponse(WEB / "index.html")
     session = garde.ouvrir_session(jeton)
-    cible = "/" if session is None else f"/#session={session[2]}"
+    cible = "/#/" if session is None else f"/#session={session[2]}"
     reponse = RedirectResponse(cible, status_code=303, headers={"Cache-Control": "no-store"})
     if session is not None:
         reponse.set_cookie(session[0], session[1], path="/", httponly=True, samesite="strict")

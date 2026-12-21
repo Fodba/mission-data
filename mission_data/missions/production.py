@@ -11,6 +11,7 @@ import pandas as pd
 from scipy.stats import ks_2samp
 from sklearn.base import clone
 
+from ..noyau import ObjetNonTransmis
 from ..verif import Verdict, comparer_dict_nombres, comparer_ensemble, comparer_nombre, comparer_series, nombre
 from .base import Mission, code, fonction_definie, lire_ou_echec, q_choix
 from .outils import classe_reference, fmt
@@ -356,6 +357,8 @@ class PSI(Mission):
         for c in essais:
             try:
                 v = noyau.evaluer("psi(_r, _c)", _r=ref[c], _c=L[c])
+            except ObjetNonTransmis:
+                raise  # M-NO-06 : l'essai n'est pas compté (R-NO-10)
             except Exception as exc:  # noqa: BLE001
                 return Verdict.echec(f"Votre fonction `psi` lève une erreur sur `{c}` : {exc}")
             r = comparer_nombre(v, psi_ref(ref[c], L[c]), f"le PSI de `{c}`", rel=1e-4, abs_=1e-6)
@@ -573,6 +576,8 @@ class Tests(Mission):
         for nom, df in (("le lot sain (X_test)", X_test), ("le lot du mois", L)):
             try:
                 obtenu = noyau.evaluer("controler(_df)", _df=df)
+            except ObjetNonTransmis:
+                raise  # M-NO-06 : l'essai n'est pas compté (R-NO-10)
             except Exception as exc:  # noqa: BLE001
                 return Verdict.echec(f"`controler` lève une erreur sur {nom} : {exc}")
             if not isinstance(obtenu, dict):
