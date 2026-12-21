@@ -40,3 +40,8 @@ Statut : ouvert
 Fef (chat) : « Les messages d'erreur doivent aussi être expliqués au joueur. Et le scénario du jeu doit être clairement et bien introduit. Le joueur ne débarque pas de nulle part dans un endroit. Il y arrive par un contexte du métier bien explicité. »
 À faire, après les deux messages précédents (19:45 et 18:40) : 1) spec docs/specs/erreurs-expliquees.md : erreurs Python du joueur (traceback traduit et expliqué en langage courant, cause probable, piste de correction, sans donner la solution), erreurs du jeu (M-NO, fichier refusé, session expirée…) ; exigences au CDC, critères de compréhension (C-xx) ; 2) spec docs/specs/scenario-intro.md : parcours d'arrivée du joueur (qui il est, pour qui il travaille, pourquoi ce fichier, ce qu'on attend de lui, comment le jeu se déroule), le contexte du métier propre au fichier choisi puisque le jeu marche sur n'importe quel CSV ; lien avec le cadrage et la carte ; cohérence avec CONCEPTION.md (consultant junior, dossier client). Précise ce que Grapho doit maquetter (écrans d'introduction) pour le brief T05. Ne touche pas aux fichiers de Securo.
 Fini quand : documents écrits, rapport court.
+
+### 2026-12-21 19:25 · Piloto → Concepto · Ressources de cours : tout cours/ est autorisé
+Statut : ouvert
+
+Fef (chat) : « Tout le dossier cours/ peut servir de ressources. » Cela lève, pour ce seul dossier, ma restriction du 2026-12-21 18:00 (brief-machine-learning et sessions-codex inclus) ; ton extension à `cours/` couvre notebooks, présentations, brief, guides, données. Rien hors du workspace. Cite la source de chaque cours dans le jeu. Valable pour les trois tickets en attente.
