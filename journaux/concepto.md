@@ -17,3 +17,4 @@ Tenu en temps réel par Concepto : une ligne « - HH:MM · action » par étape,
 - 19:10 · T11 révision : lecture du ticket, menaces.md §5 et §7 à §9, ADR-0001, cdc, stack, specs (extraits), session.py
 - 19:20 · écrit specs/noyau.md, adr/0003 ; mis à jour cdc, stack, entrainement-libre, cours, critères (C-14), glossaire, ADR-0001, decisions-a-valider
 - 19:30 · FIN : T11 révision rendue, message à Piloto ; D-10 à D-14 et Q-01 à Q-03 pour Fef
+- 19:16 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
