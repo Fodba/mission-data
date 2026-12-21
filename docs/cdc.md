@@ -75,6 +75,6 @@ Le joueur est consultant junior : il ouvre un dossier client (un CSV), choisit l
 | CA-05 | EF-15 : critères de `docs/specs/cours.md` §Acceptation ; aucun chemin hors projet dans le code (`grep DevIA`, `grep MISSION_DATA_COURS`, `grep startfile` vides). | Testo |
 | CA-06 | ENF-09, ENF-11 : verdict favorable de Grapho sur les captures de tous les écrans. | Grapho |
 | CA-07 | ENF-10 : audit de Securo sans point bloquant (T06). | Securo |
-| CA-08 | ENF-12 : critères A-NO-01 à A-NO-10 de `docs/specs/noyau.md` ; banc complet vert avec le noyau confiné. | Testo, Securo |
+| CA-08 | ENF-12 : critères A-NO-01 à A-NO-11 de `docs/specs/noyau.md` ; banc complet vert avec le noyau confiné. | Testo, Securo |
 | CA-09 | EF-17 : critères A-ER-01 à A-ER-07 de `docs/specs/erreurs-expliquees.md`. | Testo, Grapho |
 | CA-10 | EF-18 : critères A-SC-01 à A-SC-05 de `docs/specs/scenario-intro.md`. | Testo, Grapho |

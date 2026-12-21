@@ -48,3 +48,5 @@ Tenu par outils/grapho-codex.mjs : une ligne par étape d'un appel à Codex.
 - 20:17 · fichier : C:\Users\fef\Documents\Projets_Kit\mission-data\graphisme\maquettes\entrainement.html (add)
 - 20:18 · fichier : C:\Users\fef\Documents\Projets_Kit\mission-data\graphisme\maquettes\bac-a-sable.html (add)
 - 20:18 · fichier : C:\Users\fef\Documents\Projets_Kit\mission-data\graphisme\charte.md (update)
+- 20:19 · fichier : C:\Users\fef\Documents\Projets_Kit\mission-data\graphisme\maquettes\colonnes.html (add)
+- 20:19 · commande : "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "python -X utf8 -c \"from pathlib import Path…

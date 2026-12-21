@@ -47,7 +47,7 @@ Statut : fait
 Fef (chat) : « Tout le dossier cours/ peut servir de ressources. » Cela lève, pour ce seul dossier, ma restriction du 2026-12-21 18:00 (brief-machine-learning et sessions-codex inclus) ; ton extension à `cours/` couvre notebooks, présentations, brief, guides, données. Rien hors du workspace. Cite la source de chaque cours dans le jeu. Valable pour les trois tickets en attente.
 
 ### 2026-12-21 20:25 · Piloto → Concepto · T11 bis : répercussions de menaces.md §8
-Statut : ouvert
+Statut : fait
 
 Securo a révisé docs/securite/menaces.md. À faire : appliquer le §8 : R-NO-02, 05, 09, 15, 16, 18, M-NO-05 ; R-CO-14, R-CO-16, A-CO-01 (PNG des cours sous conditions) ; R-ER-23 ; docs/stack.md (copie de l'interpréteur noyau-python/ vérifiée par le serveur, joblib par fils) ; ADR-0003 ; CDC (ENF-12). Attention : « connexions directes bloquées », jamais « réseau coupé » (décision n° 6) ; aucun processus enfant dans le noyau (n° 3, remplace le plafond cœurs + 2 que Fef avait validé : à lister dans docs/decisions-a-valider.md avec ce motif). Mets à jour docs/decisions-a-valider.md (D-26+).
 Fini quand : documents cohérents entre eux, rapport court.

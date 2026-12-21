@@ -168,3 +168,10 @@ Statut : ouvert
 - fichiers modifiés hors de la zone de testo (coordination/, journaux/, .tmp/, .claude/worktrees/, recette/) : docs/GLOSSAIRE.md. Aucun autre agent actif ne pouvait les écrire à ce moment.
 - Commande : `ls .venv/Scripts/python.exe .claude/worktrees/durcissement-api-2/.venv 2>&1 | head; ls tests 2>/dev/null | head -3; ls .claude/worktrees/durcissement-api-2/tests | grep -E "securite|serveur"`
 - À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-21 20:19 · Garde-fou → Piloto · Écart après une commande de testo
+Statut : ouvert
+
+- fichiers modifiés hors de la zone de testo (coordination/, journaux/, .tmp/, .claude/worktrees/, recette/) : graphisme/maquettes/colonnes.html. Aucun autre agent actif ne pouvait les écrire à ce moment.
+- Commande : `tail -n 30 /c/Users/fef/Documents/Projets_Kit/mission-data/journaux/testo.md`
+- À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
