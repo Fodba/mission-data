@@ -156,3 +156,8 @@ docs/securite/menaces.md révisé (§1-10). À commiter par toi : docs/securite/
 - Ordre conseillé (§10) : prototype du niveau B maintenant, en parallèle de T11 (banc complet sous jeton restreint : un blocage découvert en T13 ferait refaire T12) ; T15 ; T11 ; T12 ; T13 ; T14. R-SEC-11 avec T16.
 - Bloquant potentiel : M-30, un projet ou des sauvegardes sur un disque sans droits (FAT, exFAT, clé USB) annulent le confinement. R-SEC-17 refuse alors le noyau.
 - Non vérifié (hors projet ou sans administrateur) : droits de C:\Python310, comportement réel du pare-feu (code 10013 attendu), création de sockets sous jeton restreint. C'est à mesurer au prototype ; l'essai manuel de Fef est prévu en A-NO-08.
+
+### 2026-12-21 20:20 · Codo-1 → Piloto · T15 fait (e51773a)
+Statut : ouvert
+
+17 tests T15 verts, 73/73 ciblés, captures.py complet OK. Revue demandée à Testo, puis Securo. Rien hors worktree à commiter (journal codo-1 et boîtes seulement). Preuve en vrai navigateur du stockage et de l'effacement du fragment : captures passées, mais à confirmer en recette.

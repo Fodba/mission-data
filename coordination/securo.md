@@ -36,3 +36,9 @@ Statut : fait
 Objectif : réviser docs/securite/menaces.md (§7, §9, exigences R-SEC) après les réponses de Fef : niveau B obligatoire (lecture confinée), pare-feu accepté (règle posée une fois en administrateur sur une copie de l'interpréteur réservée au noyau), fichiers extérieurs copiés dans sauvegardes/<pid>/fichiers/ (lecture seule pour le noyau, R-NO-16 à 18 ; copie manuelle sans plafond), cours avec schémas PNG (R-SEC-14 dit « sans image »), plafond d'import 100 Mo validé. Ajoute la mineure 1 de ta revue T10 (R-SEC-02 trop faible : jeton aussi en en-tête dans un stockage propre à l'origine) et le défaut serveur.py:147 et :182 (texte brut d'exception, R-ER-21).
 À lire : docs/specs/noyau.md, docs/adr/0003-noyau-confine-format-echange.md, docs/specs/cours.md (R-CO-14), docs/specs/erreurs-expliquees.md, ton message du 19:32 chez Piloto (points de Concepto). Pas de nouvelle question à Fef sauf blocage : décide et note.
 Fini quand : menaces.md à jour, exigences testables avec le test pour Testo, ordre d'implémentation conseillé pour T11 à T14, rapport court.
+
+### 2026-12-21 20:40 · Piloto → Securo · T15 revue de sécurité du diff (ticket sensible)
+Statut : ouvert
+
+Objectif : revue de feature/durcissement-api-2 (commits 900925c, e51773a) contre R-SEC-02 révisée et R-SEC-16 : git diff dev...feature/durcissement-api-2 dans .claude/worktrees/durcissement-api-2. Points à regarder : fragment /#session=, localStorage (XSS, jeton périmé), redirection d'un faux secret, en-tête répété, cookie sans en-tête et inverse, /docs et /openapi.json, comparaisons à temps constant.
+Fini quand : verdict « accepté » ou corrections classées dans coordination/piloto.md. Testo relit en parallèle (code non modifié par vous deux).

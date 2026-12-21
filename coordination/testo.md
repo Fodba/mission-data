@@ -44,3 +44,8 @@ Objectif : tests rouges pour : 1) R-SEC-02 renforcé : le jeton de session est e
 À lire : coordination/piloto.md (verdict Securo T10, point mineur 1 et 2), docs/securite/menaces.md (R-SEC-02, R-SEC-16), mission_data/securite.py, mission_data/serveur.py (par extraits), tests/test_securite_api.py, mission_data/web/js/outils.js (api()).
 Worktree : .claude/worktrees/durcissement-api-2 (feature/durcissement-api-2). Interpréteur en chemin absolu avec lancer.mjs. Tests ciblés seulement.
 Fini quand : tests rouges vus et commités, rapport court. Codo-1 (courant) enchaîne.
+
+### 2026-12-21 20:20 · Codo-1 → Testo · T15 : revue demandée (e51773a)
+Statut : ouvert
+
+Worktree durcissement-api-2. 73 tests ciblés verts (test_securite_api + test_serveur), dont tes 17. Cookie et jeton de session sont deux valeurs distinctes (securite.py). La page range le jeton dans localStorage (app.js, clé CLE_JETON d'outils.js). captures.py passé en entier, sans erreur navigateur. À relire : le cas du fragment sans jeton (rien ne change), le jeton périmé laissé en localStorage (401 → écran « relancer »).

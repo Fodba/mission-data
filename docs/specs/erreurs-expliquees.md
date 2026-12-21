@@ -47,6 +47,8 @@ S'applique aux cellules d'une mission, d'un exercice, et au code copié depuis u
 | `FileNotFoundError` | Fichier introuvable | Le chemin ne mène à aucun fichier de la partie. | `CHEMIN` pour le dossier client ; `FICHIERS / "nom"` pour un fichier ajouté (R-NO-16) | — |
 | `PermissionError` (lecture) | Fichier hors du bac à sable | M-NO-10 | — | — |
 | `PermissionError` (écriture) | Écriture hors du dossier de travail | M-NO-07 | — | — |
+| `PermissionError` (lancement de programme : `subprocess`, `os.system`, `os.startfile`, `multiprocessing`) | Programme refusé par le bac à sable | M-NO-05 | — | — |
+| `OSError` `[WinError 10013]`, `URLError` qui l'enveloppe (connexion refusée) | Connexion bloquée par le bac à sable | M-NO-15 | — | — |
 | `ModuleNotFoundError` | Bibliothèque non disponible | `{nom}` n'est pas dans le jeu, et on ne peut pas en installer (bac à sable). Disponibles : liste. | utiliser une bibliothèque disponible | — |
 | `SyntaxError`, `IndentationError` | Erreur d'écriture | Python ne comprend pas la ligne ; explication de `expliquer_syntaxe` (parenthèse non fermée, `:` manquant, décalage…), position du curseur dans la ligne. | — | — |
 | Avertissement `SettingWithCopyWarning` | Modification d'une copie | Vous modifiez peut-être une copie d'un extrait, pas le tableau d'origine. | `.loc[...]` ou `.copy()` | T02 |
@@ -68,8 +70,8 @@ S'applique aux cellules d'une mission, d'un exercice, et au code copié depuis u
 |---|---|
 | R-ER-20 | Tout message d'erreur du jeu a trois parties, une phrase chacune : **Ce qui s'est passé**, **Pourquoi**, **Que faire** (un bouton quand l'action est dans le jeu : « Réessayer », « Relancer le noyau », « Choisir un autre fichier »). Pas de trace, pas de chemin absolu, pas de code HTTP seul. |
 | R-ER-21 | Aucun texte d'exception n'est affiché tel quel (`serveur.py:147` « Lecture impossible : {exc} », `:182`) : l'exception est classée (encodage, séparateur, fichier vide, binaire…) et donne son message ; sinon M-ER-09. Un code court de diagnostic (`E-LECTURE-03`) peut figurer dans un repli « Détails techniques ». |
-| R-ER-22 | Placement : au plus près de l'action (sous le bouton, sous la cellule, dans le panneau) ; bandeau en haut pour un état global (serveur injoignable, réseau ouvert) ; page entière seulement pour la session expirée. Jamais de boîte `alert()`. |
-| R-ER-23 | Le client web traduit chaque échec d'appel : pas de réponse → M-ER-03 ; 401 ou 403 de session (`R-SEC-02`) → M-ER-04 ; 404 de partie → M-ER-05 ; 413 → message d'import (R-SEC-06) ; autre → M-ER-09. |
+| R-ER-22 | Placement : au plus près de l'action (sous le bouton, sous la cellule, dans le panneau) ; bandeau en haut pour un état global (serveur injoignable) ; état du réseau du noyau : mention dans l'indicateur du noyau (R-NO-15) ; page entière seulement pour la session expirée. Jamais de boîte `alert()`. |
+| R-ER-23 | Le client web traduit chaque échec d'appel : pas de réponse → M-ER-03 ; 401 (cookie de session ou jeton de page absent, périmé ou invalide, `R-SEC-02` révisée) ou 403 de session → M-ER-04 ; 404 de partie → M-ER-05 ; 413 → message d'import (R-SEC-06) ; autre → M-ER-09. |
 
 ### Messages
 
@@ -80,7 +82,7 @@ Format : Ce qui s'est passé / Pourquoi / Que faire.
 | M-ER-01 | `reponse` absente | Le jeu n'a pas trouvé de réponse. / Il lit la variable `reponse` après vos cellules, et elle n'existe pas. / Rangez votre résultat dans `reponse` (`reponse = …`), exécutez la cellule, puis soumettez. Cet essai n'est pas compté. |
 | M-ER-02 | erreur à la soumission | La dernière exécution s'est terminée par une erreur. / Le jeu ne vérifie qu'un carnet qui s'exécute jusqu'au bout. / Corrigez l'erreur signalée sous la cellule, puis soumettez. Cet essai n'est pas compté. |
 | M-ER-03 | serveur injoignable | Le jeu ne répond plus. / La fenêtre de lancement (console noire) a sans doute été fermée, ou l'ordinateur s'est mis en veille. / Relancez `lancer.bat` ; votre partie est sauvegardée. |
-| M-ER-04 | session expirée | Cet onglet vient d'un lancement précédent du jeu. / Chaque lancement crée une nouvelle clé d'accès, pour qu'aucun autre site ne puisse piloter le jeu. / Fermez cet onglet et utilisez celui que `lancer.bat` vient d'ouvrir (ou relancez `lancer.bat`). |
+| M-ER-04 | session expirée | Cet onglet n'a pas la clé d'accès du lancement en cours (il vient d'un lancement précédent, ou il a été ouvert sans passer par `lancer.bat`). / Chaque lancement crée une nouvelle clé d'accès, pour qu'aucun autre site ne puisse piloter le jeu. / Fermez cet onglet et utilisez celui que `lancer.bat` vient d'ouvrir (ou relancez `lancer.bat`). |
 | M-ER-05 | partie introuvable | Cette partie n'existe plus. / Elle a été supprimée, ou son dossier a été déplacé. / Revenez à l'accueil pour choisir une autre partie. |
 | M-ER-06 | CSV illisible : encodage | Le fichier n'a pas pu être lu. / Ses caractères ne sont dans aucun encodage reconnu (le fichier est peut-être un Excel renommé). / Ouvrez-le dans votre tableur et enregistrez-le en « CSV UTF-8 ». |
 | M-ER-07 | CSV trop petit | Ce fichier est trop petit pour une mission. / Il faut au moins 2 colonnes et 30 lignes pour explorer et entraîner un modèle. / Choisissez un fichier plus complet ou un exemple. |
@@ -96,7 +98,9 @@ Format : Ce qui s'est passé / Pourquoi / Que faire.
 |---|---|
 | M-NO-01, M-NO-02 | Votre code s'exécute dans un bac à sable qui protège votre ordinateur ; sans lui, le jeu préfère ne rien exécuter. |
 | M-NO-04 | Le bac à sable réserve une quantité de mémoire au noyau pour que votre ordinateur reste utilisable. |
-| M-NO-05 | Le bac à sable limite le nombre de calculs lancés en parallèle ; `n_jobs=-1` demande tous les cœurs de l'ordinateur. |
+| M-NO-05 | Un programme lancé depuis le noyau sortirait du bac à sable (il pourrait se connecter à Internet ou agir hors de la partie) ; les calculs parallèles de scikit-learn, XGBoost et LightGBM passent par des fils, qui restent dans le noyau. |
+| M-NO-15 | Le bac à sable empêche le code exécuté d'envoyer vos données ou de télécharger quoi que ce soit sans vous. |
+| M-NO-16 | Le bac à sable s'appuie sur les droits d'accès de Windows, que ces disques ne conservent pas. |
 | M-NO-06 | Le jeu ne relit que des valeurs simples, pour ne jamais exécuter de code venu du noyau. |
 | M-NO-07, M-NO-10 | Le bac à sable protège vos fichiers personnels : le noyau ne lit que la partie et n'écrit que dans son dossier de travail. |
 | M-NO-08 | Afficher un très gros objet ralentirait ou bloquerait la page. |
@@ -111,5 +115,5 @@ Format : Ce qui s'est passé / Pourquoi / Que faire.
 | A-ER-03 | Erreur inconnue (exception définie dans la cellule) : bloc générique R-ER-07. |
 | A-ER-04 | R-ER-15 : soumission sans `reponse`, puis avec une erreur : essais et score inchangés, M-ER-01 puis M-ER-02. |
 | A-ER-05 | R-ER-21 : recherche dans `mission_data/` : aucun `{exc}` ni `str(exc)` envoyé au client dans un message ; import d'un binaire renommé `.csv` : M-ER-06. |
-| A-ER-06 | R-ER-23 : serveur arrêté pendant un parcours : bandeau M-ER-03 ; cookie de session retiré : page M-ER-04. |
+| A-ER-06 | R-ER-23 : serveur arrêté pendant un parcours : bandeau M-ER-03 ; cookie de session retiré : page M-ER-04 ; jeton de page retiré du `localStorage` (cookie gardé) : page M-ER-04 ; second onglet ouvert sur `/` : fonctionne. |
 | A-ER-07 | Critère C-16 de `docs/criteres-comprehension.md` jugé sur captures. |

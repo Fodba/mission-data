@@ -18,3 +18,6 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 18:09 · FIN : T10 commité (f4cab74), 52/52 tests ciblés verts, en attente de la relecture de Testo puis de Securo
 - 20:09 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 20:10 · T15 : code écrit (securite.py jeton+cookie distincts, serveur.py redirection fragment + docs coupées, app.js/outils.js stockage) ; lancement des tests ciblés
+- 20:12 · 73 tests ciblés verts ; vérification des captures par la page
+- 20:17 · commit e51773a (T15) ; captures.py passé (23 captures, sans erreur) ; revue Testo demandée
+- 20:17 · FIN : T15 commité, 73/73 tests ciblés verts, en attente de la revue puis de Securo

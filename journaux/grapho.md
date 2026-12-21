@@ -41,3 +41,8 @@ Tenu par outils/grapho-codex.mjs : une ligne par étape d'un appel à Codex.
 - 20:08 · fichier : C:\Users\fef\Documents\Projets_Kit\mission-data\graphisme\maquettes\accueil-dossier.html (add)
 - 20:09 · message : L’introduction en trois volets et le parcours accueil → fiche → courrier → ordre de mission sont maintenant maquettés. …
 - 20:10 · fichier : C:\Users\fef\Documents\Projets_Kit\mission-data\graphisme\maquettes\carte-recit.html (add)
+- 20:12 · Codex toujours en cours (11 min)
+- 20:13 · fichier : C:\Users\fef\Documents\Projets_Kit\mission-data\graphisme\maquettes\erreurs.html (add)
+- 20:13 · message : La carte présente maintenant les neuf chapitres, la prochaine mission et les moments de récit à relire. La maquette des…
+- 20:15 · fichier : C:\Users\fef\Documents\Projets_Kit\mission-data\graphisme\maquettes\cours.html (add)
+- 20:17 · fichier : C:\Users\fef\Documents\Projets_Kit\mission-data\graphisme\maquettes\entrainement.html (add)
