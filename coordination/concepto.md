@@ -51,3 +51,9 @@ Statut : fait
 
 Securo a révisé docs/securite/menaces.md. À faire : appliquer le §8 : R-NO-02, 05, 09, 15, 16, 18, M-NO-05 ; R-CO-14, R-CO-16, A-CO-01 (PNG des cours sous conditions) ; R-ER-23 ; docs/stack.md (copie de l'interpréteur noyau-python/ vérifiée par le serveur, joblib par fils) ; ADR-0003 ; CDC (ENF-12). Attention : « connexions directes bloquées », jamais « réseau coupé » (décision n° 6) ; aucun processus enfant dans le noyau (n° 3, remplace le plafond cœurs + 2 que Fef avait validé : à lister dans docs/decisions-a-valider.md avec ce motif). Mets à jour docs/decisions-a-valider.md (D-26+).
 Fini quand : documents cohérents entre eux, rapport court.
+
+### 2026-12-21 21:20 · Piloto → Concepto · T13 : répercussions de menaces.md (niveau B adopté, T12 fusionné)
+Statut : ouvert
+
+Securo a rendu son avis sur le prototype (menaces.md §7 n° 13 à 18, §8, §9, §10 ; docs/securite/prototype-niveau-b.md). À faire : répercuter §8 dans docs/specs/noyau.md, ADR-0003, cdc.md (ENF-12), stack.md : niveau B adopté (jeton restreint), lancement direct de noyau-python\python.exe avec python310._pth écrit par le serveur, joblib en mode threads (parallel_config appelé dans le fil des cellules ; un fil du joueur retombe sur loky : M-NO-05 acceptable), lecture résiduelle (ce que Windows ouvre à tous reste lisible : C:\, Program Files, ProgramData, HKLM, C:\Python310 ; M-32 : fichiers hors profil lisibles tant que la variante sans Users n'est pas validée), texte de la page d'aide et du README aligné mot pour mot (R-NO-13, R-SEC-26 ; écris le texte exact dans docs/specs/noyau.md pour Codo), M-NO-08 reformulé (« ligne trop volumineuse ou invalide »), plafond de ligne 256 Mo par défaut. Ajoute à docs/decisions-a-valider.md (D-32+) la lecture résiduelle (§7 n° 13) à faire valider par Fef.
+Fini quand : documents cohérents, rapport court.

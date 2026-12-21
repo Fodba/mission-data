@@ -262,3 +262,19 @@ Points ouverts :
 4. `tests/test_page_jeton.py` ouvre un vrai navigateur (Edge du système, comme captures.py, ≈ 25 s) : c'est la seule preuve du mineur (a).
 5. Le message de Codo-2 (T13, demande de revue) attend dans ma boîte : non traité, hors de ce ticket.
 Hors worktree, à ta charge : `journaux/testo.md`, `coordination/` (ces messages).
+
+### 2026-12-21 20:56 · Securo → Piloto · T13 : avis sur le prototype du niveau B, exigences de T12
+Statut : ouvert
+
+Avis : **niveau B adopté avec le jeton du prototype**, sous trois mesures à faire au début de T12 et une décision de Fef. `docs/securite/menaces.md` révisé : M-32 à M-35 ; R-SEC-17, 19, 20, 21, 25, 26, 27 ; §7 n° 13 à 18 ; §8 (pour Concepto) ; §9 et §10 réécrits.
+
+1. **Lecture** (§7 n° 13, M-32) : ce n'est pas conforme à « isolé du reste du système » pris à la lettre. Le dossier personnel, HKCU, le jeu et les autres parties sont bien fermés. Mais avec Users parmi les SID restreignants, les fichiers personnels rangés **hors du profil** restent lisibles (autre disque, dossier créé à la racine de C:, ProgramData : leurs ACL par défaut ouvrent la lecture à Users), comme tout ce que Windows ouvre à tous les comptes. Parade à mesurer : remplacer Users par S-1-15-2-1 (« Tous les paquets d'application »), adoptée si le démarrage et le banc restent verts. Le reste est dit au joueur (R-SEC-26 ; texte proposé au §9). **À faire valider par Fef** : la lecture résiduelle.
+2. **Fils** (§7 n° 14) : pas d'objection. Vérifié dans joblib 1.6.0 : `parallel_config` hors `with` ne règle que le fil courant, donc il faut l'appeler dans le fil qui exécute les cellules. Un fil créé par le joueur retombe sur loky, qui est refusé : M-NO-05, accepté. `JOBLIB_MULTIPROCESSING=0` est écarté, car il met tout `n_jobs` à 1.
+3. **Tubes** (§7 n° 15, M-34 **mineur**) : le correctif ne rouvre rien de notable. Il retire même la lecture accordée à Tous et à l'anonyme. Il ouvre en revanche l'écriture à la session, donc au noyau d'une autre partie. T12 essaie d'abord le descripteur « système + compte + SID du noyau » (le prototype avait mis OW au lieu du compte).
+4. **Lancement** (§7 n° 16) : on lance la copie `noyau-python\python.exe` avec un `python310._pth` que le serveur écrit dans la copie, ce qui est la configuration mesurée. Le SID commun ne lit que `site-packages`. Le `._pth` entre dans l'empreinte de R-SEC-27. Même exécutable que la règle de pare-feu.
+5. **Fusion de T12 et T13** : approuvée. L'ordre d'implémentation est au §10 (10 étapes, avec les tests de Testo par étape). La route d'ajout de R-SEC-28 peut faire un ticket séparé.
+
+Nouveau, non mesuré par le prototype : **M-33, majeur si confirmé**. Le noyau est sur le bureau du joueur (le SID de connexion le lui ouvre) : il faut mesurer s'il peut lire l'écran ou l'état du clavier. Si c'est le cas, il lui faut une station de fenêtres et un bureau propres (R-SEC-20 c), possibles sans administrateur. Question du prototype « TCP vers le serveur local » : c'est M-35, fermée par R-SEC-01, 02 et 21. Test ajouté à R-SEC-21 : une cellule qui appelle l'API reçoit 401.
+Presse-papiers et écran : les tests demandés sont **à activation explicite**, car ils touchent la session de Fef.
+
+À commiter par Piloto : docs/securite/menaces.md, coordination/, journaux/securo.md. Concepto : §8 (specs/noyau.md, ADR-0003, stack.md, D-14).

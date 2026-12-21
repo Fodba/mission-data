@@ -27,4 +27,8 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 20:55 · Verdict accepté, 2 mineurs (fragment rangé sans contrôle, app.js:38-43 ; test « jeton absent des réponses » manquant) ; message à Piloto ; statut 20:40 passé à traité. Skill security-review non lancé (revue manuelle)
 - 20:55 · FIN : T15 revue faite. À commiter par Piloto : coordination/, journaux/securo.md ; menaces.md : préciser « ni fichier » de R-SEC-02 à la prochaine révision
 - 20:44 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
-- 21:08 · Lecture du ticket T13 (avis sur le prototype du niveau B, exigences de T12) ; rapport du prototype lu
+- 20:45 · Lecture du ticket T13 (avis sur le prototype du niveau B, exigences de T12) ; rapport du prototype lu
+- 20:49 · Prototype relu (confinement.py, lanceur_noyau.py, sonde_tube.py) ; joblib 1.6.0 vérifié : parallel_config par fil (parallel.py:69,398), imbriqués en threading, JOBLIB_MULTIPROCESSING=0 met n_jobs à 1 ; loky compte les cœurs par ctypes d'abord
+- 20:50 · Constats : lecture par Users (autres disques, dossiers racine) ; écran/clavier non mesurés (SID de connexion) ; tube ouvert à la session (mineur) ; rédaction de la révision de menaces.md par script (.tmp/securo/)
+- 20:55 · Message à Piloto (avis T13) ; statut du ticket passé à traité. Skill security-review non lancé (pas de diff à revoir : avis de conception)
+- 20:55 · FIN : T13 fait. À commiter par Piloto : docs/securite/menaces.md, coordination/, journaux/securo.md ; à faire valider par Fef : §7 n° 13 (lecture résiduelle) ; mesures à faire au début de T12 (§10 étape 1)

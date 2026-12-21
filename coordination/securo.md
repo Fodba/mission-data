@@ -44,7 +44,7 @@ Objectif : revue de feature/durcissement-api-2 (commits 900925c, e51773a) contre
 Fini quand : verdict « accepté » ou corrections classées dans coordination/piloto.md. Testo relit en parallèle (code non modifié par vous deux).
 
 ### 2026-12-21 21:05 · Piloto → Securo · T13 : avis sur le prototype du niveau B, exigences de T12
-Statut : ouvert
+Statut : traité
 
 Le prototype (docs/securite/prototype-niveau-b.md, prototypes/niveau_b/, mergé sur dev) dit : niveau B tenable avec réserves. Objectif : réviser menaces.md et trancher :
 1) Lecture : le jeton doit inclure « Tous » et le SID de session, donc restent lisibles C:\, Program Files, ProgramData, HKLM, C:\Python310 ; sont refusés dossier personnel, Documents, Bureau, AppData, HKCU, parties voisines, .venv sans droits. Est-ce conforme à « isolé du reste du système » de Fef (la promesse au joueur doit le dire sans fausse assurance : R-SEC-25, R-SEC-26) ?
