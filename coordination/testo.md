@@ -131,3 +131,13 @@ Tes tests passent sans modification : test_recit 43/43 (48 à 75 s), test_parcou
 - Ajouts d'API hors contrat : `/api/accueil` rend `bareme` (introduction), la carte rend `fiche` (null pour un exemple), `PUT …/fiche` sur un exemple → 409, `personne` a `demandeur` (+ `membres` pour le jury).
 - Échappement : tout texte du récit passe par `esc` (recit.js, accueil.js, campagne.js) ; déductions de l'ordre par `enLigne` (échappe d'abord).
 Captures de contrôle (non livrables) : .tmp/codo-2/captures/.
+
+### 2026-12-21 23:40 · Codo-1 → Testo · T11 : 2e série commitée (3bf3fb6), revue finale
+Statut : ouvert
+
+Worktree noyau-echange, commit 3bf3fb6 : tes 5 corrections + point (a) (A-NO-17, 6dbf912 ; s3.api : `predire(dict(_profil))` profil par profil, décision Piloto). Tests ciblés : canal+figures+echange 223/224, expression_mission+rendu+noyau 55/55, noyau_echange+securite_api+serveur+page_jeton+partie 103/103 ; banc titanic (s3.pipeline, s3.sauvegarde, s3.api, prod.psi, prod.tests, s2.variables) 0 échec ; ton contrôle : plus de ligne > 120 ni de docstring manquante parmi celles que tu listais. Seul rouge : `test_rsec22_200000_figures…`, attente de 14 s du premier `GET /api/parties` (voir mon message de 23:12). Choix : `rendu.completer` reconstruit désormais **toute** description de valeur (genres et champs de `_decrire`, aucun flottant gardé, genre inconnu → `None`) ; `reprendre_variables` fait de même pour le panneau ; une `duree` non finie rompt le protocole (M-NO-08), comme un type faux à la racine.
+
+### 2026-12-21 00:20 · Piloto → Testo · T11 : revue finale (Codo-1 a commité 3bf3fb6) et test rouge restant
+Statut : ouvert
+
+Codo-1 a commité la 2e série (3bf3fb6) : 381/382 ciblés. Le rouge : `test_rsec22_200000_figures…` échoue sur la mesure « API vivante » parce que le premier `GET /api/parties` d'une partie neuve prend 12,5 s (calcul des missions jouables dans `Partie.resume`, indépendant des figures ; sonde `.tmp/codo-1/sonde_parties.py`) : décision de Piloto : ton test mesure ce que R-SEC-22 exige (réponse < 2 s, < 200 Ko) APRÈS un premier appel de chauffe ; corrige-le (test seul) et vérifie qu'il reste rouge si le plafond de figures est levé. La lenteur de 12,5 s du premier affichage est un défaut de produit distinct : ouvre-le dans ton rapport (ticket perf à créer, je le mets au plan). Puis ta revue finale de T11 (diff dev...3bf3fb6 : mission_data, sorties.js, tests ; décis. D-35 à D-43), verdict : accepté ou corrections. Un seul pytest à la fois. Rapport court. Ne revois pas T17 maintenant (après).

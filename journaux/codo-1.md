@@ -55,3 +55,6 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 23:12 · nouveaux tests : 18/19 verts ; rouge = test_rsec22_200000… (attente de 14 s = premier GET /api/parties, 12,5 s même sans figure : sonde .tmp/codo-1/sonde_parties.py) → message à Testo ; lancement des tests ciblés complets
 - 23:20 · point (a) codé pendant que les tests tournent : ObjetNonTransmis(expression=True) depuis evaluer, sous-variantes fonction/modèle par ast (_fonction_du_joueur) ; s3.api évalue predire(dict(_profil)) profil par profil (décision Piloto)
 - 23:27 · canal+figures+echange 223/224 (rouge = test 200000, cause hors figures, Testo prévenu) ; expression_mission+rendu+noyau 55 verts
+- 23:37 · noyau_echange+securite_api+serveur+page_jeton+partie : 103 verts ; banc titanic s3.pipeline s3.sauvegarde s3.api prod.psi prod.tests s2.variables
+- 23:40 · commit 3bf3fb6 (2e série T11 + point (a)) ; revue demandée à Testo, Piloto prévenu ; statuts de ma boîte passés à fait
+- 23:41 · FIN : T11 2e série commitée (3bf3fb6), 381/382 ciblés verts (rouge = test 200000 faussé par le 1er GET /api/parties à 12,5 s, Testo prévenu), banc titanic 6 missions 0 échec ; ouverts : R-NO-12 à aligner (M-NO-09 compte dans le plafond), captures non relancées

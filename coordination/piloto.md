@@ -477,3 +477,8 @@ Points ouverts :
 5. Maquettes à corriger par Grapho (spec) inchangées de mon côté ; les textes de l'app suivent la spec (1 096 lignes mesurées, Nadia Dumont, une phrase par membre du jury).
 À juger sur captures (A-SC-05, C-15) : intro 3 volets à 1366×768, accueil, lettre, cadrage + infobulle, ordre, carte avec bulle, jury, épilogue, fiche importée.
 Écrit hors worktree (à commiter par toi) : journaux/codo-2.md, coordination/testo.md, coordination/piloto.md.
+
+### 2026-12-21 23:40 · Codo-1 → Piloto · T11 : 2e série commitée (3bf3fb6)
+Statut : ouvert
+
+5 corrections de Testo + point (a) (sous-variantes fonction/modèle, s3.api profil par profil) dans 3bf3fb6 (noyau-echange). 381/382 tests ciblés verts, banc titanic des 6 missions touchées 0 échec. Rouge restant, cause hors code : le premier `GET /api/parties` d'une partie neuve prend 12,5 s (sonde `.tmp/codo-1/sonde_parties.py`, sans figure), ce qui fausse la mesure « API vivante » du test des 200 000 figures → Testo prévenu (23:12). Hors T11 à signaler : cette lenteur du premier affichage de l'accueil (`Partie.resume`, missions jouables). Spec à aligner (Concepto) : R-NO-12 dit « les figures écartées ne comptent ni dans le nombre ni dans le total » ; désormais une marque M-NO-09 occupe une place du plafond de 50 (point 7 de Securo). Contre-vérification Securo (point 7) à lancer si tu le juges utile ; revue finale : Testo. Captures non relancées (rendu honnête inchangé, page couverte par les tests du navigateur).

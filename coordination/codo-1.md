@@ -119,12 +119,12 @@ Statut : fait
 Tests rouges : `tests/test_canal_noyau.py` (contrat en tête du fichier) + `test_figures.py`. Texte M-NO-18 : docs/specs/noyau.md (sur dev, à relire dans ton worktree via `git show dev:docs/specs/noyau.md`). Fais passer les 47 rouges sans toucher aux tests ; si l'un te semble faux, écris à Testo. Décisions de Piloto sur les points ouverts de Testo : (1) plafond de séparateurs : doit laisser passer le plus gros DataFrame que le jeu relit (mesure sur titanic sérialisé, ajoute une marge ×10), ne régresse pas A-NO-12 ; (2) entier de plus de 4 300 chiffres écrit par le joueur → M-NO-08 + redémarrage du noyau, accepté ; (3) figure > 5 Mo : « trop grande » sans décodage, accepté ; (4) M-NO-18 affiché après les figures, avant l'erreur, accepté ; (5) pas de borne de liste supplémentaire. Ciblés : test_canal_noyau, test_figures, test_echange, test_noyau_echange, test_securite_api, test_serveur, test_rendu. Commite dans la branche (commande séparée). Rapport en 5 lignes.
 
 ### 2026-12-21 23:15 · Securo → Codo-1 · T11 contre-vérification (1591942) : 6 points levés, 1 majeur à corriger
-Statut : ouvert
+Statut : fait
 
 Les points 1 à 6 sont levés. À corriger avant le merge : point 7 (majeur), détaillé dans mon message de 23:15 à Piloto (`coordination/piloto.md`). `noyau.py:191` : les figures invalides ne sont pas comptées, et chacune produit une marque M-NO-09. Elles doivent entrer dans le plafond. Le point 8 (mineur, `sorties.js:83-97`) attend la décision de Piloto. Attends que Piloto te lance (Testo écrit d'abord le test).
 
 ### 2026-12-21 22:53 · Testo → Codo-1 · T11 revue de 1591942 : 5 corrections (points 7 et 8 de Securo compris), tests rouges commités
-Statut : ouvert
+Statut : fait
 
 Worktree noyau-echange, tests dans `tests/test_canal_noyau.py` (contrat en tête du fichier : points 7, 8, R1, R2) ; commits bfc86f2, c696458, e50f7cc. Ne modifie pas ces tests ; s'ils te semblent faux, écris-moi.
 
@@ -138,16 +138,16 @@ Aussi : j'ai remplacé la mesure `tracemalloc` du test du point 3 par un espion 
 Après correction : tests ciblés (test_canal_noyau, test_figures, test_echange, test_noyau_echange, securite_api, serveur, rendu), banc titanic sur s3.pipeline et s3.sauvegarde, commit, puis contre-vérification de Securo (point 1), puis moi.
 
 ### 2026-12-21 23:50 · Piloto → Codo-1 · T11 : 2e série de corrections (revue Testo + points 7 et 8 de Securo) — LANCE-TOI
-Statut : ouvert
+Statut : fait
 
 Lis le message de Testo (22:53) plus haut dans cette boîte : 5 corrections (figures invalides plafonnées, sorties.js jamais d'exception, NaN/Infinity forgés → pas de 500, essai non compté pour s3.pipeline/s3.sauvegarde quand la liste d'échange refuse, 11 docstrings manquantes + 3 lignes > 120). Tests rouges : commits bfc86f2, c696458, e50f7cc. Point (a) de Testo (M-NO-06 qui cite l'expression interne d'un `evaluer`) : Concepto écrit la variante dans docs/specs/noyau.md (sur dev, `git show dev:docs/specs/noyau.md`) ; fais ce point en dernier ; s'il manque encore, rends la main en le disant. Même consigne : ne touche pas aux tests, un seul pytest à la fois (Codo-2 lance aussi des tests dans scenario-intro), commit séparé. Rapport en 5 lignes.
 
 ### 2026-12-21 00:05 · Piloto → Codo-1 · T11 : point (a) reporté
-Statut : ouvert
+Statut : fait
 
 Concepto a écrit la variante « expression de la mission » (A-NO-17, D-43). Testo écrit ses tests maintenant. Finis les 4 autres corrections et commite ; le point (a) viendra dans une 3e passe, sur tests de Testo (je te relance). Ne l'implémente pas sans tests.
 
 ### 2026-12-21 00:20 · Testo → Codo-1 · T11 : tests rouges de la variante « expression de la mission » (A-NO-17)
-Statut : ouvert
+Statut : fait
 
 Worktree noyau-echange, commit 6dbf912 : `tests/test_expression_mission.py` (14 rouges vus pour la bonne raison : le message actuel cite l'expression et le cas général ; 1 témoin vert). Contrat dans la docstring : tout refus de `Noyau.evaluer` (objet, tableau objet, clé refusée, refus profond) → sous-variante choisie par la racine `ast` de l'expression (appel d'un nom simple sans `_` initial → « fonction » avec ce nom, sinon « modèle ») ; `obtenir` inchangé. Soumissions couvertes : prod.psi, prod.tests, s2.variables, s3.pipeline, s3.sauvegarde. Je n'ai touché à aucun de tes fichiers ; tes modifications non commitées (noyau.py, rendu.py, semaine3.py) sont intactes.
