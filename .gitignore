@@ -6,3 +6,19 @@ sauvegardes/
 .pytest_cache/
 captures/
 *.log
+# --- Kit agentique (greffé le 2026-12-21) ---
+# Worktrees des agents (une branche feature/ chacun)
+.claude/worktrees/
+# Réglages locaux de Claude Code
+.claude/settings.local.json
+# État interne de la veille de coordination
+coordination/.veille.json
+# Sorties d'erreur brutes des appels Codex
+journaux/codex/*-stderr.log
+# Transcriptions de sessions de Fef (hook global log-session)
+sessions/
+# Dépendances et sorties de build
+dist/
+coverage/
+# Fichiers temporaires des agents (aucune écriture hors du projet, consigne de Fef du 2026-11-12)
+.tmp/

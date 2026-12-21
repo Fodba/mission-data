@@ -1,3 +1,5 @@
+> **Journal figé depuis la greffe du kit (2026-12-21).** Le suivi continue dans `journaux/` (journal de run, journaux des agents).
+
 # Journal de bord : Mission Data
 
 ## Pointeur de reprise

@@ -4,7 +4,7 @@ Un jeu pour s'entraîner au machine learning **sur n'importe quel fichier CSV**.
 
 Le joueur est consultant junior dans un cabinet. Il ouvre un « dossier client » (un CSV), choisit la cible, puis mène la mission : chaque demande est calculée sur **son** fichier, il y répond en écrivant du vrai Python (pandas, NumPy, matplotlib, scikit-learn) ou en prenant une décision, et le jeu recalcule la bonne réponse pour lui expliquer l'écart.
 
-## Lancer
+## Lancer sans installation
 
 Double-cliquez sur `lancer.bat` (la première fois, il crée l'environnement Python et installe les dépendances), ou :
 

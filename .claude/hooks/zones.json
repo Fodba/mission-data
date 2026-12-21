@@ -1,0 +1,40 @@
+{
+  "_lisezmoi": "Zones d'écriture des sous-agents, en chemins relatifs à la racine du projet. Tous les agents lisent tout le projet. La session principale (Piloto) écrit partout dans le projet. Le journal global des projets agentiques (journal_global) n'est lu par aucun agent ; Piloto y ajoute une entrée par node outils/journal-global.mjs. Un agent absent de cette liste n'écrit que dans les zones communes. Toute modification de ce fichier demande l'accord de Fef. mcp_autorises : expressions régulières des outils MCP permis (ex. \"mcp__ide__.*\") ; vide = tous refusés, car ils échappent au contrôle des chemins.",
+  "mcp_autorises": [],
+  "communes": [
+    "coordination/",
+    "journaux/",
+    ".tmp/"
+  ],
+  "agents": {
+    "concepto": [
+      "docs/"
+    ],
+    "grapho": [
+      "graphisme/"
+    ],
+    "grapho-releve": [
+      "graphisme/"
+    ],
+    "testo": [
+      ".claude/worktrees/",
+      "recette/"
+    ],
+    "codo": [
+      ".claude/worktrees/"
+    ],
+    "codo-renfort": [
+      ".claude/worktrees/"
+    ],
+    "executo": [
+      "recette/"
+    ],
+    "securo": [
+      "docs/securite/",
+      "recette/securite/"
+    ]
+  },
+  "journal_global": "C:\\Users\\fef\\Documents\\projets_agentiques\\journal_projets_agentiques.md",
+  "branche_principale": "main",
+  "branche_developpement": "dev"
+}

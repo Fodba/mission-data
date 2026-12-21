@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+// Worktrees des agents : ouverture et fermeture, avec les liaisons vers les
+// dossiers lourds que git ignore (node_modules, runtime embarqué…).
+//
+// Pourquoi : un worktree neuf n'a pas ces dossiers. On les relie par des
+// jonctions (liens symboliques de dossier ailleurs que sous Windows) au lieu de
+// les recopier. Danger : supprimer récursivement un worktree qui contient une
+// jonction peut vider la cible. L'outil retire donc les jonctions une à une,
+// sans jamais descendre dedans, avant « git worktree remove », et il refuse de
+// continuer si une entrée attendue n'est pas une jonction.
+//
+// Liaisons : configuration/worktrees.json, propre au projet :
+//   { "liaisons": [ { "dossier": "node_modules", "temoin": ".package-lock.json" } ] }
+// « dossier » : chemin relatif à la racine, dans le projet. « temoin »
+// (facultatif) : fichier de ce dossier dont la présence est revérifiée après la
+// fermeture, pour s'assurer que la cible n'a pas été vidée.
+//
+// Généralisé depuis outils/worktree-panuix.mjs de PanUIX (décision de Fef,
+// 2026-12-18).
+//
+// Usage (Piloto, depuis la racine du projet) :
+//   node outils/worktree.mjs ouvrir <sujet>    crée feature/<sujet> depuis dev (ou branche_developpement de zones.json), dans .claude/worktrees/<sujet>, et les jonctions
+//   node outils/worktree.mjs fermer <sujet>    retire les jonctions, le worktree, puis la branche si elle est mergée
+//   node outils/worktree.mjs liaisons <sujet>  pose les jonctions d'un worktree existant (ex. détaché), à fermer ensuite par « fermer »
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { brancheDeveloppement } from './branches.mjs';
+
+const RACINE = process.cwd();
+
+function arreter(message) {
+  process.stderr.write(`worktree : ${message}\n`);
+  process.exit(1);
+}
+
+const etape = (texte) => process.stdout.write(`▶ ${texte}\n`);
+
+function git(...args) {
+  try {
+    return execFileSync('git', args, { cwd: RACINE, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  } catch (e) {
+    throw new Error(String(e.stderr || e.message).trim());
+  }
+}
+
+function estJonction(p) {
+  try {
+    return fs.lstatSync(p).isSymbolicLink();
+  } catch {
+    return false;
+  }
+}
+
+/** Liaisons déclarées, contrôlées : chacune reste dans le projet. */
+function liaisons() {
+  const fichier = path.join(RACINE, 'configuration', 'worktrees.json');
+  if (!fs.existsSync(fichier)) return [];
+  let config;
+  try {
+    config = JSON.parse(fs.readFileSync(fichier, 'utf8'));
+  } catch (e) {
+    arreter(`configuration/worktrees.json illisible : ${e.message}`);
+  }
+  const liste = config.liaisons ?? [];
+  if (!Array.isArray(liste)) arreter('configuration/worktrees.json : « liaisons » doit être une liste');
+  return liste.map((l) => {
+    const dossier = typeof l === 'string' ? l : l?.dossier;
+    if (typeof dossier !== 'string' || !dossier || path.isAbsolute(dossier) || path.normalize(dossier).split(/[\\/]/).includes('..')) {
+      arreter(`configuration/worktrees.json : liaison hors du projet ou mal formée (${JSON.stringify(l)})`);
+    }
+    return { dossier: path.normalize(dossier), temoin: typeof l === 'object' ? l.temoin : undefined };
+  });
+}
+
+function lier(dossierWt, liste) {
+  for (const { dossier } of liste) {
+    const lien = path.join(dossierWt, dossier);
+    if (estJonction(lien)) continue;
+    if (fs.existsSync(lien)) arreter(`${lien} existe et n'est pas une jonction : rien n'a été touché`);
+    fs.mkdirSync(path.dirname(lien), { recursive: true });
+    fs.symlinkSync(path.join(RACINE, dossier), lien, 'junction');
+    etape(`jonction ${path.relative(RACINE, lien)} → ${dossier}`);
+  }
+}
+
+/** Retire les jonctions ; vérifie d'abord qu'aucune entrée attendue n'est un vrai dossier. */
+function delier(dossierWt, liste) {
+  for (const { dossier } of liste) {
+    const lien = path.join(dossierWt, dossier);
+    if (fs.existsSync(lien) && !estJonction(lien)) arreter(`${lien} n'est pas une jonction : rien n'a été supprimé`);
+  }
+  for (const { dossier } of liste) {
+    const lien = path.join(dossierWt, dossier);
+    if (!estJonction(lien)) continue;
+    // Retire le lien seul, jamais le contenu de la cible.
+    if (process.platform === 'win32') fs.rmdirSync(lien);
+    else fs.unlinkSync(lien);
+    etape(`jonction retirée : ${path.relative(RACINE, lien)}`);
+  }
+}
+
+const [action, sujet] = process.argv.slice(2);
+if (!['ouvrir', 'fermer', 'liaisons'].includes(action) || !sujet || !/^[a-z0-9][a-z0-9._-]*$/.test(sujet) || sujet.includes('..')) {
+  arreter('usage : node outils/worktree.mjs ouvrir|fermer|liaisons <sujet> (minuscules, chiffres, . _ -)');
+}
+if (!fs.existsSync(path.join(RACINE, 'configuration', 'plan.md'))) arreter('à lancer depuis la racine du projet');
+
+const liste = liaisons();
+const dossierWt = path.join(RACINE, '.claude', 'worktrees', sujet);
+const branche = `feature/${sujet}`;
+const dev = brancheDeveloppement(RACINE);
+
+try {
+  if (action === 'ouvrir') {
+    if (fs.existsSync(dossierWt)) arreter(`${path.relative(RACINE, dossierWt)} existe déjà`);
+    for (const { dossier } of liste) {
+      if (!fs.existsSync(path.join(RACINE, dossier))) arreter(`${dossier} absent à la racine : l'installer d'abord (aucun worktree créé)`);
+    }
+    git('worktree', 'add', '-q', dossierWt, '-b', branche, dev);
+    etape(`worktree ${path.relative(RACINE, dossierWt)} (branche ${branche}, depuis ${dev})`);
+    lier(dossierWt, liste);
+  } else if (action === 'liaisons') {
+    if (!fs.existsSync(dossierWt)) arreter(`${path.relative(RACINE, dossierWt)} n'existe pas`);
+    lier(dossierWt, liste);
+  } else {
+    if (!fs.existsSync(dossierWt)) arreter(`${path.relative(RACINE, dossierWt)} n'existe pas`);
+    delier(dossierWt, liste);
+    git('worktree', 'remove', dossierWt);
+    etape('worktree retiré');
+    for (const { dossier, temoin } of liste) {
+      if (temoin && !fs.existsSync(path.join(RACINE, dossier, temoin))) arreter(`ALERTE : ${dossier} semble vidé à la racine (${temoin} absent), prévenir Fef`);
+    }
+    if (!git('branch', '--list', branche)) {
+      etape(`pas de branche ${branche} (worktree détaché) : rien d'autre à retirer`);
+    } else {
+      try {
+        git('branch', '-d', branche);
+      } catch (e) {
+        arreter(`branche ${branche} gardée (pas encore mergée ?) : ${e.message}`);
+      }
+      etape(`branche ${branche} supprimée`);
+    }
+  }
+} catch (e) {
+  arreter(e.message);
+}

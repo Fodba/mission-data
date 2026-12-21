@@ -1,0 +1,321 @@
+{
+  "_lisezmoi": "Table unique des règles du garde-fou, pour la fiche donnée à chaque agent à son démarrage (fiche-garde-fou.mjs). « pour » : tous, piloto, sous-agents, sous-agents-sans-fond (sous-agents qui n'ont pas droit aux tâches de fond, voir zones.json arriere_plan_autorise) ou une liste de types d'agents. « messages » : fragments des messages de refus de garde.mjs et garde-git.mjs rattachés à la règle ; un test du kit vérifie que chaque message du code est rattaché à une règle, et que chaque fragment existe encore dans le code. Toute modification demande l'accord de Fef.",
+  "regles": [
+    {
+      "id": "hors-projet",
+      "pour": "tous",
+      "refus": "Lire ou écrire hors du projet par le shell (`/tmp`, scratchpad, dossier personnel, autres projets), y aller par `cd`, y installer (global, `--user`, pip hors `.venv/`, `pipx`, `cargo install`) ; motif de Glob ou Grep contenant `..`.",
+      "faire": "Temporaires : `.tmp/<toi>/` ; programme qui écrit dans le temporaire : `node outils/lancer.mjs --agent <toi> -- <commande>` ; installe dans le projet (`npm install`, `.venv/`) ; Glob, Grep : le dossier dans `path`.",
+      "messages": [
+        "est hors du dossier du projet. Les fichiers temporaires vont dans .tmp/ du projet.",
+        "est hors du dossier du projet (",
+        "Commande refusée : elle quitte le dossier du projet (",
+        ", hors du dossier du projet (",
+        "est en lecture seule (sorties de Claude Code, skills) : seuls les verbes de lecture y ont accès (cat, head, tail, grep, rg, ls, wc, Get-Content…).",
+        ". Les fichiers produits restent dans le projet (.tmp/ pour les temporaires).",
+        "est hors du projet. Les fichiers produits restent dans le projet (.tmp/ pour les temporaires).",
+        ") : les fichiers temporaires restent dans .tmp/. Un programme qui écrit dans le dossier temporaire du système se lance par « node outils/lancer.mjs --agent <toi> -- <commande> ».",
+        "contient « .. » (nom, alternative {…} ou classe [.][.]) ; il remonterait hors du dossier cherché. Donne le dossier dans path, dans le projet, et un motif sans « .. ».",
+        "Installation globale refusée : elle écrit hors du projet (npm global, npm link). Installe dans le projet (npm install sans -g) et lance le programme par npx.",
+        "pip install --user / --prefix / --root refusé : il écrit hors du projet. Utilise l'environnement du projet : python -m venv .venv, puis .venv/Scripts/python -m pip install … (.venv/bin/python sous Linux et macOS).",
+        "pip install refusé hors de l'environnement du projet : il écrirait dans le Python du système. Crée ou utilise l'environnement du projet : python -m venv .venv, puis .venv/Scripts/python -m pip install … (.venv/bin/python sous Linux et macOS).",
+        "Installation hors du projet refusée (pipx, uv tool, cargo install, go install) : elle écrit dans le dossier personnel. Installe dans le projet (environnement .venv, node_modules), ou écris à Piloto si l'outil manque.",
+        "uv pip install --system refusé : il écrit dans le Python du système. Utilise l'environnement du projet : uv venv, puis uv pip install … (sans --system)."
+      ]
+    },
+    {
+      "id": "journal-central-piloto",
+      "pour": "piloto",
+      "refus": "Lire le journal central (entrées des autres projets) ou l'écrire directement : Read, Write, Edit, Grep, shell.",
+      "faire": "Ajout seul : `node outils/journal-global.mjs ajouter --evenement \"…\" --detail \"…\"`. Historique du projet : `journaux/`.",
+      "messages": [
+        ") : il porte les entrées des autres projets, qu'un projet ne consulte pas ; ni lecture, ni écriture directe. Ajoute une entrée sans le lire : node outils/journal-global.mjs ajouter --evenement \"…\" --detail \"…\". L'historique de ce projet est dans journaux/."
+      ]
+    },
+    {
+      "id": "journal-central-sous-agents",
+      "pour": "sous-agents",
+      "refus": "Journal central des projets, `outils/journal-global.mjs` (nommé en clair, par joker, par accolades ou par son nom court ; un script de node calculé est une lecture incertaine).",
+      "faire": "Réservés à Piloto : écris-lui dans `coordination/piloto.md`.",
+      "messages": [
+        ") : il est réservé à Piloto, en ajout seul. Écris à Piloto dans coordination/piloto.md.",
+        "outils/journal-global.mjs est réservé à Piloto : il ajoute une entrée au journal central. Écris à Piloto dans coordination/piloto.md."
+      ]
+    },
+    {
+      "id": "machine",
+      "pour": "sous-agents",
+      "refus": "Agir au-delà du projet : persistance sur la machine (registre, tâches planifiées, services, `setx`…), liens et jonctions, `git config --global|--system`, envoi vers un service distant (gh en écriture, `gh auth`, publication de paquet, `docker push`), lancement d'un autre agent (`claude`, `codex`…, même par `npx`, `uvx`, `python -m`).",
+      "faire": "Copie au lieu de lier ; sinon écris à Piloto, qui demande l'accord de Fef.",
+      "messages": [
+        "refusé : jeton, connexion, extension, alias, clé ou codespace du compte GitHub reviennent à Piloto, avec l'accord de Fef. Écris-lui dans coordination/piloto.md.",
+        ") : registre, tâches planifiées, services, setx et Set-ExecutionPolicy changent la machine au-delà du projet. Écris à Piloto si c'est nécessaire.",
+        "git config --global ou --system en écriture refusé : il change la configuration de git hors du projet, pour toutes les sessions.",
+        "Création d'un lien refusée (jonction, lien symbolique ou lien dur) : un lien peut faire sortir un chemin du projet ou de ta zone. Copie le fichier, ou écris à Piloto ; les jonctions des worktrees sont posées par node outils/worktree.mjs.",
+        "Envoi vers un service distant refusé (gh en écriture, publication d'un paquet) : il revient à Piloto, avec l'accord de Fef. Écris-lui dans coordination/piloto.md.",
+        "Lancement d'un autre agent refusé (claude, codex, gemini, aider…) : il aurait d'autres droits que les tiens, hors du garde-fou. Écris à Piloto si tu as besoin d'aide."
+      ]
+    },
+    {
+      "id": "machine-piloto",
+      "pour": "piloto",
+      "refus": "Accord de Fef demandé : persistance sur la machine (registre, tâches planifiées, services, `setx`, `git maintenance start`, `git lfs install`…), liens et jonctions, envoi vers un service distant (gh en écriture, `gh auth`, publication de paquet, `docker push`), lancement d'un autre agent (`claude`, `codex`…). Refusé : `git config --global|--system`.",
+      "faire": "Demande d'abord à Fef dans le chat. Worktrees : `node outils/worktree.mjs` ; Grapho-Codex : `node outils/grapho-codex.mjs`.",
+      "messages": [
+        ": il pose ou retire une tâche planifiée sur la machine et écrit la configuration globale de git (~/.gitconfig). Accord de Fef requis.",
+        ": il écrit la configuration globale de git (~/.gitconfig) ou les crochets du dépôt (.git/hooks). Accord de Fef requis.",
+        ": jeton, connexion, extension, alias, clé ou codespace du compte GitHub, hors du contrôle du garde-fou. Accord de Fef requis.",
+        ") : accord de Fef requis. Elle change la machine au-delà du projet et survit à la session (registre, tâche planifiée, service, setx, Set-ExecutionPolicy).",
+        "Création d'un lien (jonction, lien symbolique ou lien dur) : accord de Fef requis. Un lien peut faire sortir un chemin du projet. Les jonctions des worktrees sont posées par node outils/worktree.mjs.",
+        "Envoi vers un service distant (gh en écriture, publication d'un paquet) : aucun envoi sans l'accord de Fef.",
+        "Lancement d'un autre agent (claude, codex, gemini, aider…) : il aurait ses propres droits, hors du garde-fou de ce projet. Accord de Fef requis ; Grapho-Codex passe par node outils/grapho-codex.mjs."
+      ]
+    },
+    {
+      "id": "chemins-clairs",
+      "pour": "tous",
+      "refus": "Ce que le garde-fou ne peut pas lire : chemin calculé ou en variable inconnue, cible en `$(…)`, commande encodée, construite ou en variable (base64, `Invoke-Expression`, `^` de cmd), script lu d'un tube ou de `<(…)`, script écrit puis lancé dans la même commande, `sed` qui lance une commande (`e`), guillemet non fermé, `C:dossier`, alias PowerShell vers une cible illisible ou importé (`Import-Alias`), arguments éclatés (`git @a`, `Set-Content @p`).",
+      "faire": "Écris en clair, chemins relatifs au projet ; un script s'écrit dans `.tmp/`, puis se lance par une autre commande.",
+      "messages": [
+        "Commande refusée : elle calcule un chemin (dossier personnel, variable d'environnement) que le garde-fou ne peut pas contrôler. Écris le chemin en clair, dans le projet.",
+        "Commande refusée : elle est encodée ou construite à l'exécution (base64, Invoke-Expression, -EncodedCommand), le garde-fou ne peut pas la lire. Écris la commande en clair.",
+        "est relatif au dossier courant d'un lecteur, le garde-fou ne peut pas le situer. Écris un chemin complet ou relatif au projet.",
+        "Commande refusée : un shell lit une substitution de processus (<(…)), le garde-fou ne peut pas savoir ce qu'il exécute. Écris le script dans .tmp/, puis lance-le.",
+        "Commande refusée : un shell lit un tube dont la source n'est pas un fichier (curl | sh…), le garde-fou ne peut pas savoir ce qu'il exécute. Écris le script dans .tmp/, puis lance-le.",
+        "Commande refusée : un « ^ » hors guillemets, pour cmd.exe, cache la commande réelle (g^it = git) ; le garde-fou ne peut pas la lire. Écris la commande en clair.",
+        ") : le garde-fou ne peut pas savoir ce que fera la commande. Accord de Fef requis, ou écris-la en clair (chemin en entier plutôt qu'une variable, guillemets et parenthèses fermés).",
+        ") : le garde-fou ne peut pas savoir ce que fera la commande. Écris-la en clair (chemin en entier plutôt qu'une variable, guillemets et parenthèses fermés).",
+        "Commande refusée : la cible d'une écriture ou d'un cd est calculée par une substitution ($(…), `…`) que le garde-fou ne sait pas évaluer, ou qui sort du dossier du projet. Écris le chemin en clair.",
+        "Commande refusée : son verbe est calculé par une substitution ($(…), `…`), le garde-fou ne peut pas savoir quel programme elle lance. Écris la commande en clair.",
+        "Verbe non littéral : la commande lancée est calculée par une substitution ($(…), `…`), le garde-fou ne peut pas la lire. Accord de Fef requis, ou écris la commande en clair.",
+        "Script de sed qui lance une commande (commande e ou option e de s///) : le garde-fou ne la lit pas. Accord de Fef requis, ou écris la commande en clair.",
+        "Commande refusée : le script de sed lance une commande (commande e ou option e de s///) que le garde-fou ne lit pas. Écris la commande en clair.",
+        "Commande refusée : une substitution de processus (<(…), >(…)) lance un shell ou un interpréteur sans script, le garde-fou ne peut pas savoir ce qu'il exécutera. Écris le script dans .tmp/, puis lance-le.",
+        "désigne un flux de données (« : » après le nom du fichier) ; le garde-fou ne peut pas situer ce qu'il touche. Écris le nom du fichier sans « : ».",
+        "Commande refusée : xargs ou parallel donne à un shell une commande lue sur l'entrée standard, le garde-fou ne peut pas savoir ce qu'il exécute. Écris le script dans .tmp/, puis lance-le.",
+        "Verbe non littéral : la commande lancée est dans une variable ou une expression que le garde-fou ne connaît pas. Accord de Fef requis, ou écris la commande en clair.",
+        "Commande refusée : son verbe est dans une variable ou une expression que le garde-fou ne connaît pas ; il ne peut pas savoir quel programme elle lance. Écris la commande en clair.",
+        "est un alias défini dans la commande, vers une cible que le garde-fou ne lit pas. Accord de Fef requis, ou écris la commande en clair.",
+        "est un alias défini dans la commande, vers une cible que le garde-fou ne lit pas. Écris la commande en clair.",
+        "est écrit puis lancé dans la même commande ; le garde-fou ne peut pas lire ce qu'il contiendra. Écris le script, puis lance-le dans une commande séparée.",
+        "Commande refusée : un shell lit un fichier (tube ou <) que le garde-fou ne peut pas lire (absent, hors du projet ou trop gros) ; il ne peut pas savoir ce qu'il exécute. Lance un script du projet par son chemin.",
+        "Commande refusée : Add-Type compile du code (-TypeDefinition, -MemberDefinition, -Path) que le garde-fou ne peut pas lire. Écris un script .ps1 dans le projet ; charger un assemblage du système (-AssemblyName) reste permis."
+      ]
+    },
+    {
+      "id": "tache-de-fond",
+      "pour": "sous-agents-sans-fond",
+      "refus": "Tâche de fond (`run_in_background`).",
+      "faire": "Au premier plan : `node outils/lancer.mjs --agent <toi> --duree 9 -- <commande>`. Au-delà de 9 minutes, découpe.",
+      "messages": [
+        ": le garde-fou ne pourrait pas contrôler ce qu'elle écrit. Lance-la au premier plan par « node outils/lancer.mjs --agent"
+      ]
+    },
+    {
+      "id": "zones",
+      "pour": "sous-agents",
+      "refus": "Écrire hors de tes zones, par les outils de fichiers comme par le shell ; dans `journaux/`, le journal d'un autre agent.",
+      "faire": "Fichier hors zone à changer : écris à Piloto (`coordination/piloto.md`). Tes journaux : `journaux/<toi>*.md`, `journaux/pour-le-kit.md`. Dans ta zone : Write, Edit, ou `cat >> fichier <<'EOF'` (un heredoc qui écrit dans un fichier de ta zone est lu comme des données).",
+      "messages": [
+        "est hors de la zone de",
+        "). Écris à Piloto si ce fichier doit changer.",
+        "*.md). Dans journaux/, un sous-agent n'écrit que ses journaux et journaux/pour-le-kit.md ; fichiers temporaires dans .tmp/, demande à Piloto dans coordination/piloto.md."
+      ]
+    },
+    {
+      "id": "configuration-sous-agents",
+      "pour": "sous-agents",
+      "refus": "`.claude/` (hors worktrees) et `.git/` : aucune écriture, aucun accès par le shell, même en lecture. Fichiers du kit (`.claude/`, outils de `outils/` autorisés d'office, `.mcp.json`, `CLAUDE.md`) : aucune écriture, même dans ton worktree ; ni déplacement ni suppression d'un dossier qui en contient (`mv .claude …`, `rm -r outils`, `git rm -r outils`).",
+      "faire": "Lis-les avec Read ou Grep. Pour git, les commandes git.",
+      "messages": [
+        ": passe par les commandes git.",
+        ": la configuration des agents est réservée à Piloto, avec l'accord de Fef.",
+        "(configuration des agents ou dépôt git) n'est pas accessible par le shell aux sous-agents. Utilise git normalement, ou écris à Piloto.",
+        "est un fichier du kit (garde-fou, réglages, agents, outils autorisés d'office, .mcp.json, CLAUDE.md), même dans un worktree. Écris à Piloto si ce fichier doit changer.",
+        "contient des fichiers du kit (garde-fou, réglages, agents, outils autorisés d'office), même dans un worktree. Écris à Piloto si ce dossier doit changer."
+      ]
+    },
+    {
+      "id": "configuration-piloto",
+      "pour": "piloto",
+      "refus": "Accord de Fef demandé : modifier `.claude/` (hors worktrees), les outils autorisés d'office, `.mcp.json` ou `CLAUDE.md`, ou déplacer, supprimer, remplacer un dossier qui en contient (`outils/`, `.claude/hooks`) ; citer `.claude/hooks`, `.claude/settings*.json` ou `.git/` dans le shell ; merge, pull, cherry-pick ou commit sur la branche de développement qui change ces fichiers.",
+      "faire": "Lis avec Read ou Grep. Modèle d'un agent : `node outils/modele-agent.mjs`.",
+      "messages": [
+        "Modification de la configuration des agents ou du garde-fou (",
+        "(garde-fou, réglages ou dépôt git) : accord de Fef requis.",
+        "change la configuration des agents ou du garde-fou (",
+        ": outil autorisé d'office, .mcp.json, CLAUDE.md ou définition d'un agent) : accord de Fef requis.",
+        "contient des fichiers du kit (garde-fou, réglages, agents, outils autorisés d'office) ; accord de Fef requis.",
+        "est un fichier du kit ; accord de Fef requis."
+      ]
+    },
+    {
+      "id": "tests-et-commit",
+      "pour": "tous",
+      "refus": "Lancer des tests et commiter dans la même commande.",
+      "faire": "Les tests, lis le résultat, puis le commit dans une autre commande, si tout est vert.",
+      "messages": [
+        "Tests et commit dans la même commande : lance les tests, lis le résultat, puis commite dans une commande séparée si tout est vert."
+      ]
+    },
+    {
+      "id": "git-sous-agents",
+      "pour": "sous-agents",
+      "refus": "git hors de ton worktree (lectures seules) ou hors de la liste permise : écrire branche, worktree, dépôt distant ou config ; `-C` vers un autre dépôt ; `-c` hors identité et affichage ; sous-commande non littérale ; toucher main ou la branche de développement.",
+      "faire": "`git -C .claude/worktrees/<sujet> …` : status, diff, log, show, add, commit. Le reste : écris à Piloto.",
+      "messages": [
+        "refusé : un sous-agent travaille dans son worktree, sans viser un autre dépôt.",
+        "refusé : ton worktree est déjà sur la branche de ton ticket. Si tu as besoin d'une autre branche, écris à Piloto.",
+        "refusé : cette commande est réservée à Piloto. Écris-lui dans coordination/piloto.md.",
+        ". Travaille dans ton worktree (git -C .claude/worktrees/<sujet> …).",
+        "git branch en écriture refusé : créer, déplacer ou supprimer une branche revient à Piloto.",
+        "refusé : les worktrees sont gérés par Piloto.",
+        "git config en écriture refusé : la configuration du dépôt revient à Piloto.",
+        "refusé : les dépôts distants sont gérés par Piloto.",
+        "git reflog",
+        "refusé : sous-commande non littérale (variable, joker), le garde-fou ne peut pas la lire. Écris-la en clair.",
+        "refusé : un sous-agent ne change que l'identité, les couleurs, les conseils, l'encodage ou les fins de ligne de git.",
+        "par xargs ou parallel refusé : la sous-commande ou ses options viennent de l'entrée standard, le garde-fou ne peut pas les lire. Écris la commande en clair.",
+        "refusé hors de ton worktree : seules les lectures (status, diff, log, show…) y sont permises. Travaille dans ton worktree (git -C .claude/worktrees/<sujet> …).",
+        ", et seul Piloto modifie",
+        "refusé : un autre shell de la même commande (sh -c, bash -c, eval, script…) change de branche, le garde-fou ne sait pas sur quelle branche",
+        "refusé sur une branche inconnue : la commande change de branche par une forme que le garde-fou ne suit pas. Change de branche dans une commande séparée.",
+        "version refusé : il crée un commit et un tag, qui reviennent à Piloto. Change la version avec --no-git-tag-version, ou écris à Piloto."
+      ]
+    },
+    {
+      "id": "git-destructeur",
+      "pour": "tous",
+      "refus": "Jeter du travail ou réécrire l'historique (`reset --hard`, `clean -f`, `restore` de fichiers, `--force`, `branch -D`, rebase, `stash drop`, `read-tree --reset -u`, `checkout-index -f`, clés `clean.requireForce`, `gc.pruneExpire`…), options groupées ou abrégées comprises.",
+      "faire": "Commite d'abord. Retirer de l'index : `git restore --staged`. Branche mergée : `git branch -d`.",
+      "messages": [
+        "refusé : il peut détruire du travail.",
+        "git clean -f refusé : il supprime des fichiers non suivis.",
+        "Suppression forcée de branche refusée : utilise git branch -d après le merge.",
+        "--force refusé : il écrase les modifications en cours.",
+        "refusé : il réécrirait",
+        "git checkout de fichiers refusé : il jette les modifications en cours. Pour retirer un fichier de l'index : git restore --staged.",
+        "git restore refusé : il jette les modifications en cours. Seul git restore --staged (retirer de l'index) est permis.",
+        "refusé : il supprime du travail mis de côté.",
+        "refusé : il supprime l'historique de secours.",
+        "git gc --prune refusé : il supprime définitivement des commits récupérables.",
+        "refusé : il réécrit ou supprime de l'historique.",
+        "git replace refusé : il falsifie l'historique.",
+        "git update-ref -d / --stdin refusé.",
+        "git push forcé ou suppression distante refusé.",
+        "refusé : forme forcée, il réécrirait",
+        "git read-tree --reset -u refusé : il écrase les modifications en cours.",
+        "git checkout-index --force refusé : il écrase les modifications en cours.",
+        "refusé : cette clé fait détruire du travail à git (clean sans -f, purge immédiate des objets ou du reflog)."
+      ]
+    },
+    {
+      "id": "git-execution",
+      "pour": "tous",
+      "refus": "Faire exécuter autre chose à git ou au shell : clé dangereuse (`-c`, `git config`), variables `GIT_*`, `EDITOR`, `PAGER`, `PATH`…, alias vers le shell, `--exec`.",
+      "faire": "Lance directement la commande voulue.",
+      "messages": [
+        "refusé : cette option peut faire exécuter une autre commande à git.",
+        "refusé : cet alias lance une commande shell (",
+        "refusé : alias trop imbriqué.",
+        "avec une commande à exécuter (--exec, -x, -O, -u, ext::…) refusé : le garde-fou ne peut pas la contrôler.",
+        "refusé : cette clé peut faire exécuter une autre commande à git.",
+        "refusée : elle change le dépôt ou la configuration de git, ou lui fait exécuter un programme. Utilise git sans elle (identité, traces et pager neutre restent permis).",
+        "refusé : git prendrait alors l'éditeur d'EDITOR ou de VISUAL. Lance git sans toucher à"
+      ]
+    },
+    {
+      "id": "git-accord-de-fef",
+      "pour": "piloto",
+      "refus": "Accord de Fef demandé : ce qui fait avancer ou déplace main (merge, pull, réf écrite), merge, pull ou commit après un changement de branche que le garde-fou ne suit pas (`switch -`, `bisect`, shell imbriqué, autre dossier), déplacement forcé de branche, `branch -d main`, refspec en configuration (`remote.*.fetch`), `fetch --stdin`, tag, `npm version`, push, `update-ref`, `symbolic-ref`. Refusé : commit direct sur main, réécrire ou renommer main ou la branche de développement.",
+      "faire": "Demande d'abord à Fef dans le chat ; lance la commande après son accord explicite. Change de branche dans une commande à part.",
+      "messages": [
+        "git push : aucun envoi vers un dépôt distant sans l'accord de Fef.",
+        ": l'historique de la branche principale ne se réécrit pas.",
+        "Renommer ou écraser",
+        "Déplacement forcé de branche : il faut la validation de Fef.",
+        "fait avancer la branche principale : il faut la validation explicite de Fef.",
+        "git update-ref déplace une référence (branche ou tag) sans contrôle : il faut la validation de Fef.",
+        "git symbolic-ref en écriture : il faut la validation de Fef.",
+        "Création ou suppression d'un tag : il faut la validation de Fef.",
+        ": il faut la validation explicite de Fef.",
+        ": on ne commite jamais directement sur la branche principale. Travaille sur",
+        ": sous-commande non littérale (variable, joker), le garde-fou ne peut pas la lire. Accord de Fef requis, ou écris-la en clair.",
+        "par xargs ou parallel : la sous-commande ou ses options viennent de l'entrée standard, le garde-fou ne peut pas les lire. Accord de Fef requis, ou écris la commande en clair.",
+        ": il fait avancer la branche principale ; il faut la validation explicite de Fef.",
+        ": un autre shell de la même commande (sh -c, bash -c, eval, script…) change de branche, le garde-fou ne sait pas sur quelle branche",
+        "sur une branche inconnue : la commande change de branche par une forme que le garde-fou ne suit pas (« - », @{-N}, option, bisect, worktree créé),",
+        ": envoi vers un dépôt distant ou échange réseau ; aucun envoi sans l'accord de Fef.",
+        ": refspec posé en configuration ; le fetch ou le push qui l'applique peut écrire des branches que le garde-fou ne voit pas,",
+        "git fetch --stdin : les refspecs viennent de l'entrée standard, le garde-fou ne peut pas lire les branches écrites (",
+        ": supprimer la branche principale ou la branche de développement demande la validation explicite de Fef.",
+        "version crée un commit et un tag : il faut la validation de Fef (ou --no-git-tag-version, qui ne change que package.json)."
+      ]
+    },
+    {
+      "id": "worktrees",
+      "pour": "piloto",
+      "refus": "`git worktree remove`, même sans `--force` ; outils EnterWorktree et ExitWorktree ; sous-agent lancé avec `isolation`.",
+      "faire": "`node outils/worktree.mjs fermer <sujet>` ; ouverture : `node outils/worktree.mjs ouvrir <sujet>`, puis sous-agent lancé sans isolation, avec le chemin du worktree.",
+      "messages": [
+        "git worktree remove refusé : ferme un worktree par « node outils/worktree.mjs fermer <sujet> » (jonctions retirées une à une, puis worktree et branche mergée).",
+        "refusé : les worktrees du projet s'ouvrent et se ferment par « node outils/worktree.mjs ouvrir|fermer <sujet> » (jonctions, branche feature/, suivi par Piloto).",
+        "» refusé : Claude Code le placerait hors des worktrees du kit et de leur suivi. Ouvre le worktree par « node outils/worktree.mjs ouvrir <sujet> », puis lance le sous-agent sans isolation, en lui donnant ce worktree."
+      ]
+    },
+    {
+      "id": "processus",
+      "pour": "sous-agents",
+      "refus": "Arrêter des processus par leur nom (`taskkill /IM`, `pkill`, `Stop-Process -Name`).",
+      "faire": "Par identifiant : `taskkill /PID <pid> /T /F`, `kill <pid>`, `Stop-Process -Id`.",
+      "messages": [
+        "Arrêt de processus par leur nom refusé : il arrêterait aussi la veille et les autres agents. Arrête ton processus par son identifiant (taskkill /PID, kill <pid>, Stop-Process -Id)."
+      ]
+    },
+    {
+      "id": "mcp",
+      "pour": "tous",
+      "refus": "Outils MCP absents de `mcp_autorises` (`zones.json`).",
+      "faire": "Fais sans ; s'il est indispensable, demande-le à Fef par Piloto.",
+      "messages": [
+        "refusé : les outils MCP échappent au contrôle des chemins. Fef peut l'autoriser dans .claude/hooks/zones.json (mcp_autorises)."
+      ]
+    },
+    {
+      "id": "lancer",
+      "pour": "tous",
+      "refus": "Par `lancer.mjs` : ce qui serait refusé ou soumis à Fef en direct, `--dans` hors du projet, `--env` de `GIT_*`, `NODE_OPTIONS`, `PATH`, `TEMP`…",
+      "faire": "Tests et programmes du projet seulement ; variables : `--env NOM=.tmp/…` ou `configuration/lancer.json`.",
+      "messages": [
+        "Par lancer :",
+        "Ce qui demande l'accord de Fef ne passe pas par lancer : lance la commande directement.",
+        "lancer --dans hors du projet refusé (",
+        "refusée dans lancer --env : elle ferait exécuter autre chose à git, node, au shell ou à npm, ou déplacerait le dossier temporaire (réglé par lancer dans .tmp/).",
+        "Commande refusée : la chaîne donnée à lancer contient une variable de cmd.exe (%X%), développée par cmd au lancement ; le garde-fou ne peut pas savoir ce qu'elle lancera. Écris la valeur en clair, ou passe-la par --env.",
+        "Commande refusée : « call » fait relire la ligne par cmd.exe, le garde-fou ne peut pas savoir ce qu'elle lancera. Écris la commande en clair, sans call."
+      ]
+    },
+    {
+      "id": "journal-garde-fou",
+      "pour": "tous",
+      "refus": "Écrire `journaux/garde-fou.md` : le garde-fou seul y écrit (Piloto : accord de Fef). Déplacer ou supprimer `journaux/`, `coordination/` ou la racine du projet : refusé à tous.",
+      "faire": "Lis-le seulement ; un refus à discuter va dans `coordination/piloto.md`.",
+      "messages": [
+        "Modification du journal du garde-fou (journaux/garde-fou.md) : accord de Fef requis. Le garde-fou y écrit seul ; une copie permet de voir une altération.",
+        "Écriture refusée : journaux/garde-fou.md est tenu par le garde-fou seul. Signale un refus à Piloto dans coordination/piloto.md.",
+        ": retrait du journal du garde-fou (",
+        "est tenu par le garde-fou seul.",
+        ", qui ne se déplacent ni ne se suppriment. Retire seulement le fichier visé, ou écris à Fef."
+      ]
+    },
+    {
+      "id": "paroles-de-fef",
+      "pour": "tous",
+      "refus": "Écrire un en-tête de message de Fef (« ### <date> · Fef → … »), par un outil de fichiers ou le shell, Piloto compris.",
+      "faire": "Seul Fef écrit ses messages. Un accord de Fef ne vaut que par la demande d'accord ou par le chat.",
+      "messages": [
+        "En-tête de message attribué à Fef refusé (« ### <date> · Fef → … ») : seul Fef écrit ses messages, avec son éditeur. Un accord de Fef ne vaut que par la demande d'accord ou par le chat. Pour lui écrire : « ### <date> · <toi> → Fef · <objet> »."
+      ]
+    }
+  ]
+}
