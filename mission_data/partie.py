@@ -2,6 +2,11 @@
 
 Tout est sauvegardé dans `sauvegardes/<id>/` : copie du fichier source, export « sale »,
 état de la partie (`partie.json`) et dossier de travail du noyau (`travail/`).
+
+Le récit de la partie (EF-18) tient dans deux champs de `partie.json` : `dossier` (`exemple` : nom de l'exemple
+rédigé, ou `fiche` : la fiche saisie pour un fichier importé) et `recit` (`bulles_vues` : chapitres dont la bulle
+d'Inès a été vue). Une partie créée avant ces champs s'ouvre en formules neutres. Les textes eux-mêmes viennent
+de `recit.py` et sont recalculés à chaque lecture : retour du jury et épilogue suivent les résultats enregistrés.
 """
 from __future__ import annotations
 
@@ -15,6 +20,7 @@ import unicodedata
 from datetime import datetime
 from pathlib import Path
 
+from . import recit as R
 from .competences import COMPETENCES, DOMAINES
 from .contexte import Contexte
 from .missions import PAR_ID, TOUTES
@@ -47,16 +53,21 @@ class Partie:
 
     # -- création et chargement --------------------------------------------
     @classmethod
-    def creer(cls, source: Path, cible: str, nom: str | None = None) -> "Partie":
+    def creer(cls, source: Path, cible: str, nom: str | None = None, fiche: dict | None = None) -> "Partie":
+        """Crée la partie sur une copie de `source`. Un exemple garde son dossier rédigé (la fiche est ignorée) ;
+        un fichier importé garde la fiche saisie (`recit.Fiche.propre()`, vide si « Plus tard »)."""
         source = Path(source)
         nom = nom or source.stem
+        exemple = R.nom_exemple(source)
         pid = f"{_slug(nom)}-{datetime.now():%Y%m%d-%H%M%S}"
         dossier = SAUVEGARDES / pid
         dossier.mkdir(parents=True)
         shutil.copy(source, dossier / "source.csv")
         etat = {"id": pid, "nom": nom, "fichier": source.name, "cible": cible,
                 "cree": datetime.now().isoformat(timespec="seconds"), "modifie": None,
-                "missions": {}, "derniere_mission": None}
+                "missions": {}, "derniere_mission": None,
+                "dossier": {"exemple": exemple, "fiche": {} if exemple else dict(fiche or {})},
+                "recit": {"bulles_vues": []}}
         (dossier / "partie.json").write_text(json.dumps(etat, ensure_ascii=False, indent=2), encoding="utf-8")
         p = cls(dossier)
         try:
@@ -81,6 +92,58 @@ class Partie:
         if self._noyau is None or not self._noyau.vivant:
             self._noyau = nouveau_noyau(self.ctx)
         return self._noyau
+
+    # -- récit (EF-18) ---------------------------------------------------------
+    def dossier_client(self) -> dict:
+        """Dossier résolu de la partie (`recit.resoudre`), avec la cible retenue au cadrage."""
+        return dossier_de(self.etat)
+
+    def fiche(self) -> dict | None:
+        """Fiche saisie (fichier importé, ou partie d'avant le récit), `None` pour un exemple."""
+        d = self.etat.get("dossier") or {}
+        return None if d.get("exemple") else dict(d.get("fiche") or {})
+
+    def modifier_fiche(self, fiche: dict) -> None:
+        """Remplace la fiche d'un fichier importé (R-SC-07, depuis la carte) ; un exemple n'en a pas."""
+        if self.fiche() is None:
+            raise ValueError("Ce dossier d'exemple a déjà sa fiche rédigée.")
+        self.etat["dossier"] = {"exemple": None, "fiche": dict(fiche)}
+        self.sauver()
+
+    def marquer_bulle_vue(self, cid: str) -> None:
+        """Retient que la bulle d'Inès du chapitre `cid` a été vue (R-SC-12, A-SC-04)."""
+        vues = self.etat.setdefault("recit", {}).setdefault("bulles_vues", [])
+        if cid not in vues:
+            vues.append(cid)
+            self.sauver()
+
+    def _fichier(self) -> dict:
+        ctx = self.ctx
+        return {"nom": self.etat["fichier"], "lignes": ctx.lignes_source, "colonnes": len(ctx.base.columns)}
+
+    def lettre(self) -> dict:
+        """Lettre du client (R-SC-08), relisible depuis la carte."""
+        return R.lettre(self.dossier_client(), self._fichier(), self.fiche())
+
+    def ordre(self) -> dict:
+        """Ordre de mission (R-SC-10), relisible depuis la carte."""
+        return R.ordre(self.dossier_client(), self.ctx, R.bareme(POINTS_BASE, COUT_INDICE, COUT_ESSAI, PLANCHER))
+
+    def jury(self, cid: str) -> dict | None:
+        """Retour du jury du chapitre `cid`, ou `None` tant que sa soutenance n'est pas passée."""
+        mid = SOUTENANCE_DU_CHAPITRE.get(cid)
+        if mid is None or not R.soutenance_passee(self.etat["missions"], mid):
+            return None
+        return R.jury(cid, self.dossier_client(), self.resultats())
+
+    def epilogue(self) -> dict | None:
+        """Épilogue (R-SC-13) une fois la soutenance finale passée, sinon `None`."""
+        if not R.soutenance_passee(self.etat["missions"], R.SOUTENANCES[-1]):
+            return None
+        reussies = sum(1 for s in self.etat["missions"].values() if s.get("statut") == "reussie")
+        competences = sum(1 for d in self.maitrise() for c in d["competences"] if (c["niveau"] or 0) > 0)
+        return R.epilogue(self.dossier_client(), self.resultats(), {"missions": reussies, "xp": self.xp(),
+                                                              "competences": competences})
 
     def redemarrer_noyau(self) -> None:
         if self._noyau:
@@ -132,7 +195,8 @@ class Partie:
                   "indices_vus": m.indices(ctx)[:s["indices"]] if d["disponible"] else [],
                   "bilan": m.bilan(ctx) if s["statut"] in ("reussie", "vue") else None,
                   "solution": self._solution_affichable(mid) if s["statut"] == "vue" else None,
-                  "competences_detail": [COMPETENCES[c] for c in m.competences_pour(ctx) if c in COMPETENCES]})
+                  "competences_detail": [COMPETENCES[c] for c in m.competences_pour(ctx) if c in COMPETENCES],
+                  "personne": R.personne(m.demandeur, self.dossier_client())})
         return d
 
     def _suivi_public(self, mid: str) -> dict:
@@ -196,9 +260,13 @@ class Partie:
             s["resultat"] = _json_sur(verdict.resultat)
             s["date"] = datetime.now().isoformat(timespec="seconds")
         self.sauver()
-        return {"ok": verdict.ok, "message": verdict.message, "details": verdict.details, "gain": gain,
-                "bilan": m.bilan(ctx) if verdict.ok else None, "suivi": self._suivi_public(mid),
-                "suivante": self.mission_suivante(mid) if verdict.ok else None}
+        res = {"ok": verdict.ok, "message": verdict.message, "details": verdict.details, "gain": gain,
+               "bilan": m.bilan(ctx) if verdict.ok else None, "suivi": self._suivi_public(mid),
+               "suivante": self.mission_suivante(mid) if verdict.ok else None,
+               "jury": self.jury(m.chapitre) if verdict.ok and m.demandeur == "jury" else None}
+        if verdict.ok and mid == R.SOUTENANCES[-1]:
+            res["epilogue"] = self.epilogue()
+        return res
 
     def mission_suivante(self, mid: str) -> str | None:
         ids = [m.id for m in TOUTES if m.disponible(self.ctx) is None]
@@ -211,7 +279,12 @@ class Partie:
 
     # -- vue d'ensemble -------------------------------------------------------
     def carte(self) -> dict:
+        """Vue d'ensemble de la partie : chapitres et missions, maîtrise, tâche, fichier, et le récit (R-SC-10 à 14,
+        R-SC-18) : dossier, lettre, ordre de mission, semaine en cours, épilogue."""
         ctx = self.ctx
+        dossier = self.dossier_client()
+        vues = set((self.etat.get("recit") or {}).get("bulles_vues") or [])
+        personnes = {qui: R.personne(qui, dossier) for qui in ("cheffe", "client", "jury")}
         chapitres = []
         for cid, nom, sous_titre in CHAPITRES:
             missions = []
@@ -223,10 +296,15 @@ class Partie:
                 missions.append({"id": m.id, "titre": m.titre, "type": m.type, "demandeur": m.demandeur,
                                  "disponible": raison is None, "raison": raison,
                                  "statut": s.get("statut", "a_faire"), "score": s.get("score", 0),
-                                 "competences": list(m.competences_pour(ctx))})
+                                 "competences": list(m.competences_pour(ctx)),
+                                 "personne": personnes.get(m.demandeur, personnes["cheffe"])})
             if missions:
-                chapitres.append({"id": cid, "nom": nom, "sous_titre": sous_titre, "missions": missions})
+                chapitres.append({"id": cid, "nom": nom, "sous_titre": sous_titre, "missions": missions,
+                                  "recit": R.recit(cid, dossier), "bulle": R.bulle(cid, dossier),
+                                  "bulle_vue": cid in vues, "jury": self.jury(cid)})
         return {"partie": self.resume(), "chapitres": chapitres, "competences": self.maitrise(),
+                "dossier": R.public(dossier), "fiche": self.fiche(), "lettre": self.lettre(), "ordre": self.ordre(),
+                "semaine": R.semaine(self.etat["missions"]), "epilogue": self.epilogue(),
                 "tache": {"cible": ctx.cible, "type": ctx.tache.type, "description": ctx.tache.description,
                           "annexe": ctx.annexe.description if ctx.annexe else None},
                 "fichier": {"lignes": len(ctx.base), "lignes_source": ctx.lignes_source,
@@ -244,7 +322,7 @@ class Partie:
         return {"id": self.id, "nom": self.etat["nom"], "fichier": self.etat["fichier"], "cible": self.etat["cible"],
                 "cree": self.etat["cree"], "modifie": self.etat["modifie"], "xp": self.xp(),
                 "faites": faites, "reussies": reussies, "jouables": jouables,
-                "derniere_mission": self.etat.get("derniere_mission")}
+                "derniere_mission": self.etat.get("derniere_mission"), **resume_recit(self.etat)}
 
     def xp(self) -> int:
         return int(sum(s.get("score", 0) for s in self.etat["missions"].values()))
@@ -271,6 +349,22 @@ class Partie:
             niveau = sum(c["niveau"] for c in couvertes) / len(couvertes) if couvertes else 0
             domaines.append({"id": did, "nom": nom, "description": desc, "niveau": niveau, "competences": comps})
         return domaines
+
+
+SOUTENANCE_DU_CHAPITRE = {m.chapitre: m.id for m in TOUTES if m.demandeur == "jury"}
+"""Mission de soutenance de chaque chapitre qui en a une (semaines 1 à 3, production)."""
+
+
+def dossier_de(etat: dict) -> dict:
+    """Dossier résolu d'après `partie.json`, sans charger la partie (accueil) ; formules neutres sans `dossier`."""
+    d = etat.get("dossier") or {}
+    return R.resoudre(d.get("exemple"), d.get("fiche"), etat.get("cible"))
+
+
+def resume_recit(etat: dict) -> dict:
+    """Ce que l'accueil montre du récit d'une partie (R-SC-06) : son client, sa question, la semaine en cours."""
+    d = dossier_de(etat)
+    return {"client": d["organisation"], "question": d["question"], "semaine": R.semaine(etat.get("missions") or {})}
 
 
 def _json_sur(obj):
@@ -322,7 +416,8 @@ class Registre:
                         "cree": etat["cree"], "modifie": etat.get("modifie"),
                         "xp": int(sum(s.get("score", 0) for s in etat["missions"].values())),
                         "faites": faites, "reussies": sum(1 for s in etat["missions"].values() if s.get("statut") == "reussie"),
-                        "jouables": etat.get("_jouables"), "derniere_mission": etat.get("derniere_mission")})
+                        "jouables": etat.get("_jouables"), "derniere_mission": etat.get("derniere_mission"),
+                        **resume_recit(etat)})
         return sorted(res, key=lambda r: r.get("modifie") or r["cree"], reverse=True)
 
     def supprimer(self, pid: str) -> None:
