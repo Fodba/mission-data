@@ -46,3 +46,5 @@ Tenu par outils/grapho-codex.mjs : une ligne par étape d'un appel à Codex.
 - 20:13 · message : La carte présente maintenant les neuf chapitres, la prochaine mission et les moments de récit à relire. La maquette des…
 - 20:15 · fichier : C:\Users\fef\Documents\Projets_Kit\mission-data\graphisme\maquettes\cours.html (add)
 - 20:17 · fichier : C:\Users\fef\Documents\Projets_Kit\mission-data\graphisme\maquettes\entrainement.html (add)
+- 20:18 · fichier : C:\Users\fef\Documents\Projets_Kit\mission-data\graphisme\maquettes\bac-a-sable.html (add)
+- 20:18 · fichier : C:\Users\fef\Documents\Projets_Kit\mission-data\graphisme\charte.md (update)

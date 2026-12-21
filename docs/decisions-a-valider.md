@@ -34,10 +34,21 @@ Prises à la place de Fef en cadrage autonome. Chacune s'applique en attendant s
 | D-24 | Fichier importé : fiche du dossier facultative (4 champs, listes fermées + texte court) ; sans fiche, formules neutres ; aucun fait métier inventé. | R-SC-07, R-SC-16, R-SC-17 | le jeu ne peut pas deviner le sujet d'un CSV quelconque ; ne pas bloquer un joueur pressé | fiche obligatoire |
 | D-25 | Introduction vue une fois par installation, relisible ; nouvel écran « Ordre de mission » à la fin du cadrage. | R-SC-05, R-SC-10 | ne pas imposer le récit à chaque partie ; la cible choisie doit être reformulée en question du client avant la première mission | introduction à chaque nouvelle partie |
 
+T11 bis (2026-12-21, `menaces.md` révisé : §7 n° 2 à 11 sont les décisions de Securo, non recopiées) :
+
+| Id | Décision | Où | Raison | Si Fef refuse |
+|---|---|---|---|---|
+| D-26 | **Aucun processus enfant dans le noyau**, au lieu du plafond « cœurs + 2 » que Fef avait validé (Q-03) ; `n_jobs` passe par des fils. | R-NO-09, R-NO-18, M-NO-05, R-CO-16, ADR-0003 n° 8, `R-SEC-19`, `menaces.md` §7 n° 3 | une règle de pare-feu vise un programme : un programme lancé depuis une cellule (`curl.exe`, PowerShell) y échapperait et rendrait fausse la promesse de R-NO-15 ; aucune mission ne lance de processus (Securo) | plafond « cœurs + 2 » rétabli, mais l'aide doit alors dire « réseau ouvert » même avec la règle |
+| D-27 | Promesse « **connexions directes bloquées** », jamais « réseau coupé » ; état mesuré par une sonde, pas par la lecture des règles. | R-NO-13, R-NO-15, M-NO-11, M-NO-14, ENF-12, `R-SEC-26`, `R-SEC-27`, `menaces.md` §7 n° 5-6 | DNS, `\\serveur` et services locaux échappent à une règle par programme ; aucune parade fiable sans administrateur ; une règle présente peut être inopérante | aucune solution plus forte sans administrateur au fonctionnement : il faudrait accepter une installation |
+| D-28 | Nouveaux messages : M-NO-14 (infobulle « connexions directes bloquées »), M-NO-15 (connexion refusée : télécharger avec le navigateur puis « Ajouter un fichier… »), M-NO-16 (disque sans droits persistants : copier le jeu sur le disque de l'ordinateur) ; catalogue des erreurs complété (`PermissionError` de lancement → M-NO-05, `WinError 10013` → M-NO-15). | `docs/specs/noyau.md`, `docs/specs/erreurs-expliquees.md` | chaque refus du bac à sable doit dire quoi faire (R-ER-20) ; M-NO-01 « Réessayez » serait faux pour un disque FAT | M-NO-01 générique |
+| D-29 | Nom d'un fichier ajouté : vide après nettoyage → `fichier.<ext>` ; nom réservé de Windows → préfixé `fichier-` ; 100 caractères au plus, extension gardée. | R-NO-16, `R-SEC-28` | `R-SEC-28` demande un nom sûr sans fixer la forme ; garder un nom lisible dans le code du joueur | autre préfixe |
+| D-30 | Dossier de travail du noyau de génération des cours : `sauvegardes/_cours/`, vidé à chaque génération. | R-NO-05 | `R-SEC-18` exige un dossier de travail sous `sauvegardes/` pour chaque noyau ; rien à garder entre deux générations | autre nom |
+| D-31 | **Hypothèse prudente** : quand le bac à sable est actif, `sauvegardes/` doit être dans le dossier du projet (sinon M-NO-01, étape « emplacement des sauvegardes ») ; `MISSION_DATA_SAUVEGARDES` reste utilisable dans le projet. Question posée à Securo par Piloto. | R-NO-02, `docs/stack.md` | le bac à sable pose des droits sur les dossiers de la partie ; ADR-0003 n° 2 les limite au projet | droits posés aussi hors du projet, sur le seul dossier choisi |
+
 ## Questions tranchées par Fef (chat, 2026-12-21 19:42)
 
 | Id | Question | Réponse | Effet |
 |---|---|---|---|
 | Q-01 | Règle de pare-feu sortante posée une fois en administrateur ? | « ok » | R-NO-15, ADR-0003 n° 3 ; interpréteur réservé au noyau (Securo) |
 | Q-02 | « Isolé » inclut-il la lecture des fichiers personnels ? | « Isolé. Et pour les fichiers autres, il suffit de les copier dans le dossier. » | niveau B obligatoire (R-NO-02, D-16) ; fichiers de la partie (D-15) |
-| Q-03 | Plafonds mémoire et processus ? | « ok » | R-NO-18 |
+| Q-03 | Plafonds mémoire et processus ? | « ok » | R-NO-18 ; plafond de processus remplacé par « aucun processus enfant » (D-26, à valider) |

@@ -17,3 +17,5 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 20:01 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 20:12 · T15 : contrat jeton en en-tête (fragment #session= de la redirection), conftest.ouvrir_session ; 17 rouges vus (bonne raison), 3 non-régressions Securo vertes, existants verts ; commit 900925c ; messages piloto.md, codo-1.md
 - 20:12 · FIN : T15 tests rouges commités ; Codo-1 enchaîne
+- 20:17 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 20:19 · FIN : l'agent a rendu la main (marque posée par le garde-fou)

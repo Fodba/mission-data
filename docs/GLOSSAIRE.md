@@ -33,10 +33,11 @@ Vocabulaire du domaine, tiré de `CONCEPTION.md`, du code et des spécifications
 | Noyau | Processus Python qui exécute les cellules et garde les variables ; un par partie. | kernel (dans l'interface) |
 | Noyau d'entraînement | Noyau à part, unique pour tout le jeu, réservé aux exercices (ADR-0001). | — |
 | Variables fournies | Variables placées par le jeu dans le noyau à l'ouverture (`df`, `df_brut`, `X`, `y`…). | — |
-| Bac à sable | Confinement Windows de tout noyau : faible intégrité, Job Object, écriture limitée au dossier de travail (ADR-0003, `docs/specs/noyau.md`). | « isolé du système » sans réserve (`R-SEC-26`) |
+| Bac à sable | Confinement Windows de tout noyau : jeton restreint à faible intégrité, Job Object, aucun processus enfant, lecture limitée au jeu et à la partie, écriture limitée au dossier de travail (ADR-0003, `docs/specs/noyau.md`). | « isolé du système » sans réserve (`R-SEC-26`) |
 | Dossier de travail | Seul dossier où un noyau écrit : `sauvegardes/<pid>/travail/` (partie) ou `sauvegardes/<pid>/entrainement/` (exercices) (R-NO-05). | — |
 | Fichiers de la partie | Fichiers que le joueur ajoute à sa partie pour les lire depuis son code (`FICHIERS / "nom"`), rangés dans `sauvegardes/<pid>/fichiers/` (R-NO-16). | import (réservé au dossier client) |
-| Interpréteur du noyau | Copie de Python réservée aux noyaux, que bloque la règle de pare-feu (R-NO-15). | — |
+| Interpréteur du noyau | Copie de Python réservée aux noyaux (`noyau-python/`), vérifiée par le serveur avant chaque noyau, que visent les règles de pare-feu (R-NO-15, `R-SEC-27`). | — |
+| Connexions directes bloquées | État du réseau du noyau quand la sonde constate que le système refuse ses connexions ; DNS, `\\serveur` et services locaux restent possibles (R-NO-13, R-NO-15). Contraire : « réseau ouvert ». | « réseau coupé » |
 | Format d'échange | Forme des valeurs que le noyau renvoie au jeu : liste fermée de types, sans pickle (R-NO-10). | — |
 | `reponse` | Variable où le joueur range sa réponse à une mission de code ou à un exercice. | — |
 | Erreur expliquée | Bloc affiché sous une cellule en erreur : titre, ce qui s'est passé, pourquoi, comment avancer, ligne en cause, message de Python replié (R-ER-02). | traceback (dans l'interface) |

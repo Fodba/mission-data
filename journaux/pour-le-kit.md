@@ -1,0 +1,2 @@
+
+- 2026-12-21 · Fausse alerte du garde-fou (Mission Data) : « testo : fichiers modifiés hors de la zone : docs/GLOSSAIRE.md. Aucun autre agent actif ne pouvait les écrire » à 20:18, alors que Concepto (lancé 20:25 d'après le journal de run, zone docs/) écrivait ce fichier à 20:18. Commande de Testo : `ls` seulement. Testo s'est arrêté sans verdict (consigne), Piloto a relancé. Proposition : tenir compte des agents lancés en tâche de fond, pas seulement de ceux ayant une ligne DÉBUT récente.

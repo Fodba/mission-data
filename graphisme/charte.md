@@ -21,7 +21,7 @@ Cette charte englobe `charte-sorties.md` et ne change ni son format des nombres 
 | Erreur | `--rouge-texte` `#7a2418`, `--rouge-voile` `#fdf3f1` | erreur expliquée, sans trace brute |
 | Structure | `--trait` `#e1ddd3`, `--filet-doux` `#efece5` | séparation discrète, jamais un quadrillage dominant |
 
-Contrastes calculés en sRGB (WCAG) : `--encre`/blanc **16,7:1**, `--encre-2`/blanc **7,8:1**, blanc/`--accent` **6,3:1**, `--ambre-texte`/`--ambre-clair` **8,7:1**, `--rouge-texte`/`--rouge-voile` **9,2:1**. `--encre-3`/blanc tourne autour de **3,2:1** : seuls repères accessoires, jamais consigne, placeholder essentiel ou libellé de champ. `--ambre`/`--ambre-clair` est insuffisant pour un petit texte courant : employer `--ambre-texte`.
+Contrastes calculés en sRGB (WCAG) : `--encre`/blanc **16,56:1**, `--encre-2`/blanc **8,04:1**, blanc/`--accent` **6,27:1**, `--ambre-texte`/`--ambre-clair` **8,65:1**, `--rouge-texte`/`--rouge-voile` **9,21:1**. `--encre-3`/blanc donne **3,23:1** : seuls repères accessoires, jamais consigne, placeholder essentiel ou libellé de champ. `--ambre`/`--ambre-clair` est insuffisant pour un petit texte courant : employer `--ambre-texte`.
 
 ## Type, rythme, largeur
 
