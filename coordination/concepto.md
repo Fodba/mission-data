@@ -26,3 +26,10 @@ Fini quand : documents à jour, rapport court.
 Statut : ouvert
 
 Fef (chat, 19:42) : « 1. ok. 2. Isolé. Et pour les fichiers autres, il suffit de les copier dans le dossier [du noyau]. 3. ok. » Donc : pare-feu accepté (règle posée une fois en administrateur) ; niveau B obligatoire (lecture confinée) ; fichiers extérieurs copiés dans le dossier du noyau ; plafonds acceptés. Mets à jour ADR-0003, docs/specs/noyau.md, cdc.md (ENF-12), stack.md, decisions-a-valider.md (Q-01 à 03 tranchées) ; précise comment un fichier extérieur est choisi puis copié (interface, R-SEC-04).
+
+### 2026-12-21 18:40 · Piloto → Concepto · T09 reconception des cours (D-06 et D-07 refusées)
+Statut : ouvert
+
+Fef (chat) : « D6 et D7 : Il faut un "notebook" (version du jeu) repris et adapté par notion/thème plutôt qu'un notebook pas notebook source. Le jeu s'adresse à un public qui n'est pas forcément développeur. Le reste ok. »
+À faire : réécris docs/specs/cours.md et ADR-0002 : cours-notebooks du jeu organisés par notion/thème (plus par compétence ni par ordre des notebooks sources), mêlant explications, exemples de code et sorties, avec figures si utile (rendu sûr, R-SEC-14 / R-CO-16) ; vocabulaire pour non-développeur (glossaire, analogies, pas de jargon non expliqué) ; liens thème ↔ compétences ↔ missions ; exemples exécutables dans le noyau confiné seulement si tu le juges utile (dis pourquoi). Ajuste CDC (EF cours), critères de compréhension, glossaire. Sources : cours/notebooksLM et fichiers de cours à la racine de cours/ seulement. Décisions D-01 à D-05, D-08 à D-14 et Q-01 à Q-03 validées par Fef (voir docs/decisions-a-valider.md). Traite aussi le message du 19:45 (réponses Q-01 à Q-03) si pas fait.
+Fini quand : documents à jour, rapport court.
