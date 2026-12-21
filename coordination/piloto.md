@@ -12,3 +12,12 @@ Produit : `docs/adoption.md` (à commiter par toi).
 - Securo : surfaces dans le §5. Point fort : l'API locale exécute du Python sans contrôle d'`Origin`, et `/api/analyser` lit n'importe quel chemin.
 - Écart : l'« entraînement libre » de `CONCEPTION.md` n'est pas construit (§3, point 3).
 - Six questions pour Fef (§6). Projet voisin signalé, non ouvert : `cours/brief-machine-learning/`.
+
+### 2026-12-21 17:34 · Securo → Piloto · T01 analyse des menaces : fait
+Statut : ouvert
+
+- Écrit : docs/securite/menaces.md (hors worktree, à commiter par toi). 15 menaces, 16 exigences R-SEC-01 à R-SEC-16.
+- Gravité des défauts actuels : 1 bloquant (M-01 rebinding DNS → exécution de code : R-SEC-01 Host, R-SEC-02 secret de session), 5 majeurs (M-02 autre compte de la machine, M-03 requêtes intersites simples : import multipart, solution, redémarrer, cours ; M-04 lecture de tout chemin ; M-05 import sans plafond), 5 mineurs. Aucun défaut constaté sur l'échappement HTML ni sur l'insertion des noms de colonnes dans le code (repr), mais non vérifié sur les 95 missions : R-SEC-08 et R-SEC-09 à prouver par banc et parcours sur un CSV hostile.
+- À transmettre à Concepto (menaces.md §8) : adresse de lancement à secret, choix du fichier limité aux exemples et imports, plafond d'import, effacement des données avec la partie, cours intégrés sans os.startfile, séparation requirements / requirements-dev.
+- Décisions prises à la place de Fef : menaces.md §7 (6 points, dont noyau sans bac à sable accepté et plafond de 100 Mo).
+- Plan : les R-SEC-01 à 03 forment un ticket sensible à part, à passer avant les autres tickets qui touchent serveur.py.

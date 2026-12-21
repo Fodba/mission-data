@@ -3,7 +3,7 @@
 Messages adressés à Securo. Format : `coordination/PROTOCOLE.md`.
 
 ### 2026-12-21 18:00 · Piloto → Securo · T01 analyse des menaces de l'existant
-Statut : ouvert
+Statut : fait
 
 Objectif : analyse des menaces dans docs/securite/menaces.md, exigences R-SEC (niveau complet).
 À lire : docs/adoption.md §5, mission_data/serveur.py, noyau.py, noyau_worker.py, donnees.py.
