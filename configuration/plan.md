@@ -32,7 +32,7 @@
 | T07 | Livraison : merge dev → main, tag v0.1.0, accord de Fef | 6 |  | T02, T06 |  |  | Piloto |  | bloqué |  |  |
 | T08 | Rétro-documentation : docs/cdc.md, docs/stack.md, docs/criteres-comprehension.md, glossaire ; spécification de l'entraînement libre | 1 | | — | | | Concepto | | fait | | |
 | T09 | Cours dans le jeu : cours tirés et adaptés des notebooks ; bouton « Cours » conservé, sans lire hors du projet | 4 | | T08 | courant | | | feature/cours | à faire | | |
-| T10 | Durcissement de l'API locale : contrôle Host, secret de session, anti-intersites (R-SEC-01 à 03), avant tout autre ticket touchant serveur.py | 4 | R-SEC-01, R-SEC-02, R-SEC-03 | T01 | renfort | sensible | Testo | feature/durcissement-api | revue | | |
+| T10 | Durcissement de l'API locale : contrôle Host, secret de session, anti-intersites (R-SEC-01 à 03), avant tout autre ticket touchant serveur.py | 4 | R-SEC-01, R-SEC-02, R-SEC-03 | T01 | renfort | sensible | Testo | feature/durcissement-api | fait | | |
 | T11 | Noyau : format d'échange sans pickle côté serveur, sorties HTML assainies, lecture bornée (R-SEC-12, 22, 23) | 4 | R-SEC-12, R-SEC-22, R-SEC-23 | T10 | renfort | sensible | | feature/noyau-echange | à faire | | |
 | T12 | Noyau : bac à sable niveau A (jeton faible intégrité, Job Object, travail/ seul inscriptible, environnement fermé, vérification avant cellule ; R-SEC-17 à 21, 24) | 4 | R-SEC-17 à 21, R-SEC-24 | T11 | renfort | sensible | | feature/noyau-bac-a-sable | à faire | | |
 | T13 | Noyau : niveau B OBLIGATOIRE (lecture limitée au projet et à travail/ ; fichiers extérieurs copiés dans le dossier du noyau) ; R-SEC-25, 26 | 4 | R-SEC-25, R-SEC-26 | T12 | renfort | sensible | | feature/noyau-lecture-restreinte | à faire | | |
