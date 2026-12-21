@@ -804,10 +804,15 @@ def test_temoin_quelques_figures_invalides_sous_le_plafond_a_leur_place(noyau_je
 def test_rsec22_200000_figures_non_textuelles_reponse_bornee_rapide_api_vivante(client, serveur):
     """Point 7, test demandé par Securo : réponse forgée par `_PROTO` avec 200 000 figures non textuelles :
     `figures` a au plus `NOMBRE_MAX_FIGURES` + 2 entrées, la réponse arrive en moins de 2 s, pèse moins de 200 Ko,
-    et l'API répond pendant ce temps (chaque requête concurrente en moins d'une seconde)."""
+    et l'API répond pendant ce temps (chaque requête concurrente en moins d'une seconde).
+
+    Un premier `GET /api/parties` de chauffe précède la mesure (décision de Piloto, 2026-12-21) : le premier appel
+    d'une partie neuve calcule ses missions jouables (`Partie.resume`, ~12 s), lenteur sans rapport avec les figures,
+    suivie à part."""
     p = creer_partie(serveur)
     url = f"/api/parties/{p.id}/executer"
     assert client.post(url, json={"code": figures_non_textuelles(200_000)}).json()["ok"]
+    assert client.get("/api/parties").status_code == 200  # chauffe : missions jouables calculées hors mesure
     resultat = {}
 
     def executer():
