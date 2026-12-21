@@ -209,6 +209,24 @@ def lancer(monkeypatch, capsys) -> tuple[str, str, object, dict]:
     return sortie, trouve.group(1), app, options
 
 
+CLIENT_DE_TEST = {"httpx", "httpcore"}
+"""Journaux du client de test (il écrit chaque URL demandée, `GET /?jeton=…` compris) : ils ne sont pas ceux du jeu."""
+
+NIVEAUX_SANS_ACCES = {"warning", "error", "critical"}
+"""Niveaux d'uvicorn qui taisent son journal d'accès (INFO), lequel écrirait `GET /?jeton=<secret>`."""
+
+
+def journaux_du_jeu(caplog) -> str:
+    """Texte des enregistrements journalisés pendant le test, hors ceux du client de test (serveur, uvicorn…)."""
+    return "\n".join(caplog.handler.format(r) for r in caplog.records
+                     if r.name.split(".")[0] not in CLIENT_DE_TEST)
+
+
+def journal_d_acces_coupe(options: dict) -> bool:
+    """Vrai si les options passées à `uvicorn.run` empêchent le journal d'accès d'écrire les adresses demandées."""
+    return options.get("access_log") is False or str(options.get("log_level", "info")).lower() in NIVEAUX_SANS_ACCES
+
+
 def test_rsec02_chaque_lancement_tire_un_nouveau_secret(serveur, monkeypatch, capsys, caplog, tmp_path):
     caplog.set_level(logging.DEBUG)
     debut = time.time() - 1
@@ -218,6 +236,7 @@ def test_rsec02_chaque_lancement_tire_un_nouveau_secret(serveur, monkeypatch, ca
     for s in (s1, s2):
         assert len(s) >= 22, "secret de moins de 128 bits"  # 16 octets en base64 urlsafe = 22 caractères
     assert options.get("host") == "127.0.0.1"  # R-SEC-16 : écoute locale seulement
+    assert journal_d_acces_coupe(options), f"journal d'accès d'uvicorn actif : {options}"
 
     # le secret affiché est celui du serveur lancé, sur le port réel du lancement
     hote = f"http://127.0.0.1:{PORT_LANCEMENT}"
@@ -228,8 +247,9 @@ def test_rsec02_chaque_lancement_tire_un_nouveau_secret(serveur, monkeypatch, ca
         assert c.get("/api/parties").status_code == 200
         assert c.get("/api/parties", headers={"Host": f"127.0.0.1:{PORT}"}).status_code in REFUS_HOTE
 
-    # ni journal ni fichier ne contient le secret
-    assert s1 not in caplog.text and s2 not in caplog.text
+    # ni journal du jeu ni fichier ne contient le secret
+    journaux = journaux_du_jeu(caplog)
+    assert s1 not in journaux and s2 not in journaux, "secret écrit dans un journal du jeu"
     exclus = {".git", ".venv", "node_modules", "__pycache__"}
     for dossier in {RACINE, tmp_path}:
         for racine, sous, fichiers in os.walk(dossier):
