@@ -47,7 +47,7 @@ S'applique aux cellules d'une mission, d'un exercice, et au code copié depuis u
 | `FileNotFoundError` | Fichier introuvable | Le chemin ne mène à aucun fichier de la partie. | `CHEMIN` pour le dossier client ; `FICHIERS / "nom"` pour un fichier ajouté (R-NO-16) | — |
 | `PermissionError` (lecture) | Fichier hors du bac à sable | M-NO-10 | — | — |
 | `PermissionError` (écriture) | Écriture hors du dossier de travail | M-NO-07 | — | — |
-| `PermissionError` (lancement de programme : `subprocess`, `os.system`, `os.startfile`, `multiprocessing`) | Programme refusé par le bac à sable | M-NO-05 | — | — |
+| `PermissionError` ou `WinError 367` (lancement de programme : `subprocess`, `os.system`, `os.startfile`, `multiprocessing`, `ProcessPoolExecutor`, `joblib` en `loky`, `n_jobs` dans un fil créé par le joueur) | Programme refusé par le bac à sable | M-NO-05 | — | — |
 | `OSError` `[WinError 10013]`, `URLError` qui l'enveloppe (connexion refusée) | Connexion bloquée par le bac à sable | M-NO-15 | — | — |
 | `ModuleNotFoundError` | Bibliothèque non disponible | `{nom}` n'est pas dans le jeu, et on ne peut pas en installer (bac à sable). Disponibles : liste. | utiliser une bibliothèque disponible | — |
 | `SyntaxError`, `IndentationError` | Erreur d'écriture | Python ne comprend pas la ligne ; explication de `expliquer_syntaxe` (parenthèse non fermée, `:` manquant, décalage…), position du curseur dans la ligne. | — | — |
