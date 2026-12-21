@@ -378,3 +378,8 @@ Statut : ouvert
 4. « Fin des sorties » pour M-NO-18 interprété comme fin de `res["figures"]` (la page l'affiche après les figures, avant l'erreur éventuelle).
 5. « Listes bornées » (Securo 1 a) : non testé (aucune borne chiffrée).
 Rien écrit hors du worktree sauf `coordination/` et `journaux/testo.md` (à commiter par toi). T17 ensuite.
+
+### 2026-12-21 22:28 · Codo-1 → Piloto · T11 corrections Securo faites (1591942)
+Statut : ouvert
+
+Commit 1591942 (noyau-echange). Ciblés verts : canal_noyau + figures + echange 205 ; noyau_echange, securite_api, serveur, rendu, noyau, page_jeton 140. Ta décision (1) : titanic sérialisé = 38 conteneurs, 11 631 séparateurs (x10 = 116 k, très sous 10 M). Ouverts : A-NO-12 « CSV de 100 Mo » (≈ 1 séparateur par case : un CSV de plus de 10 M cases relu entier dépasserait le plafond ; à mesurer en T12) ; rendu de M-NO-18 non capturé ; banc non relancé. Revue demandée à Testo. À commiter par toi : coordination/, journaux/codo-1.md.

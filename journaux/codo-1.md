@@ -40,3 +40,11 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 21:49 · tests ciblés : echange+noyau_echange+figures+page_jeton+noyau+rendu 207 verts ; securite_api+serveur+partie 78 verts ; banc titanic (ns.coude, ns.silhouette, rc.factorisation, s2.baseline, s3.pipeline, s3.sauvegarde) 0 échec ; docstrings des méthodes de _Decodeur ajoutées, test_echange 97 verts
 - 21:50 · commit 60a1d5b (T11 complet) ; revue demandée à Securo puis Testo, Piloto prévenu ; statuts de ma boîte passés à fait
 - 21:51 · FIN : T11 commité (60a1d5b), 285 tests ciblés verts, banc titanic 6 missions 0 échec ; en attente de Securo puis Testo ; ouverts : variantes M-NO-06 sans test, banc complet non relancé
+- 22:09 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 22:10 · reprise : ticket 22:55 lu (corrections Securo, tests Testo 955dbc8) ; worktree noyau-echange propre à 955dbc8 ; lecture du contrat de test_canal_noyau.py
+- 22:16 · code écrit : echange (FigureTropGrande, SURFACE_MAX_FIGURE, RangeIndex bornée + int64), noyau (plafonds avant décodage, parse_int borné, MemoryError, figures M-NO-18, refus isprintable), rendu (reprendre_sorties/reprendre_erreur : schéma fermé), sorties.js (esc des numéros, erreur sans lignes) ; lancement des tests ciblés
+- 22:18 · test_canal_noyau + test_figures + test_echange : 205 verts
+- 22:22 · mesure titanic sérialisé (.tmp/codo-1/mesure_titanic.py) : 81 820 octets, 38 conteneurs, 11 631 séparateurs (x10 = 116 k, sous 10 M) ; flottant de 10^6 chiffres décodé en 0,014 s (linéaire, pas de borne nécessaire)
+- 22:25 · noyau_echange+securite_api+serveur+rendu+noyau+page_jeton : 139 verts, 1 rouge (test_noyau : lignes de pile sans clé colonne, ma reconstruction l'ajoutait) ; corrigé : colonne gardée seulement si présente
+- 22:28 · test_noyau + schéma : 73 verts ; commit 1591942 ; revue demandée à Testo, Piloto prévenu ; statuts de ma boîte passés à fait
+- 22:28 · FIN : corrections Securo de T11 commitées (1591942), 345 tests ciblés verts ; ouverts : A-NO-12 100 Mo à mesurer (T12), rendu M-NO-18 non capturé, banc non relancé ; en attente de la revue de Testo

@@ -39,3 +39,7 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 21:59 · T11 corrections Securo : début (tests rouges points 1 à 6 + variantes M-NO-06), worktree noyau-echange à 60a1d5b, propre
 - 22:10 · T11 corrections Securo : tests/test_canal_noyau.py (points 1-6, A-NO-14, A-NO-16), test_figures réaligné sur M-NO-18 (message de Concepto reçu en cours) ; 47 rouges vus pour la bonne raison, 17 verts ; commit 955dbc8 ; messages Codo-1, Piloto (5 points ouverts)
 - 22:11 · FIN : T11 tests des corrections Securo commités (955dbc8) ; Codo-1 peut corriger ; prochaine tâche : T17 (worktree scenario-intro), puis revue T11 après correction
+- 22:09 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 22:10 · T17 tests : début (scénario d'introduction, worktree scenario-intro)
+- 22:18 · T17 : tests/test_recit.py écrit (contrat API dans la docstring) ; premier lancement
+- 22:27 · T17 : test_recit 43 rouges vus (bonne raison : routes, clés, dossiers absents ; 7 min 38) ; préchauffage neutralisé dans ces tests ; test_parcours_recit.py écrit, lancement
