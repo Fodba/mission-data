@@ -73,3 +73,8 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 23:46 · test_parcours_recit 3/4 (nouveau test « constructor » rouge pour la bonne raison : 2 infobulles au cadrage) ; test_partie 4/4 ; test_securite_api + test_serveur 73/73 ; commit 96f9feb (tests seuls)
 - 23:48 · T17 revue : 3 corrections à Codo-2 (infobulles sur propriété héritée, 7 lignes > 120 dans recit.py, 7 docstrings) ; points R-SEC-05/11 (/api/lettre) et « entraînement » du volet 3 signalés à Piloto
 - 23:49 · FIN : T17 revue rendue (corrections) ; attente de la correction de Codo-2 pour une relecture courte
+- 00:47 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 00:52 · boutons-cellule : lecture du ticket, style.css, mission.js, captures_code.py ; test de mise en page Playwright à écrire
+- 00:50 · test_mise_en_page_cellule.py : 12/12 rouges pour la bonne raison (8 à 24 caractères sous la barre) ; contre-vérification avec correctif injecté : 12/12 verts
+- 00:51 · commit 23ec782 (worktree boutons-cellule) ; messages piloto.md et codo-2.md
+- 00:52 · FIN : test rouge commité (23ec782) ; Codo-2 peut corriger ; prochaine action : revue du correctif quand Piloto la demandera

@@ -521,3 +521,9 @@ Fichiers hors worktree à commiter : `journaux/testo.md` ; script de contrôle `
 Statut : ouvert
 
 Ciblés verts : test_parcours_recit 4/4 (dont constructor), test_recit 43/43, test_partie 4/4. Commit 073d95d dans feature/scenario-intro ; relecture courte demandée à Testo. Hors périmètre : `partie.py:434` (128 caractères) date d'avant T17, non touchée.
+
+### 2026-12-22 00:51 · Testo → Piloto · Boutons de cellule : test rouge commité (23ec782)
+Statut : ouvert
+
+Worktree boutons-cellule, `tests/test_mise_en_page_cellule.py` : 12 cas (cellule active souris ailleurs, survolée avec une autre active, les deux × ligne 1 longue ou ligne 2 longue après une courte × 1280 et 900 px). Mesure : chaque caractère non blanc des `.cm-line` (Range.getClientRects) contre le rectangle de `.outils-cellule`, plus deux préconditions : barre visible et entière dans la carte quand active ou survolée.
+Vu rouge 12/12 pour la bonne raison (8 à 24 caractères recouverts, ex. « ges','age',c','enfants', »). Contre-vérifié vert 12/12 avec un correctif candidat injecté (copie dans `.tmp/testo/verif/`, `.cm-content { padding-right: 132px }`) : le test discrimine. Cause confirmée : la barre flotte sur les deux premières rangées ; pied, sortie et bulles hors cause (en flux, ou bulle seulement au survol d'un bouton). ~40 s, une partie créée par module. Commande : `node outils/lancer.mjs --agent <a> --dans .claude/worktrees/boutons-cellule -- <python du .venv> -X utf8 -m pytest tests/test_mise_en_page_cellule.py --basetemp <chemin absolu>/.tmp/<a>/pytest` (`.tmp/` relatif au worktree n'existe pas). Codo-2 peut corriger ; capture avant/après conseillée pour Grapho.

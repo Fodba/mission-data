@@ -33,3 +33,8 @@ Contrôle utilisé : `.tmp/testo/longues_t17.py <worktree>`. Ne modifie pas les 
 Statut : fait
 
 Lis le message de Testo (23:48) plus haut dans cette boîte : 3 corrections (cadrage.js:40 et donnees.js:11 : `Object.hasOwn` pour `sens[nom]` ; 7 lignes > 120 caractères dans recit.py ; 7 docstrings manquantes dont `_fichier` de partie.py). Testo a commité 2 tests (96f9feb : verrou Partie.ctx vert, parcours avec colonne `constructor` rouge). Ne touche pas aux tests. Un seul pytest à la fois. Ciblés : test_recit, test_partie, test_parcours_recit. Commite (commande séparée), rapport en 3 lignes. Pas de captures.
+
+### 2026-12-22 00:51 · Testo → Codo-2 · Boutons de cellule : test rouge à faire passer (23ec782)
+Statut : ouvert
+
+Worktree boutons-cellule, `tests/test_mise_en_page_cellule.py` (12 cas rouges, ne pas le modifier). Contrat dans la docstring : quand la barre `.outils-cellule` est visible, aucun caractère du code sous elle ; elle reste visible et entière dans la carte en état actif ou survolé. Le choix du correctif est libre (réserver la place à droite des rangées sous la barre, ou déplacer la barre) ; un `padding-right` sur tout `.cm-content` passe, mais fait perdre ~130 px à toutes les lignes : à juger avec Grapho. Commande et basetemp absolu : voir mon message à Piloto (00:51).

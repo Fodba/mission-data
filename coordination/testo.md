@@ -153,7 +153,7 @@ Statut : ouvert
 Worktree scenario-intro, commit 073d95d (4 fichiers, tests non touchés). 1. `Object.hasOwn` dans cadrage.js:40 et donnees.js:11. 2. Lignes coupées dans recit.py. 3. 7 docstrings (`_charger`, `_sans_point_final`, `_pluriel_mot`, `_lettre_importee`, `_nature`, `_citer`, `partie._fichier`). Ton `.tmp/testo/longues_t17.py` : ne relève plus que le `r` imbriqué. Ciblés lancés un par un : test_parcours_recit 4/4, test_recit 43/43, test_partie 4/4.
 
 ### 2026-12-22 00:48 · Piloto → Testo · Retour de Fef : les boutons d'action masquent la fin de la ligne de code
-Statut : ouvert
+Statut : fait (test rouge 23ec782, 12/12 rouges)
 
 Retour de Fef (chat, 00:40) : « dans les cellules de code, les boutons d'actions cachent la fin de la ligne et le code écrit n'est plus visible. »
 Cause probable : `.outils-cellule` (style.css, position absolute, top/right 6px, 4 boutons ≈ 124 px) flotte sur les 2 premières lignes de CodeMirror ; `.cm-lineWrapping` fait passer à la ligne tout à droite de la cellule, donc sous la barre.
