@@ -34,6 +34,18 @@ Contrat fixé par ces tests pour le code :
    ligne, tabulation, contrôle bidirectionnel) rompt le protocole (M-NO-08) ou est retiré du nom affiché.
 Variantes de M-NO-06 (A-NO-14) : textes exacts de docs/specs/noyau.md, variante seulement quand la valeur elle-même
 est le tableau objet ou le dictionnaire fautif.
+
+Contre-vérification Securo (1591942, coordination/piloto.md 23:15), points 7 et 8 :
+7. (R-SEC-22, R-NO-12, M-NO-09, M-NO-18, majeur) Une figure invalide compte dans `NOMBRE_MAX_FIGURES` comme une figure
+   gardée : sa marque M-NO-09 reste à sa place (R-NO-12) tant que le plafond n'est pas atteint ; au-delà, les figures
+   suivantes, valides ou non, ne sont plus examinées (`echange.figure_png` n'est plus appelée) et sont comptées dans
+   M-NO-18 « trop de figures ». `res["figures"]` a donc au plus `NOMBRE_MAX_FIGURES` + 2 entrées. Une cellule dont la
+   réponse porte 200 000 figures non textuelles : réponse de l'API en moins de 2 s, de moins de 200 Ko, et l'API
+   répond aux autres requêtes pendant ce temps (aucune attente d'une seconde).
+8. (R-SEC-23, mineur, décision de Piloto : corrigé dans T11) Une description de valeur forgée (`resultat`, `valeur`
+   d'une sortie `objet` : `lignes` qui n'est pas une liste, `forme` absente, éléments nuls…) ne fait jamais lever
+   `rendreSorties` : la page affiche les autres sorties de la cellule, sans « undefined » ni « [object Object] ».
+   Exigé de la page seule (elle ne compte pas sur le serveur seul, comme au point 1) et de bout en bout (API puis page).
 """
 from __future__ import annotations
 
@@ -702,3 +714,157 @@ def test_ano14_tableau_numpy_non_objet_relu(noyau):
     assert noyau.executer("reponse = np.array([1.5, 2.5])")["ok"]
     assert noyau.obtenir("reponse").tolist() == [1.5, 2.5]
     assert isinstance(noyau.obtenir("reponse"), np.ndarray)
+
+
+# ---------------------------------------------------------------------------
+# Point 7 de la contre-vérification (majeur, R-SEC-22, R-NO-12) : figures invalides comptées et plafonnées
+# ---------------------------------------------------------------------------
+# Figures invalides de toutes sortes (non textuelles, texte vide, texte qui n'est pas du base64).
+INVALIDES = [0, None, 1.5, True, [], {}, "", "pas du base64"]
+
+
+def figures_non_textuelles(nombre: int) -> str:
+    """Code de cellule : pour chaque cellule suivante, la réponse porte `nombre` figures `0` (deux octets chacune
+    sur la ligne, aucun conteneur : la ligne passe les plafonds du point 3) ; scénario du point 7 de Securo."""
+    return textwrap.dedent(f"""
+        import sys as _sys
+        _w = _sys.modules['__main__']
+        _vrai = _w.traiter
+        def _traiter(requete):
+            reponse = _vrai(requete)
+            if requete.get('op') == 'exec':
+                reponse['figures'] = [0] * {nombre}
+            return reponse
+        _w.traiter = _traiter
+    """)
+
+
+def espionner_figure_png(monkeypatch) -> list:
+    """Compte les appels à `echange.figure_png` (figures examinées par le serveur)."""
+    vraie, appels = ech.figure_png, [0]
+
+    def espion(figure):
+        appels[0] += 1
+        return vraie(figure)
+
+    monkeypatch.setattr(ech, "figure_png", espion)
+    return appels
+
+
+def test_rsec22_mille_figures_invalides_bornees_et_suivantes_non_examinees(noyau_jetable, monkeypatch):
+    """Point 7 : plafond réduit à 3 ; 1 000 figures invalides : au plus 3 + 2 entrées, toutes des mentions, dont au
+    moins une M-NO-09 ; le serveur cesse d'examiner les figures une fois le plafond atteint."""
+    monkeypatch.setattr(N, "NOMBRE_MAX_FIGURES", 3)
+    appels = espionner_figure_png(monkeypatch)
+    res = executer_avec_figures(noyau_jetable, INVALIDES * 125)
+    figures = res["figures"]
+    assert len(figures) <= 3 + 2, f"{len(figures)} entrées pour un plafond de 3 : {resume(figures)[:4]}…"
+    assert all(type(f) is dict and f.get("ecartee") is True and type(f.get("message")) is str for f in figures)
+    assert mention(M_NO_09) in figures, resume(figures)
+    assert appels[0] <= 2 * 3 + 2, f"{appels[0]} figures examinées après le plafond de 3"
+
+
+def test_rsec22_figures_invalides_comptees_comme_gardees_mno09_puis_mno18(noyau_jetable, monkeypatch):
+    """Point 7, forme exacte (R-NO-12 : M-NO-09 à sa place ; M-NO-18 « trop de figures ») : plafond 3 ; une valide,
+    deux invalides, puis 7 figures (valides et invalides) : les trois premières à leur place, puis une mention
+    « trop de figures » avec 7. Une mention M-NO-09 unique avec son nombre demanderait un texte que la spécification
+    n'a pas (M-NO-09 n'a pas de nombre)."""
+    monkeypatch.setattr(N, "NOMBRE_MAX_FIGURES", 3)
+    bonne = b64(png())
+    suite = [b64(png(b"apres")), 0, "", b64(png(b"encore")), None, b64(png(b"fin")), 1.5]
+    res = executer_avec_figures(noyau_jetable, [bonne, 0, "pas du base64"] + suite)
+    attendu = [bonne, mention(M_NO_09), mention(M_NO_09), mention(m_no_18_trop(7, max_figures=3))]
+    assert res["figures"] == attendu, resume(res["figures"])
+
+
+def test_temoin_quelques_figures_invalides_sous_le_plafond_a_leur_place(noyau_jetable):
+    """Témoin (R-NO-12) : sous le plafond, chaque figure invalide garde sa marque M-NO-09 à sa place."""
+    bonne = b64(png())
+    res = executer_avec_figures(noyau_jetable, [0, bonne, None, bonne])
+    assert res["figures"] == [mention(M_NO_09), bonne, mention(M_NO_09), bonne], resume(res["figures"])
+
+
+def test_rsec22_200000_figures_non_textuelles_reponse_bornee_rapide_api_vivante(client, serveur):
+    """Point 7, test demandé par Securo : réponse forgée par `_PROTO` avec 200 000 figures non textuelles :
+    `figures` a au plus `NOMBRE_MAX_FIGURES` + 2 entrées, la réponse arrive en moins de 2 s, pèse moins de 200 Ko,
+    et l'API répond pendant ce temps (chaque requête concurrente en moins d'une seconde)."""
+    p = creer_partie(serveur)
+    url = f"/api/parties/{p.id}/executer"
+    assert client.post(url, json={"code": figures_non_textuelles(200_000)}).json()["ok"]
+    resultat = {}
+
+    def executer():
+        debut = time.perf_counter()
+        resultat["reponse"] = client.post(url, json={"code": "print('sortie gardée')"})
+        resultat["duree"] = time.perf_counter() - debut
+
+    fil = threading.Thread(target=executer, daemon=True)
+    fil.start()
+    attentes = []
+    while fil.is_alive():
+        debut = time.perf_counter()
+        assert client.get("/api/parties").status_code == 200
+        attentes.append(time.perf_counter() - debut)
+        time.sleep(0.05)
+    fil.join()
+    r = resultat["reponse"]
+    assert r.status_code == 200, r.text[:300]
+    corps = r.json()
+    assert corps["ok"] and "sortie gardée" in corps["stdout"], {k: corps.get(k) for k in ("ok", "erreur")}
+    assert len(corps["figures"]) <= N.NOMBRE_MAX_FIGURES + 2, f"{len(corps['figures'])} entrées dans figures"
+    assert resultat["duree"] < 2, f"réponse en {resultat['duree']:.1f} s"
+    assert len(r.content) < 200_000, f"{len(r.content) / 1e6:.1f} Mo envoyés à la page"
+    assert max(attentes, default=0) < 1, f"API figée {max(attentes):.1f} s pendant la cellule"
+
+
+# ---------------------------------------------------------------------------
+# Point 8 de la contre-vérification (mineur, R-SEC-23) : valeur forgée, page utilisable
+# ---------------------------------------------------------------------------
+# Descriptions de valeur forgées qui font lever `rendreValeur` (sorties.js) en 1591942.
+VALEURS_FORGEES = {
+    "dict_lignes_nombre": {"genre": "dict", "lignes": 5},
+    "dict_ligne_nulle": {"genre": "dict", "lignes": [None]},
+    "liste_elements_texte": {"genre": "liste", "type": "list", "elements": 5},
+    "liste_element_nul": {"genre": "liste", "type": "list", "elements": [None]},
+    "array_sans_forme": {"genre": "array", "dtype": "int64", "elements": []},
+    "array_elements_nombre": {"genre": "array", "dtype": "int64", "forme": [2], "elements": 5},
+    "tableau_forme_nombre": {"genre": "tableau", "sorte": "DataFrame", "forme": 5, "html": ""},
+    "serie_sans_forme": {"genre": "tableau", "sorte": "Series", "forme": None, "html": ""},
+}
+
+
+def res_avec_valeur(valeur) -> dict:
+    """Réponse d'exécution : texte, objet à la valeur forgée, texte ; même valeur en résultat de la cellule."""
+    return {"ok": True, "stdout": "", "figures": [], "erreur": None, "resultat": valeur,
+            "sorties": [{"type": "texte", "contenu": "avant la valeur\n"},
+                        {"type": "objet", "legende": "", "valeur": valeur},
+                        {"type": "texte", "contenu": "après la valeur\n"}]}
+
+
+def assert_page_utilisable(rendu: dict) -> None:
+    assert rendu["exception"] is None, f"la page ne sait pas afficher la cellule : {rendu['exception']}"
+    assert rendu["actifs"] == [] and rendu["actif"] == 0, rendu
+    for attendu in ("avant la valeur", "après la valeur"):
+        assert attendu in rendu["texte"], (attendu, rendu["texte"][:300])
+    for brut in ("undefined", "[object Object]"):
+        assert brut not in rendu["texte"], (brut, rendu["texte"][:300])
+
+
+@pytest.mark.parametrize("cas", sorted(VALEURS_FORGEES))
+def test_rsec23_page_valeur_forgee_rendu_sobre_sans_exception(jeu, navigateur, cas):  # noqa: F811
+    """Point 8, défense de la page seule : une valeur forgée ne fait pas lever `rendreSorties` ; les autres
+    sorties de la cellule restent affichées."""
+    assert_page_utilisable(rendre_dans_la_page(jeu, navigateur, res_avec_valeur(VALEURS_FORGEES[cas])))
+
+
+def test_rsec23_bout_a_bout_valeur_forgee_page_utilisable(client, serveur, jeu, navigateur):  # noqa: F811
+    """Point 8, test demandé par Securo : `valeur` forgée `{"genre": "dict", "lignes": 5}` (et les autres formes de
+    `VALEURS_FORGEES`, en sorties et en résultat), remise par l'API, rendue par la page : page utilisable."""
+    p = creer_partie(serveur)
+    url = f"/api/parties/{p.id}/executer"
+    forge = res_avec_valeur(VALEURS_FORGEES["dict_lignes_nombre"])
+    forge["sorties"][1:1] = [{"type": "objet", "legende": "", "valeur": v} for v in VALEURS_FORGEES.values()]
+    assert client.post(url, json={"code": remplacer_execution(forge)}).json()["ok"]
+    r = client.post(url, json={"code": "1 + 1"})
+    assert r.status_code == 200, r.text[:300]
+    assert_page_utilisable(rendre_dans_la_page(jeu, navigateur, r.json()))
