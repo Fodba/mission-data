@@ -29,3 +29,10 @@ Statut : traité
 Objectif : revue de sécurité de feature/durcissement-api (commits f957684, d2e6710, f4cab74 sur dev) contre R-SEC-01 à 03 : git diff dev...feature/durcissement-api dans .claude/worktrees/durcissement-api. Points déjà vus par Testo : compare_digest, journaux, websockets refusés (confirmé). Cherche contournements (Host, Origin absent, cookie, redirection, /docs, static).
 Fini quand : verdict « accepté » ou corrections classées (bloquant, majeur, mineur) dans coordination/piloto.md.
 Plus tard, ticket séparé : la révision demandée le 19:45 (niveau B obligatoire, pare-feu) ; ne la fais pas maintenant.
+
+### 2026-12-21 20:02 · Piloto → Securo · T11 bis : révision niveau B obligatoire, pare-feu, fichiers/, PNG des cours
+Statut : ouvert
+
+Objectif : réviser docs/securite/menaces.md (§7, §9, exigences R-SEC) après les réponses de Fef : niveau B obligatoire (lecture confinée), pare-feu accepté (règle posée une fois en administrateur sur une copie de l'interpréteur réservée au noyau), fichiers extérieurs copiés dans sauvegardes/<pid>/fichiers/ (lecture seule pour le noyau, R-NO-16 à 18 ; copie manuelle sans plafond), cours avec schémas PNG (R-SEC-14 dit « sans image »), plafond d'import 100 Mo validé. Ajoute la mineure 1 de ta revue T10 (R-SEC-02 trop faible : jeton aussi en en-tête dans un stockage propre à l'origine) et le défaut serveur.py:147 et :182 (texte brut d'exception, R-ER-21).
+À lire : docs/specs/noyau.md, docs/adr/0003-noyau-confine-format-echange.md, docs/specs/cours.md (R-CO-14), docs/specs/erreurs-expliquees.md, ton message du 19:32 chez Piloto (points de Concepto). Pas de nouvelle question à Fef sauf blocage : décide et note.
+Fini quand : menaces.md à jour, exigences testables avec le test pour Testo, ordre d'implémentation conseillé pour T11 à T14, rapport court.

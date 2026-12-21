@@ -36,3 +36,11 @@ Commit f4cab74 (feature/durcissement-api), tout le code T10. Tests ciblés test_
 Statut : fait
 
 Codo-1 a commité (f4cab74) les 3 corrections de ta revue ; Securo a accepté (2 mineurs, voir T15, ne les traite pas ici). À faire : relis le diff des 3 corrections, lance les tests ciblés de T10 (node outils/lancer.mjs --agent testo --dans .claude/worktrees/durcissement-api -- <python absolu du .venv> -m pytest … --basetemp .tmp/testo/pytest ; l'interpréteur en chemin absolu, .venv relatif n'est pas trouvé). Fini quand : verdict « accepté » ou corrections dans coordination/piloto.md.
+
+### 2026-12-21 20:02 · Piloto → Testo · T15 tests : mineurs de la revue T10
+Statut : ouvert
+
+Objectif : tests rouges pour : 1) R-SEC-02 renforcé : le jeton de session est exigé aussi dans un en-tête (ex. X-Mission-Jeton), conservé par la page en stockage propre à l'origine ; le cookie seul ne suffit plus pour les routes /api (un autre port local qui reçoit le cookie ne peut pas piloter l'API) ; 2) R-SEC-16 : /docs, /redoc, /openapi.json absents (404) même avec session.
+À lire : coordination/piloto.md (verdict Securo T10, point mineur 1 et 2), docs/securite/menaces.md (R-SEC-02, R-SEC-16), mission_data/securite.py, mission_data/serveur.py (par extraits), tests/test_securite_api.py, mission_data/web/js/outils.js (api()).
+Worktree : .claude/worktrees/durcissement-api-2 (feature/durcissement-api-2). Interpréteur en chemin absolu avec lancer.mjs. Tests ciblés seulement.
+Fini quand : tests rouges vus et commités, rapport court. Codo-1 (courant) enchaîne.
