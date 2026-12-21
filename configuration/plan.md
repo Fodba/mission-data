@@ -37,7 +37,7 @@
 | T12 | Noyau : bac à sable niveau A (jeton faible intégrité, Job Object, travail/ seul inscriptible, environnement fermé, vérification avant cellule ; R-SEC-17 à 21, 24) | 4 | R-SEC-17 à 21, R-SEC-24 | T11 | renfort | sensible | | feature/noyau-bac-a-sable | à faire | | |
 | T13 | Noyau : niveau B OBLIGATOIRE (lecture limitée au projet et à travail/ ; fichiers extérieurs copiés dans le dossier du noyau) ; R-SEC-25, 26 | 4 | R-SEC-25, R-SEC-26 | T12 | renfort | sensible | | feature/noyau-lecture-restreinte | à faire | | |
 | T14 | Pare-feu : règle posée une fois en administrateur pour couper le réseau du noyau, avec assistant et message au joueur (Q-01 acceptée) | 4 | R-SEC | T12 | renfort | sensible | | feature/noyau-pare-feu | à faire | | |
-| T15 | Mineurs de la revue T10 : jeton aussi en en-tête (cookie lisible par un autre port local, R-SEC-02 à réviser), pages /docs /redoc /openapi.json désactivées (R-SEC-16) | 4 | R-SEC-02, R-SEC-16 | T10 | courant | sensible | Testo | feature/durcissement-api-2 | tests | | |
+| T15 | Mineurs de la revue T10 : jeton aussi en en-tête (cookie lisible par un autre port local, R-SEC-02 à réviser), pages /docs /redoc /openapi.json désactivées (R-SEC-16) | 4 | R-SEC-02, R-SEC-16 | T10 | courant | sensible | Codo-1 | feature/durcissement-api-2 | code | | |
 | T16 | Messages d'erreur expliqués au joueur (erreurs Python, erreurs du jeu) : spécification puis construction | 4 | à créer (T08 bis) | T08 bis | courant | | | feature/erreurs-expliquees | à faire | | |
 | T17 | Scénario d'introduction : le joueur arrive par un contexte métier bien explicité (cabinet, client, mission) ; spécification, maquettes, construction | 4 | à créer (T08 bis) | T08 bis | renfort | | | feature/scenario-intro | à faire | | |
 

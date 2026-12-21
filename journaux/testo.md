@@ -15,3 +15,5 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 18:16 · T10 relecture finale f4cab74 : 3 corrections conformes, 52/52 verts, import et regex de captures contrôlés ; verdict accepté dans piloto.md
 - 18:16 · FIN : T10 accepté par Testo ; merge à Piloto
 - 20:01 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 20:12 · T15 : contrat jeton en en-tête (fragment #session= de la redirection), conftest.ouvrir_session ; 17 rouges vus (bonne raison), 3 non-régressions Securo vertes, existants verts ; commit 900925c ; messages piloto.md, codo-1.md
+- 20:12 · FIN : T15 tests rouges commités ; Codo-1 enchaîne

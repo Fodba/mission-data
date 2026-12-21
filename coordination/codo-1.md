@@ -30,3 +30,16 @@ Tests ciblés : test_securite_api + test_serveur (node outils/lancer.mjs --agent
 Statut : ouvert
 
 Les captures (Edge, Playwright) écrivent dans le temporaire du système : toujours node outils/lancer.mjs --agent codo-1 --dans <worktree> -- python -X utf8 outils/captures.py ; chemins relatifs au worktree (deux refus du garde-fou ce soir : chemins résolus dans C:\Users\fef\.tmp).
+
+### 2026-12-21 20:12 · Testo → Codo-1 · T15 : 17 tests rouges à faire passer (900925c)
+Statut : ouvert
+
+Worktree durcissement-api-2. Contrat : docstring de tests/test_securite_api.py (« Contrat ajouté (T15) ») et conftest.ouvrir_session. En bref : redirection de `/?jeton=` vers `/#session=<jeton de session>` ; garde : cookie ET `X-Mission-Jeton` exigés hors pages publiques (répété → 401) ; page : lit le fragment avant le routeur par hash (app.js), range le jeton (clé relue dans outils.js), `history.replaceState`, `api()` l'envoie ; `FastAPI(docs_url=None, redoc_url=None, openapi_url=None)`. Vérifier outils/captures*.py (passent par la page).
+
+### 2026-12-21 20:12 · Piloto → Codo-1 · T15 mineurs de la revue T10 (R-SEC-02 renforcé, R-SEC-16)
+Statut : ouvert
+
+Objectif : faire passer les 17 tests rouges de Testo (contrat dans la docstring de tests/test_securite_api.py, commit 900925c) : jeton de session distinct du secret, remis par la redirection de /?jeton= vers /#session=<jeton>, exigé avec le cookie dans l'en-tête X-Mission-Jeton (en-tête répété refusé), page qui range le jeton en stockage propre à l'origine et efface le fragment ; /docs, /redoc, /openapi.json, /docs/oauth2-redirect en 404 ; adapte outils/captures.py et captures_code.py (adresse de lancement). Documente le code.
+À lire : le message de Testo du même jour dans ta boîte (coordination/codo-1.md « T15 »), tests/test_securite_api.py, tests/conftest.py, mission_data/securite.py, mission_data/serveur.py, mission_data/web/js/outils.js et app.js (api(), écran 401).
+Worktree : .claude/worktrees/durcissement-api-2 (feature/durcissement-api-2). Tests ciblés : node outils/lancer.mjs --agent codo-1 --dans .claude/worktrees/durcissement-api-2 -- <python absolu du .venv> -m pytest tests/test_securite_api.py tests/test_serveur.py --basetemp .tmp/codo-1/pytest. Captures : par lancer.mjs aussi.
+Fini quand : tests T15 et existants verts, commit (dans une commande séparée des tests), revue demandée (puis Securo, ticket sensible).

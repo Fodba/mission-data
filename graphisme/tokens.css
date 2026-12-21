@@ -1,0 +1,49 @@
+/* Mission Data — jetons globaux. Copiable dans mission_data/web/style.css. */
+:root {
+  --papier: #f4f2ed;
+  --papier-2: #ebe8e0;
+  --carte: #ffffff;
+  --encre: #1a1f26;
+  --encre-2: #48515d;
+  --encre-3: #87909b; /* texte décoratif seulement */
+  --trait: #e1ddd3;
+  --trait-2: #cfcabe;
+  --accent: #1d6b66;
+  --accent-fonce: #134f4b;
+  --accent-clair: #e1efec;
+  --ambre: #a8681a; /* icônes et grands textes seulement sur --ambre-clair */
+  --ambre-texte: #5d3a0c;
+  --ambre-clair: #f7ecd9;
+  --rouge: #ad3b2b;
+  --rouge-texte: #7a2418;
+  --rouge-clair: #f8e4df;
+  --rouge-voile: #fdf3f1;
+  --vert: #2b7a4b;
+  --vert-clair: #e0f1e6;
+  --bleu: #2f5f9e;
+  --nuit: #1d2530;
+  --sortie-fond: #fcfbf8;
+  --filet-doux: #efece5;
+  --t-kw: #7b3fb5;
+  --t-fn: #2f5f9e;
+  --t-str: #2b7a4b;
+  --t-num: #a8681a;
+  --t-com: #87909b;
+  --ombre: 0 1px 2px rgb(26 31 38 / 6%), 0 4px 16px rgb(26 31 38 / 6%);
+  --ombre-forte: 0 2px 6px rgb(26 31 38 / 8%), 0 18px 48px rgb(26 31 38 / 14%);
+  --rayon: 10px;
+  --police: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --police-titre: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --police-code: "Cascadia Code", "Cascadia Mono", Consolas, monospace;
+  --focus: #1d6b66;
+  --largeur-lecture: 740px;
+  --largeur-page: 1240px;
+  --espace-1: 4px;
+  --espace-2: 8px;
+  --espace-3: 12px;
+  --espace-4: 16px;
+  --espace-5: 24px;
+  --espace-6: 32px;
+  --espace-7: 48px;
+  --espace-8: 64px;
+}

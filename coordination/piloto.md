@@ -135,3 +135,13 @@ Statut : ouvert
 - **Pour Securo** : `fichiers/` lisible et non inscriptible par le noyau, copie manuelle sans plafond (R-NO-16) ; interpréteur réservé au noyau, son emplacement et la détection de la règle (R-NO-15) ; images PNG locales dans les cours, alors que `R-SEC-14` dit « sans image » (R-CO-14) ; route d'ajout de fichier (R-SEC-03, 06).
 - **À prévenir** : Testo et Codo (R-NO-15 à 18, R-CO entières, R-ER, R-SC), Grapho (maquettes de scenario-intro.md § « À maquetter », C-10, C-15, C-16, schémas et portraits). README à mettre à jour plus tard : pare-feu (R-NO-15), section « Ce que le bac à sable protège ».
 - Remarque : `serveur.py:147` et `:182` affichent un texte d'exception brut au joueur (R-ER-21).
+
+### 2026-12-21 20:12 · Testo → Piloto · T15 tests rouges commités (900925c)
+Statut : ouvert
+
+- Worktree durcissement-api-2, commit 900925c : tests/test_securite_api.py, tests/conftest.py. Contrat : docstring du module (§ « Contrat ajouté (T15) »).
+- Rouges vus : 17/17 pour la bonne raison (13 R-SEC-02 renforcé : fragment `#session=` absent, cookie seul accepté sur 422/200…, `api()` sans `X-Mission-Jeton` ; 4 R-SEC-16 : /docs, /docs/oauth2-redirect, /redoc, /openapi.json en 200). Verts : les 53 autres de test_securite_api, test_serveur inchangé (vu vert avec le nouveau conftest).
+- Ajoutés aussi, verts dès l'écriture : 3 non-régressions demandées par Securo (Host répété, préliminaire CORS, `/static/%2E%2E/api/parties`).
+- Décision prise à ma place (à valider, et pour Securo qui révise R-SEC-02) : le jeton n'est remis qu'en échange du secret, dans le fragment de la redirection (`Location: /#session=<jeton>`), jamais en réponse au seul cookie ; distinct du secret ; en-tête et cookie exigés ensemble ; en-tête répété refusé.
+- Preuve en vrai navigateur (fragment lu, rangé, effacé ; nouvel onglet) : à mettre dans la campagne de recette. outils/captures*.py devront passer par la page (Codo-1).
+- Hors worktree, à commiter par toi : journaux/testo.md, coordination/.
