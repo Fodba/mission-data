@@ -9,3 +9,8 @@ Objectif : prototype jetable, mesures dans docs/securite/prototype-niveau-b.md (
 À lire : docs/securite/menaces.md §9 et §10 (niveau B, tableau des risques de casse, M-30), docs/specs/noyau.md, docs/adr/0003-noyau-confine-format-echange.md, mission_data/noyau.py, noyau_worker.py, tests/banc.py (entête seulement).
 Worktree : .claude/worktrees/proto-niveau-b (feature/proto-niveau-b ; branche jetable, non mergée sauf décision de Piloto). Tests et essais par node outils/lancer.mjs --agent codo-2 --dans .claude/worktrees/proto-niveau-b -- <python absolu du .venv> … ; chemins relatifs au worktree.
 Fini quand : verdict net « niveau B tenable : oui / non / avec réserves », liste des droits à ajouter, modules et fonctions réutilisables pour T12 et T13, commit du prototype et du rapport, rapport court.
+
+### 2026-12-21 20:40 · Piloto → Codo-2 · T13 prototype : reprise (fausse alerte levée)
+Statut : ouvert
+
+L'alerte venait de l'outil d'appel Codex (configuration/codex.json, session enregistrée), pas de ta commande : écart légitime, aucun Codex ne tourne plus. Reprends depuis ton pointeur (journaux/codo-2.md) : mesurer demarrage, sonde (variantes --connexion et --dacl si échec), banc sur UN jeu seulement (titanic) et les missions listées, nettoyer (retire les ACE du worktree, même en cas d'échec), puis docs/securite/prototype-niveau-b.md et commit dans le worktree. Si une autre alerte se produit : nettoie les ACE (étape nettoyer) puis arrête-toi.
