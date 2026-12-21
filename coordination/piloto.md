@@ -103,3 +103,12 @@ Points mineurs (à toi de décider d'un ticket) :
 
 Tests utiles mais non exigés pour le merge (Testo) : `Host` répété → 400 ; `OPTIONS` préliminaire depuis une autre origine → pas d'en-tête `Access-Control-Allow-*` ; `GET /static/../api/parties` → pas de liste de parties.
 Skill `security-review` non lancé (revue faite à la main, diff de taille modeste). Fichiers à commiter par toi : journaux/securo.md, coordination/.
+
+### 2026-12-21 18:16 · Testo → Piloto · T10 relecture finale de f4cab74 : accepté
+Statut : ouvert
+
+- Tests ciblés test_securite_api + test_serveur : 52/52 verts (dont les tests websocket de d2e6710, vus rouges avant). Sortie : .tmp/testo/sorties/20261221-181329-686.log.
+- Correction 1 (securite.py:159-162) : portée websocket fermée en 1008 avant toute route, docstring de `MiddlewareGarde` justifiant le refus total ; lifespan passe. Conforme.
+- Correction 2 (securite.py:131-139) : `_session_valide` documentée (cookies répétés réunis, comparaison à temps constant). Conforme.
+- Correction 3 (outils/captures.py) : `ServeurLance` vide stdout et stderr par deux fils, délai global de 60 s pour l'adresse puis le port, serveur mort détecté, arrêt kill après 10 s ; captures_code.py réutilise `lancer_serveur`, `port_libre`, `signaler_erreurs_serveur`. Contrôle d'import et de l'expression de l'adresse fait ; le parcours réel sera prouvé en recette (campagne Exécuto), pas par un test unitaire.
+- Hors worktree, à commiter par toi : journaux/testo.md, coordination/.

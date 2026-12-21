@@ -11,3 +11,6 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 18:00 · T10 : test R-SEC-02 corrigé (journaux du jeu seuls, journal d'accès d'uvicorn), 2 mutants « secret journalisé » rouges puis retirés, 50/50 verts, commit f957684
 - 18:02 · T10 revue : websockets non gardés ; test écrit, d'abord faux vert (gestionnaire sans annotation, fermé 1008 par FastAPI) repéré par sonde, corrigé (témoin « route atteinte »), rouge vu, commit d2e6710
 - 18:04 · FIN : verdict T10 = 3 corrections (Codo-1), messages piloto.md et codo-1.md ; relecture ciblée après correction
+- 18:12 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 18:16 · T10 relecture finale f4cab74 : 3 corrections conformes, 52/52 verts, import et regex de captures contrôlés ; verdict accepté dans piloto.md
+- 18:16 · FIN : T10 accepté par Testo ; merge à Piloto
