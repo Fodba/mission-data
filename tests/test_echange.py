@@ -8,7 +8,11 @@ Contrat fixé par ces tests pour le code (T11) :
   - `decoder(donnee)` → valeur ; appelé dans le serveur sur la structure déjà lue par `json.loads` ;
   - `RefusEchange(Exception)`, avec l'attribut `type_objet` (nom de la classe refusée, `None` pour une donnée
     malformée). C'est la **seule** exception que lèvent `encoder` et `decoder`.
-- Liste fermée (R-NO-10) : `None`, `bool`, `int`, `float`, `str`, `list`, `tuple`, `dict` à clés `str` ; scalaires et
+- Dictionnaires (décision de Piloto du 2026-12-21, R-NO-10) : clés **scalaires** `int`, `float`, `bool`, `str`,
+  mélangées ou non, codées en liste de paires ; l'aller-retour garde le type de chaque clé et l'ordre d'insertion.
+  Toute autre clé (tuple, objet, `None`, octets) : refus M-NO-06. Au décodage, des paires dont les clés se
+  confondent en Python (`1`, `True`, `1.0`, ou la même clé deux fois) : `RefusEchange`, jamais une fusion silencieuse.
+- Liste fermée (R-NO-10) : `None`, `bool`, `int`, `float`, `str`, `list`, `tuple`, `dict` (clés ci-dessus) ; scalaires et
   tableaux NumPy de type non objet ; `pd.Index`, `pd.Series`, `pd.DataFrame` dont les colonnes sont de ces types,
   texte (manquants compris), date ou catégorie. L'aller-retour est fidèle : même type, même valeur, mêmes `dtype`,
   noms et index (une `RangeIndex` peut revenir en `Index` d'entiers équivalent).
@@ -66,7 +70,8 @@ def identiques(a, b) -> None:
     elif isinstance(a, (float, np.floating)) and math.isnan(a):
         assert math.isnan(b)
     elif isinstance(a, dict):
-        assert list(a) == list(b)
+        assert list(a) == list(b), (list(a), list(b))
+        assert [type(k) for k in a] == [type(k) for k in b], "type d'une clé changé (1, True et 1.0 sont égaux)"
         for k in a:
             identiques(a[k], b[k])
     elif isinstance(a, (list, tuple)):
@@ -91,6 +96,14 @@ VALEURS_PERMISES = {
     "liste": [1, "a", None, [2.5, {"k": (1, 2)}]],
     "tuple": (1, 2.0, "x"),
     "dict": {"mae": 1.5, "colonnes": ["a", "b"], "imbrique": {"n": None}},
+    # R-NO-10, clés scalaires (ns.coude, ns.silhouette, rc.factorisation rangent `d[k]` pour k entier)
+    "dict_cles_entieres_ordre_garde": {8: 1.5, 2: 4.0, 5: None, -1: "x", 2**70: 0},
+    "dict_cles_entieres_valeurs_numpy": {2: np.float64(0.61), 3: np.float64(0.48), 4: np.float64(0.52)},
+    "dict_cles_flottantes": {0.5: "moitié", -2.25: 1, 1e300: [1]},
+    "dict_cles_booleennes": {True: "oui", False: "non"},
+    "dict_cles_melangees": {"a": 1, 2: "b", 1.5: None, False: [1, 2]},
+    "dict_vide": {},
+    "dict_imbrique_cles_entieres": {"inerties": {1: 120.5, 2: 60.25}, "k": [{3: (1, 2)}]},
     "np_int64": np.int64(5),
     "np_int32": np.int32(-3),
     "np_float64": np.float64(2.5),
@@ -151,8 +164,12 @@ VALEURS_REFUSEES = {
 }
 
 VALEURS_REFUSEES_IMBRIQUEES = {
-    "dict_cle_entiere": lambda: {1: "a"},
     "dict_cle_tuple": lambda: {("a", 1): 2.0},
+    "dict_cle_objet": lambda: {Maison(): 1},
+    "dict_cle_none": lambda: {None: 1},
+    "dict_cle_octets": lambda: {b"a": 1},
+    "dict_cle_tuple_parmi_cles_entieres": lambda: {1: "a", (2, 3): "b"},
+    "dict_imbrique_cle_objet": lambda: {"ok": {1: 2, Maison(): 3}},
     "array_objet": lambda: np.array([1, "a", None], dtype=object),
     "liste_avec_estimateur": lambda: [1, _estimateur()],
     "dict_avec_objet": lambda: {"modele": Maison()},
@@ -236,7 +253,7 @@ def types_permis(v, profondeur: int = 0) -> bool:
     if type(v) in (list, tuple):
         return all(types_permis(x, profondeur + 1) for x in v)
     if type(v) is dict:
-        return all(type(k) is str and types_permis(x, profondeur + 1) for k, x in v.items())
+        return all(type(k) in (str, int, float, bool) and types_permis(x, profondeur + 1) for k, x in v.items())
     if isinstance(v, np.generic) or type(v) is np.ndarray:
         return v.dtype.kind != "O"
     if isinstance(v, pd.Index):
@@ -307,7 +324,7 @@ def supprimer(x, chemin):
     return copie
 
 
-ECHANTILLON_ALTERE = ["dict", "np_float64", "array_2d", "array_texte", "index_texte", "series_texte_manquant",
+ECHANTILLON_ALTERE = ["dict", "dict_cles_melangees", "np_float64", "array_2d", "array_texte", "index_texte", "series_texte_manquant",
                       "series_categorie", "dataframe"]
 REMPLACANTS = [None, -1, 10**12, 1.5, "x", "object", "O", "|O", [], {}, [10**12, 10**12], "tableau"]
 
@@ -349,6 +366,66 @@ def test_rsec12_enveloppes_forgees_jamais_executees(ech, forge, tmp_path, sans_p
         }[forge]
         decoder_ou_refus(ech, donnee)
     assert not temoin.exists(), "code exécuté pendant le décodage"
+
+
+def noeud_different(a, b, chemin=()):
+    """Plus petit nœud de la structure JSON `a` qui contient toutes ses différences avec `b` (None si égales).
+    Les types comptent : `1`, `True` et `1.0` diffèrent."""
+    if type(a) is not type(b):
+        return chemin
+    if isinstance(a, dict):
+        if a.keys() != b.keys():
+            return chemin
+        enfants = [(k, a[k], b[k]) for k in a]
+    elif isinstance(a, list):
+        if len(a) != len(b):
+            return chemin
+        enfants = list(zip(range(len(a)), a, b))
+    else:
+        return None if a == b else chemin
+    differents = [(k, x, y) for k, x, y in enfants if noeud_different(x, y) is not None]
+    if not differents:
+        return None
+    if len(differents) > 1:
+        return chemin
+    k, x, y = differents[0]
+    return noeud_different(x, y, chemin + (k,))
+
+
+def lire(x, chemin):
+    for cle in chemin:
+        x = x[cle]
+    return x
+
+
+def forger_paires(ech, k1, k2):
+    """Encodage forgé du dictionnaire {k1: "a", k2: "b"}, construit à partir des encodages du vrai encodeur sans
+    supposer leur forme : la clé témoin du second couple est remplacée par l'encodage de `k2`. Si `k1 == k2` en
+    Python (1, True, 1.0), aucun dictionnaire ne peut produire cet encodage : seul un noyau hostile l'envoie.
+    Clés témoins entières : les trois dictionnaires comparés sont tous à clés non textuelles (même codage)."""
+    temoin, premiere = 987654321, -55555
+    base = ech.encoder({k1: "a", temoin: "b"})
+    avec_k2 = ech.encoder({premiere: "a", k2: "b"})
+    chemin = noeud_different(avec_k2, ech.encoder({premiere: "a", temoin: "b"}))
+    assert chemin is not None
+    return json.loads(json.dumps(remplacer(base, chemin, lire(avec_k2, chemin))))
+
+
+def test_rno10_forge_de_paires_temoin_cles_distinctes_decodees(ech):
+    """Témoin du mécanisme de forge du test suivant : avec deux clés distinctes, l'encodage forgé se décode bien
+    en {k1: "a", k2: "b"}, types de clés gardés. Le refus du test suivant tient donc à la collision seule."""
+    for k1, k2 in [(1, 2), (1, False), (1, 2.5), (True, 0.5), (3, "3")]:
+        identiques({k1: "a", k2: "b"}, ech.decoder(forger_paires(ech, k1, k2)))
+
+
+@pytest.mark.parametrize("k1,k2", [(1, True), (1, 1.0), (True, 1.0), (0, False), (1, 1), (2.5, 2.5), (False, False)],
+                         ids=["1_True", "1_1.0", "True_1.0", "0_False", "1_1", "2.5_2.5", "False_False"])
+def test_rno10_rsec12_paires_a_cles_confondues_refusees(ech, k1, k2):
+    """Des paires forgées dont les clés se confondent en Python : `RefusEchange`, jamais une fusion silencieuse
+    (le serveur relirait une autre valeur que celle que montre le noyau)."""
+    forge = forger_paires(ech, k1, k2)  # hors du `raises` : un refus de l'encodeur ne doit pas passer pour le bon
+    with pytest.raises(ech.RefusEchange):
+        ech.decoder(forge)
 
 
 def test_rsec12_imbrication_profonde_refusee_proprement(ech):

@@ -52,8 +52,9 @@ JEUX = Path(__file__).parent / "jeux"
 
 M_NO_06 = ("« {nom} » est un objet {type} que le jeu ne relit pas. Rangez-y un nombre, un texte, une liste, un "
            "tableau NumPy, une Series ou un DataFrame. Cet essai n'est pas compté.")
-M_NO_08 = ("Le noyau a renvoyé une sortie trop volumineuse : il a été redémarré. Vos cellules sont conservées. "
-           "Affichez un extrait (`df.head()`) plutôt que l'objet entier.")
+M_NO_08 = ("Le noyau a renvoyé une réponse trop volumineuse ou invalide : il a été redémarré. Vos cellules sont "
+           "conservées. Si la cellule affichait un gros objet, affichez-en un extrait (`df.head()`).")
+TABLEAU_ILLISIBLE = "Tableau illisible : il n'a pas été affiché."  # à porter dans docs/specs/noyau.md (signalé)
 
 PREAMBULE = "import pandas as pd\nimport numpy as np"
 
@@ -442,14 +443,17 @@ def forger_html() -> str:
 
 def test_rsec23_html_forge_par_le_noyau_n_atteint_pas_la_page(client, serveur):
     """Test demandé par R-SEC-23 : fonction de rendu remplacée depuis une cellule pour placer une balise active.
-    La réponse remise à la page ne contient ni la balise active ni aucun HTML venu du noyau."""
+    La réponse remise à la page ne contient ni la balise active ni aucun HTML venu du noyau ; le tableau forgé est
+    remplacé par « Tableau illisible : il n'a pas été affiché. »"""
     p = creer_partie(serveur)
     url = f"/api/parties/{p.id}/executer"
     assert client.post(url, json={"code": forger_html()}).json()["ok"]
     r = client.post(url, json={"code": "1 + 1"})
     assert r.status_code == 200, r.text
-    fautifs = [t for t in textes(r.json()) if "<img" in t or MARQUE in t]
+    tous = list(textes(r.json()))
+    fautifs = [t for t in tous if "<img" in t or MARQUE in t]
     assert fautifs == [], f"HTML du noyau transmis à la page : {fautifs[:2]}"
+    assert any(TABLEAU_ILLISIBLE in t for t in tous), "le tableau forgé n'est pas signalé à sa place"
 
 
 def test_rsec23_tableau_a_textes_balises_rendu_echappe(client, serveur):

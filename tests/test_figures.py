@@ -291,7 +291,10 @@ def test_rsec22_api_aucune_figure_forgee_ne_parvient_a_la_page(client, serveur):
     corps = r.json()
     assert corps["figures"] == [ECARTEE, bonne, ECARTEE], corps["figures"]
     tous = list(textes(corps))
-    assert not [t for t in tous if "onerror" in t or polyglotte[:40] in t], "figure forgée transmise à la page"
+    queue = polyglotte[-40:]  # base64 de la fin du polyglotte, qui porte le <script> (le début est celui de `bonne`)
+    assert queue not in bonne, "témoin : la queue du polyglotte ne figure pas dans la bonne figure"
+    fautifs = [t for t in tous if "onerror" in t or queue in t or t in (injection, polyglotte)]
+    assert not fautifs, f"figure forgée transmise à la page : {[t[:60] for t in fautifs]}"
     assert tous.count(M_NO_09) == 2
 
 
