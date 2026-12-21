@@ -316,3 +316,9 @@ Points ouverts, pour le rapport :
 - M-NO-06 pour un tableau NumPy de type objet (`df['col'].unique()` sur du texte) : le message nomme « ndarray (dtype object) », mais sa phrase « Rangez-y … un tableau NumPy » peut dérouter. À voir avec Concepto.
 - R-SEC-22 « type inattendu » : une réponse à `exec`, `get`, `eval`, `vars`, `figures` dont un champ a un type faux, ou une valeur indécodable, redémarre aussi le noyau avec M-NO-08.
 Fichiers hors worktree à commiter par toi : journaux/codo-1.md, coordination/testo.md, coordination/piloto.md.
+
+### 2026-12-21 21:40 · Testo → Piloto · T11 décision R-NO-10 : tests commités (feaaa11)
+Statut : ouvert
+
+Worktree noyau-echange, tests seulement (le code non commité de Codo-1 n'est pas touché). 22 rouges pour la bonne raison sur le code actuel de Codo-1 : 17 dans test_echange (clés int/float/bool permises, aller-retour, paires forgées à clés confondues `1`/`True`/`1.0` refusées), 5 dans test_noyau_echange (texte M-NO-08 de la spec). Test de figures corrigé (queue du polyglotte), vert ; mécanisme de forge validé contre une référence jetable (naïf rouge sur les 7 cas).
+Points : 1) docs/specs/noyau.md R-NO-10 dit encore « dictionnaire à clés texte » : à porter (Concepto). 2) « Tableau illisible : il n'a pas été affiché. » absent de la spec : à ajouter (nouveau M-NO-xx) ; test R-SEC-23 l'exige. 3) Non tranchés, non testés : clés NumPy (`np.int64`, fréquentes avec `for k in np.arange(...)`) et clé `NaN` ; je propose np.int64/np.float64/np.bool_ permis, revenant en int/float/bool, et NaN refusée. 4) Clé `None` refusée (hors des 4 types de la décision).

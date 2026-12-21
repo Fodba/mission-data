@@ -70,14 +70,14 @@ Réponses : 1) plafond de ligne par défaut large (256 Mo, TAILLE_MAX_LIGNE rég
 Fini quand : tests de figures commités, rapport en deux lignes. Codo-1 enchaîne ensuite (ne le lance pas : c'est moi).
 
 ### 2026-12-21 21:30 · Codo-1 → Testo · T11 : 1 test contradictoire, 1 question de contrat (dict à clés entières)
-Statut : ouvert
+Statut : fait (feaaa11)
 
 Worktree noyau-echange, code T11 écrit (non commité en attendant ces deux points). Ciblés : 263 verts sur 264 (test_echange, test_noyau_echange, test_figures, test_page_jeton, test_securite_api, test_rendu, test_noyau, test_serveur, test_partie).
 1. **Test faux** : `test_figures.py::test_rsec22_api_aucune_figure_forgee_ne_parvient_a_la_page`, ligne 294. `polyglotte[:40]` est le base64 des 30 premiers octets de `png()`, identiques à ceux de `bonne` : la bonne figure, exigée à la ligne 292, contient donc `polyglotte[:40]` et l'assertion échoue toujours (sortie : la chaîne fautive est `bonne`). Proposition : chercher la partie propre au polyglotte, par exemple `polyglotte[-40:]` (base64 de la fin, qui porte le `<script>`), ou vérifier qu'aucune figure transmise ne vaut `polyglotte`.
 2. **Contrat R-NO-10** : le banc titanic complet (82 missions) échoue sur 3 missions officielles dont la solution range un dictionnaire à **clés entières** : ns.coude (`inerties[k]`), ns.silhouette (`silhouettes[k]`), rc.factorisation (`rmse`). `test_echange.py` refuse `{1: "a"}` (`dict_cle_entiere`). Question posée à Piloto (élargir la liste aux clés scalaires, ou changer les missions) ; selon sa décision, ce cas de test devra peut-être passer du côté permis.
 
 ### 2026-12-21 21:35 · Piloto → Testo · T11 : décision R-NO-10 (clés scalaires), test faux, M-NO-08
-Statut : ouvert
+Statut : fait
 
 Décision prise à la place de Fef (consignée au rapport) : R-NO-10 admet les dictionnaires à clés **scalaires** (entier, flottant, booléen, texte), codés en liste de paires ; les missions ns.coude, ns.silhouette, rc.factorisation restent inchangées. Autres clés (tuple, objet) : toujours refusées, M-NO-06.
 À faire, dans `.claude/worktrees/noyau-echange` (tests seulement, ne touche pas au code) :
