@@ -14,9 +14,10 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
+from ..noyau import ObjetNonTransmis
 from ..verif import (Verdict, comparer_dict_nombres, comparer_ensemble, comparer_nombre, comparer_series,
                      comparer_tableau, comparer_texte, normaliser_texte, nombre, proche)
-from .base import Mission, code, fonction_definie, lire_ou_echec, q_choix, q_lignes, q_nombre
+from .base import Mission, code, fonction_definie, lire_ou_echec, objet_absent, q_choix, q_lignes, q_nombre
 from .outils import classe_reference, fmt, liste_code
 from .semaine1 import _axes_utiles, _etiquetes, noter_questions
 
@@ -324,6 +325,8 @@ class Metriques(Mission):
                 continue
             try:
                 obtenus = noyau.evaluer(f"[float({nom}(np.array(a), np.array(b))) for a, b in CAS]", CAS=self.cas(ctx))
+            except ObjetNonTransmis:
+                raise  # M-NO-06 : l'essai n'est pas compté (R-NO-10)
             except Exception as exc:
                 details.append(f"✗ `{nom}` lève une erreur : {exc}")
                 ok = False
@@ -703,10 +706,10 @@ class Baseline(Mission):
             "(y_test, pred", "(y_train, pred")
 
     def verifier(self, ctx, noyau):
-        m, err = lire_ou_echec(noyau, "modele")
+        err = objet_absent(noyau, "modele")
         if err:
             return err
-        if not hasattr(m, "coef_"):
+        if not noyau.evaluer("hasattr(modele, 'coef_')"):  # le modèle reste dans le noyau (R-NO-11)
             return Verdict.echec("`modele` doit être le modèle linéaire **entraîné** (après `fit`).")
         v, err = lire_ou_echec(noyau, "reponse")
         if err:
@@ -1400,6 +1403,8 @@ class Variables(Mission):
         X_train, _, y_train, _ = ctx.decoupage
         try:
             X = noyau.evaluer("ajouter_variables(X_essai.copy())", X_essai=X_train)
+        except ObjetNonTransmis:
+            raise  # M-NO-06 : l'essai n'est pas compté (R-NO-10)
         except Exception as exc:
             return Verdict.echec(f"La fonction lève une erreur : {exc}")
         if not isinstance(X, pd.DataFrame) or len(X) != len(X_train):

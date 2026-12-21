@@ -13,6 +13,7 @@ from sklearn.decomposition import TruncatedSVD
 from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.preprocessing import StandardScaler
 
+from ..noyau import ObjetNonTransmis
 from ..verif import Verdict, comparer_dict_nombres, comparer_ensemble, comparer_nombre, comparer_tableau, nombre
 from .base import Mission, code, fonction_definie, lire_ou_echec, q_choix
 from .outils import fmt
@@ -309,6 +310,8 @@ class Metriques(Mission):
             for reco, pert, k in CAS_METRIQUES:
                 try:
                     v = noyau.evaluer(f"{nom}(_r, _p, _k)", _r=reco, _p=pert, _k=k)
+                except ObjetNonTransmis:
+                    raise  # M-NO-06 : l'essai n'est pas compté (R-NO-10)
                 except Exception as exc:  # noqa: BLE001
                     return Verdict.echec(f"`{nom}({reco}, {pert}, {k})` lève une erreur : {exc}", details)
                 r = comparer_nombre(v, f(reco, pert, k), f"`{nom}({reco}, {pert}, k={k})`", rel=1e-6)

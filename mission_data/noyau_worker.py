@@ -8,12 +8,17 @@ ou détourné vers la sortie d'erreur, pour ne jamais corrompre le protocole.
 Opérations :
 - exec    : exécute une cellule ; renvoie les sorties typées (voir `rendu.py`), la dernière valeur,
             les figures et l'erreur expliquée.
-- get     : renvoie une variable du joueur, sérialisée (pickle + base64).
-- set     : place une variable dans l'espace du joueur.
+- get     : renvoie une variable du joueur dans le format d'échange sans pickle (`echange.encoder`), ou son
+            refus nommé par sa classe (`refus`) si elle sort de la liste fermée : elle reste ici (R-NO-10, R-NO-11).
+- set     : place une variable dans l'espace du joueur (valeur du serveur, emballée par pickle : voir `noyau.py`).
 - eval    : évalue une expression avec accès aux variables du joueur
-            et à des valeurs injectées (sans les ajouter à son espace).
+            et à des valeurs injectées (sans les ajouter à son espace) ; résultat transmis comme pour `get`.
 - vars    : résumé des variables du joueur (nom, type, forme).
 - figures : description des figures de la dernière exécution (pour vérifier un graphique).
+
+Rien de ce qui part d'ici n'est cru par le serveur : il borne chaque ligne, décode les valeurs sans pickle,
+construit lui-même le HTML des tableaux (le noyau n'envoie que leur grille) et vérifie chaque figure.
+`traiter` et `_PROTO` gardent leur nom : les tests s'en servent pour simuler un noyau hostile depuis une cellule.
 """
 from __future__ import annotations
 
@@ -41,7 +46,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-from mission_data import rendu  # noqa: E402
+from mission_data import echange, rendu  # noqa: E402
 
 # Style des figures, accordé à la charte du jeu (graphisme/charte-sorties.md, § Figures)
 from cycler import cycler  # noqa: E402
@@ -99,12 +104,21 @@ NUMERO = 0
 MAX_TEXTE = 20_000
 
 
-def _encoder(obj) -> str:
-    return base64.b64encode(pickle.dumps(obj, protocol=pickle.HIGHEST_PROTOCOL)).decode("ascii")
-
-
-def _decoder(texte: str):
+def _deballer(texte: str):
+    """Valeur envoyée par le serveur (`noyau._emballer`) : le noyau peut la relire par pickle, elle vient du jeu."""
     return pickle.loads(base64.b64decode(texte))
+
+
+def _transmettre(valeur) -> dict:
+    """Réponse qui transmet `valeur` au serveur, ou qui la refuse en nommant sa classe (R-NO-10).
+
+    Un refus porte aussi la variante de M-NO-06 à afficher et, pour une clé de dictionnaire refusée, cette clé
+    (`echange.RefusEchange`)."""
+    try:
+        return {"ok": True, "absent": False, "valeur": echange.encoder(valeur)}
+    except echange.RefusEchange as refus:
+        return {"ok": False, "refus": refus.type_objet or type(valeur).__name__, "variante": refus.variante,
+                "cle": refus.cle, "erreur": str(refus)}
 
 
 def _tronquer(texte: str) -> str:
@@ -121,7 +135,7 @@ def _rendu(valeur) -> dict | None:
         isinstance(valeur, (list, tuple)) and valeur and all(isinstance(v, Artist) for v in valeur)
     ):
         return None  # comme Jupyter avec `;` : la figure suffit
-    return rendu.decrire(valeur)
+    return rendu.decrire(valeur, avec_html=False)  # le serveur construit le HTML (R-SEC-23)
 
 
 def _decrire_figure(fig) -> dict:
@@ -178,7 +192,7 @@ def executer(code: str) -> dict:
     fichier = f"<cellule-{NUMERO}>"
     # pour que les traces d'erreur montrent le code des lignes de la cellule
     linecache.cache[fichier] = (len(code), None, code.splitlines(True), fichier)
-    sorties = rendu.Sorties()
+    sorties = rendu.Sorties(avec_html=False)
     debut = time.perf_counter()
     reponse: dict = {"ok": True, "stdout": "", "sorties": [], "resultat": None, "figures": [], "erreur": None}
     ancien_stdout, ancien_stderr, ancien_print = sys.stdout, sys.stderr, builtins.print
@@ -276,18 +290,15 @@ def traiter(requete: dict) -> dict:
         nom = requete["nom"]
         if nom not in ESPACE:
             return {"ok": True, "absent": True}
-        try:
-            return {"ok": True, "absent": False, "valeur": _encoder(ESPACE[nom])}
-        except Exception as exc:
-            return {"ok": False, "erreur": f"la variable `{nom}` ne peut pas être transmise : {exc}"}
+        return _transmettre(ESPACE[nom])
     if op == "set":
         for nom, texte in requete["valeurs"].items():
-            ESPACE[nom] = _decoder(texte)
+            ESPACE[nom] = _deballer(texte)
         return {"ok": True}
     if op == "eval":
         local = dict(ESPACE)
         for nom, texte in requete.get("injecter", {}).items():
-            local[nom] = _decoder(texte)
+            local[nom] = _deballer(texte)
         sortie = io.StringIO()
         ancien = sys.stdout
         sys.stdout = sortie
@@ -295,11 +306,11 @@ def traiter(requete: dict) -> dict:
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 valeur = eval(requete["expr"], local)
-            return {"ok": True, "valeur": _encoder(valeur)}
         except BaseException as exc:
             return {"ok": False, "erreur": f"{type(exc).__name__} : {exc}"}
         finally:
             sys.stdout = ancien
+        return _transmettre(valeur)
     if op == "vars":
         return {"ok": True, "variables": variables()}
     if op == "figures":

@@ -110,7 +110,11 @@ class Mission:
 
 
 def lire_ou_echec(noyau: Noyau, nom: str):
-    """Lit une variable ; renvoie (valeur, None) ou (None, Verdict d'échec)."""
+    """Lit une variable ; renvoie (valeur, None) ou (None, Verdict d'échec).
+
+    Seules les valeurs du format d'échange reviennent (R-NO-10) ; pour un autre objet, `ObjetNonTransmis` remonte
+    jusqu'à `Partie.soumettre` (M-NO-06, essai non compté). Un estimateur s'interroge sur place (`objet_absent`).
+    """
     v = noyau.obtenir(nom)
     if v is ABSENT:
         return None, absent(nom)
@@ -131,6 +135,15 @@ def q_nombre(id_: str, question: str, aide: str = "", unite: str = "") -> dict:
 
 def q_lignes(id_: str, question: str, lignes: list[str], options: list[str], aide: str = "") -> dict:
     return {"id": id_, "type": "lignes", "question": question, "lignes": lignes, "options": options, "aide": aide}
+
+
+def objet_absent(noyau: Noyau, nom: str) -> Verdict | None:
+    """Verdict d'échec si la variable `nom` n'existe pas, sinon None, sans la rapatrier.
+
+    Pour un objet qui reste dans le noyau (estimateur, pipeline : R-NO-11) : la vérification l'interroge ensuite par
+    `noyau.evaluer` (`hasattr`, `isinstance`, `predict(...).tolist()`).
+    """
+    return None if noyau.evaluer(f"{nom!r} in globals()") else absent(nom)
 
 
 def fonction_definie(noyau: Noyau, nom: str) -> bool:

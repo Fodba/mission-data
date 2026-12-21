@@ -15,9 +15,10 @@ from sklearn.model_selection import GridSearchCV, cross_val_score, cross_validat
 from sklearn.pipeline import Pipeline
 from sklearn.utils.validation import check_is_fitted
 
+from ..noyau import ErreurNoyau, ObjetNonTransmis
 from ..verif import (Verdict, comparer_dict_nombres, comparer_nombre, comparer_series, comparer_texte, normaliser_texte,
                      nombre, proche)
-from .base import Mission, code, fonction_definie, lire_ou_echec, q_choix, q_nombre
+from .base import Mission, code, fonction_definie, lire_ou_echec, objet_absent, q_choix, q_nombre
 from .outils import fmt, liste_code
 from .semaine1 import noter_questions
 from .semaine2 import code_mesures, consigne_mesures, import_mesures, segments_erreur
@@ -78,17 +79,6 @@ def fournir_preparation(ctx) -> dict:
     d = fournir_brut(ctx)
     d["preparation"] = (ctx.preparation(), "ColumnTransformer de préparation, non entraîné")
     return d
-
-
-def trouver_etape(obj, classe) -> bool:
-    """Cherche une étape d'une classe donnée dans un pipeline, récursivement."""
-    if isinstance(obj, classe):
-        return True
-    if isinstance(obj, Pipeline):
-        return any(trouver_etape(e, classe) for _, e in obj.steps)
-    if isinstance(obj, ColumnTransformer):
-        return any(trouver_etape(t, classe) for _, t, _ in obj.transformers)
-    return False
 
 
 def x_test_hostile(ctx) -> pd.DataFrame:
@@ -156,28 +146,32 @@ class PipelineMission(Mission):
                     f"reponse = {code_mesures(ctx, 'y_test', 'pred')}")
 
     def verifier(self, ctx, noyau):
-        p, err = lire_ou_echec(noyau, "pipeline")
+        # Le pipeline reste dans le noyau (R-NO-11) : on l'y interroge, seules des valeurs simples reviennent.
+        err = objet_absent(noyau, "pipeline")
         if err:
             return err
-        if not isinstance(p, Pipeline):
-            return Verdict.echec(f"`pipeline` doit être un `Pipeline` scikit-learn ; c'est un {type(p).__name__}.")
-        if not trouver_etape(p, ColumnTransformer):
+        if not noyau.evaluer("isinstance(pipeline, _Pipeline)", _Pipeline=Pipeline):
+            return Verdict.echec("`pipeline` doit être un `Pipeline` scikit-learn ; c'est un "
+                                 f"{noyau.evaluer('type(pipeline).__name__')}.")
+        # get_params(deep=True) parcourt les étapes imbriquées (pipelines et ColumnTransformer compris)
+        if not noyau.evaluer("any(isinstance(o, _CT) for o in [pipeline, *pipeline.get_params(deep=True).values()])",
+                             _CT=ColumnTransformer):
             return Verdict.echec("Le pipeline ne contient pas de `ColumnTransformer` : les colonnes numériques et "
                                  "catégorielles doivent être traitées séparément.")
         try:
-            check_is_fitted(p)
-        except Exception:
+            noyau.evaluer("_verifier(pipeline)", _verifier=check_is_fitted)
+        except ErreurNoyau:
             return Verdict.echec("`pipeline` n'est pas entraîné : appelez `pipeline.fit(X_train, y_train)`.")
         details = []
         X_train, X_test, y_train, y_test = ctx.decoupage
         try:
-            pred = p.predict(X_test)
-        except Exception as exc:
+            pred = np.asarray(noyau.evaluer("pipeline.predict(_X).tolist()", _X=X_test))
+        except ErreurNoyau as exc:
             return Verdict.echec(f"Le pipeline ne sait pas prédire sur `X_test` brut : {exc}")
         try:
-            p.predict(x_test_hostile(ctx))
+            noyau.evaluer("len(pipeline.predict(_X))", _X=x_test_hostile(ctx))
             details.append("✓ prédit malgré des trous et des modalités jamais vues")
-        except Exception as exc:
+        except ErreurNoyau as exc:
             msg = str(exc).split("\n")[0][:160]
             return Verdict.echec("Le pipeline plante sur des lignes avec des valeurs manquantes ou une modalité "
                                  f"inconnue : {msg}. Imputation dans chaque branche, et `handle_unknown='ignore'`.",
@@ -1186,19 +1180,20 @@ class Sauvegarde(Mission):
                     "os.makedirs('modeles', exist_ok=True)", "joblib.dump(pipeline_final, 'modeles/modele.joblib')")
 
     def verifier(self, ctx, noyau):
-        import joblib
         dossier = ctx.dossier / "travail" / "modeles"
         f_mod, f_meta = dossier / "modele.joblib", dossier / "modele.json"
         if not f_mod.exists():
             return Verdict.echec("Je ne trouve pas `modeles/modele.joblib` dans le dossier de travail.")
+        # Recharger un joblib peut exécuter du code : c'est le noyau qui le recharge, jamais le serveur (R-SEC-12).
+        charger = "__import__('joblib').load(_chemin)"
         try:
-            m = joblib.load(f_mod)
-        except Exception as exc:
+            noyau.evaluer(f"type({charger}).__name__", _chemin=str(f_mod))
+        except ErreurNoyau as exc:
             return Verdict.echec(f"`modele.joblib` ne se recharge pas : {exc}")
         _, X_test, _, _ = ctx.decoupage
         try:
-            p = m.predict(X_test)
-        except Exception as exc:
+            p = noyau.evaluer(f"{charger}.predict(_X).tolist()", _chemin=str(f_mod), _X=X_test)
+        except ErreurNoyau as exc:
             return Verdict.echec(f"Le modèle rechargé ne prédit pas sur des données brutes : {exc}")
         p_ref = pipeline_final(ctx).predict(X_test)
         memes = (np.allclose(np.asarray(p, float), np.asarray(p_ref, float)) if ctx.regression
@@ -1298,6 +1293,8 @@ class FonctionPrediction(Mission):
         profils = self.profils(ctx)
         try:
             sorties = noyau.evaluer("[predire(dict(p)) for p in PROFILS]", PROFILS=profils)
+        except ObjetNonTransmis:
+            raise  # M-NO-06 : l'essai n'est pas compté (R-NO-10)
         except Exception as exc:
             return Verdict.echec(f"`predire` échoue sur un profil du test : {exc}")
         cols = list(ctx.decoupage[1].columns)

@@ -54,8 +54,11 @@ mission_data/
   partie.py          parties, score, maîtrise, sauvegarde (sauvegardes/<id>/)
   contexte.py        cadrage d'un fichier et objets de référence (découpage, pipelines…)
   donnees.py         lecture de CSV quelconques, profil, pièges, version abîmée
-  noyau.py           processus Python du joueur (variables gardées, délai, redémarrage)
+  noyau.py           processus Python du joueur (variables gardées, délai, redémarrage) ; lit ses réponses
+                     comme des données non fiables : ligne bornée, figures vérifiées, HTML des tableaux construit ici
   noyau_worker.py    exécution des cellules, figures, transmission des variables
+  echange.py         format d'échange noyau → serveur sans pickle (liste fermée de types), vérification des PNG
+  rendu.py           description des sorties (dans le noyau) et HTML des tableaux (dans le serveur)
   verif.py           comparaisons tolérantes et messages d'écart
   competences.py     catalogue des compétences, reliées aux notebooks
   missions/          semaine1, semaine2, semaine3, annexe, atelier, nonsup, production, temps, reco

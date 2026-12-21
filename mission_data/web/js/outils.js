@@ -4,8 +4,22 @@
 export class SessionExpiree extends Error {}
 
 /** Clé du jeton de session dans le stockage local. Le stockage est lié à l'origine, port compris : un autre
- * programme local, sur un autre port, ne le lit pas. Rangé par `app.js` (`ranger_jeton_de_session`). */
+ * programme local, sur un autre port, ne le lit pas. Rangé par `app.js` (`recevoirJetonDeSession`). */
 export const CLE_JETON = "mission_data_jeton";
+
+/**
+ * Appel de contrôle : vrai si le serveur accepte `jeton` comme jeton de session (avec le cookie du lancement).
+ * Sert à ne ranger qu'un jeton valide. Un refus n'affiche pas l'écran « relancer le jeu » : c'est le jeton
+ * déjà rangé, s'il y en a un, qui reste en usage. Une panne du réseau vaut refus.
+ */
+export async function jetonAccepte(jeton) {
+  try {
+    const rep = await fetch("/api/competences", { headers: { "X-Mission-Data": "1", "X-Mission-Jeton": jeton }, cache: "no-store" });
+    return rep.ok;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Seule porte de l'interface vers le serveur. Elle ajoute l'en-tête propre à l'application, sans lequel le

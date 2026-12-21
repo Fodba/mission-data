@@ -30,6 +30,11 @@ export function nombreDonnee(x) {
 
 const pluriel = (n, mot, motPluriel = `${mot}s`) => `${nombreDonnee(n)} ${n > 1 ? motPluriel : mot}`;
 
+/** Pictogramme d'une figure écartée : un cadre d'image barré, dans le trait des icônes du jeu. */
+const FIGURE_ECARTEE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/>
+  <path d="M7 16l3.5-4 2.5 2.5 2-2 2 3.5"/><circle cx="9" cy="9" r="1.2"/><path d="M4 21L20 3"/></svg>`;
+
 // ---------------------------------------------------------------------------
 // Valeurs
 // ---------------------------------------------------------------------------
@@ -97,6 +102,8 @@ export function rendreValeur(v, legende = "") {
         v.coupe ? `${pluriel(v.forme[0] - v.coupe, "ligne affichée", "lignes affichées")}` : "",
         v.dtype && v.sorte !== "DataFrame" ? `<span class="dt">${esc(v.dtype)}</span>` : "",
       ];
+      // v.html est construit par le serveur depuis la grille du tableau, chaque texte échappé (R-SEC-23) ;
+      // le serveur retire tout HTML venu du noyau.
       return `<div>${entete(v.sorte === "array" ? "array" : v.sorte, morceaux, legende)}<div class="so-df-boite">${v.html}</div></div>`;
     }
     default:
@@ -176,10 +183,18 @@ export function rendreSorties(res, { nomFigure = "figure" } = {}) {
   }
   const flux = blocs.splice(0, blocs.length);
   if (res.resultat) blocs.push(rendreValeur(res.resultat));
-  (res.figures || []).forEach((f, k) => {
-    blocs.push(`<div class="so-figure"><img alt="Figure ${k + 1}" src="data:image/png;base64,${f}">
+  // Une figure est un PNG en base64 vérifié par le serveur (R-SEC-22), ou la marque d'une figure écartée,
+  // remplacée à sa place par son message (M-NO-09). Seules les images sont numérotées et comptées.
+  let k = 0;
+  (res.figures || []).forEach((f) => {
+    if (typeof f !== "string") {
+      blocs.push(`<div class="so-figure-ecartee" role="note">${FIGURE_ECARTEE}<span>${esc(f?.message || "")}</span></div>`);
+      return;
+    }
+    k += 1;
+    blocs.push(`<div class="so-figure"><img alt="Figure ${k}" src="data:image/png;base64,${f}">
       <div class="actions"><button type="button" data-a="agrandir">⤢ Agrandir</button>
-      <a download="${esc(nomFigure)}-${k + 1}.png" href="data:image/png;base64,${f}">↓ Enregistrer l'image</a></div></div>`);
+      <a download="${esc(nomFigure)}-${k}.png" href="data:image/png;base64,${f}">↓ Enregistrer l'image</a></div></div>`);
   });
   if (res.erreur) blocs.push(rendreErreur(res.erreur));
   const seulementTexte = items.length > 0 && items.every((x) => x.type === "texte");
@@ -190,7 +205,7 @@ export function rendreSorties(res, { nomFigure = "figure" } = {}) {
     html,
     affichages: items.filter((x) => x.type !== "avertissement").length,
     avertissements: items.filter((x) => x.type === "avertissement").reduce((n, x) => n + x.nombre, 0),
-    figures: (res.figures || []).length,
+    figures: k,
     libelleRepli: seulementTexte ? `Afficher tout · ${pluriel(lignesTexte, "ligne")}` : `Afficher les ${items.length} affichages`,
   };
 }

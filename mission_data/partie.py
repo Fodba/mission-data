@@ -19,7 +19,7 @@ from .competences import COMPETENCES, DOMAINES
 from .contexte import Contexte
 from .missions import PAR_ID, TOUTES
 from .missions.base import CHAPITRES
-from .noyau import Noyau
+from .noyau import Noyau, ObjetNonTransmis
 from .session import nouveau_noyau, preparer_mission
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -172,12 +172,21 @@ class Partie:
                 "suivi": self._suivi_public(mid)}
 
     def soumettre(self, mid: str, reponses: dict | None = None) -> dict:
+        """Vérifie la réponse du joueur, compte l'essai et met à jour le suivi de la mission.
+
+        Une réponse que le jeu ne relit pas (objet hors de la liste d'échange : `ObjetNonTransmis`) donne M-NO-06
+        sans compter l'essai : ni pénalité, ni changement de statut ou de score (R-NO-10).
+        """
         m = PAR_ID[mid]
         ctx = self.ctx
         s = self.suivi(mid)
         with self.verrou:
             if m.type == "code":
-                verdict = m.verifier(ctx, self.noyau)
+                try:
+                    verdict = m.verifier(ctx, self.noyau)
+                except ObjetNonTransmis as refus:
+                    return {"ok": False, "message": str(refus), "details": [], "gain": 0, "bilan": None,
+                            "suivi": self._suivi_public(mid), "suivante": None}
             else:
                 s["reponses"] = reponses
                 verdict = m.verifier_decision(ctx, reponses or {}, self.resultats())
