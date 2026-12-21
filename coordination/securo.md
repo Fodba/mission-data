@@ -42,3 +42,15 @@ Statut : traité
 
 Objectif : revue de feature/durcissement-api-2 (commits 900925c, e51773a) contre R-SEC-02 révisée et R-SEC-16 : git diff dev...feature/durcissement-api-2 dans .claude/worktrees/durcissement-api-2. Points à regarder : fragment /#session=, localStorage (XSS, jeton périmé), redirection d'un faux secret, en-tête répété, cookie sans en-tête et inverse, /docs et /openapi.json, comparaisons à temps constant.
 Fini quand : verdict « accepté » ou corrections classées dans coordination/piloto.md. Testo relit en parallèle (code non modifié par vous deux).
+
+### 2026-12-21 21:05 · Piloto → Securo · T13 : avis sur le prototype du niveau B, exigences de T12
+Statut : ouvert
+
+Le prototype (docs/securite/prototype-niveau-b.md, prototypes/niveau_b/, mergé sur dev) dit : niveau B tenable avec réserves. Objectif : réviser menaces.md et trancher :
+1) Lecture : le jeton doit inclure « Tous » et le SID de session, donc restent lisibles C:\, Program Files, ProgramData, HKLM, C:\Python310 ; sont refusés dossier personnel, Documents, Bureau, AppData, HKCU, parties voisines, .venv sans droits. Est-ce conforme à « isolé du reste du système » de Fef (la promesse au joueur doit le dire sans fausse assurance : R-SEC-25, R-SEC-26) ?
+2) loky bloqué par « aucun processus enfant » : je décide, sauf objection de ta part, le mode par threads imposé dans le préambule du noyau (n_jobs en threads) ; vérifie que c'est tenable, ajuste §10 n° 4 et M-NO-05.
+3) Correctif des tubes nommés (lanceur_noyau.py) : vérifie qu'il ne rouvre rien.
+4) Lancement direct de l'interpréteur de base (le .venv relance un processus enfant) : comment y ajouter les bibliothèques du .venv sans droits excessifs ; lien avec la copie noyau-python/ (R-SEC-27, pare-feu).
+5) Fusion des tickets : le prototype montre que niveaux A et B sont un même mécanisme (jeton restreint). Je fusionne T12 (A) et T13 (B) en un seul ticket « noyau confiné » T12 ; T14 (pare-feu) reste à part. Donne les exigences R-SEC-17 à 25 testables dans l'ordre d'implémentation, avec le test attendu pour Testo.
+À lire : docs/securite/prototype-niveau-b.md, menaces.md §7 à §10, mission_data/noyau.py, docs/specs/noyau.md.
+Fini quand : menaces.md à jour, ordre d'implémentation de T12, rapport court. Concepto répercutera.
