@@ -32,7 +32,7 @@
 | T07 | Livraison : merge dev → main, tag v0.1.0, accord de Fef | 6 |  | T02, T06 |  |  | Piloto |  | bloqué |  |  |
 | T08 | Rétro-documentation : docs/cdc.md, docs/stack.md, docs/criteres-comprehension.md, glossaire ; spécification de l'entraînement libre | 1 | | — | | | Concepto | | fait | | |
 | T09 | Cours dans le jeu : cours tirés et adaptés des notebooks ; bouton « Cours » conservé, sans lire hors du projet | 4 | | T08 | courant | | | feature/cours | à faire | | |
-| T10 | Durcissement de l'API locale : contrôle Host, secret de session, anti-intersites (R-SEC-01 à 03), avant tout autre ticket touchant serveur.py | 4 | R-SEC-01, R-SEC-02, R-SEC-03 | T01 | renfort | sensible | Testo | feature/durcissement-api | tests | | |
+| T10 | Durcissement de l'API locale : contrôle Host, secret de session, anti-intersites (R-SEC-01 à 03), avant tout autre ticket touchant serveur.py | 4 | R-SEC-01, R-SEC-02, R-SEC-03 | T01 | renfort | sensible | Codo-1 | feature/durcissement-api | code | | |
 | T11 | Noyau Python du joueur dans un bac à sable (isolé du reste du système) : mécanisme, exigences, puis construction (décision de Fef, 2026-12-21) | 4 | R-SEC (à réviser) | T10 | renfort | sensible | Securo | feature/noyau-bac-a-sable | à faire | | |
 
 États d'un ticket :

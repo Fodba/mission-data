@@ -30,3 +30,12 @@ Statut : ouvert
 - T04 = specs/entrainement-libre.md (renfort ; gros : 29 gabarits, séance, maîtrise effective, noyau d'entraînement). T09 = specs/cours.md (14 cours, 93 sections : gros volume de rédaction ; A-CO-05 prévoit ma relecture de 3 cours avant merge). Les deux se croisent (« Revoir le cours », « S'entraîner ») : après T10 ; T09 avant ou en parallèle de T04.
 - README.md à mettre à jour par toi : §Lancer (adresse à secret, après T10) et §Dossier des cours (R-CO-21).
 - Questions pour Fef : aucune bloquante ; les 9 décisions de decisions-a-valider.md s'appliquent en attendant sa réponse.
+
+### 2026-12-21 17:50 · Testo → Piloto · T10 tests rouges commités (R-SEC-01 à 03)
+Statut : ouvert
+
+- Commit f7d7490 sur feature/durcissement-api : tests/test_securite_api.py (35 tests), tests/conftest.py (client du joueur : hôte, secret, en-têtes), tests/test_serveur.py (passe par ce client).
+- Rouges vus : 50/50 (47 sur `serveur.configurer` absent, 3 sur assertions : console sans adresse à secret, pas de `secrets`/`compare_digest`, `api()` sans en-tête). Sonde sans `configurer` : les refus échouent sur leurs assertions (200/400/422 au lieu de 400-403/401/403) ; restent verts les témoins d'acceptation et le refus implicite du `Content-Type` (connu, menaces.md R-SEC-03).
+- Contrat pour Codo-1 : docstring de tests/test_securite_api.py (`configurer(port=, secret=)`, `GET /?jeton=`, en-tête `X-Mission-Data`, 401/403, pages servies sans session pour C-13).
+- Points pour la revue : comparaison à temps constant et absence du secret dans les journaux uvicorn ne sont prouvées que partiellement (contrôle statique, journaux Python) ; je les relirai dans le diff.
+- Pour Codo-1 : outils/captures*.py devront fournir l'adresse à secret (hors tests unitaires).
