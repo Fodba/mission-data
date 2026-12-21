@@ -63,7 +63,6 @@ import struct
 import textwrap
 import threading
 import time
-import tracemalloc
 import zlib
 
 import numpy as np
@@ -425,10 +424,24 @@ def test_rsec22_entier_au_plafond_relu(noyau):
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("motif, nombre", [("[]", 150_000), ("{}", 150_000), ("1e1", 300_000)],
                          ids=["listes_vides", "objets_vides", "flottants"])
-def test_rsec22_ligne_trop_riche_en_conteneurs_ou_separateurs_refusee(tmp_path, motif, nombre):
+def test_rsec22_ligne_trop_riche_en_conteneurs_ou_separateurs_refusee(tmp_path, monkeypatch, motif, nombre):
     """Point 3 : plafonds réduits (100 000 conteneurs, 200 000 séparateurs) ; une ligne qui les dépasse (objet JSON
-    valide, que le serveur ignorerait sinon) : M-NO-08, serveur vivant, pic de mémoire très inférieur à ce que
-    `json.loads` aurait alloué (≈ 9 à 25 octets par octet reçu)."""
+    valide, que le serveur ignorerait sinon) : M-NO-08, serveur vivant, et la ligne n'est jamais passée à
+    `json.loads` (qui aurait alloué ≈ 9 à 25 octets par octet reçu).
+
+    Revue Testo : la mesure par `tracemalloc` de 955dbc8 comptait aussi les allocations des autres fils du processus
+    de test (serveur du navigateur, noyaux des tests précédents) et échouait selon l'ordre des tests ; l'espion
+    vérifie directement que la ligne est refusée avant décodage."""
+    tailles = []
+
+    class _JsonEspion:
+        def loads(self, brut, *args, **kwargs):
+            tailles.append(len(brut))
+            return json.loads(brut, *args, **kwargs)
+
+        def __getattr__(self, nom):
+            return getattr(json, nom)
+
     n = nouveau(tmp_path, conteneurs_max_ligne=100_000, separateurs_max_ligne=200_000)
     try:
         assert n.executer("v = 5")["ok"]
@@ -439,14 +452,11 @@ def test_rsec22_ligne_trop_riche_en_conteneurs_ou_separateurs_refusee(tmp_path, 
             _p.flush()
         """)
         taille = len(motif) * nombre + nombre + 8
-        tracemalloc.start()
-        try:
-            res = n.executer(cellule)
-            _, pic = tracemalloc.get_traced_memory()
-        finally:
-            tracemalloc.stop()
+        monkeypatch.setattr(N, "json", _JsonEspion())
+        res = n.executer(cellule)
+        monkeypatch.undo()
+        assert tailles and max(tailles) < taille / 2, f"ligne de {taille} octets passée à json.loads : {max(tailles)}"
         assert _rompu(res), {k: res.get(k) for k in ("ok", "erreur", "redemarre")}
-        assert pic < 5 * taille, f"{pic / 1e6:.1f} Mo alloués pour une ligne de {taille / 1e6:.1f} Mo"
         assert n.executer("1 + 1")["ok"] and n.obtenir("v") is ABSENT, "noyau non redémarré"
     finally:
         n.arreter()
