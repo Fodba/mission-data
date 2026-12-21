@@ -8,12 +8,15 @@ from __future__ import annotations
 import contextlib
 import importlib
 import secrets
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from fastapi.testclient import TestClient
 
 PORT = 8765
 ENTETE_APPLICATION = "X-Mission-Data"
+ENTETE_JETON = "X-Mission-Jeton"
+"""En-tête qui porte le jeton de session (R-SEC-02 renforcé, revue Securo T10 point 1), envoyé par `api()`."""
 
 
 def origine(port: int = PORT) -> str:
@@ -21,22 +24,45 @@ def origine(port: int = PORT) -> str:
     return f"http://127.0.0.1:{port}"
 
 
+def jeton_de_redirection(reponse) -> str | None:
+    """Jeton de session transmis par la redirection de `/?jeton=<secret>` : fragment `#session=<jeton>`.
+
+    Le fragment n'est jamais envoyé à un serveur : seule la page du jeu (son origine, port compris) le lit.
+    """
+    if not reponse.is_redirect:
+        return None
+    fragment = urlsplit(reponse.headers.get("location", "")).fragment
+    return (parse_qs(fragment).get("session") or [None])[0]
+
+
+def ouvrir_session(c: TestClient, secret: str):
+    """Ouvre la session comme la page du jeu : échange l'adresse de lancement contre le cookie, puis range le
+    jeton de session reçu dans le fragment de la redirection (la page le garde dans son stockage) dans
+    l'en-tête `X-Mission-Jeton` des requêtes suivantes. Sans jeton reçu (secret faux), l'en-tête déjà rangé
+    reste, comme le stockage de la page. Rend la réponse de l'échange, sans suivre la redirection."""
+    r = c.get(f"/?jeton={secret}", follow_redirects=False)
+    jeton = jeton_de_redirection(r)
+    if jeton:
+        c.headers[ENTETE_JETON] = jeton
+    return r
+
+
 @contextlib.contextmanager
 def client_securise(serveur, port: int = PORT, secret: str | None = None, *, session: bool = True):
     """Client de test tel que le navigateur du joueur après le lancement.
 
     `serveur.configurer(port=…, secret=…)` vaut un lancement ; `GET /?jeton=<secret>` est l'adresse ouverte au
-    lancement, échangée contre le cookie de session. Les requêtes portent l'origine du serveur et l'en-tête
-    propre à l'application, comme `api()` dans `web/js/outils.js`. `session=False` : navigateur qui n'a pas
-    l'adresse à secret (favori, autre compte).
+    lancement, échangée contre le cookie de session et le jeton de session (`ouvrir_session`). Les requêtes
+    portent l'origine du serveur et les en-têtes propres à l'application, comme `api()` dans
+    `web/js/outils.js`. `session=False` : navigateur qui n'a pas l'adresse à secret (favori, autre compte).
     """
     secret = secret or secrets.token_urlsafe(32)
     serveur.configurer(port=port, secret=secret)
     with TestClient(serveur.app, base_url=origine(port)) as c:
         c.headers.update({"Origin": origine(port), ENTETE_APPLICATION: "1"})
         if session:
-            r = c.get(f"/?jeton={secret}")
-            assert r.status_code == 200, r.text
+            r = ouvrir_session(c, secret)
+            assert r.status_code in (200, 302, 303, 307), r.text
         c.secret = secret
         yield c
 
