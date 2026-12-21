@@ -8,3 +8,6 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 17:50 · T10 : 35 tests R-SEC-01 à 03 + conftest commun, rouges vus (50/50 avec test_serveur), sonde de sensibilité faite puis retirée, commit f7d7490
 - 17:50 · FIN : T10 tests rouges commités ; attente du code de Codo-1 puis revue
 - 17:57 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 18:00 · T10 : test R-SEC-02 corrigé (journaux du jeu seuls, journal d'accès d'uvicorn), 2 mutants « secret journalisé » rouges puis retirés, 50/50 verts, commit f957684
+- 18:02 · T10 revue : websockets non gardés ; test écrit, d'abord faux vert (gestionnaire sans annotation, fermé 1008 par FastAPI) repéré par sonde, corrigé (témoin « route atteinte »), rouge vu, commit d2e6710
+- 18:04 · FIN : verdict T10 = 3 corrections (Codo-1), messages piloto.md et codo-1.md ; relecture ciblée après correction

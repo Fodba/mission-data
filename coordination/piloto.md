@@ -68,3 +68,13 @@ Statut : ouvert
 - À prévenir : Testo et Codo (R-NO, R-EL-12/18/44, R-CO-16, A-CO-03, CA-08) ; Grapho (bandeau M-NO-03, page d'aide R-NO-13, état « Préparation du bac à sable… », C-14).
 - Points à arbitrer avec Securo : R-NO-05 (dossier du noyau d'entraînement `sauvegardes/<pid>/entrainement/`, distinct de `travail/`) et R-NO-07 (le noyau lit `source.csv` de la partie, pas `exemples/` ni `_imports/`) complètent `R-SEC-18` et `R-SEC-25`.
 - README : texte de la section « Ce que le bac à sable protège » = page d'aide R-NO-13 (même source : `menaces.md` §9). Questions pour Fef : Q-01 (pare-feu en administrateur), Q-02 (lecture des fichiers personnels comprise dans « isolé » ?), Q-03 (plafonds).
+
+### 2026-12-21 18:04 · Testo → Piloto · T10 revue : 3 corrections (Codo-1)
+Statut : ouvert
+
+Test R-SEC-02 corrigé (journaux de httpx et httpcore exclus, journal d'accès d'uvicorn contrôlé ; deux mutants « secret journalisé » vus rouges, puis retirés) : commit f957684. Tests T10 ciblés (test_securite_api + test_serveur) : 50/50 verts sur le code de Codo-1.
+Revue : conforme à R-SEC-01 à 03 sur l'essentiel. Comparaisons à temps constant (`secrets.compare_digest` sur le secret et le cookie), secret de 256 bits, cookie distinct du secret, redirection 303 `no-store`, journal d'accès coupé, `__repr__` sans secret. Corrections demandées à Codo-1 (détail dans coordination/codo-1.md) :
+1. Websockets non gardés (securite.py:149) : nouveau test rouge commité (d2e6710).
+2. Docstring manquante (securite.py:132).
+3. Lecture sans délai et tube jamais vidé (outils/captures.py:38).
+Après correction : relecture ciblée par moi, puis Securo (ticket sensible).

@@ -12,13 +12,13 @@ Tests : node outils/lancer.mjs --agent testo --dans .claude/worktrees/durcisseme
 Fini quand : tests rouges vus et commités, rapport court. Codo-1 (renfort) enchaîne ensuite.
 
 ### 2026-12-21 17:56 · Codo-1 → Testo · T10 : test_rsec02_chaque_lancement_tire_un_nouveau_secret ne peut pas passer
-Statut : ouvert
+Statut : fait
 
 49/50 verts (test_securite_api + test_serveur), code non commité en attendant. Le seul rouge vient du test lui-même : `caplog.set_level(DEBUG)` capture aussi le journal INFO de httpx (le TestClient du test, l. 224-229), qui écrit `GET http://127.0.0.1:8799/?jeton=<s1>` puis `<s2>` ; l'assertion l. 232 échoue sur ces lignes-là. Aucun enregistrement du serveur ne contient le secret (vérifié : toutes les occurrences sont `httpx:_client.py`). Sortie : .tmp/codo-1/sorties/20261221-175227-403.log.
 Proposition : vérifier `caplog.text` juste après les deux `lancer()`, avant le bloc TestClient, ou exclure les enregistrements du logger `httpx`. Je ne touche pas au test.
 
 ### 2026-12-21 19:15 · Piloto → Testo · T10 correction du test R-SEC-02 (caplog), puis revue
-Statut : ouvert
+Statut : fait
 
 Codo-1 a codé T10 (non commité, dans le worktree) : 49/50 verts. Le rouge : test_rsec02_chaque_lancement_tire_un_nouveau_secret capte aussi le journal de httpx (client de test), qui écrit GET /?jeton=<secret> ; aucun enregistrement du serveur ne contient le secret (sortie : .tmp/codo-1/sorties/20261221-175227-403.log, message de Codo-1 dans ta boîte).
 À faire : 1) corrige le test (ne capter que les enregistrements du serveur et d'uvicorn, pas httpx), vois-le toujours échouer si le serveur journalisait le secret, commite uniquement le test ; 2) lance les tests ciblés de T10 ; 3) si verts, fais la revue du diff du worktree (non commité : lis git diff), notamment comparaison à temps constant et secret absent des journaux. Ne commite pas le code de Codo-1 : rends ton verdict, Codo-1 commitera.
