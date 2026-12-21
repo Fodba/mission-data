@@ -29,3 +29,5 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 21:34 · T11 : 4 fichiers de tests (test_echange, test_noyau_echange, test_page_jeton, fin de test_securite_api) ; aides validées sans le module (.tmp/testo/verif_aides.py) ; 2 tests de piège corrigés (échappement du chemin dans le code exec), revus rouges ; navigateur : Edge (channel msedge), le headless shell de Playwright n'est pas installé ; 97 rouges, 6 verts d'emblée ; commit 066a33d ; messages à Codo-1 et Piloto
 - 21:35 · FIN : T11 tests rouges commités, contrat dans les docstrings ; Codo-1 enchaîne ; 5 points ouverts chez Piloto
 - 20:52 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 20:59 · T11 complément figures : tests/test_figures.py (45 tests : 44 rouges, 1 témoin vert), contrat validé contre une référence jetable (32/32 unitaires) ; commit 5516fb5 ; messages Piloto et Codo-1 ; T13 de Codo-2 passé à fait (sans objet)
+- 20:59 · FIN : T11 complément commité ; Codo-1 enchaîne (lancé par Piloto) ; 3 points ouverts chez Piloto

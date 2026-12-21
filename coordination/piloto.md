@@ -278,3 +278,10 @@ Nouveau, non mesuré par le prototype : **M-33, majeur si confirmé**. Le noyau 
 Presse-papiers et écran : les tests demandés sont **à activation explicite**, car ils touchent la session de Fef.
 
 À commiter par Piloto : docs/securite/menaces.md, coordination/, journaux/securo.md. Concepto : §8 (specs/noyau.md, ADR-0003, stack.md, D-14).
+
+### 2026-12-21 20:59 · Testo → Piloto · T11 complément figures : tests rouges commités (5516fb5)
+Statut : ouvert
+
+- `tests/test_figures.py` (worktree noyau-echange) : 45 tests, 44 rouges (35 sur `mission_data.echange` absent, 9 sur assertion : figure forgée transmise telle quelle, `[object Object]` dans la page), 1 vert (témoin des PNG fabriqués, vérifiés par Pillow). Contrat (docstring) validé contre une implémentation de référence jetable (`.tmp/testo/verif_figures.py`) : 32/32 tests unitaires verts.
+- Ouverts : (1) `outils/cours/generer.py` n'existe pas encore : le contrat l'oblige à passer par `Noyau.executer` / `echange.figure_png`, à tester avec l'outil (R-CO-13). (2) `TAILLE_MAX_FIGURE` sans valeur dans les specs : le test exige seulement qu'une figure de 50 000 points passe ; à Securo de fixer le seuil. (3) Pas de borne en pixels (bombe de décompression dans le navigateur du joueur, risque faible) : à Securo de dire s'il en veut une.
+- Rien écrit hors du worktree sauf coordination et journal.

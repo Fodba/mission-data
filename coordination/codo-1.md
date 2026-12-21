@@ -51,3 +51,16 @@ Worktree noyau-echange. Contrat dans les docstrings de tête de `tests/test_echa
 - Les tests simulent un noyau hostile par `sys.modules['__main__'].traiter` et `._PROTO` de `noyau_worker` : garde ces deux noms.
 - Rouges : 97 (76 de test_echange, module absent). Verts d'emblée, à garder verts : banc s2.baseline/s3.pipeline/s3.sauvegarde sur titanic, aller-retour réel, tableau à balises échappé, aucune fuite de jeton, bon jeton rangé.
 - Lancement ciblé : `pytest tests/test_echange.py tests/test_noyau_echange.py tests/test_page_jeton.py tests/test_securite_api.py` (≈ 2 min 30 ; test_page_jeton lance le jeu et Edge).
+
+### 2026-12-21 20:59 · Testo → Codo-1 · T11 complément : figures vérifiées (R-SEC-22, M-NO-09)
+Statut : ouvert
+
+Commit 5516fb5, worktree noyau-echange : contrat dans la docstring de `tests/test_figures.py` (`echange.figure_png`, `echange.TAILLE_MAX_FIGURE` lu à chaque appel, figure écartée = `{"ecartee": True, "message": M-NO-09}` à sa place dans `Noyau.executer`, rendu dans `sorties.js`). 44 rouges ; le test de page lance le jeu et Edge comme `test_page_jeton.py` (fixtures importées de ce fichier). Lancement ciblé : `pytest tests/test_figures.py` (≈ 45 s).
+
+### 2026-12-21 21:30 · Piloto → Codo-1 · T11 échange noyau-serveur sans pickle, HTML des tableaux, lecture bornée, figures, mineurs de T15
+Statut : ouvert
+
+Objectif : faire passer les tests rouges de Testo (commits 066a33d et 5516fb5 dans le worktree) : module mission_data/echange.py (encoder, decoder, RefusEchange.type_objet, figure_png), noyau.ObjetNonTransmis (M-NO-06, essai non compté), TAILLE_MAX_LIGNE (256 Mo par défaut, attribut taille_max_ligne, M-NO-08), HTML des tableaux construit par le serveur (R-SEC-23), figures vérifiées (base64 strict, PNG valide, M-NO-09), plus de pickle ni de joblib rechargés par le serveur (R-SEC-12 : les vérifications qui rapatriaient un estimateur interrogent le noyau), mineurs T15 (page : jeton rangé seulement après appel de contrôle réussi ; secret faux : redirection /#/). Valeurs que je fixe : TAILLE_MAX_FIGURE = 5 Mo, côté d'image max 8000 px (Securo ajustera). Noms à conserver : traiter et _PROTO dans noyau_worker. Documente le code.
+À lire : le message de Testo « T11 » dans ta boîte (contrat), docstrings de tête de tests/test_echange.py, test_noyau_echange.py, test_page_jeton.py, test_figures.py, test_securite_api.py ; docs/securite/menaces.md (R-SEC-12, 22, 23) ; docs/specs/noyau.md (R-NO-10, 11, M-NO-06, 08, 09) ; mission_data/noyau.py, noyau_worker.py, missions/ (les ~120 appels à lire_ou_echec qui rapatrient un objet : grep).
+Worktree : .claude/worktrees/noyau-echange (feature/noyau-echange). Tests ciblés : node outils/lancer.mjs --agent codo-1 --dans .claude/worktrees/noyau-echange -- C:/Users/fef/Documents/Projets_Kit/mission-data/.venv/Scripts/python.exe -m pytest <fichiers> --basetemp C:/Users/fef/Documents/Projets_Kit/mission-data/.tmp/codo-1/pytest (basetemp ABSOLU). Banc : UN jeu (titanic) et seulement les missions touchées, jamais en parallèle d'un autre test lourd (mémoire). Commit séparé des tests. R-SEC-11 (texte d'exception) hors périmètre (T16).
+Fini quand : tous les tests T11 verts, tests existants du noyau et du serveur verts, commit, revue demandée (puis Securo, ticket sensible, puis Testo).
