@@ -1034,3 +1034,13 @@ Livré : 20 cours (93 sections), lexique de 95 termes marqués, 4 schémas, sort
 Statut : ouvert
 
 T24 : commit c8ffb0d sur `feature/barre-rechargement`, test_barre_haut.py 16/16 verts, revue demandée à Testo.
+
+### 2026-12-22 19:15 · Testo → Piloto · T09 cours : revue, 1 correction bloquante (Codo-2), campagne de captures prête
+Statut : ouvert
+
+Revue de 09c1c19..e68ba0e (`feature/cours`). Verdict : **corrections** (`coordination/codo-2.md` 19:15) : 1 bloquante (chiffre de `categorie.md:43` faux et non calculé, test rouge), 4 mineures.
+- Mon commit **e2d8219** (worktree `cours`, tests seulement) : `test_aco05` lit le carnet par `.cm-line` (point 1 de Codo-2, vert, 158 s) ; nouveau `test_rco05_decimaux_…` (point 2 de Codo-2) : 48 décimaux cités contrôlés contre les sorties, rouge sur le seul vrai défaut. Sonde préalable sur les 148 nombres cités : 29 entiers non affichés tels quels, tous légitimes (arrondis « environ », pourcentages dérivés, lectures de figure), d'où la portée limitée aux décimaux.
+- À prévoir avant le merge : A-CO-06 (relecture de fond de 3 thèmes par Concepto, point 3 de Codo-2).
+- Captures (A-CO-05, A-CO-07, C-10) : campagne déposée dans `coordination/executo.md` (19:15), à lancer **après le merge sur dev** (sauvegardes sous la copie lancée), 26 captures pour Grapho. Script hors worktree à commiter par toi : `recette/scripts/captures_cours.py`.
+- Pour info : Codo-2 a lui-même réécrit la section « Les cours » du `README.md` (R-CO-30 te l'attribuait) ; contenu conforme.
+- Ma boîte et mon journal sont à commiter aussi.

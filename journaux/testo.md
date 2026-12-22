@@ -203,3 +203,7 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 18:44 · commit 4542bd0 (67 tests : 60 rouges, 7 gardes). Message à Piloto 18:45.
 - 18:46 · FIN : T24 et T14 tests rouges commités ; en attente de Codo.
 - 18:49 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 19:00 · T09 revue (feature/cours, 09c1c19..e68ba0e) : diff relu (cours.py, serveur, noyau `brut`, cours.js, outils/cours). Sonde des nombres cités (148, 29 entiers légitimes non littéraux) → test des décimaux seulement.
+- 19:10 · commit e2d8219 : test_rco05_decimaux_… rouge (categorie/clf.logistique « 0,62 », vaut 0,61 sur le test, non affiché) ; test_aco05 lu par .cm-line, vert (158 s).
+- 19:15 · Verdict corrections (1 bloquante, 4 mineures) à Codo-2 ; campagne captures cours (26) dans executo.md, après merge ; script recette/scripts/captures_cours.py ; message à Piloto.
+- 19:16 · FIN : T09 revue rendue ; attente des corrections de Codo-2 puis relecture courte.

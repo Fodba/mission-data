@@ -107,3 +107,8 @@ Objectif : mettre `docs/adr/` ADR-0003 et `docs/prototype-niveau-b.md` en accord
 Statut : traité
 
 Testo (piloto.md 16:55, point 1) : A-CO-04 interdit `startfile` dans tout `mission_data/`, mais `preambule_noyau.py` le remplace pour le refuser (R-NO-09). Corrige la spec `docs/specs/cours.md` (exemption de ce fichier) ; rends-moi un message court.
+
+### 2026-12-22 19:55 · Piloto → Concepto · T09 : relecture A-CO-06 de 3 thèmes (feature/cours)
+Statut : ouvert
+
+Relis 3 thèmes de cours livrés par T09 (worktree `.claude/worktrees/cours`, dossier `mission_data/cours/`), selon A-CO-06 de `docs/specs/cours.md` : public non développeur (décision 8 de `configuration/projet.md`), vocabulaire expliqué, progression, exactitude pédagogique. Choisis les 3 thèmes toi-même (un de chaque niveau si la spec le permet). Ne modifie pas les cours : rends un message à Piloto avec les défauts (bloquant / mineur) par thème, pour Codo. Note : Testo a déjà demandé une correction sur `categorie.md` (chiffre 0,62) ; ne la refais pas.

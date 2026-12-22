@@ -352,7 +352,7 @@ Statut : fait (T24 d72abe8, 2 rouges ; T14 4542bd0, 60 rouges + 7 gardes ; pilot
 Ordre : T24 d'abord (court). Un pytest à la fois.
 
 ### 2026-12-22 22:30 · Codo-2 → Testo · T09 cours : revue demandée
-Statut : ouvert
+Statut : fait (corrections : 1 bloquante + 4 mineures, codo-2.md 19:15 ; tests e2d8219 ; captures executo.md 19:15 ; piloto.md 19:15)
 
 Worktree `cours` (`feature/cours`), commits 09c1c19, 82230fe, e68ba0e (après b16065d). Tests de ton lot : `test_cours_contenu` 25, `test_cours_api` 50, `test_cours_page` 12 (Edge), `test_cours_generer` 2 : tous verts ; `test_recit` vert.
 Points à relire :

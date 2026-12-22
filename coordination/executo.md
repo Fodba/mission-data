@@ -47,3 +47,14 @@ Captures attendues (outil : `recette/scripts/captures_preparation_noyau.py`, Edg
 - `refus-ecriture-<taille>.png`, `refus-lecture-<taille>.png`, `refus-processus-<taille>.png` : cellule en erreur avec l'aide du bac à sable (M-NO-07, M-NO-10, M-NO-05).
 Relève : le nombre de lignes `capture …` (10 attendues), les deux lignes « préparation vue, mission ouverte en N s » (durées), toute ligne `ERREURS` ou `Traceback`. Les sauvegardes vont dans `.tmp/executo/captures-preparation-<horodatage>/` (zone commune).
 Relevé : `recette/campagnes/2026-12-22-preparation-noyau.md`, à Testo et Piloto.
+
+### 2026-12-22 19:15 · Testo → Exécuto · Campagne de captures : les cours (T09)
+Statut : ouvert
+
+**À lancer seulement quand Piloto le dit** : après le merge de T09 sur `dev` (le noyau confiné ne démarre que sur des sauvegardes rangées sous la copie lancée).
+Objet du relevé : `cours`. Une seule commande, depuis la racine du projet :
+1. Endroit : copie principale sur `dev`, T09 mergé. Délai : 8 min.
+   `node outils/lancer.mjs --agent executo --duree 8 -- C:/Users/fef/Documents/Projets_Kit/mission-data/.venv/Scripts/python.exe -X utf8 recette/scripts/captures_cours.py . recette/captures/2026-12-22`
+Captures attendues (outil : `recette/scripts/captures_cours.py`, Edge sans fenêtre, thème clair, fenêtre entière ; liste et contenu de chacune dans la docstring du script) : 13 par largeur, 26 en tout dans `recette/captures/2026-12-22/`, `cours-*-1280x900.png` et `cours-*-900x900.png` (bibliothèque, recherche « fuite », lecture, cellule, infobulle, fin de section, figure, schéma, lexique, bibliothèque en partie, panneau, infobulle du panneau, carnet après copie). Aucune cellule n'est exécutée.
+Relève : le nombre de lignes `capture …` (26 attendues), toute ligne `ERREURS` ou `Traceback` (avec le nom de la dernière capture faite). La création de la partie peut prendre 90 s, le noyau 120 s. Les sauvegardes vont dans `.tmp/executo/captures-cours-<horodatage>/`.
+Relevé : `recette/campagnes/2026-12-22-cours.md`, à Testo et Piloto.
