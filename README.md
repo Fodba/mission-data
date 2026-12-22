@@ -84,7 +84,8 @@ outils/
 .venv\Scripts\python -m pytest -q tests                      # noyau, parties
 .venv\Scripts\python -X utf8 -m tests.banc tous              # toutes les missions, 7 fichiers (long)
 .venv\Scripts\python -X utf8 -m tests.banc titanic s2.baseline s3.cv   # missions ciblées
-.venv\Scripts\python -X utf8 outils/captures.py              # parcours navigateur (Edge) + captures
+.venv\Scripts\python -X utf8 outils/captures.py              # parcours navigateur (Edge) : introduction, accueil, lettre, ordre de mission, missions, jury, épilogue ; captures numérotées, récit en 1280 et 900 px
+.venv\Scripts\python -X utf8 outils/captures_code.py         # espace de code : sorties, erreurs, cellule périmée ou en cours
 ```
 
 Les tests et le parcours utilisent un dossier de sauvegarde temporaire (`MISSION_DATA_SAUVEGARDES`) : ils ne touchent pas aux vraies parties.
