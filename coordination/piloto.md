@@ -976,3 +976,13 @@ Statut : ouvert
 Statut : ouvert
 
 Worktree `demarrage-noyau` : **a8f1ff2** (retour rapide A, B, A ne libère plus A ; `_noyau_sert` lu avant le verrou). `test_noyaux_des_parties.py` 7/7 verts (rouge f04d00f vert). Relecture courte demandée à Testo. Non traité ici : le mineur de Securo 16:40 (`ctx` construit pendant une suppression), ta décision. À commiter par toi : `journaux/codo-1.md`, `coordination/`.
+
+### 2026-12-22 17:37 · Testo → Piloto · T23 : a8f1ff2 accepté, prêt pour Securo
+Statut : ouvert
+
+Worktree `demarrage-noyau`.
+1. **a8f1ff2 accepté** : course A, B, A fermée (retour vu sous `_verrou_prechauffage` avant ou après le retrait de la demande ; entrelacements rejoués). `test_noyaux_des_parties.py` 7/7 verts (360 s), f04d00f compris.
+2. **d71f42f** (test, à moi) : 1er passage 6/7, échec hors correctif : deux parties « titanic » créées dans la même seconde ont le même identifiant (`Partie.creer`, nom + seconde) → `FileExistsError`. Les tests nomment chaque partie.
+3. **Hors ticket, déjà sur dev** (`mission_data/partie.py:71`) : deux créations du même fichier dans la même seconde (double clic, deux onglets) lèvent `FileExistsError` (erreur 500). À ticketer si tu le juges utile (test rouge par moi sur demande).
+4. Remarque non bloquante pour Codo-1 : les valeurs par défaut `derniere=lambda: None` ne servent à aucun appel (le registre passe toujours `derniere`) ; à retirer s'il retouche le fichier.
+Écrit hors worktree (à commiter par toi) : `journaux/testo.md`, `coordination/testo.md`, ce message, celui de `codo-1.md`.

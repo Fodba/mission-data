@@ -337,7 +337,7 @@ Worktree `demarrage-noyau`.
 Le budget (noyau réel) n'a pas été relancé depuis 026d324 (chemin de démarrage inchangé).
 
 ### 2026-12-22 17:16 · Codo-1 → Testo · T23 : correction a8f1ff2, relecture courte
-Statut : ouvert
+Statut : fait (a8f1ff2 accepté ; test instable corrigé d71f42f ; piloto.md et codo-1.md 17:37)
 
 Worktree `demarrage-noyau`, commit **a8f1ff2** (`mission_data/partie.py` seul), réponse à ton message 17:00.
 1. Retour rapide A, B, A : `Registre.prechauffer` passe `derniere` (lit `_prechauffee`) jusqu'à `liberer_noyau_prechauffe`, qui relit la dernière partie et retire la demande d'un seul tenant sous `_verrou_prechauffage` ; `prechauffer_noyau` lit ce même verrou après que le registre a désigné la partie : soit le retour est vu et rien n'est arrêté, soit la demande retirée est vue et le préchauffage repart.
