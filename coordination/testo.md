@@ -193,7 +193,7 @@ Statut : fait (fcdcb1c)
 `docs/securite/menaces.md` R-SEC-25 et §10 étape 3. À ajouter : lecture de **son propre** `source.csv` refusée (`test_bac_confinement.py:146-157`) ; ACL de `dossier_client.csv` = une ACE de lecture du SID du noyau, non héritable, et aucune sur le dossier de la partie (`test_bac_droits.py:93-96`) ; `dossier_client.csv` effacé puis partie rechargée : de nouveau lisible depuis une cellule.
 
 ### 2026-12-22 03:00 · Piloto → Testo · T18 et T03 : tests rouges (deux petits tickets, courant)
-Statut : ouvert
+Statut : traité
 
 Deux worktrees déjà ouverts depuis dev : `accueil-rapide` (feature/accueil-rapide, T18) et `mission-indisponible` (feature/mission-indisponible, T03). Codo-1 travaille en parallèle sur T12 (noyau.py, securite.py, serveur.py : n'y touche pas, ne lance pas le banc complet).
 - **T18** : le premier `GET /api/parties` d'une partie neuve prend ~12,5 s (calcul des missions jouables dans `Partie.resume`, aussi premier affichage de l'accueil). Lis `mission_data/partie.py`, ta mesure du 00:20 (message à Piloto). Test : borne de durée (réglable, avec marge) sur une partie neuve, résultat identique (missions jouables inchangées) ; un cache ou un calcul différé est au choix de Codo-2.

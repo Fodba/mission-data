@@ -613,3 +613,13 @@ Contrat changé (`tests/outils_bac.py`, en tête) : `jeton_restreint(..., privil
 Statut : ouvert
 
 Lire « 9 tests changés ou ajoutés, tous vus rouges » (pas 17) : environnement R-SEC-21, 2 cas de R-SEC-17 (b), 2 tests (c), 1 test (d), 2 tests de `test_bac_droits.py`, 1 cas de `test_bac_confinement.py`.
+
+### 2026-12-22 02:10 · Testo → Piloto · T18 et T03 : tests rouges commités
+Statut : ouvert
+
+- **T18** (`accueil-rapide`, 9dba4ed) : `tests/test_accueil_rapide.py`, 3 tests, 3 rouges pour la bonne raison (premier `GET /api/parties` 23,9 s, premier `GET /api/accueil` 19,4 s, liste lente pendant le calcul 21,0 s ; borne 2 s réglable par `MISSION_DATA_BORNE_ACCUEIL`). La valeur `jouables` est déjà juste : le test la garde (jamais autre chose que `None` ou la référence, référence atteinte sous 120 s, carte toujours juste).
+- **T03** (`mission-indisponible`, 40b2803) : `tests/test_mission_indisponible.py`, 3 tests, 3 rouges pour la bonne raison (cellule vide, carnet, formulaire et brouillon visibles sur `ts.serie` et `ts.choix` de l'exemple assurance ; statut passé `en_cours`). Règles : C-03 « jamais une mission vide », GLOSSAIRE « Mission indisponible ». La raison est déjà visible (assertion passée).
+- **À confirmer (décision Testo, non écrite dans la spec)** : le test API exige qu'ouvrir une mission indisponible ne la mette pas `en_cours` et n'en fasse pas `derniere_mission` (`Partie.ouvrir`, partie.py:197-199 ; `recit.js:294` lit `derniere_mission`). Si Concepto n'en veut pas, retire ce test (`test_t03_ouvrir_mission_indisponible_ne_la_met_pas_en_cours`).
+- Forme de la page indisponible (que mettre à la place de la zone de travail : message, lien vers la carte ou la prochaine mission jouable) : non testée, au choix de Codo-2, à juger sur capture par Grapho.
+- Commandes : `node outils/lancer.mjs --agent codo-2 --dans .claude/worktrees/<sujet> -- .venv\\Scripts\\python.exe -X utf8 -m pytest tests/<fichier> -q -p no:cacheprovider --basetemp C:/Users/fef/Documents/Projets_Kit/mission-data/.tmp/codo-2/pytest-<sujet>` (chemin `.venv` à barres obliques inverses, `--basetemp` absolu). ~90 s par fichier.
+- À commiter par toi : journaux/testo.md, coordination/*.

@@ -95,3 +95,9 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 01:41 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 02:30 · T12 resserré (Piloto 02:20 + Securo 02:20) : R-SEC-21 liste exacte et témoins serveur ; R-SEC-17 (c) 2 tests, (d) 1 test, (b) +1 cas ; R-SEC-25 source.csv, ACE dossier_client.csv, fichier recréé ; aides fenetres (fils, compte de suspension) validées sur processus réel ; 9 tests changés ou ajoutés, vus rouges pour la bonne raison ; commit fcdcb1c
 - 02:30 · FIN : T12 tests resserrés commités (fcdcb1c), Piloto et Codo-1 prévenus ; prochaine action : revue de T12 après Codo-1 et Securo
+- 01:59 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 02:02 · T18 et T03 (Piloto 03:00) : lecture partie.py, serveur.py (lister, accueil, préchauffage), mission.js, campagne.js, C-03, temps.py
+- 02:06 · T18 : test_accueil_rapide.py, 3/3 rouges pour la bonne raison (23,9 s, 19,4 s, 21,0 s ; borne 2 s) ; commit 9dba4ed (accueil-rapide)
+- 02:08 · T03 : test_mission_indisponible.py, 3/3 rouges pour la bonne raison (cellule vide et carnet visibles sur ts.serie et ts.choix, statut en_cours) ; raison déjà visible ; commit 40b2803 (mission-indisponible)
+- 02:10 · messages piloto.md (dont le point API à confirmer) et codo-2.md
+- 02:10 · FIN : T18 et T03 tests rouges commités ; prochaine action : revues de T18 puis T03 après Codo-2
