@@ -121,7 +121,7 @@ noyau-polices/       cache des polices des graphiques, construit par le jeu pour
 
 Les tests et le parcours utilisent un dossier de sauvegarde temporaire (`MISSION_DATA_SAUVEGARDES`) : ils ne touchent pas aux vraies parties.
 
-Les tests du bac à sable (`tests/test_bac_*.py`) lancent de vrais noyaux confinés. Deux d'entre eux touchent la session Windows (ils posent puis vident le presse-papiers, ouvrent une fenêtre témoin) : ils ne tournent qu'avec `MISSION_DATA_TESTS_SESSION=1`.
+Les tests du bac à sable (`tests/test_bac_*.py`) lancent de vrais noyaux confinés. Deux d'entre eux touchent la session Windows (ils posent puis vident le presse-papiers, ouvrent une fenêtre témoin) : ils ne tournent qu'avec `MISSION_DATA_TESTS_SESSION=1`. Le test `test_rsec20d_station_de_service_saine` vérifie que la station de service de la session Windows a gardé ses droits d'origine : une version antérieure du jeu a pu les réécrire jusqu'à la fermeture de la session, il ne tourne donc qu'avec `MISSION_DATA_TESTS_STATION_SAINE=1`, sur une session ouverte après l'installation de cette version.
 
 ## Dossier des cours
 

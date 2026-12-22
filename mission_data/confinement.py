@@ -504,13 +504,18 @@ def fermer_handle(handle) -> None:
 # -- station de fenêtres et bureau (R-SEC-20 c) -----------------------------------------------------------------------
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 SE_WINDOW_OBJECT = 7
-WINSTA_TOUS_DROITS = 0x37F
-#: droits propres à la station et droits standard pour en lire et en réécrire le descripteur (READ_CONTROL, WRITE_DAC,
-#: WRITE_OWNER : l'étiquette d'intégrité se pose avec ce dernier)
-WINSTA_SERVEUR = WINSTA_TOUS_DROITS | 0x20000 | 0x40000 | 0x80000
+WINSTA_READATTRIBUTES, WINSTA_CREATEDESKTOP = 0x2, 0x8
+READ_CONTROL, WRITE_DAC = 0x20000, 0x40000
+#: droits du serveur sur la station de service (mesurés, T12) : lire son nom (`GetUserObjectInformationW` exige
+#: `WINSTA_READATTRIBUTES`), y créer le bureau du noyau, lire sa DACL et y ajouter une ACE. Jamais `WRITE_OWNER` : le
+#: serveur ne change ni le propriétaire ni l'étiquette d'intégrité de cette station partagée.
+WINSTA_SERVEUR = WINSTA_READATTRIBUTES | WINSTA_CREATEDESKTOP | READ_CONTROL | WRITE_DAC
 BUREAU_TOUS_DROITS = 0xF01FF  # droits propres au bureau (0x1FF) et droits standard (lire, changer la DACL, supprimer)
 _CreateWindowStationW = _sig(user32, "CreateWindowStationW", wt.HANDLE, wt.LPCWSTR, wt.DWORD, wt.DWORD, PV)
+_GetSecurityInfo = _sig(advapi32, "GetSecurityInfo", wt.DWORD, wt.HANDLE, ctypes.c_int, wt.DWORD, PPV, PPV, PPV,
+                        PPV, PPV)
 _SetSecurityInfo = _sig(advapi32, "SetSecurityInfo", wt.DWORD, wt.HANDLE, ctypes.c_int, wt.DWORD, PV, PV, PV, PV)
+_AddAccessAllowedAce = _sig(advapi32, "AddAccessAllowedAce", wt.BOOL, PV, wt.DWORD, wt.DWORD, PV)
 _CreateDesktopW = _sig(user32, "CreateDesktopW", wt.HANDLE, wt.LPCWSTR, wt.LPCWSTR, PV, wt.DWORD, wt.DWORD, PV)
 _GetProcessWindowStation = _sig(user32, "GetProcessWindowStation", wt.HANDLE)
 _SetProcessWindowStation = _sig(user32, "SetProcessWindowStation", wt.BOOL, wt.HANDLE)
@@ -546,38 +551,70 @@ def _nom_objet(h) -> str:
     return tampon.value
 
 
-def _poser_descripteur(station, sddl: str) -> None:
-    """Réécrit la DACL et l'étiquette d'intégrité de la station de fenêtres `station` d'après `sddl`."""
-    sd, dacl, sacl = ctypes.c_void_p(), ctypes.c_void_p(), ctypes.c_void_p()
-    present, defaut = wt.BOOL(), wt.BOOL()
-    _verifier(_ConvertSddl(sddl, 1, ctypes.byref(sd), None), "ConvertStringSecurityDescriptor")
+def _ajouter_ace_station(station, sid: str, droits: int) -> None:
+    """Ajoute à la DACL de la station `station` une ACE permise de `droits` pour `sid`, à la fin, sans rien retirer,
+    remplacer ni réordonner (R-SEC-20 d) ; l'étiquette d'intégrité n'est pas touchée (`DACL_SECURITY_INFORMATION`
+    seul).
+
+    La station de service est partagée avec d'autres programmes du joueur (bacs à sable de navigateurs, WebView2) :
+    remplacer sa DACL leur retirait l'accès jusqu'à la fin de la session (contre-vérification de Securo, T12). Rien
+    n'est écrit si l'ACE permise de `sid` donne déjà exactement ces droits, sans héritage ; si elle en donne d'autres,
+    plus ou moins (droits d'une version antérieure du jeu, lecture de l'écran comprise), son masque est ramené
+    **exactement** à `droits` et ses drapeaux à zéro, **en place** (revue de Securo) : une seule ACE par SID, d'un
+    démarrage à l'autre, jamais plus que le minimum. Le SID commun est propre à l'installation (tiré au hasard) : ses
+    ACE n'appartiennent qu'au jeu, les réécrire ne retire rien à un autre programme. Une DACL nulle (tout est permis à
+    tous) est laissée telle quelle : y ajouter une ACE restreindrait les autres programmes.
+
+    L'ACE est ajoutée dans une copie de l'ACL, agrandie de sa taille (`AddAccessAllowedAce` l'écrit après la
+    dernière) : les ACE d'avant sont recopiées octet pour octet, dans leur ordre."""
+    dacl, sd = ctypes.c_void_p(), ctypes.c_void_p()
+    _verifier_code(_GetSecurityInfo(station, SE_WINDOW_OBJECT, DACL_SECURITY_INFORMATION, None, None,
+                                    ctypes.byref(dacl), None, ctypes.byref(sd)), "GetSecurityInfo(station)")
     try:
-        _verifier(_GetSecurityDescriptorDacl(sd, ctypes.byref(present), ctypes.byref(dacl), ctypes.byref(defaut)),
-                  "GetSecurityDescriptorDacl")
-        _verifier(_GetSecurityDescriptorSacl(sd, ctypes.byref(present), ctypes.byref(sacl), ctypes.byref(defaut)),
-                  "GetSecurityDescriptorSacl")
-        _verifier_code(_SetSecurityInfo(station, SE_WINDOW_OBJECT,
-                                        DACL_SECURITY_INFORMATION | LABEL_SECURITY_INFORMATION, None, None, dacl, sacl),
-                       "SetSecurityInfo(station)")
+        if not dacl.value:
+            return
+        entete = ACL_ENTETE.from_address(dacl.value)
+        trouvee, changee = False, False
+        for i in range(entete.AceCount):
+            ace = ctypes.c_void_p()
+            _verifier(_GetAce(dacl, i, ctypes.byref(ace)), "GetAce")
+            a = ACE_PERMISE.from_address(ace.value)
+            if a.AceType == ACCESS_ALLOWED_ACE_TYPE and _sid_texte(ace.value + ACE_PERMISE.SidStart.offset) == sid:
+                trouvee = True
+                if (a.Mask, a.AceFlags) != (droits, 0):
+                    a.Mask, a.AceFlags, changee = droits, 0, True
+        if trouvee:
+            if not changee:
+                return
+            nouvelle = dacl.value
+        else:
+            s = Sid(sid)
+            copie = ctypes.create_string_buffer(entete.AclSize + ACE_PERMISE.SidStart.offset + _GetLengthSid(s.ptr))
+            ctypes.memmove(copie, dacl.value, entete.AclSize)
+            ACL_ENTETE.from_buffer(copie).AclSize = ctypes.sizeof(copie)
+            _verifier(_AddAccessAllowedAce(copie, entete.AclRevision, droits, s.ptr), "AddAccessAllowedAce")
+            nouvelle = copie
+        _verifier_code(_SetSecurityInfo(station, SE_WINDOW_OBJECT, DACL_SECURITY_INFORMATION, None, None, nouvelle,
+                                        None), "SetSecurityInfo(station)")
     finally:
         _LocalFree(sd)
 
 
-def creer_bureau(sddl_bureau: str, sddl_station: str) -> Bureau:
+def creer_bureau(sddl_bureau: str, sid_station: str, droits_station: int) -> Bureau:
     """Crée pour un noyau un bureau protégé par `sddl_bureau`, hors de la station du joueur (`WinSta0`), sans
-    administrateur ; la station reçoit explicitement le descripteur `sddl_station`.
+    administrateur ; la station reçoit au besoin une ACE de `droits_station` pour `sid_station`.
 
     Mesuré (T12) : sans administrateur, une station **nommée** est refusée (accès refusé) ; `CreateWindowStationW(NULL,
-    …)` ouvre la station de service de la session de connexion (`Service-0x0-<LUID>$`), **partagée** et déjà créée :
-    le descripteur passé à la création y est ignoré (revue de Securo), elle garde celui de Windows, qui donne tous les
-    droits au SID de connexion. Le serveur réécrit donc sa DACL et son étiquette (`SetSecurityInfo`) à chaque bureau
-    créé : sans cela, un noyau qui ne porte pas le SID de connexion ne pourrait pas s'y initialiser. Le compte du
-    joueur reste dans la DACL : ses autres processus de cette station n'y perdent rien.
+    …)` ouvre la station de service de la session de connexion (`Service-0x0-<LUID>$`), **partagée** avec d'autres
+    programmes du joueur et déjà créée : le descripteur passé à la création y est ignoré (revue de Securo), elle garde
+    celui de Windows, qui ouvre au SID de connexion. Un noyau qui ne porte pas ce SID ne pourrait pas s'y initialiser :
+    le serveur y **ajoute** une ACE pour `sid_station` (`_ajouter_ace_station`), sans rien retirer ni changer
+    d'autre ; deux serveurs du jeu qui l'ajouteraient au même instant pourraient la doubler (sans droit de plus).
 
     Le presse-papiers et l'écran du joueur appartiennent à `WinSta0\\Default`. Chaque noyau reçoit son propre bureau,
     nommé au hasard, que seul son SID (avec le compte et le système) peut ouvrir. `CreateDesktopW` crée le bureau dans
     la station **du processus appelant** : le serveur se rattache le temps de l'appel à cette station, puis revient à
-    la sienne (sous verrou : aucun autre fil du jeu ne change de station)."""
+    la sienne (sous verrou : aucun autre fil du jeu ne change de station ni n'écrit sa DACL)."""
     sd = ctypes.c_void_p()
     _verifier(_ConvertSddl(sddl_bureau, 1, ctypes.byref(sd), None), "ConvertStringSecurityDescriptor")
     try:
@@ -586,9 +623,9 @@ def creer_bureau(sddl_bureau: str, sddl_station: str) -> Bureau:
         _verifier(station, "CreateWindowStation")
         nom_bureau = f"MissionData-{secrets.token_hex(8)}"
         try:
-            _poser_descripteur(station, sddl_station)
             nom_station = _nom_objet(station)
             with _verrou_station:
+                _ajouter_ace_station(station, sid_station, droits_station)
                 ancienne = _GetProcessWindowStation()
                 try:
                     _verifier(_SetProcessWindowStation(station), "SetProcessWindowStation")
