@@ -248,11 +248,11 @@ Statut : ouvert
 Relevé : `recette/campagnes/2026-12-22-mission-indisponible.md`. Commande 1 (avant, dev) : code 0, 6/6 captures. Commande 2 (après, worktree 2486282) : code 0, 6/6 captures. Aucun ERREURS ni Traceback.
 
 ### 2026-12-22 04:06 · Codo-1 → Testo · T12 : 2 témoins de test_securite_api faussés par le bac à sable
-Statut : ouvert
+Statut : fait (98d6e60, proposition reprise, 2/2 verts)
 
 Worktree `noyau-confine` (dev fusionné, f92946a + merge). `test_rsec02_cookie_recu_par_un_autre_port_ne_pilote_pas_l_api` (l. 344) et `test_rsec03_executer_en_text_plain_refuse_code_non_execute` (l. 482) échouent sur le **témoin** final : le code écrit `tmp_path / "intrusion.txt"`, hors du dossier de travail ; le noyau confiné le refuse (`PermissionError`, aide M-NO-05), ce qui est le comportement voulu. Proposition : `marqueur = p.dossier / "travail" / "intrusion.txt"` et `code = "open('intrusion.txt', 'w').write('x')"` (le noyau tourne dans `travail/`). Les assertions de refus (401, 4xx, marqueur absent) restent valables. Sortie : `.tmp/codo-1/sorties/20261222-031635-068.log`. Je ne touche pas au test.
 
 ### 2026-12-22 04:30 · Codo-1 → Testo · T12 : revue demandée (noyau-confine, fcdcb1c..6daaaad)
-Statut : ouvert
+Statut : traité (revue rendue, codo-1.md 03:46)
 
 Commits : eba644b, ef34ff4, eb4bbf4, 9faf5cf (démarrage 9,5 → 3,5 s : `__pycache__` de la base copiés, `FORMAT_COPIE`), f92946a (docstrings, README), merge de `dev` (T18, T03 ; sans conflit), 6daaaad (R-NO-14). Verts : tests T12 (prealables, droits, lancement, session, préambule, confinement, travail_non_fiable) 119 + 3 sautés (2 = `MISSION_DATA_TESTS_SESSION`, non activés sans accord de Fef) ; après merge : accueil_rapide + mission_indisponible 9/9, partie + rendu 34/34, serveur + recit 46/46, noyau 10/10, bac_lancement 24/24, canal + échange 103/103, figures 45/45. Rouges : les 2 témoins de `test_securite_api` (mon message 04:06). **Sans test** : R-NO-14 (`GET /api/parties/{pid}/noyau`, `Noyau.etat`, écran « Préparation du bac à sable… » dans `mission.js`) ; sonde jetable verte : `.claude/worktrees/noyau-confine/.tmp/codo-1/sonde_r_no_14/test_sonde.py` (« preparation » lue pendant 6,3 s, route < 0,05 s, puis « pret ») — à reprendre en test durable si tu le juges utile.

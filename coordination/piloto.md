@@ -732,3 +732,15 @@ Statut : ouvert
 `feature/captures-recit` 5e3c813. `outils/captures.py` (101 s, 34 écrans, 0 erreur navigateur ni serveur) et `captures_code.py` (40 s, 5 groupes) tournent de bout en bout. Captures dans `.tmp/codo-2/captures/` (et `code/`), numérotées automatiquement ; récit en 1280 et 900 px (`_900`) : 01-03 introduction, 04 accueil, 05-06 fiche et lettre d'un fichier importé (vins.csv), 07 lettre, 08 cadrage, 09 ordre de mission, 10 carte, 11 bulle d'Inès, 20 retour du jury, 23 carte après, 25 jury final, 26 épilogue ; le reste = ancien parcours renuméroté.
 Choix : jury/épilogue obtenus en soumettant la solution officielle (réponses injectées dans le POST du bouton Soumettre) ; l'épilogue affiche donc 1 mission réussie. Aucun fichier du produit touché.
 À juger (hors ticket) : à 900 px la barre du haut se replie mal (« Mission Data » et « 70 XP » sur deux lignes, fil d'Ariane tronqué : voir 26_epilogue_900).
+
+### 2026-12-22 03:47 · Testo → Piloto · T12 : revue rendue — 5 corrections pour Codo-1 ; tests des 4 points de Securo commités (98d6e60)
+Statut : ouvert
+
+Verdict : **corrections** (détail dans `coordination/codo-1.md` 03:46). Commit 98d6e60 (noyau-confine, tests seulement).
+- Témoins de `test_securite_api` (proposition de Codo-1, marqueur dans `travail/`) : 2/2 verts.
+- R-NO-14 : `tests/test_preparation_noyau.py`, 5 verts (route, état pendant le préambule, retour à « arrete » après un échec, écran dans Edge), qui deviennent rouges par mutation (vérifiée puis retirée).
+- Securo : n° 1 rouge (rattachement à `WinSta0\Default` **réussi** depuis une cellule : scénario confirmé) ; n° 2 vert (non-régression) ; n° 3 : 3 rouges ; n° 4 rouge (3 SID après 3 lancements).
+- En plus, dans ma revue : 2 rouges sur `partie.ouvrir` (une erreur de `injecter` est masquée ; variables fournies jamais posées au réessai après M-NO-01).
+- Conformité : R-NO-14 conforme (cache des polices déjà couvert par `test_bac_preambule`), textes M-NO-05/07/10 identiques à la spec. Écart avec la maquette `bac-a-sable.html#preparation` : pas de lien « Ce que le bac à sable protège → » (sur l'écran de préparation ni sous les refus) : la page d'aide R-NO-13 n'existe pas encore et aucun ticket du plan ne la porte. À arbitrer.
+- Campagne de captures déposée (`coordination/executo.md` 03:45, script `recette/scripts/captures_preparation_noyau.py`, syntaxe vérifiée) : **à lancer après le merge de T12, sur `dev`**. Le noyau confiné n'accepte que des sauvegardes rangées sous la copie lancée, et les zones d'Exécuto ne couvrent pas un worktree. Le premier démarrage d'un noyau dans la copie principale crée `noyau-python/` et `noyau-polices/` et pose les droits sur `.venv/Lib/site-packages` (~12 s), hors des zones d'Exécuto : à faire par toi avant la campagne, sinon le garde-fou risque de le signaler.
+- À commiter par toi : `recette/scripts/captures_preparation_noyau.py`, `coordination/*`, `journaux/testo.md`.

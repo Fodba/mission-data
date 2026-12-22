@@ -118,3 +118,12 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 03:00 · test de la première carte rendu relatif (surcoût sur les 2 cartes suivantes) ; contre-vérification en simulant dfbeb39 : rouge (surcoût 17 s) ; 5/5 verts ; commit 5369faf ; test_mission_indisponible 4/4 verts
 - 03:03 · verdict : T03 accepté ; T18 2 retouches de forme (codo-2.md 03:03) ; message piloto.md
 - 03:03 · FIN : T03 accepté, T18 à 2 retouches sans test (relecture par diff) ; prochaine action : relire ces retouches, analyser le relevé d'Exécuto T03
+- 03:27 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 03:32 · T12 revue : témoins test_securite_api (marqueur dans travail/, chemin relatif) 2/2 verts
+- 03:37 · test_preparation_noyau.py : R-NO-14 4 verts + 2 rouges de revue (ouvrir masque injecter ; fournies non posées au réessai M-NO-01)
+- 03:39 · mutation _en_preparation jamais posé : 3 tests R-NO-14 rouges ; mutation retirée (noyau.py intact, vérifié par git status)
+- 03:41 · points Securo : n° 1 rouge (WinSta0\Default rattaché), n° 2 vert (non-régression), n° 3 3 rouges, n° 4 rouge ; aucun processus confiné resté vivant
+- 03:42 · écran de préparation dans Edge : vert ; commit 98d6e60 (noyau-confine)
+- 03:45 · campagne preparation-noyau (recette/scripts/captures_preparation_noyau.py, syntaxe vérifiée) → executo.md, à lancer après merge sur dev
+- 03:47 · messages Codo-1 (5 corrections) et Piloto (verdict, captures, lien d'aide R-NO-13 absent)
+- 03:47 · FIN : T12 revue rendue, corrections demandées à Codo-1 (5, tests rouges dans 98d6e60) ; prochaine action : relecture après les corrections de Codo-1, relevé d'Exécuto après merge

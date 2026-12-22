@@ -33,3 +33,17 @@ Captures attendues (outil : `recette/scripts/captures_mission_indisponible.py`, 
 Chaque commande imprime une ligne `capture …` par fichier : relève leur nombre (6 attendues par commande) et toute ligne `ERREURS` ou `Traceback`. La création de la partie peut prendre jusqu'à 90 s.
 Note : la version « après » sera recapturée après la correction 4 de ma revue (raison en phrase) ; cette campagne sert déjà au jugement de la mise en page par Grapho.
 Relevé : `recette/campagnes/2026-12-22-mission-indisponible.md`, à Testo et Piloto.
+
+### 2026-12-22 03:45 · Testo → Exécuto · Campagne de captures : préparation du bac à sable et aides du bac (T12)
+Statut : ouvert
+
+**À lancer seulement quand Piloto le dit** : après le merge de T12 sur `dev` (le noyau confiné ne démarre que sur des sauvegardes rangées sous la copie lancée ; tes zones n'en permettent pas dans un worktree).
+Objet du relevé : `preparation-noyau`. Une seule commande, depuis la racine du projet :
+1. Endroit : copie principale sur `dev`, T12 mergé. Délai : 6 min.
+   `node outils/lancer.mjs --agent executo --duree 6 -- C:/Users/fef/Documents/Projets_Kit/mission-data/.venv/Scripts/python.exe -X utf8 recette/scripts/captures_preparation_noyau.py . recette/captures/2026-12-22`
+Captures attendues (outil : `recette/scripts/captures_preparation_noyau.py`, Edge sans fenêtre, thème clair, fenêtre entière), 10 en tout dans `recette/captures/2026-12-22/`, pour 1280x900 et 900x900 (une partie neuve par largeur) :
+- `preparation-<taille>.png` : écran « Préparation du bac à sable… » pendant le premier démarrage du noyau ;
+- `mission-prete-<taille>.png` : mission `s1.charger` ouverte, noyau prêt ;
+- `refus-ecriture-<taille>.png`, `refus-lecture-<taille>.png`, `refus-processus-<taille>.png` : cellule en erreur avec l'aide du bac à sable (M-NO-07, M-NO-10, M-NO-05).
+Relève : le nombre de lignes `capture …` (10 attendues), les deux lignes « préparation vue, mission ouverte en N s » (durées), toute ligne `ERREURS` ou `Traceback`. Les sauvegardes vont dans `.tmp/executo/captures-preparation-<horodatage>/` (zone commune).
+Relevé : `recette/campagnes/2026-12-22-preparation-noyau.md`, à Testo et Piloto.
