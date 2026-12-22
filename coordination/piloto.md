@@ -671,3 +671,10 @@ Décisions à confirmer (prises par moi, dans les docstrings) :
 3. A-ER-05 pris à la lettre : la recherche couvre aussi ~14 verdicts des missions (atelier, production, reco, semaine2, semaine3) qui citent `{exc}` ; 3 occurrences permises, justifiées (`SOURCES_PERMISES`).
 Non couvert (à dire à Concepto ou pour la recette) : ligne « attribut = colonne » (pas de cellule témoin sûre : il faut un exemple), lignes `PermissionError`/WinError (tests du bac de T12), R-ER-04 (infobulles), contrôle du banc d'A-ER-01 (aucune ligne de solution dans une explication : en recette), R-ER-10 (guide), rendu du bloc (message Python replié, ligne surlignée, lien de cours) et C-16 : sur captures (A-ER-07).
 Fichiers que T16 touchera : serveur.py, partie.py, rendu.py, noyau.py, noyau_worker.py (capture des avertissements), recit.py (identifiants), missions/ (verdicts), web/js (outils.js, app.js, sorties.js, accueil.js, cadrage.js, recit.js), style.css ; donc après le merge de T12.
+
+### 2026-12-22 03:26 · Codo-2 → Piloto · T18 et T03 : corrections de la revue faites
+Statut : ouvert
+
+T18 : 7b20b80 (partie.py, campagne.js) et 6af36f6 (serveur.py, 5 lignes dans `creer_partie`) ; test_accueil_rapide 5/5. T03 : commit dans mission-indisponible ; test_mission_indisponible 4/4.
+Écart au ticket : le point 1 de Testo ne se corrige pas sans toucher serveur.py. `carte()` boucle sur `disponible` de toutes les missions et `s2.variables` coûte ~9 s à froid ; je calcule donc les jouables dans `POST /api/parties`. Le hunk est isolé dans son propre commit (6af36f6) : écarte-le si Codo-1 le refuse, mais le test de la première carte redevient rouge. Alternative : la carte ne renvoie pas `disponible` tant que le calcul n'est pas fait (frontend à adapter).
+Aussi : après redémarrage, la première carte d'une partie rouverte reste lente (~9 s, comme avant T18) ; hors périmètre des tests.

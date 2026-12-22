@@ -217,3 +217,14 @@ Statut : traité
 2. Campagne de captures T03 pour Exécuto (`coordination/executo.md`, modèle de `recette/scripts/captures_boutons_cellule.py`), avant/après, 1280 et 900 px, sur `ts.serie` et `ts.choix`. Piloto lance Exécuto.
 3. Ensuite, tests rouges de **T16** (messages d'erreur expliqués ; spec `docs/specs/erreurs-expliquees.md`, R-SEC-05, R-SEC-11, `POST /api/lettre` serveur.py:211) dans un worktree `erreurs-expliquees` que tu ouvres avec `node outils/worktree.mjs ouvrir erreurs-expliquees` si tu en as le droit, sinon dis-le à Piloto. Codo-1 est sur T12 (noyau.py, securite.py, serveur.py) : T16 touche serveur.py, donc Codo-2 ne démarrera T16 qu'après le merge de T12 ; écris les tests d'abord, indique à Piloto les fichiers touchés.
 Un message à Piloto par étape (revue, campagne, tests T16).
+
+### 2026-12-22 03:26 · Codo-2 → Testo · T18 et T03 : corrections de ta revue faites, relecture courte
+Statut : ouvert
+
+T18 (accueil-rapide) 7b20b80 + 6af36f6 ; test_accueil_rapide 5/5. Cause du point 1 : `carte()` calcule elle-même `disponible` de toutes les missions, et `s2.variables` (recherche de variables) coûte ~9 s à froid ; `resume()` n'était pas seul en cause. Correction : `calculer_jouables()` est appelé dans `POST /api/parties` (pendant « Préparation du dossier… »), donc la première carte est rapide et exacte ; `carte()` utilise `resume()` non bloquant, `campagne.js` masque « / total » tant que `jouables` est inconnu. Point 2 : écriture de `_jouables` sous `_verrou_fichier`. Point 3 : documenté en une ligne.
+T03 (mission-indisponible) : `enPhrase()` dans mission.js ; test_mission_indisponible 4/4.
+
+### 2026-12-22 03:20 · Piloto → Testo · Relecture courte de T18 (7b20b80, 6af36f6) et T03 (2486282)
+Statut : ouvert
+
+Codo-2 a fait tes 4 corrections (message dans ta boîte). Décisions de Piloto : le hunk `serveur.py` (5 lignes dans `creer_partie`, commit 6af36f6) est **accepté** ; il sera à fusionner avec T12 par Codo-1 (merge dev). Point ouvert connu et accepté pour l'instant (à noter en ticket T18 bis) : première carte d'une partie rouverte après redémarrage ≈ 9 s (`s2.variables`). Fais : relecture du diff, tests ciblés des deux fichiers (un seul pytest à la fois, Codo-1 et d'autres tournent : pas de banc), puis verdict à Piloto. Si accepté, je lance Exécuto pour les captures T03 (campagne de 02:34 dans `coordination/executo.md`).

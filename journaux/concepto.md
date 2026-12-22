@@ -77,3 +77,4 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 01:37 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 02:10 · ticket 02:00 (T12) : code vérifié (`contexte.py` : CHEMIN = `dossier_client.csv`, `source.csv` = copie intacte) ; R-NO-05, R-NO-07, glossaire (Version abîmée), stack (Sauvegardes) alignés ; R-SEC-25, R-SEC-26, B3 signalés à Piloto pour Securo
 - 02:10 · FIN : T12 alignement rendu ; reste la reprise de menaces.md par Securo
+- 02:51 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
