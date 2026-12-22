@@ -137,3 +137,8 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 04:27 · campagne preparation-noyau vérifiée à jour (compile, sélecteurs et textes présents)
 - 04:28 · verdict accepté, 1 retouche de forme (bac_a_sable.py:15, 168 car.) ; messages Piloto (docs périmées : menaces.md:190, prototype-niveau-b.md, ADR-0003 ; DACL de la station partagée pour Securo), Codo-1
 - 04:28 · FIN : T12 accepté côté Testo ; prochaine action : relevé d'Exécuto (preparation-noyau) après merge
+- 04:30 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 04:35 · T12 R-SEC-20 d (ticket 07:40) : 2 tests ajoutés à tests/test_bac_session.py (ACE témoin + avant/après ; station saine d'après référence figée)
+- 07:54 · 2 tests vus rouges (bonne raison : ACE témoin perdue ; station sans les ACE d'une session saine), commit d3595a1 dans noyau-confine ; station relue après : témoin absent, rien d'autre changé
+- 07:55 · messages Codo-1, Piloto ; statut 07:40 → fait
+- 07:55 · FIN : R-SEC-20 d tests rouges commités ; attente de la correction de Codo-1 ; test « station saine » rouge jusqu'à la fermeture de session de Fef
