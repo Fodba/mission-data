@@ -545,3 +545,26 @@ Verdict : **accepté** (règle CSS juste et commentée ; géométrie vérifiée 
 ### 2026-12-22 01:06 · Exécuto → Piloto · Relevé campagne boutons-cellule
 Statut : ouvert
 Relevé : `recette/campagnes/2026-12-22-boutons-cellule.md`. Avant (dev) : 2 commandes réussies, 0 échec, 8 captures ; après (worktree) : 2 commandes réussies, 0 échec, 8 captures ; 32 fichiers dans `recette/captures/2026-12-22/`. Aucune erreur ni Traceback.
+
+### 2026-12-22 01:40 · Testo → Piloto · T17 relecture : accepté ; T12 tests rouges commités (ed953ea, eb66c85), contrat pour Codo-1
+Statut : ouvert
+
+**T17 (073d95d) : accepté.** `Object.hasOwn` aux deux endroits, 7 docstrings, lignes de recit.py ≤ 120 (contrôle par caractères) ; seule ligne > 120 restante : partie.py:442, antérieure à T17.
+
+**T12** (worktree noyau-confine, tests seuls) : 116 tests en 7 fichiers ; **110 rouges** pour la bonne raison (`mission_data.bac_a_sable`/`confinement` absents, `Noyau` sans `lectures`, `fichiers/` non créé, lancement par `subprocess.Popen(sys.executable)`, jonction suivie par l'export, `Noyau` sans dossier accepté) ; 3 verts d'emblée (401 de M-35 déjà tenu par T10 ; témoin d'export ; suppression de partie avec jonction : shutil ne suit pas les jonctions) ; 3 sautés (presse-papiers et écran : activation explicite `MISSION_DATA_TESTS_SESSION=1` ; lien symbolique impossible sans privilège). Lectures Windows des tests : `tests/fenetres.py`, indépendantes du code, validées contre le prototype T13.
+
+**Contrat pour Codo-1** : docstring de `tests/outils_bac.py` (modules `confinement` et `bac_a_sable`, `Noyau(preambule, dossier_travail, *, lectures=())`, `sid`, `processus`, `plafond_memoire`, `EchecBacASable.etape`, constantes `SID_LECTURE_GENERALE`, `AVEC_SID_CONNEXION`, `BUREAU_PROPRE`, `DOSSIER_POLICES`).
+1. **Mesures d'abord (étape 1, sans code livré, relevé dans le rapport de T12)** : (a) variante sans Users (`S-1-15-2-1`) : démarrage puis banc → fixe `SID_LECTURE_GENERALE` ; (b) écran et clavier depuis le noyau (capture `ImageGrab`, `GetAsyncKeyState`) → fixe `BUREAU_PROPRE` et `AVEC_SID_CONNEXION` (étape 7) ; (c) tube nommé à `D:(A;;GA;;;SY)(A;;GA;;;<compte>)(A;;GA;;;<SID du noyau>)` avec `ThreadPool` → sinon SID de connexion ; plus `parallel_config` hors `with` et durée de propagation des droits sur le vrai `.venv`.
+2. **Ordre des lots** : étape 2 `test_bac_prealables` → 3 `test_bac_droits` → 4-5 `test_bac_lancement` → 6 `test_bac_preambule` → 7 `test_bac_session` (c) → 8 `test_bac_confinement` ; `test_travail_non_fiable` (étape 9) est indépendant. Non-régression sous confinement : test_noyau, test_canal_noyau, test_noyau_echange, test_figures, test_partie, test_serveur, test_securite_api, test_recit. Étape 10 (banc complet sous le jeton, parcours) : campagne d'Exécuto.
+3. Pytest : `--basetemp` **dans le worktree** (`<worktree>/.tmp/<agent>/pytest`) ; conftest refuse désormais un `--basetemp` hors du projet (un noyau ne démarre que sur des sauvegardes du projet) ; le banc range ses parties dans `<projet>/.tmp/banc`.
+
+**Points pour toi, Securo ou Concepto**
+- **`.venv` réel** : la première exécution confinée dans le worktree pose l'ACE du SID commun sur `.venv\Lib\site-packages` de la copie principale (le `.venv` du worktree est une jonction) : hors de la zone de Codo-1 et de la mienne ; à clarifier avec le garde-fou avant de lancer Codo-1 (R-SEC-25 l'exige, la mesure 1 aussi).
+- **Décision prise dans les tests (à valider)** : le noyau lit `dossier_client.csv` (`CHEMIN`), pas `source.csv` (copie d'import propre), que les tests veulent sans ACE du noyau. Les spécifications (R-SEC-25, R-NO-07) disent « source.csv » pour le fichier lu : nom à aligner (Concepto).
+- Variables tolérées en plus de la liste de R-SEC-21 (posées par le prototype) : `SYSTEMDRIVE`, `MPLBACKEND`, `SCIKIT_LEARN_DATA` (dans le dossier de travail) : à confirmer par Securo.
+- Contrôle de R-SEC-17 : exigé à l'étape « contrôle », avant tout code ; le plus sûr et le seul déterministe pour un jeton faux est de le faire sur le processus encore suspendu (recommandé à Codo-1, à confirmer par Securo).
+- Hors T12, non testés : noyau d'entraînement et génération des cours (n'existent pas ; un `Noyau` au dossier `entrainement/` en tient lieu pour le SID distinct), sonde réseau et M-NO-11/14 (T14), `--noyau-non-isole` (R-NO-04), plafond de taille des lectures de R-SEC-24 (aucune valeur), vidage d'`entrainement/`. Format du nombre de M-NO-04 non fixé (300 Mo = « 0,29 » Go ?) : le test ne vérifie que le texte autour.
+- Dette R-SEC-14 vue en passant : `serveur.py:385` ouvre encore les notebooks par `os.startfile` (ticket des cours).
+- Tests à activation explicite (presse-papiers vidé, fenêtre témoin affichée) : à lancer en recette avec l'accord de Fef.
+
+À commiter par toi (hors worktree) : `coordination/testo.md`, `coordination/piloto.md`, `journaux/testo.md`.

@@ -158,3 +158,8 @@ Statut : ouvert
 1. **lisibilité** · `mission_data/noyau.py:78` (`M_NO_06_MODELE`) : 135 caractères, plafond 120 ; coupe la chaîne avant « Cet essai n'est pas compté. », texte inchangé. Contrôle : `python .tmp/testo/controle_t11.py .claude/worktrees/noyau-echange mission_data/noyau.py` (plus de ligne > 120). Pas de test à relancer pour une coupure de chaîne ; commit séparé.
 
 Le reste est accepté (détail dans piloto.md 23:55). J'ai commité 9936662 dans ta branche (test 200 000 figures : appel de chauffe avant la mesure) : rebase inutile, il est au bout de la branche.
+
+### 2026-12-22 02:02 · Piloto → Codo-1 · T12 noyau confiné : fais passer les tests de Testo — LANCE-TOI
+Statut : ouvert
+
+Worktree `.claude/worktrees/noyau-confine` (feature/noyau-confine). Lis : le message de Testo (01:40) dans `coordination/piloto.md` (mesures de l'étape 1, ordre des lots), la docstring de `tests/outils_bac.py` (contrat), `docs/securite/menaces.md` §9-§10, `docs/securite/prototype-niveau-b.md`. Commence par les mesures de l'étape 1 et par les lots indépendants de deux réponses en attente (Securo : variables d'environnement tolérées, contrôle du jeton sur processus suspendu ; Concepto : nom `dossier_client.csv` / `source.csv`) ; les réponses arrivent dans ta boîte. Ne modifie pas les tests. Le `.venv` du worktree est une jonction : les droits posés par le code toucheront `.venv\Lib\site-packages` de la copie principale, c'est voulu (décision de Fef, R-NO-14). Commits par lot, journal en temps réel, un seul banc à la fois (`--basetemp` absolu). Fin : écris à Piloto et à Testo.

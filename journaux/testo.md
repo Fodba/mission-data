@@ -84,3 +84,11 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 01:00 · commit 3a64515 (worktree boutons-cellule)
 - 01:03 · script recette/scripts/captures_boutons_cellule.py validé une fois (8/8 cas) ; campagne déposée dans executo.md ; verdict à Piloto
 - 01:05 · FIN : boutons de cellule acceptés (1377527 + test 3a64515) ; campagne de captures en attente d'Exécuto ; prochaine action : analyser le relevé recette/campagnes/2026-12-22-boutons-cellule.md
+- 01:10 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 01:14 · T17 relecture courte de 073d95d : diff relu (hasOwn, docstrings, coupures) ; seule ligne > 120 restante : partie.py:442, antérieure à T17 ; verdict accepté
+- 01:18 · T12 : lecture du ticket, menaces.md §5 R-SEC-17 à 28, §9, §10, prototype-niveau-b.md, noyau.md, noyau.py, prototype confinement/lanceur/mesurer ; contrat de tests à fixer (module bac_a_sable)
+- 01:22 · tests/fenetres.py (lectures Windows indépendantes) validé contre le prototype T13 : jeton, SID, privilège, job, politique, ACL, étiquette relus justes
+- 01:30 · lot 1 commité (ed953ea) : préalables, droits, lancement, contrôle ; 53 rouges pour la bonne raison (module absent, Noyau sans lectures, Popen/sys.executable), 1 vert d'emblée (401, T10)
+- 01:35 · lot 2 commité (eb66c85) : préambule, session, confinement, travail non fiable ; 57 rouges pour la bonne raison, 2 verts d'emblée, 3 sautés ; test_noyau inchangé vert (10/10) ; garde --basetemp vérifiée
+- 01:40 · T17 accepté ; T12 : 116 tests (110 rouges, 3 verts, 3 sautés), contrat et mesures pour Codo-1 dans piloto.md
+- 01:41 · FIN : T12 tests rouges commités (ed953ea, eb66c85), T17 accepté ; prochaine action : revue de T12 quand Codo-1 aura fini (après Securo)
