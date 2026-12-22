@@ -47,6 +47,13 @@ M_ER_08 = ("Cette colonne ne peut pas servir de cible",
            "Choisissez une autre colonne ; les colonnes pièges sont signalées.")
 M_ER_09 = ("Une erreur imprévue s'est produite dans le jeu.", "Ce n'est pas dû à votre code.",
            "Réessayez ; si elle revient, relancez le jeu. Votre partie est sauvegardée.")
+M_ER_14 = ("Ce fichier est trop volumineux.",
+           "Le jeu accepte les fichiers jusqu'à 100 Mo, pour rester fluide sur votre ordinateur.",
+           "Choisissez un fichier plus petit, ou gardez seulement les lignes et les colonnes utiles.")
+M_ER_15 = ("Ce fichier n'est pas un fichier CSV.",
+           "Le jeu lit les tableaux enregistrés en texte (`.csv`, `.tsv` ou `.txt`) ; un classeur Excel (`.xlsx`, `.xls`) "
+           "ou un autre document n'en est pas un.",
+           "Ouvrez-le dans votre tableur, enregistrez-le en « CSV UTF-8 », puis importez ce nouveau fichier.")
 M_ER_10 = ("Cette partie ne peut pas être ouverte.", "Son fichier de sauvegarde est abîmé.",
            "Vos autres parties ne sont pas touchées ; vous pouvez la supprimer depuis l'accueil.")
 
@@ -80,11 +87,25 @@ def textes(r) -> str:
     return " | ".join(norme(t) for t in chaines(corps))
 
 
+ACTIONS = (None, "reessayer", "relancer_noyau", "choisir_fichier", "accueil")
+
+
 def assert_message(r, message: tuple[str, ...], ident: str) -> None:
-    """R-ER-20 : les trois phrases du message `ident` figurent dans la réponse."""
+    """R-ER-20 : les trois phrases du message `ident` figurent dans la réponse ; R-ER-24 (A-ER-09, ajouté à la revue
+    après D-46) : il y est structuré, `{"id", "quoi", "pourquoi", "que_faire", "action", "code"}`, dans `detail`
+    (réponse d'erreur) ou dans `message_jeu` (soumission non évaluée, R-ER-15)."""
     vus = textes(r)
     manquantes = [p for p in message if norme(p) not in vus]
     assert not manquantes, f"{ident} attendu (R-ER-20) ; phrases absentes : {manquantes} ; réponse : {vus[:400]}"
+    corps = r.json()
+    structure = next((corps[c] for c in ("detail", "message_jeu")
+                      if isinstance(corps.get(c), dict) and corps[c].get("id") == ident), None)
+    assert structure is not None, f"R-ER-24 : {ident} absent de `detail` et de `message_jeu` : {r.text[:300]}"
+    for champ in ("quoi", "pourquoi", "que_faire"):
+        assert isinstance(structure.get(champ), str) and structure[champ].strip(), f"R-ER-24, {ident} : `{champ}` vide"
+    assert "action" in structure and structure["action"] in ACTIONS, f"R-ER-24, {ident} : action {structure.get('action')!r}"
+    assert "code" in structure and (structure["code"] is None or re.fullmatch(r"E-[A-Z]+-\d{2}", structure["code"])), \
+        f"R-ER-24, {ident} : code {structure.get('code')!r}"
 
 
 def assert_sans_fuite(r, *interdits: str) -> None:
@@ -179,7 +200,8 @@ def test_rsec05_autre_chemin_refuse_sans_lecture(client, espion, tmp_path, route
     """R-SEC-05 : tout chemin qui n'est pas un identifiant du jeu : 404, fichier jamais ouvert."""
     dehors = csv_valide(tmp_path)
     chemin = {"absolu-hors-du-jeu": str(dehors),
-              "relatif-avec-points": os.path.relpath(dehors, Path.cwd()),
+              # « .. » quel que soit l'emplacement de `--basetemp` (sous le dossier courant, relpath n'en a pas)
+              "relatif-avec-points": os.path.join("mission_data", "..", os.path.relpath(dehors, Path.cwd())),
               "absolu-d-un-exemple": str(RACINE / "exemples" / "titanic.csv")}[sorte]
     if sorte == "relatif-avec-points":
         assert ".." in chemin, f"témoin : chemin relatif sans « .. » : {chemin}"
@@ -207,6 +229,25 @@ def test_rer21_binaire_renomme_csv_m_er_06(client):
     assert r.status_code >= 400, f"un binaire est accepté comme CSV : {r.text[:200]}"
     assert_message(r, M_ER_06, "M-ER-06")
     assert_sans_fuite(r, "Lecture impossible", "Error", "codec", "decode")
+
+
+def test_rer21_classeur_excel_depose_m_er_15(client):
+    """M-ER-15 (revue T16, décision de Concepto) : un classeur `.xlsx` glissé sur l'accueil (le dépôt ne filtre pas
+    l'extension, `accueil.js:90`) : M-ER-15, code `E-LECTURE-04`, bouton « Choisir un autre fichier » ; pas M-ER-12,
+    dont le « Pourquoi » (lignes de longueurs différentes, séparateur) est faux pour un classeur."""
+    r = client.post("/api/importer", files={"fichier": ("ventes.xlsx", _excel_renomme(), "application/octet-stream")})
+    assert r.status_code == 400, r.text[:200]
+    assert_message(r, M_ER_15, "M-ER-15")
+    detail = r.json()["detail"]
+    assert detail["code"] == "E-LECTURE-04" and detail["action"] == "choisir_fichier", detail
+
+
+def test_m_er_14_texte_du_client_conforme_a_la_spec():
+    """M-ER-14 (413, R-SEC-06), message propre au client (R-ER-23) : ses trois phrases sont celles de la spec
+    (contrôle du texte de `outils.js` ; l'affichage est jugé sur captures)."""
+    source = norme((RACINE / "mission_data" / "web" / "js" / "outils.js").read_text(encoding="utf-8"))
+    absentes = [p for p in M_ER_14 if norme(p) not in source]
+    assert not absentes, f"M-ER-14 : phrases absentes de outils.js : {absentes}"
 
 
 def test_rer21_csv_trop_petit_m_er_07(client):
