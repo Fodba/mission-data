@@ -84,3 +84,4 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 06:50 · correction T20 : cas nom long rouge (2 échecs) puis vert, 14/14 ; .marque span retiré du sélecteur ; barre d'avant-partie non couverte (non faite)
 - 06:51 · FIN : correction T20 commitée
 - 16:43 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 16:44 · FIN : l'agent a rendu la main (marque posée par le garde-fou)

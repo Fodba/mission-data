@@ -176,3 +176,4 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 16:55 · commit f7b1a0b (feature/cours) ; message Piloto ; statut 16:30 → fait
 - 16:55 · FIN : T09 tests rouges prêts pour Codo ; relecture T23 de Codo-1 (16:30) en attente
 - 16:43 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 16:44 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
