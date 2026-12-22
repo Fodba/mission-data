@@ -154,6 +154,26 @@ def test_t03_c03_mission_indisponible_raison_visible_sans_zone_de_travail(jeu, n
         contexte.close()
 
 
+def test_t03_c03_raison_ecrite_comme_une_phrase(jeu, navigateur, partie):
+    """T03, C-03 (raison en clair, revue Testo) : la raison est une phrase (majuscule initiale, point final unique).
+
+    Les raisons des missions (`disponible`) sont écrites en minuscule, sans point, pour être insérées après « : » ;
+    la page de la mission indisponible les montre seules dans un paragraphe.
+    """
+    from playwright.sync_api import expect
+
+    contexte, page = _nouvelle_page(navigateur)
+    try:
+        _ouvrir(page, jeu)
+        page.goto(page.url.split("#")[0] + f"#/p/{partie}/m/{INDISPONIBLES[0]}")
+        expect(page.get_by_text(RAISON).first).to_be_visible()
+        texte = page.get_by_text(RAISON).first.inner_text().strip()
+        assert texte[:1].isupper(), f"T03 : la raison commence par une minuscule : « {texte} »"
+        assert texte.endswith(".") and not texte.endswith(".."), f"T03 : la raison n'a pas un point final : « {texte} »"
+    finally:
+        contexte.close()
+
+
 def test_t03_ouvrir_mission_indisponible_ne_la_met_pas_en_cours(client, serveur):
     """T03 : ouvrir une mission injouable ne change ni son statut (`a_faire`) ni la dernière mission de la partie."""
     p = serveur.Partie.creer(EXEMPLE, CIBLE)
