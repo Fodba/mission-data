@@ -1158,3 +1158,27 @@ Statut : ouvert
 - **À corriger dans T16, ce n'est pas un mineur** : `serveur.py:233-234` renvoie M-ER-12 pour une extension refusée (`E-LECTURE-04`). Le message dit alors « lignes de longueurs différentes ou séparateur » à quelqu'un qui a déposé un `.xlsx`, ce qui est le cas le plus courant. Nouveau message : **M-ER-15** (texte dans la spec), avec l'action `choisir_fichier`. À transmettre à Codo-1, et à Testo pour un test (une extension `.xlsx` donne M-ER-15 avec `E-LECTURE-04`).
 
 À commiter : `docs/specs/noyau.md`, `docs/specs/erreurs-expliquees.md`. Il n'y a pas de décision à faire valider par Fef au-delà du point 2.
+
+### 2026-12-22 20:58 · Securo → Piloto · T14 : revue de sécurité, accepté
+Statut : ouvert
+
+**Accepté** (feature/noyau-pare-feu, 4542bd0..7ae7d26) : 0 bloquant, 0 majeur, 3 mineurs à noter dans `docs/mineurs-a-reprendre.md` (rien pour Codo-2).
+
+Mineurs :
+1. `mission_data/preambule_noyau.py:232` et `mission_data/rendu.py:572` : tout `WinError 10013` donne M-NO-15 (« Le bac à sable bloque… »), même quand la sonde de ce noyau a mesuré « ouvert » (refus venu d'un autre pare-feu) ou quand le 10013 vient d'un `bind` sur un port exclu. Scénario : l'indicateur dit « réseau ouvert » et la cellule attribue le refus au bac à sable, promesse non mesurée (R-SEC-26). Correction : côté serveur, ne garder la nature « reseau » que si `Noyau.reseau == RESEAU_BLOQUE`, sinon pas d'aide du bac à sable. Test : `SONDE_IMPOSEE="ouvert"` + cellule qui lève `OSError` winerror 10013 → pas de M-NO-15 ; `"bloque"` → M-NO-15.
+2. `tests/test_pare_feu_script.py:189-196` (banc `lancer`) : en session administrateur, les essais du banc tournent quand même ; seules les fonctions qui masquent les trois cmdlets évitent une vraie règle. Scénario : une future version du script appelle un cmdlet qualifié (`NetSecurity\…`) ou un autre cmdlet de pare-feu ; le test d'analyse le signale, mais le banc a déjà touché le vrai pare-feu. Correction : sauter les essais du banc si `_est_administrateur()` (comme ligne 347), ou faire refuser le banc en session élevée. Preuve : le saut lui-même.
+3. `tests/test_sonde_reseau.py:172` : rien ne garde que `SONDE_IMPOSEE` n'est écrit que par les tests (vérifié aujourd'hui à la main : seulement `noyau.py:97` définition, `noyau.py:360` lecture). Test proposé : recherche de `SONDE_IMPOSEE` dans `mission_data/**/*.py`, échec hors de ces deux emplois.
+
+Pour Concepto (pas un défaut de code) : M-NO-15 a deux textes, `docs/specs/noyau.md:46` et `docs/specs/erreurs-expliquees.md:116` ; le code suit `noyau.md`.
+
+Contrôlé (relecture du diff `dev...feature/noyau-pare-feu` et de ce qu'il appelle ; détail : `journaux/securo.md`) :
+- `outils/pare-feu-noyau.ps1` (R-SEC-27 d), relu, jamais lancé : droits vérifiés avant toute règle ; règles retrouvées par leur groupe seul (sans joker) ; nouvelles posées avant le retrait des anciennes (liste prise avant) ; deux directions, Block, `-Profile Any`, aucun filtre ; aucune autre commande ni programme, ni profil ni état du pare-feu ; `-LiteralPath` ; BOM présent. Banc : les trois cmdlets masquées par des fonctions ; l'analyse refuse les noms qualifiés et les commandes construites.
+- `SONDE_IMPOSEE` : lu seulement dans `Noyau._demarrer` (`noyau.py:360`), valeur hors des deux états ignorée ; aucune option (`__main__.py` : `--port`, `--sans-navigateur`), aucune variable d'environnement, aucune route ; les tests l'écrivent par `monkeypatch`.
+- `lire_reseau` : type `str` et valeur exacte exigés, sinon « ouvert » ; `Noyau.reseau` remis à None avant chaque lancement, écrit seulement dans `_demarrer`, après `controler_bureau` ; lu seulement par `GET /api/parties/{pid}/noyau` ; la page n'accepte que deux valeurs ; `aide_bac` passe par un dictionnaire fermé.
+- Sonde : conclue avant le message « prêt », donc avant tout code du joueur et avant le préambule ; le doute vaut « ouvert » (fil borné à 2 s, exception quelconque) ; ne bloque jamais le démarrage.
+- M-NO-15 : nature en liste fermée, texte choisi par le serveur (`AIDES_BAC`) ; lien d'aide de `sorties.js` sur un booléen strict ; `aide.js` : textes du serveur par `md`/`esc`.
+- `README.md`, `mission_data/web/`, `aide_bac.py`, `rendu.py`, `mission_data/cours/` : aucune formule interdite par R-SEC-26 (grep).
+
+Non contrôlé : le script sur le vrai pare-feu et la sonde sous la règle réelle (R-SEC-27 e, essai manuel de Fef, A-NO-08) ; tests non relancés par moi ; comportement de la sonde sous un pare-feu tiers. Skill `security-review` non utilisé (revue à la main).
+
+À commiter par toi : `coordination/piloto.md`, `coordination/securo.md`, `journaux/securo.md`.
