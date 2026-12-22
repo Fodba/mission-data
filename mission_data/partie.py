@@ -56,6 +56,9 @@ class Partie:
         # requête la demandent en même temps ; sans verrou, chacun réécrit l'export abîmé pendant que l'autre le
         # relit, et la lecture d'un fichier vide échoue (EmptyDataError, vu sur test_recit après un relancement).
         self._verrou_ctx = threading.Lock()
+        self._jouables: int | None = None  # missions jouables, calculé une fois (`calculer_jouables`)
+        self._verrou_jouables = threading.Lock()
+        self._calcul_lance = False  # le calcul en arrière-plan de l'accueil est déjà parti
 
     # -- création et chargement --------------------------------------------
     @classmethod
@@ -324,7 +327,7 @@ class Partie:
                 chapitres.append({"id": cid, "nom": nom, "sous_titre": sous_titre, "missions": missions,
                                   "recit": R.recit(cid, dossier), "bulle": R.bulle(cid, dossier),
                                   "bulle_vue": cid in vues, "jury": self.jury(cid)})
-        return {"partie": self.resume(), "chapitres": chapitres, "competences": self.maitrise(),
+        return {"partie": self.resume(calculer=True), "chapitres": chapitres, "competences": self.maitrise(),
                 "dossier": R.public(dossier), "fiche": self.fiche(), "lettre": self.lettre(), "ordre": self.ordre(),
                 "semaine": R.semaine(self.etat["missions"]), "epilogue": self.epilogue(),
                 "tache": {"cible": ctx.cible, "type": ctx.tache.type, "description": ctx.tache.description,
@@ -333,15 +336,38 @@ class Partie:
                             "colonnes": len(ctx.base.columns), "format": vars(ctx.fmt),
                             "pieges": ctx.pieges}}
 
-    def resume(self) -> dict:
-        """Résumé de la partie pour l'accueil et la barre : avancement, XP, client, question, semaine."""
+    def calculer_jouables(self) -> int:
+        """Nombre de missions jouables sur le fichier de la partie (`disponible(ctx)` est `None`), mémorisé.
+
+        Le calcul parcourt toutes les missions sur le contexte : il prend plusieurs secondes sur une partie neuve.
+        Il se fait donc une fois par ouverture (verrou), à la demande de la carte ou en arrière-plan pour l'accueil.
+        """
+        with self._verrou_jouables:
+            if self._jouables is None:
+                ctx = self.ctx
+                self._jouables = sum(1 for m in TOUTES if m.disponible(ctx) is None)
+                if self.etat.get("_jouables") != self._jouables:
+                    self.etat["_jouables"] = self._jouables
+            return self._jouables
+
+    def resume(self, calculer: bool = False) -> dict:
+        """Résumé de la partie pour l'accueil et la barre : avancement, XP, client, question, semaine.
+
+        `jouables` : valeur déjà calculée si elle existe. Sinon, `calculer=True` (la carte, qui affiche « faites /
+        jouables ») la calcule sur place ; `calculer=False` (la liste de l'accueil, appelée à chaque affichage)
+        ne bloque jamais : elle lance le calcul en arrière-plan et rend la dernière valeur sauvegardée, ou `None`
+        (l'accueil affiche alors « n missions » sans total) ; la valeur est juste dès l'appel suivant.
+        """
         jouables = self.etat.get("_jouables")
         faites = sum(1 for s in self.etat["missions"].values() if s.get("statut") in ("reussie", "vue"))
         reussies = sum(1 for s in self.etat["missions"].values() if s.get("statut") == "reussie")
-        if self._ctx is not None:
-            jouables = sum(1 for m in TOUTES if m.disponible(self._ctx) is None)
-            if self.etat.get("_jouables") != jouables:
-                self.etat["_jouables"] = jouables
+        if calculer:
+            jouables = self.calculer_jouables()
+        elif self._jouables is not None:
+            jouables = self._jouables
+        elif self._ctx is not None and not self._calcul_lance:
+            self._calcul_lance = True
+            threading.Thread(target=self.calculer_jouables, daemon=True).start()
         return {"id": self.id, "nom": self.etat["nom"], "fichier": self.etat["fichier"], "cible": self.etat["cible"],
                 "cree": self.etat["cree"], "modifie": self.etat["modifie"], "xp": self.xp(),
                 "faites": faites, "reussies": reussies, "jouables": jouables,
