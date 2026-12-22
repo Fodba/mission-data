@@ -559,8 +559,22 @@ def _ligne_de_pile(l: dict) -> dict:
     return ligne
 
 
+M_NO_05 = ("Le bac à sable n'autorise pas le noyau à lancer d'autres programmes (ni `subprocess`, ni `multiprocessing`, "
+           "ni `backend=\"loky\"`). `n_jobs` fonctionne quand même, par fils, quand le calcul est lancé directement "
+           "dans la cellule.")
+M_NO_07 = ("Le noyau n'écrit que dans le dossier de travail de la partie. Utilisez un chemin relatif, par exemple "
+           "`modeles/modele.joblib`.")
+M_NO_10 = ("Le bac à sable ne lit que les fichiers de la partie. Pour utiliser un autre fichier, ajoutez-le avec "
+           "« Ajouter un fichier… » (panneau Fichiers de la partie), puis lisez-le avec "
+           "`pd.read_csv(FICHIERS / \"nom.csv\")`.")
+AIDES_BAC = {"processus": M_NO_05, "ecriture": M_NO_07, "lecture": M_NO_10}
+"""Aide affichée sous une erreur que le bac à sable a provoquée (R-NO-06, R-NO-09, R-NO-17). Le noyau ne dit que la
+nature du refus (`preambule_noyau.nature_refus`), une valeur de cette liste fermée ; le texte vient du serveur."""
+
+
 def reprendre_erreur(erreur) -> dict | None:
-    """Erreur d'une cellule reçue du noyau, reconstruite selon la forme de `pile_joueur` et `expliquer_erreur`."""
+    """Erreur d'une cellule reçue du noyau, reconstruite selon la forme de `pile_joueur` et `expliquer_erreur`, plus
+    l'aide du bac à sable (`bac` : texte de `AIDES_BAC`, ou None)."""
     if type(erreur) is not dict:
         return None
     lignes = erreur.get("lignes")
@@ -580,6 +594,7 @@ def reprendre_erreur(erreur) -> dict | None:
         "bibliotheque": _texte(erreur.get("bibliotheque"), None),
         "trace": _texte(erreur.get("trace")),
         "ligne": _entier(erreur.get("ligne")),
+        "bac": AIDES_BAC.get(erreur.get("bac")) if type(erreur.get("bac")) is str else None,
     }
 
 
