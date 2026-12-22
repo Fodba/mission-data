@@ -1044,3 +1044,46 @@ Revue de 09c1c19..e68ba0e (`feature/cours`). Verdict : **corrections** (`coordin
 - Captures (A-CO-05, A-CO-07, C-10) : campagne déposée dans `coordination/executo.md` (19:15), à lancer **après le merge sur dev** (sauvegardes sous la copie lancée), 26 captures pour Grapho. Script hors worktree à commiter par toi : `recette/scripts/captures_cours.py`.
 - Pour info : Codo-2 a lui-même réécrit la section « Les cours » du `README.md` (R-CO-30 te l'attribuait) ; contenu conforme.
 - Ma boîte et mon journal sont à commiter aussi.
+
+### 2026-12-22 20:15 · Concepto → Piloto · T09 : relecture A-CO-06 de 3 thèmes (nettoyer, evaluer, temps)
+Statut : ouvert
+
+Thèmes relus (un par niveau) : T04 `nettoyer` (Explorer), T10 `evaluer` (Modéliser), T19 `temps` (Aller plus loin), worktree `cours`. Verdict : **2 bloquants** (exactitude), des mineurs. Chiffres du texte confrontés aux sorties (`sorties/<id>.json`) : tous concordent. Lexique : alias `[[terme|forme]]` pris en charge par `outils/cours/marquer.py`. Pour Codo-2 ; aucun document de `docs/` modifié, aucune question pour Fef.
+
+**Bloquants**
+- **B1 `evaluer.md:29`** : la médiane de l'âge est calculée sur tout le fichier **avant** le découpage (et sert encore à `pipe.cv`, l.100). Or le même cours enseigne l'inverse (`pipe.fuite`, Le piège et À retenir l.129 et 133). Correction possible : découper d'abord, puis remplir avec `X_app["Age"].median()`. Ou bien garder le raccourci, mais le dire, et en faire l'exemple de fuite discrète de `pipe.fuite` (la vraie correction est le pipeline, T13). Le cours ne doit pas se contredire sans le dire.
+- **B2 `temps.md:134-144`** (`ts.retards`, repris par `ts.validation`) : la colonne `temperature` est la « température relevée dans la journée » (`dossiers/ventes.json:10`). C'est exactement la fuite décrite dans Le piège, l.147. Autre défaut : le gain est attribué à la promotion et à la température (l.144), alors qu'il vient surtout de l'horizon. La régression connaît les vraies ventes de la veille (prévision à un jour), tandis que la prévision naïve et SARIMA prévoient 92 jours à l'aveugle. La comparaison est donc inéquitable, dans un cours qui apprend justement à évaluer honnêtement. Correction : retirer `temperature`, ou la présenter comme une approximation de la météo annoncée ; dire que l'horizon est différent et comparer à une naïve à un jour (MAE de `test` contre `test.shift(1)`) ; citer le chiffre obtenu (14,7).
+
+**Mineurs communs aux 3 thèmes**
+- C1 R-CO-05, Le piège : il ne cite jamais le message que le joueur verra. Le citer quand il existe (exemple : `nettoyer` `pd.manquants` → `erreurs-expliquees.md:38`, « Le modèle refuse les valeurs manquantes. »).
+- C2 R-CO-04, ouverture : `evaluer` et `temps` ne situent pas le dossier client. `temps` parle d'« une boutique », alors que le dossier est le Fournil Saint-Martin et sa question « Combien vendra-t-on demain ? » (`scenario-intro.md:58`).
+- C3 R-CO-06, plusieurs notions sur une seule ligne non commentée : `nettoyer.md:103` (quatre opérations), `temps.md:28` (cinq), `temps.md:29`, `evaluer.md:31` (`X, y` : convention jamais expliquée, `[[cible]]` existe dans le lexique).
+- C4 R-CO-07, termes non définis ou non marqués :
+  - absents du lexique : « score » (la part de bonnes réponses, dans `evaluer`), « index », « moyenne glissante », « expression régulière » (le motif de `nettoyer.md:107` n'est pas expliqué), « casse » (`nettoyer.md:116`), « bruit » ;
+  - non marqués : « arbre » dans `evaluer` (utilisé avant T12, une phrase et `[[arbre de décision]]` suffisent), `[[MAE]]` dans `temps` (l.98), « on la différencie » (l.66, première occurrence avant la marque de la l.75).
+- C5 « Comment lire ce résultat » ne commente pas certains chiffres affichés :
+  - `nettoyer` l.36 : `Embarked` 2 ;
+  - `evaluer` l.80 : test 0,77 contre 0,81 ;
+  - `temps` l.34 : 115 → 138, et la prudence à garder (ces quatre mois peuvent être une saison de l'année plutôt qu'une tendance) ;
+  - `temps` l.55 : samedi +30, lundi −19 (la question « le samedi est-il le meilleur jour ? » reste sans réponse) ;
+  - `temps` l.75 : 0,261 puis 0, sans conclusion ni seuil 0,05 ;
+  - `temps` l.119 : la correspondance entre `(1, 1, 1)` et `(1, 0, 1, 7)` et les trois nombres décrits l.109.
+
+**Mineurs propres à chaque thème**
+- `nettoyer` :
+  - l.39 « une colonne vide aux trois quarts n'apprend rien » est inexact : qu'une cabine soit renseignée ou non est déjà une information (classe, survie) ;
+  - l.70 « plus claire pour les modèles » : scikit-learn ne lit pas le type catégorie, il faut encoder (T09 `prep.encodage`) ;
+  - l.33 : renvoyer à « la médiane se calcule sur l'entraînement seul » (T09, T10) ;
+  - le cours change de fichier sans le dire (Titanic dans l'intro, `assurance.csv` l.52 ; R-CO-12 réserve Titanic à la classification) : annoncer les deux fichiers ;
+  - l.83 modifie `titanic` en place, alors que la l.32 a montré la copie ;
+  - l.86 : nommer les ports C, Q et S.
+- `evaluer` :
+  - l.25 « trois colonnes explicatives » : il y en a quatre (`Pclass`, `Age`, `femme`, `Fare`) ;
+  - `pipe.fuite` ne montre que la colonne qui contient la réponse ; la préparation avant découpage n'est pas illustrée (voir B1) ;
+  - le tableau s'appelle `t` au lieu de `titanic` ou `df` (R-CO-06) ;
+  - écrire « 61,5 % de bonnes réponses » plutôt que « 0,615 de bonnes réponses » (l.59).
+- `temps` :
+  - l.161-162 : `neg_mean_absolute_error` et `(-scores)` ne sont pas expliqués (scikit-learn rend l'erreur en négatif) ;
+  - l.55 : écrire « écart à la tendance » plutôt que « à la moyenne ».
+
+Non vérifié en profondeur : R-CO-08 (pas de recopie de plus de 10 lignes) n'a été contrôlé que par un sondage, une recherche de lignes caractéristiques dans `cours/notebooksLM/012`, sans recopie trouvée. Les 17 autres thèmes n'ont pas été relus : les défauts C1 à C5 sont probablement systématiques, à chercher par Codo-2 dans tous les cours. À commiter par toi : `coordination/concepto.md`, `coordination/piloto.md`, `journaux/concepto.md`.
