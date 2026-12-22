@@ -42,6 +42,8 @@
 | T17 | Scénario d'introduction : le joueur arrive par un contexte métier bien explicité (cabinet, client, mission) ; spécification, maquettes, construction | 4 | à créer (T08 bis) | T08 bis | renfort | | | feature/scenario-intro | fait (mergé sur dev 7a89529, 2026-12-22) | | |
 | T18 | Performance : le premier `GET /api/parties` d'une partie neuve prend 12,5 s (calcul des missions jouables dans `Partie.resume`, aussi le premier affichage de l'accueil) ; mesurer, mettre en cache ou calculer en tâche de fond | 4 | à créer (revue T11) | T17 | courant | | | feature/accueil-rapide | fait (mergé sur dev, 2026-12-22) | | |
 | T19 | Outils de captures (`outils/captures.py`, `captures_code.py`) mis à jour pour l'introduction, la lettre et l'ordre de mission du nouvel accueil | 4 | à créer (T17) | T17 | courant | | | feature/captures-recit | fait (mergé sur dev, 2026-12-22) | | |
+| T20 | Barre du haut à 900 px : « Mission Data » et « 70 XP » passent sur deux lignes, fil d'Ariane tronqué (capture 26_epilogue_900) ; la barre se replie proprement | 4 | | T19 | courant | | | feature/barre-haut | à faire | | |
+| T21 | Performance (suite de T18) : création d'une partie 6-10 s (au lieu de 0,3 s), carte 0,7-2,7 s à chaque affichage, première carte d'une partie rouverte ≈ 9 s (`s2.variables` à froid) ; indicateur de progression ou calcul plus léger | 4 | | T18 | courant | | | feature/accueil-rapide-2 | à faire | | |
 
 États d'un ticket :
 
@@ -61,5 +63,3 @@ Colonne **Niveau** : `courant` ou `renfort` ; elle décide du sous-agent qui cod
 Colonne **Sécurité** : `sensible` pour un ticket qui touche une surface d'entrée, l'authentification ou les droits, les fichiers, le réseau, les secrets, les dépendances, la communication entre processus ou les données personnelles ; vide sinon. Au niveau de sécurité `complet`, un ticket `sensible` passe par l'état `sécurité` (Securo) avant la revue de Testo ; aux autres niveaux, la colonne reste vide.
 
 Colonne **Agent** : l'agent qui a la main maintenant (`Testo`, `Codo-1`…). Colonne **Branche** : `feature/<sujet>`, dont le worktree est `.claude/worktrees/<sujet>/`. Les tickets de conception ou de graphisme sans branche laissent la colonne vide.
-| T20 | Barre du haut à 900 px : « Mission Data » et « 70 XP » passent sur deux lignes, fil d'Ariane tronqué (capture 26_epilogue_900) ; la barre se replie proprement | 4 | | T19 | courant | | | feature/barre-haut | à faire | | |
-| T21 | Performance (suite de T18) : création d'une partie 6-10 s (au lieu de 0,3 s), carte 0,7-2,7 s à chaque affichage, première carte d'une partie rouverte ≈ 9 s (`s2.variables` à froid) ; indicateur de progression ou calcul plus léger | 4 | | T18 | courant | | | feature/accueil-rapide-2 | à faire | | |
