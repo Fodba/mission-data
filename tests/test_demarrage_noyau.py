@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import threading
 import time
+import types
 
 import pytest
 
@@ -80,6 +81,9 @@ def test_t23_preparer_lancement_rend_la_main_et_prepare_l_installation_en_arrier
         assert libere.wait(60)
 
     monkeypatch.setattr(bac(), "preparer_installation", preparer_retenu)
+    # Indépendant du poste : un noyau peut démarrer ici (Windows, disque à droits persistants).
+    monkeypatch.setattr(bac(), "est_windows", lambda: True)
+    monkeypatch.setattr(bac(), "droits_persistants", lambda chemin: True)
     monkeypatch.setattr(serveur, "PRECHAUFFAGE_NOYAU", False)
     debut = time.monotonic()
     try:
@@ -130,6 +134,85 @@ def test_t23_preparer_installation_sous_verrou(monkeypatch):
     for f in fils:
         f.join(30)
     assert maximum[0] == 1, f"{maximum[0]} vérifications de la copie en même temps"
+
+
+def test_t23_preparation_au_lancement_seulement_si_un_noyau_peut_demarrer(monkeypatch):
+    """Clé USB ou autre système : rien à préparer (le premier noyau dira M-NO-16 ou M-NO-02)."""
+    B = bac()
+    appels = []
+    monkeypatch.setattr(B, "preparer_installation", lambda: appels.append("preparer"))
+    monkeypatch.setattr(B, "est_windows", lambda: True)
+    monkeypatch.setattr(B, "droits_persistants", lambda chemin: False)
+    B.preparer_au_lancement()
+    monkeypatch.setattr(B, "est_windows", lambda: False)
+    monkeypatch.setattr(B, "droits_persistants", lambda chemin: True)
+    B.preparer_au_lancement()
+    assert appels == [], "installation préparée là où aucun noyau ne peut démarrer"
+
+
+def test_t23_preparation_au_lancement_en_echec_n_arrete_rien(monkeypatch, capsys):
+    """Un échec de la préparation au lancement est écrit dans la console ; le premier noyau la refera (M-NO-01)."""
+    B = bac()
+
+    def echec():
+        raise B.EchecBacASable("copie de l'interpréteur")
+
+    monkeypatch.setattr(B, "preparer_installation", echec)
+    monkeypatch.setattr(B, "est_windows", lambda: True)
+    monkeypatch.setattr(B, "droits_persistants", lambda chemin: True)
+    B.preparer_au_lancement()  # ne lève rien
+    assert "Préparation du bac à sable reportée" in capsys.readouterr().err
+
+
+def test_t23_rsec25_droits_du_sid_commun_jamais_ecrits_par_deux_fils(monkeypatch, tmp_path):
+    """R-SEC-25 : une ACE du SID commun se lit puis s'écrit (DACL lue, complétée, réécrite, propagée sous la copie et
+    `site-packages`) ; deux fils qui le font ensemble sur le même objet se recouvrent. Deux noyaux qui démarrent
+    ensemble (partie et entraînement ; préchauffage pendant la préparation du lancement) : jamais deux écritures du
+    SID commun en même temps, quel que soit le verrou qui les couvre (`_verrou_installation`, `_verrou_droits`)."""
+    B = bac()
+    commun = "S-1-15-3-t23"
+    en_cours, maximum, garde = [0], [0], threading.Lock()
+
+    def accorder_lent(chemin, sid, droits, heritable):
+        if sid != commun:
+            return
+        with garde:
+            en_cours[0] += 1
+            maximum[0] = max(maximum[0], en_cours[0])
+        time.sleep(0.1)
+        with garde:
+            en_cours[0] -= 1
+
+    faux = types.SimpleNamespace(LECTURE=1, LISTE=2, MODIFICATION=3, INHERITED_ACE=0x10, aces=lambda chemin: [],
+                                 retirer=lambda *a, **k: None, etiqueter_faible=lambda *a, **k: None,
+                                 retablir_heritage=lambda *a, **k: None)
+    monkeypatch.setattr(B, "_confinement", lambda: faux)
+    monkeypatch.setattr(B, "sid_commun", lambda: commun)
+    monkeypatch.setattr(B, "_accorder_si_absent", accorder_lent)
+    monkeypatch.setattr(B, "verifier_copie", lambda dossier=None: B.COPIE / "python.exe")
+    monkeypatch.setattr(B, "preparer_polices", lambda: None)
+    monkeypatch.setattr(B, "est_windows", lambda: True)
+    monkeypatch.setattr(B, "droits_persistants", lambda chemin: True)
+    monkeypatch.setattr(B, "_sous", lambda chemin, racine: True)
+    monkeypatch.setattr(B, "_en_service", {})
+    monkeypatch.setattr(B, "_lancer_et_controler", lambda *a: types.SimpleNamespace(en_service=True))
+    noyaux = [types.SimpleNamespace(dossier_travail=str(tmp_path / f"travail-{i}"), lectures=(),
+                                    plafond_memoire=2**30, sid=f"S-1-9-{i}") for i in (1, 2)]
+    erreurs = []
+
+    def demarrer(noyau):
+        try:
+            B.lancer(noyau)
+        except BaseException as exc:  # rapporté par l'assertion ci-dessous
+            erreurs.append(exc)
+
+    fils = [threading.Thread(target=demarrer, args=(n,)) for n in noyaux]
+    for f in fils:
+        f.start()
+    for f in fils:
+        f.join(60)
+    assert not erreurs, erreurs
+    assert maximum[0] == 1, f"{maximum[0]} écritures des droits du SID commun en même temps"
 
 
 # ---------------------------------------------------------------------------
