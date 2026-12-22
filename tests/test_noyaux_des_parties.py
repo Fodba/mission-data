@@ -14,6 +14,7 @@ démarrent et s'arrêtent, pas sur le bac à sable.
 """
 from __future__ import annotations
 
+import itertools
 import sys
 import threading
 import time
@@ -55,8 +56,13 @@ def demarrages(serveur, monkeypatch):
     return journal
 
 
+_NUMEROS = itertools.count(1)
+"""Numéro du nom de chaque partie créée : l'identifiant d'une partie est son nom suivi de la seconde de création
+(`Partie.creer`), deux parties du même nom créées dans la même seconde se disputeraient le même dossier."""
+
+
 def _partie(serveur):
-    p = serveur.Partie.creer(JEUX / "titanic.csv", "Survived")
+    p = serveur.Partie.creer(JEUX / "titanic.csv", "Survived", nom=f"titanic-{next(_NUMEROS)}")
     serveur.registre.ajouter(p)
     return p
 
