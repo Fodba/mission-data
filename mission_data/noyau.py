@@ -25,11 +25,9 @@ import ast
 import base64
 import json
 import math
-import os
 import pickle
 import queue
-import subprocess
-import sys
+import subprocess  # seulement pour `TimeoutExpired`, levée aussi par `ProcessusConfine.wait`
 import threading
 from pathlib import Path
 
@@ -83,6 +81,17 @@ paraissent : ils ne disent rien au joueur, qui n'a écrit que sa fonction ou son
 M_NO_08 = ("Le noyau a renvoyé une réponse trop volumineuse ou invalide : il a été redémarré. Vos cellules sont "
            "conservées. Si la cellule affichait un gros objet, affichez-en un extrait (`df.head()`).")
 M_NO_09 = "Figure illisible : elle n'a pas été affichée."
+M_NO_04 = ("Le calcul a dépassé la mémoire réservée au noyau ({plafond} Go) : le noyau a été redémarré. Vos cellules "
+           "sont conservées. Travaillez sur un échantillon ou libérez des variables (`del`).")
+
+DELAI_DEMARRAGE = 120
+"""Secondes laissées au noyau pour se déclarer prêt : sous le jeton restreint, le premier import des bibliothèques
+(pandas, scikit-learn, matplotlib) prend plusieurs secondes sur une machine chargée."""
+
+
+def m_no_04(plafond: int) -> str:
+    """M-NO-04 avec le plafond en service, en Go à virgule décimale (2 Go → « 2 », 300 Mo → « 0,29 »)."""
+    return M_NO_04.format(plafond=f"{round(plafond / 2 ** 30, 2):g}".replace(".", ","))
 
 
 def m_no_18_trop(n: int) -> str:
@@ -249,76 +258,115 @@ def _figures_verifiees(figures: list) -> list:
 class Noyau:
     """Processus Python d'une partie : exécute les cellules, garde les variables, répond aux vérifications."""
 
-    def __init__(self, preambule: str = "", dossier_travail: Path | None = None):
+    def __init__(self, preambule: str, dossier_travail: Path, *, lectures=()):
+        """`dossier_travail` : le seul dossier où le noyau écrit (R-SEC-18), obligatoire ; `lectures` : fichiers et
+        dossiers de la partie que son SID lit (`dossier_client.csv`, `fichiers/`, R-SEC-25). Le SID du noyau est
+        tiré au premier démarrage et gardé aux redémarrages ; `plafond_memoire` est relu à chaque démarrage."""
+        if dossier_travail is None:
+            raise ValueError("un noyau a toujours un dossier de travail (R-SEC-18)")
         self.preambule = preambule
-        self.dossier_travail = Path(dossier_travail) if dossier_travail else RACINE
+        self.dossier_travail = Path(dossier_travail)
+        self.lectures = tuple(Path(p) for p in lectures)
+        self.sid: str | None = None
+        self.plafond_memoire: int | None = None
         self.taille_max_ligne = TAILLE_MAX_LIGNE
         self.conteneurs_max_ligne = CONTENEURS_MAX_LIGNE
         self.separateurs_max_ligne = SEPARATEURS_MAX_LIGNE
         self._verrou = threading.RLock()
-        self._proc: subprocess.Popen | None = None
+        self._proc = None
         self._reponses: queue.Queue = queue.Queue()
         self._compteur = 0
         self.redemarrages = 0
+        # Vrai pendant `demarrer` : lu sans verrou par la route d'état (R-NO-14), pendant que le démarrage tient
+        # `_verrou` ; une écriture de booléen est atomique en Python.
+        self._en_preparation = False
 
     # -- cycle de vie -------------------------------------------------------
     def demarrer(self) -> None:
-        """(Re)lance le processus, attend qu'il soit prêt, puis rejoue le préambule."""
+        """(Re)lance le noyau dans son bac à sable, attend qu'il soit prêt, puis rejoue le préambule de la partie.
+
+        Le bac à sable (`bac_a_sable.lancer`) vérifie les préalables, pose les droits, lance le processus suspendu,
+        le contrôle et le reprend ; une étape en échec lève `EchecBacASable` (M-NO-01), sans qu'aucun code ait tourné.
+        Un nouvel appel recommence tout le démarrage (« Réessayer »)."""
         with self._verrou:
-            self.arreter()
-            env = dict(os.environ)
-            env["PYTHONIOENCODING"] = "utf-8"
-            env["PYTHONUTF8"] = "1"
-            env["MPLBACKEND"] = "Agg"
-            env["PYTHONPATH"] = str(RACINE) + os.pathsep + env.get("PYTHONPATH", "")
-            self.dossier_travail.mkdir(parents=True, exist_ok=True)
-            options = {}
-            if sys.platform == "win32":
-                options["creationflags"] = subprocess.CREATE_NO_WINDOW
-            self._proc = subprocess.Popen(
-                [sys.executable, "-u", "-m", "mission_data.noyau_worker"],
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                cwd=str(self.dossier_travail),
-                env=env,
-                **options,
-            )
-            self._reponses = queue.Queue()
-            proc = self._proc
-            plafonds = (self.taille_max_ligne, self.conteneurs_max_ligne, self.separateurs_max_ligne)
-            threading.Thread(target=self._lire, args=(proc, self._reponses, *plafonds), daemon=True).start()
-            threading.Thread(target=self._vider_erreurs, args=(proc,), daemon=True).start()
+            # Valeur précédente rétablie, pas False : un démarrage imbriqué (préambule en MemoryError, redémarrage
+            # dans `executer`) ne doit pas finir la préparation de l'appel extérieur avant lui.
+            avant, self._en_preparation = self._en_preparation, True
             try:
-                pret = self._attendre(60)
-            except (TimeoutError, _ProtocoleRompu):
-                pret = {}
-            if not pret.get("pret"):
-                raise ErreurNoyau("le noyau Python n'a pas démarré")
-            if self.preambule:
-                res = self.executer(self.preambule, delai=120)
-                if not res["ok"]:
-                    raise ErreurNoyau(f"préambule en échec : {res['erreur']}")
+                self._demarrer()
+            finally:
+                self._en_preparation = avant
+
+    def _demarrer(self) -> None:
+        """Corps de `demarrer`, sous `_verrou` (voir sa documentation)."""
+        from . import bac_a_sable  # importé ici : `bac_a_sable` dérive `ErreurNoyau` de ce module
+
+        self.arreter()
+        self._proc = bac_a_sable.lancer(self)  # tire aussi le SID et le plafond de mémoire au premier démarrage
+        self._reponses = queue.Queue()
+        proc = self._proc
+        plafonds = (self.taille_max_ligne, self.conteneurs_max_ligne, self.separateurs_max_ligne)
+        threading.Thread(target=self._lire, args=(proc, self._reponses, *plafonds), daemon=True).start()
+        threading.Thread(target=self._vider_erreurs, args=(proc,), daemon=True).start()
+        try:
+            pret = self._attendre(DELAI_DEMARRAGE)
+        except (TimeoutError, _ProtocoleRompu):
+            pret = {}
+        if not pret.get("pret"):
+            self.arreter()
+            raise ErreurNoyau("le noyau Python n'a pas démarré")
+        try:
+            bac_a_sable.controler_bureau(proc, pret)
+        except bac_a_sable.EchecBacASable:
+            self.arreter()
+            raise
+        if self.preambule:
+            res = self.executer(self.preambule, delai=120)
+            if not res["ok"]:
+                raise ErreurNoyau(f"préambule en échec : {res['erreur']}")
 
     def arreter(self) -> None:
-        """Tue le processus s'il tourne (ses variables sont perdues)."""
+        """Arrête le processus s'il tourne (ses variables sont perdues) et libère ses handles : fermer le job arrête
+        aussi tout ce qu'il contiendrait encore."""
         with self._verrou:
-            if self._proc and self._proc.poll() is None:
-                self._proc.kill()
-                try:
-                    self._proc.wait(5)
-                except subprocess.TimeoutExpired:
-                    pass
-            self._proc = None
+            proc, self._proc = self._proc, None
+            if proc is not None:
+                if proc.poll() is None:
+                    proc.kill()
+                    try:
+                        proc.wait(5)
+                    except subprocess.TimeoutExpired:
+                        pass
+                proc.fermer()
+
+    @property
+    def processus(self):
+        """Processus confiné du noyau (`confinement.ProcessusConfine`), None s'il n'est pas démarré."""
+        return self._proc
 
     @property
     def vivant(self) -> bool:
         """Vrai si le processus du noyau tourne."""
         return self._proc is not None and self._proc.poll() is None
 
+    @property
+    def etat(self) -> str:
+        """« preparation » tant que le démarrage (bac à sable puis préambule) n'a pas abouti, « pret » si le
+        processus tourne, sinon « arrete ». Se lit sans attendre le verrou : c'est ce que la page interroge pendant
+        qu'une requête démarre le noyau (indicateur « Préparation du bac à sable… », R-NO-14)."""
+        if self._en_preparation:
+            return "preparation"
+        return "pret" if self.vivant else "arrete"
+
     @staticmethod
-    def _lire(proc: subprocess.Popen, file: queue.Queue, plafond: int, conteneurs_max: int,
-              separateurs_max: int) -> None:
+    def reponse_echec(message: str, redemarre: bool) -> dict:
+        """Réponse d'une cellule que le noyau n'a pas pu exécuter (délai, M-NO-04, M-NO-08, M-NO-01…)."""
+        return {"ok": False, "stdout": "", "resultat": None, "figures": [],
+                "erreur": {"type": "Noyau", "message": message, "trace": "", "ligne": None},
+                "redemarre": redemarre}
+
+    @staticmethod
+    def _lire(proc, file: queue.Queue, plafond: int, conteneurs_max: int, separateurs_max: int) -> None:
         """Lit les réponses du noyau, une ligne JSON chacune, sans jamais lire plus de `plafond` octets par ligne.
 
         Avant de décoder une ligne, compte ses conteneurs et ses séparateurs (mémoire que `json.loads` allouerait) ;
@@ -355,7 +403,7 @@ class Noyau:
         file.put(None)  # fin du processus
 
     @staticmethod
-    def _vider_erreurs(proc: subprocess.Popen) -> None:
+    def _vider_erreurs(proc) -> None:
         for _ in proc.stderr:  # messages des bibliothèques C : ignorés, mais lus pour ne pas bloquer
             pass
 
@@ -440,15 +488,16 @@ class Noyau:
                 # `json.loads` accepte NaN et Infinity, que la réponse JSON de l'API refuse (R-SEC-23) : une durée
                 # non finie ne vient que d'un noyau altéré, elle rompt le protocole comme un type faux.
                 self._rompre()
+            if rep["erreur"] is not None and rep["erreur"].get("type") == "MemoryError":
+                # Plafond du job atteint (R-NO-08) : le noyau est redémarré, comme pour un délai dépassé, car une
+                # allocation refusée au milieu d'une bibliothèque peut laisser son état incohérent.
+                self.redemarrages += 1
+                self.demarrer()
+                raise ErreurNoyau(m_no_04(self.plafond_memoire))
         except ErreurNoyau as exc:
-            return {
-                "ok": False,
-                "stdout": "",
-                "resultat": None,
-                "figures": [],
-                "erreur": {"type": "Noyau", "message": str(exc), "trace": "", "ligne": None},
-                "redemarre": True,
-            }
+            # Un bac à sable qui n'a pas pu être mis en place (`EchecBacASable`, qui porte son étape) n'a rien
+            # redémarré : aucun noyau ne tourne.
+            return self.reponse_echec(str(exc), redemarre=getattr(exc, "etape", None) is None)
         return self._preparer_execution({cle: rep[cle] for cle in _CHAMPS_EXECUTION})
 
     @staticmethod

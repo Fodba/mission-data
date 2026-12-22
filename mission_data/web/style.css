@@ -756,6 +756,9 @@ table.donnees th .ib-bulle { left: auto; right: -8px; }
 
 /* -- Divers ----------------------------------------------------------------- */
 .chargement { display: grid; place-items: center; height: 60vh; color: var(--encre-3); gap: 12px; }
+.chargement.preparation { align-content: center; text-align: center; }
+.chargement.preparation b { color: var(--encre); font-size: 18px; font-weight: 600; }
+.chargement.preparation p { margin: 0; max-width: 46ch; color: var(--encre-2); line-height: 1.5; }
 .rond { width: 26px; height: 26px; border: 3px solid var(--trait); border-top-color: var(--accent); border-radius: 50%; animation: tourne .8s linear infinite; }
 @keyframes tourne { to { transform: rotate(360deg); } }
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--nuit); color: #fff; padding: 10px 16px; border-radius: 9px; font-size: 14px; z-index: 100; box-shadow: var(--ombre-forte); animation: apparition .2s; }

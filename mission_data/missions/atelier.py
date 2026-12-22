@@ -1,11 +1,13 @@
 """Atelier : les fondamentaux NumPy et Pandas (notebooks 001 et 002), sur le fichier du joueur."""
 from __future__ import annotations
 
+import io
+
 import numpy as np
 import pandas as pd
 
 from ..verif import (Verdict, comparer_nombre, comparer_series, comparer_tableau, normaliser_texte, nombre)
-from .base import Mission, code, lire_ou_echec
+from .base import Mission, code, lire_du_travail, lire_ou_echec
 from .outils import code_y_code, ecarts_groupes, fmt, nom_statistique, variable_continue, y_code
 
 S = "atelier"
@@ -347,15 +349,14 @@ class Export(Mission):
                     "df.to_json('livraison/donnees_propres.json')")
 
     def verifier(self, ctx, noyau):
-        d = ctx.dossier / "travail" / "livraison"
-        f_csv, f_json = d / "donnees_propres.csv", d / "donnees_propres.json"
-        if not f_csv.exists():
+        # Lus par le serveur dans le dossier de travail : fichiers ordinaires seulement, sans jonction (R-SEC-24).
+        brut = lire_du_travail(ctx, "livraison", "donnees_propres.csv")
+        if brut is None:
             return Verdict.echec("Je ne trouve pas `livraison/donnees_propres.csv`.")
-        brut = f_csv.read_bytes()
         if not brut.startswith(b"\xef\xbb\xbf"):
             return Verdict.echec("Le CSV n'est pas en `utf-8-sig` : un tableur risque d'abîmer les accents.")
         try:
-            relu = pd.read_csv(f_csv, sep=";", decimal=",", encoding="utf-8-sig")
+            relu = pd.read_csv(io.BytesIO(brut), sep=";", decimal=",", encoding="utf-8-sig")
         except Exception as exc:
             return Verdict.echec(f"Le CSV ne se relit pas avec `sep=';'` et `decimal=','` : {exc}")
         ref = ctx.propre
@@ -365,10 +366,11 @@ class Export(Mission):
         mal = [c for c in num if not pd.api.types.is_numeric_dtype(relu[c])]
         if mal:
             return Verdict.echec(f"Relu en français, {', '.join(mal[:3])} n'est pas numérique : la décimale doit être une virgule.")
-        if not f_json.exists():
+        brut_json = lire_du_travail(ctx, "livraison", "donnees_propres.json")
+        if brut_json is None:
             return Verdict.echec("Le CSV est bon ; il manque `livraison/donnees_propres.json`.")
         try:
-            j = pd.read_json(f_json, orient="records")
+            j = pd.read_json(io.BytesIO(brut_json), orient="records")
         except ValueError as exc:
             return Verdict.echec(f"Le JSON ne se relit pas comme une liste d'enregistrements : {exc}")
         if len(j) != len(ref):

@@ -385,10 +385,10 @@ def pendant(action):
         fil.join()
 
 
-def test_rsec22_plafonds_de_ligne_avant_decodage_definis():
+def test_rsec22_plafonds_de_ligne_avant_decodage_definis(tmp_path):
     assert N.CHIFFRES_MAX_ENTIER == 4300
     assert (N.CONTENEURS_MAX_LIGNE, N.SEPARATEURS_MAX_LIGNE) == (1_000_000, 10_000_000)
-    n = Noyau(PREAMBULE)
+    n = Noyau(PREAMBULE, dossier_travail=tmp_path / "travail")
     assert (n.conteneurs_max_ligne, n.separateurs_max_ligne) == (N.CONTENEURS_MAX_LIGNE, N.SEPARATEURS_MAX_LIGNE)
 
 

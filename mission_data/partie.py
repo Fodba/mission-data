@@ -25,8 +25,8 @@ from .competences import COMPETENCES, DOMAINES
 from .contexte import Contexte
 from .missions import PAR_ID, TOUTES
 from .missions.base import CHAPITRES
-from .noyau import Noyau, ObjetNonTransmis
-from .session import nouveau_noyau, preparer_mission
+from .noyau import ErreurNoyau, Noyau, ObjetNonTransmis
+from .session import creer_noyau, preparer_mission
 
 RACINE = Path(__file__).resolve().parent.parent
 SAUVEGARDES = Path(os.environ.get("MISSION_DATA_SAUVEGARDES", RACINE / "sauvegardes"))
@@ -101,9 +101,31 @@ class Partie:
 
     @property
     def noyau(self) -> Noyau:
-        if self._noyau is None or not self._noyau.vivant:
-            self._noyau = nouveau_noyau(self.ctx)
+        """Noyau de la partie, démarré si besoin. Le même objet sert d'un redémarrage à l'autre : il garde son SID,
+        donc ses droits (R-SEC-25). Un bac à sable impossible à mettre en place lève `EchecBacASable` (M-NO-01)."""
+        if self._noyau is None:
+            self._noyau = creer_noyau(self.ctx)
+        if not self._noyau.vivant:
+            self._noyau.demarrer()
         return self._noyau
+
+    def noyau_pour_cellule(self, mid: str | None) -> Noyau:
+        """Noyau qui va exécuter une cellule de la mission `mid` (appelant : sous `verrou`).
+
+        S'il n'était pas en marche (mission ouverte sur un M-NO-01 puis « Réessayez », ou processus arrêté depuis),
+        il démarre ici, vierge : les variables fournies par la mission sont alors posées avant la cellule, comme à
+        l'ouverture et après « Redémarrer ». Un échec du démarrage lève `ErreurNoyau` (M-NO-01)."""
+        en_marche = self._noyau is not None and self._noyau.vivant
+        noyau = self.noyau
+        if not en_marche and mid in PAR_ID:
+            preparer_mission(PAR_ID[mid], self.ctx, noyau)
+        return noyau
+
+    def etat_noyau(self) -> str:
+        """État du noyau pour la page (`Noyau.etat`), sans le démarrer ni prendre `verrou` : la requête qui le
+        démarre tient ce verrou pendant toute la préparation. « arrete » tant qu'aucun noyau n'a été créé."""
+        noyau = self._noyau
+        return noyau.etat if noyau is not None else "arrete"
 
     # -- récit (EF-18) ---------------------------------------------------------
     def dossier_client(self) -> dict:
@@ -160,9 +182,9 @@ class Partie:
                                                               "competences": competences})
 
     def redemarrer_noyau(self) -> None:
+        """Repart d'un noyau vierge (variables perdues), même SID ; droits rétablis au démarrage."""
         if self._noyau:
             self._noyau.arreter()
-        self._noyau = None
         _ = self.noyau
 
     def fermer(self) -> None:
@@ -205,7 +227,16 @@ class Partie:
         fournies = []
         if jouable:
             with self.verrou:
-                fournies = preparer_mission(m, ctx, self.noyau)
+                try:
+                    noyau = self.noyau
+                except ErreurNoyau:
+                    # Seul l'échec du démarrage (bac à sable, M-NO-01) est absorbé : la mission s'ouvre quand même, la
+                    # première cellule affiche le message, et le démarrage qu'elle relance pose les variables
+                    # fournies (`noyau_pour_cellule`). Une erreur pendant la pose elle-même remonte : une mission
+                    # ouverte sans ses variables, sans rien dire, finirait en NameError incompréhensible.
+                    noyau = None
+                if noyau is not None:
+                    fournies = preparer_mission(m, ctx, noyau)
         self.sauver()
         d = m.description(ctx, self.resultats())
         d.update({"fournies": fournies, "suivi": self._suivi_public(mid),

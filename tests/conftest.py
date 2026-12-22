@@ -84,3 +84,23 @@ def client(serveur):
     """Client du joueur, session ouverte."""
     with client_securise(serveur) as c:
         yield c
+
+
+def pytest_configure(config):
+    """Dossier temporaire des tests dans le projet (T12, R-NO-02 « emplacement des sauvegardes »).
+
+    Les tests rangent parties et dossiers de travail sous `--basetemp` ; un noyau confiné ne démarre que sur des
+    sauvegardes du dossier du projet (`noyau.RACINE`). Sans `--basetemp`, le dossier est `<projet>/.tmp/pytest` ;
+    un `--basetemp` hors du projet est refusé ici, avec la raison, plutôt que par chaque test de noyau.
+    """
+    from pathlib import Path
+
+    from mission_data.noyau import RACINE
+    base = config.option.basetemp
+    if not base:
+        config.option.basetemp = base = str(RACINE / ".tmp" / "pytest")
+    if Path(base).resolve().is_relative_to(RACINE.resolve()):
+        Path(base).resolve().parent.mkdir(parents=True, exist_ok=True)  # pytest ne crée que le dernier niveau
+    else:
+        raise pytest.UsageError(f"--basetemp {base} est hors du projet ({RACINE}) : un noyau confiné n'y démarre pas "
+                                "(R-NO-02). Donnez un dossier sous le projet, par exemple .tmp/<agent>/pytest.")

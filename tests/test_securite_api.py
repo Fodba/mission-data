@@ -325,13 +325,15 @@ def test_rsec02_cookie_sans_entete_jeton_repond_401_sur_toute_route_api(serveur)
     assert {k: v for k, v in codes.items() if v != 401} == {}
 
 
-def test_rsec02_cookie_recu_par_un_autre_port_ne_pilote_pas_l_api(client, serveur, tmp_path):
+def test_rsec02_cookie_recu_par_un_autre_port_ne_pilote_pas_l_api(client, serveur):
     """Scénario de Securo : un programme qui écoute sur un autre port local reçoit le cookie du joueur (les
     cookies ne distinguent pas les ports), puis le rejoue avec l'hôte, l'origine et l'en-tête de la page du jeu.
-    Il n'a pas le jeton, que seule la page du jeu détient : rien n'est lu, aucun code n'est exécuté."""
+    Il n'a pas le jeton, que seule la page du jeu détient : rien n'est lu, aucun code n'est exécuté.
+    Le marqueur est écrit par un chemin relatif, dans `travail/` : le noyau confiné (T12, R-SEC-25) refuse toute
+    écriture ailleurs, et le témoin final doit prouver que le même code s'exécute bien par la page du jeu."""
     p = creer_partie(serveur)
-    marqueur = tmp_path / "intrusion.txt"
-    code = f"open({str(marqueur)!r}, 'w').write('x')"
+    marqueur = p.dossier / "travail" / "intrusion.txt"
+    code = "open('intrusion.txt', 'w').write('x')"
     url = f"/api/parties/{p.id}/executer"
     cookie = "; ".join(f"{nom}={valeur}" for nom, valeur in client.cookies.items())
     assert cookie, "témoin : le joueur a un cookie de session"
@@ -470,10 +472,11 @@ def test_rsec03_post_sans_corps_intersites_refuse(client, serveur, route):
     assert r.status_code == 403, r.status_code
 
 
-def test_rsec03_executer_en_text_plain_refuse_code_non_execute(client, serveur, tmp_path):
+def test_rsec03_executer_en_text_plain_refuse_code_non_execute(client, serveur):
+    """Marqueur écrit par un chemin relatif, dans `travail/` (seul dossier inscriptible du noyau confiné, T12)."""
     p = creer_partie(serveur)
-    marqueur = tmp_path / "intrusion.txt"
-    code = f"open({str(marqueur)!r}, 'w').write('x')"
+    marqueur = p.dossier / "travail" / "intrusion.txt"
+    code = "open('intrusion.txt', 'w').write('x')"
     url = f"/api/parties/{p.id}/executer"
     r = client.post(url, content=json.dumps({"code": code}), headers={"Content-Type": "text/plain"})
     assert 400 <= r.status_code < 500, r.status_code

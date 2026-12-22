@@ -26,6 +26,7 @@ from .competences import COMPETENCES, DOMAINES, chemin_cours
 from .missions import PAR_ID
 from .missions import prechauffer
 from .missions.base import CHAPITRES
+from .noyau import ErreurNoyau, Noyau
 from .partie import COUT_ESSAI, COUT_INDICE, PLANCHER, POINTS_BASE, SAUVEGARDES, Partie, Registre
 from .securite import Garde, MiddlewareGarde
 
@@ -314,7 +315,11 @@ def executer(pid: str, req: Execution):
     if req.mission and req.cellules is not None:
         p.enregistrer_cellules(req.mission, req.cellules)
     with p.verrou:
-        res = p.noyau.executer(req.code)
+        try:
+            noyau = p.noyau_pour_cellule(req.mission)
+        except ErreurNoyau as exc:  # bac à sable impossible (M-NO-01) : une réponse de cellule, pas une erreur 500
+            return Noyau.reponse_echec(str(exc), redemarre=False)
+        res = noyau.executer(req.code)
     return res
 
 
@@ -361,6 +366,14 @@ def variables(pid: str):
     p = _partie(pid)
     with p.verrou:
         return p.noyau.variables()
+
+
+@app.get("/api/parties/{pid}/noyau")
+def etat_noyau(pid: str):
+    """État du noyau de la partie (« preparation », « pret », « arrete ») : la page de mission l'interroge pendant
+    que son chargement démarre le noyau, pour afficher « Préparation du bac à sable… » (R-NO-14). Ne démarre rien
+    et ne prend pas le verrou de la partie, que tient la requête en cours."""
+    return {"etat": _partie(pid).etat_noyau()}
 
 
 @app.post("/api/parties/{pid}/redemarrer")
