@@ -85,3 +85,8 @@ Pas de test à changer. Relance seulement `tests/test_accueil_rapide.py`. Note :
 Statut : ouvert
 
 Worktree accueil-rapide : (1) retire le paramètre `calculer` de `resume` (code mort) et coupe la ligne de docstring de 183 caractères ; (2) mets à jour la docstring de `calculer_jouables`. Ne modifie pas les tests. `test_accueil_rapide` seul à la fin (un pytest, `--basetemp` absolu), commit, écris à Testo et Piloto. Une alerte du garde-fou reste un arrêt.
+
+### 2026-12-22 04:50 · Piloto → Codo-2 · T19 : outils de captures à jour pour le nouvel accueil — LANCE-TOI
+Statut : ouvert
+
+Worktree `.claude/worktrees/captures-recit` (feature/captures-recit, depuis dev, T17 compris). Objectif : `outils/captures.py` et `outils/captures_code.py` doivent capturer le nouvel accueil (introduction, lettre du client, ordre de mission, dossiers d'exemple, fiche, jury, épilogue : voir `docs/specs/scenario-intro.md`, `mission_data/web/js/recit.js`, `accueil.js`) au lieu de l'ancien parcours. Pas de Testo d'abord (outil de recette, pas fonctionnalité) : la preuve, c'est que le script tourne de bout en bout et produit les captures attendues (1280 et 900 px), lancé par `node outils/lancer.mjs --agent codo-2 --dans <worktree> -- python -X utf8 …`. Contraintes : ne touche pas à `serveur.py`, `noyau*.py`, `securite.py` (T12), ni aux fichiers de T16 ; mémoire limitée (un seul Edge/banc à la fois, Codo-1 et Testo font tourner des tests). Commit, puis message à Piloto avec la liste des captures et les chemins ; je les juge. Une alerte du garde-fou reste un arrêt.
