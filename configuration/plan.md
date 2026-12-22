@@ -44,6 +44,7 @@
 | T19 | Outils de captures (`outils/captures.py`, `captures_code.py`) mis à jour pour l'introduction, la lettre et l'ordre de mission du nouvel accueil | 4 | à créer (T17) | T17 | courant | | | feature/captures-recit | fait (mergé sur dev, 2026-12-22) | | |
 | T20 | Barre du haut à 900 px : « Mission Data » et « 70 XP » passent sur deux lignes, fil d'Ariane tronqué (capture 26_epilogue_900) ; la barre se replie proprement | 4 | | T19 | courant | | | feature/barre-haut | à faire | | |
 | T21 | Performance (suite de T18) : création d'une partie 6-10 s (au lieu de 0,3 s), carte 0,7-2,7 s à chaque affichage, première carte d'une partie rouverte ≈ 9 s (`s2.variables` à froid) ; indicateur de progression ou calcul plus léger | 4 | | T18 | courant | | | feature/accueil-rapide-2 | à faire | | |
+| T22 | Page d'aide « Ce que le bac à sable protège » (R-NO-13, textes T-1 à T-C de docs/specs/noyau.md, composés selon l'état mesuré) et liens depuis l'indicateur du noyau, l'écran de préparation et les refus M-NO-01 à 03, 11, 14 (maquette `bac-a-sable.html`) | 4 | R-NO-13, R-SEC-26 | T12, T14 | courant | | | feature/aide-bac-a-sable | à faire | | |
 
 États d'un ticket :
 
