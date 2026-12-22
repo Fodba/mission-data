@@ -1268,6 +1268,7 @@ export function appelLancer(motsBruts) {
     const a = m[i];
     if (a === '--') {
       const reste = m.slice(i + 1);
+      res.mots = reste; // tels quels, pour reconnaître leur place dans la commande
       res.commande = reste.length === 1 ? reste[0] : reste.map(protegerPourLancer).join(' ');
       break;
     }
@@ -2856,10 +2857,12 @@ export function gitLire(dossier, ...args) {
  * Sortie de git telle quelle. Indispensable pour `status --porcelain` : la
  * ligne d'un fichier suivi modifié commence par une espace (« ␠M chemin »),
  * qu'un trim() retirerait au premier fichier, décalant son nom d'une lettre.
+ * GIT_OPTIONAL_LOCKS=0 : ces lectures ne prennent pas index.lock, qui ferait
+ * échouer un commit de Piloto lancé au même moment.
  */
 export function gitLireBrut(dossier, ...args) {
   try {
-    return execFileSync('git', ['-C', dossier, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    return execFileSync('git', ['-C', dossier, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' }, maxBuffer: 64 * 1024 * 1024 });
   } catch {
     return null;
   }
@@ -2872,6 +2875,20 @@ export function lireZones(racine) {
   } catch {
     return { communes: [], agents: {} };
   }
+}
+
+/**
+ * Dossiers hors du projet que Fef ouvre en lecture seule à tous les agents
+ * (zones.json : lecture_externe ; chemins absolus, ou relatifs à la racine du projet).
+ * Une entrée qui contient le projet ou le dossier personnel est ignorée : elle
+ * ouvrirait la mémoire de Claude Code, la configuration ou les autres projets.
+ */
+export function lecturesExternes(racine, zones) {
+  const maison = os.homedir();
+  return (Array.isArray(zones.lecture_externe) ? zones.lecture_externe : [])
+    .filter((e) => typeof e === 'string' && e.trim())
+    .map((e) => path.resolve(racine, e.trim()))
+    .filter((p) => !dedans(racine, p) && !dedans(maison, p));
 }
 
 /** Zones d'écriture d'un sous-agent (chemins relatifs, « / » final = dossier). */

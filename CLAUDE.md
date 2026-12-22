@@ -33,6 +33,16 @@ Ce projet est réalisé par une équipe d'agents. Ce fichier est lu par tous les
    - Web : seulement pour un fait précis, indispensable et introuvable dans le projet ; trois consultations au plus par tâche, source notée.
    - Messages et tickets courts : on désigne les fichiers, on ne les recopie pas.
 10. **Projets voisins** (consigne de Fef). Un autre projet trouvé sur la machine peut ressembler à celui-ci par son métier, son code ou son intention (même nom ou nom proche, même idée, thème ou sujet), qu'il soit à Fef ou non (dossier voisin, entrée du journal central, renvoi dans un document du projet). **Ne le consulte pas** : ni lecture, ni résumé, ni inspiration, ni reprise de son code ou de ses choix métier, sauf demande explicite de Fef. Si tu en repères un, signale-le à Piloto en une ligne au plus, sans l'ouvrir, puis ignore-le. Raison : chaque projet part de sa propre demande ; un projet voisin peut contenir des choix, du code ou des données qui ne valent pas pour celui-ci, et Fef décide seul de s'en servir.
+11. **Défauts mineurs : notés, pas corrigés** (consigne de Fef). Tout défaut relevé porte une gravité :
+    - `bloquant` : le produit ne s'utilise pas, perd ou expose des données, ou un test échoue sans contournement ;
+    - `majeur` : une exigence (`R-…`, `R-SEC-…`) n'est pas tenue, une fonction est fausse ou nettement dégradée ;
+    - `mineur` : tout le reste (libellé, confort, cas rare sans dommage, dette de code). En cas de doute entre majeur et mineur : `majeur`.
+
+    Seuls les `bloquant` et les `majeur` se corrigent dans le ticket. Un `mineur` ne refuse pas un ticket, ne le renvoie pas en correction et n'a pas de test écrit tout de suite : signale-le à Piloto, qui le note dans `configuration/points-mineurs.md`. La liste est reprise juste avant la recette ou dans une autre phase de développement. Un mineur que tu crées toi-même, dans le code que tu es en train d'écrire, se corrige sur le moment.
+12. **Heures lues, jamais supposées** (consigne de Fef). N'annonce et n'écris aucune heure que tu n'as pas lue : console, journal, message, rapport.
+    - L'heure vient d'une commande lancée à ce moment-là (`date +%H:%M` en bash, `Get-Date -Format HH:mm` en PowerShell) ou d'un horodatage existant (fichier, commit, sortie d'outil). Le plus sûr pour ton journal : `echo "- $(date +%H:%M) · action" >> journaux/<toi>.md`.
+    - Une durée se calcule entre deux heures lues. Une estimation se dit estimation. Sans lecture : pas d'heure.
+    - C'est contrôlé : le garde-fou refuse une ligne de journal ou un titre de message à plus de 5 min de l'horloge, et une réponse finale qui cite une heure que tu n'as lue nulle part te revient à corriger. Une action notée en retard porte l'heure où tu l'écris.
 
 ## Lancer le programme
 

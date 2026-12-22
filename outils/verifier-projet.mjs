@@ -71,6 +71,8 @@ function main() {
     '.claude/hooks/garde-git.mjs',
     '.claude/hooks/garde-suivi.mjs',
     '.claude/hooks/journal-agents.mjs',
+    '.claude/hooks/garde-heures.mjs',
+    '.claude/hooks/heures-lues.mjs',
     '.claude/hooks/fiche-garde-fou.mjs',
     '.claude/hooks/regles-garde-fou.json',
     '.claude/hooks/zones.json',
