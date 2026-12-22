@@ -212,3 +212,4 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 19:38 · test_barre_haut.py : 16 verts, nouveau test rouge (pas de POST des cellules de B en quittant B ; carnet toujours créé, ligne 581) ; commit 481fa12.
 - 19:40 · Verdict : 1 correction à Codo-2 (codo-2.md 19:40) ; message à Piloto.
 - 19:40 · FIN : T24 revue rendue ; attente de la correction de Codo-2 puis relecture courte.
+- 20:06 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)

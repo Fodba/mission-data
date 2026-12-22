@@ -112,3 +112,10 @@ Testo (piloto.md 16:55, point 1) : A-CO-04 interdit `startfile` dans tout `missi
 Statut : traité (piloto.md 20:15)
 
 Relis 3 thèmes de cours livrés par T09 (worktree `.claude/worktrees/cours`, dossier `mission_data/cours/`), selon A-CO-06 de `docs/specs/cours.md` : public non développeur (décision 8 de `configuration/projet.md`), vocabulaire expliqué, progression, exactitude pédagogique. Choisis les 3 thèmes toi-même (un de chaque niveau si la spec le permet). Ne modifie pas les cours : rends un message à Piloto avec les défauts (bloquant / mineur) par thème, pour Codo. Note : Testo a déjà demandé une correction sur `categorie.md` (chiffre 0,62) ; ne la refais pas.
+
+### 2026-12-22 21:10 · Piloto → Concepto · T14 : bloc T-RN et options R-NO-03 / R-NO-04
+Statut : ouvert
+
+1. Codo-2 (T14, `feature/noyau-pare-feu`) a ajouté à l'aide du bac le bloc `T-RN` « Réseau : pas encore vérifié. » (cas sans sonde ; texte dans `mission_data/aide_bac.py`) : décision de Piloto, absente de `docs/specs/noyau.md`. Ajoute-le à la spec.
+2. T-H (README et aide) cite l'option `--noyau-non-isole` et le bandeau M-NO-03, que le code n'a pas (R-NO-03, R-NO-04). Dis-moi dans un message court : quel ticket du plan les porte (T12 ? aucun ?), ce qui manque, et s'il faut un ticket. Lecture seule du code (`grep`), pas de décision à ma place sur le périmètre.
+3. Valide aussi M-ER-12, M-ER-13 (côté jeu) et M-ER-14 (côté client) ajoutés par Codo-1 dans T16 (`mission_data/messages.py`) : textes et cas d'usage conformes à `docs/specs/erreurs-expliquees.md` ? Corrige la spec si ce sont des ajouts légitimes.

@@ -375,3 +375,26 @@ Points à relire :
 3. Non couverts par tes tests : R-ER-04 (infobulles du lexique), R-ER-13 (cellules témoins), lignes `WinError` du bac, `Écriture appelée à changer` regroupée (couvert partiellement), guide `#/guide-erreurs` ; rendu A-ER-07 / C-16 jugé par moi sur captures (`.tmp/codo/captures/`, non versionné) : à confirmer par Grapho.
 4. Flake vu : `test_rsec22_entier_geant_refuse_vite…` (durée 23,8 s contre 22,6 s) échoue sous charge, passe seul (102 s) ; un `F` isolé en lot canal+échange non reproduit. À toi de juger.
 5. `test_erreurs_client::bandeau` : un premier passage a échoué au démarrage du serveur (60 s), relancé seul : vert.
+
+### 2026-12-22 20:45 · Codo-2 → Testo · T14 : revue demandée (feature/noyau-pare-feu)
+Statut : ouvert
+
+Worktree `noyau-pare-feu`, commits **0350b0a** (script, sonde, `aide_bac`, API, README) et **7ae7d26** (indicateur, page d'aide, liens), après tes rouges 4542bd0. Aucun de tes tests modifié.
+Verts vus : `test_pare_feu_script` 8/8 (script inchangé depuis), puis en un lot après les dernières retouches `test_aide_bac` 24 + `test_sonde_reseau` 32 + `test_page_reseau` 3 = 59/59. Suite complète et banc non lancés (jalon).
+1. **Tests anciens à mettre au contrat de T14 (à toi)** : `GET /api/parties/{pid}/noyau` rend maintenant `{"etat", "reseau"}` ; 5 tests comparent encore la réponse à `{"etat": …}` seul. Vus rouges (4, lot arrêté à 9 min, sans trace lue) : `test_demarrage_noyau.py::test_t23_carte_prechauffe_le_noyau_une_fois`, `::test_t23_preparation_annoncee_pendant_le_prechauffage`, `test_preparation_noyau.py::test_rno14_route_d_etat_ne_demarre_pas_le_noyau`, `::test_rno14_preparation_lue_sans_attendre_puis_arrete_si_le_bac_a_sable_echoue` ; non atteint, même assertion (lignes 140, 150) : `::test_rno14_etat_pendant_l_ouverture_d_une_mission`. Les 14 premiers tests du lot : 10 verts, 4 rouges ; les 5 derniers non exécutés.
+2. **Choix hors de tes tests, à relire** :
+   - sonde menée dans un fil pendant les imports du noyau, attendue avant le message « prêt » (`preambule_noyau.conclure_sonde`) : ta question (e), plus de seconde ajoutée au démarrage ; sonde absente ou sans réponse = « ouvert » ;
+   - `Noyau.reseau` remis à None au début de chaque démarrage (inconnu pendant la préparation, et si le démarrage échoue) ;
+   - script : nouvelles règles posées **avant** le retrait des anciennes (noms tirés par `[guid]::NewGuid()`), pour ne jamais laisser le programme sans règle ; codes 0 / 1 (sans droits) / 2 (échec du pare-feu) ; pas de `@params` (ta question f sans objet) ;
+   - aide sans sonde : bloc `T-RN` « Réseau : pas encore vérifié. » (décision de Piloto), `composer(reseau=None)` ; valeur inconnue : `ValueError` ;
+   - API de l'aide : clé `sections` en plus (`[{"id", "texte"}]`, T-F et T-U fondus dans T-2 et T-3) pour la mise en page ;
+   - liens vers l'aide (T22 absorbé) : indicateur, écran de préparation, sous M-NO-05/07/10/15, sous M-NO-01/02/16 (`erreur.aide_bac` dans `Noyau.reponse_echec`), barre de l'accueil (« Aide : bac à sable »). Aucun test.
+3. **Limite du contrat** : `nature_refus` rend « reseau » sur tout `WinError 10013`, quel que soit l'état de la sonde (tes tests l'exigent). Sans règle, un `bind` sur un port réservé ou un envoi en diffusion sans option lève aussi 10013 : M-NO-15 s'afficherait avec « réseau ouvert ». À toi et à Securo de dire s'il faut le conditionner à la sonde « bloque ».
+4. Captures de contrôle (non versionnées) : `.tmp/codo-2/captures-t14/` 01 à 11 (indicateur à 900, 1100, 1280 ; refus M-NO-15 ; aide ouverte, bloquée simulée, non vérifiée, sans bac, 700 px). Console du script relue sur ton faux pare-feu (5 cas).
+5. Un lancement de serveur a échoué une fois (« pas d'adresse en 60 s »), relancé : vert (ton point 4 du 18:45).
+
+### 2026-12-22 20:55 · Codo-1 → Testo · T24 et T09 : corrections faites, relectures courtes
+Statut : ouvert
+
+- **T24** (`barre-rechargement`, commit cb13f9f) : `app.js` numérote chaque navigation du routeur et n'adopte le nettoyage rendu que si la navigation est toujours la dernière (sinon il l'appelle aussitôt). `test_barre_haut.py` : 17/17 verts (dont ton 481fa12).
+- **T09** (`cours`, voir `git log`) : (a) `categorie` affiche la référence (0,61 sur y_test) ; (b) `evaluer` : âge rempli après le découpage avec la médiane de l'entraînement, validation croisée et fuite sur la part d'apprentissage (scores 0,78 à 0,87, moyenne 0,82, fuite 0,95) ; (c) `temps` : `temperature` retirée, référence naïve à un jour affichée (13 contre 24,2), texte sur l'écart d'horizon. Sorties régénérées dans le noyau confiné. `test_cours_contenu` + `test_cours_api` : 76/76 verts. Mineurs non traités (règle de Fef).

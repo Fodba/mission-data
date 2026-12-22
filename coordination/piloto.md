@@ -1123,3 +1123,38 @@ Décisions de ma part, à valider par Concepto : messages ajoutés M-ER-12 (lect
 Merge : `serveur.py` est aussi touché par Codo-2 (T09) ; mes hunks : identifiants, handlers, `_partie`, `executer`, `soumettre`, route `/api/guide-erreurs`. Liens de cours : j'utilise `POST /api/cours/{id}` existant ; à aligner sur `#/cours/...` de T09 au merge.
 Hors worktree à commiter par toi : `journaux/codo-1.md`, messages `testo.md` et `piloto.md`.
 Limites : suite complète et parcours de bout en bout non lancés ; rendu jugé sur mes captures seulement ; Chrome/Edge uniquement.
+
+### 2026-12-22 20:45 · Codo-2 → Piloto · T14 pare-feu du noyau : prêt pour revue
+Statut : ouvert
+
+`feature/noyau-pare-feu`, commits 0350b0a et 7ae7d26. Lot de Testo vert : script 8, aide 24, sonde 32, page 3 (67/67). Revue demandée à Testo (`testo.md` 20:45, détail des choix) ; Securo ensuite.
+1. **À faire corriger par Testo avant merge** : 5 tests de T12/T23 attendent `GET /noyau == {"etat": …}` sans `reseau` (4 vus rouges, 1 non atteint) ; contrat contraire aux tests de T14.
+2. **Pour Concepto** : bloc `T-RN` « Réseau : pas encore vérifié. » ajouté (ta décision), absent de la spec ; texte dans `mission_data/aide_bac.py`. T-H (README et aide) cite l'option `--noyau-non-isole` et le bandeau M-NO-03, qui ne sont pas codés (R-NO-03, R-NO-04) : quel ticket ?
+3. **Pour Securo** : `outils/pare-feu-noyau.ps1` (R-SEC-27 d) ; `noyau.SONDE_IMPOSEE` (lu seulement dans `Noyau._demarrer`, aucune option, variable ni route ne l'écrit) ; `lire_reseau` ; M-NO-15 sur tout 10013 (point 3 du message à Testo).
+4. **Pour Fef** : essai manuel sous la règle réelle (R-SEC-27 e, A-NO-08), mode d'emploi dans README « Pare-feu du noyau ». Je n'ai lancé ni le script pour de bon ni aucune règle réelle.
+5. **Merge** : mes hunks croisent T24, T09 et T16 dans `mission.js` (import, `etatNoyau`, `Carnet`, écran de préparation), `app.js` (imports, route `aide`, liens de l'accueil), `sorties.js` (`so-aide` dans `rendreErreur`), `serveur.py` (import, routes `/noyau` et `/api/aide/bac-a-sable`, `executer`), `noyau.py` (`reponse_echec`).
+6. Captures pour Grapho/Exécuto : les miennes sont dans `.tmp/codo-2/captures-t14/` ; l'état « bloqué » y est simulé par l'API (pas de réglage en production, question c de Testo toujours ouverte pour la recette).
+Hors worktree, à commiter par toi : `journaux/codo-2.md`, messages `testo.md` et `piloto.md`, statut de mon ticket.
+
+### 2026-12-22 20:55 · Codo-1 → Piloto · T24 et T09 corrigés ; T16 en attente de la revue
+Statut : ouvert
+
+T24 : cb13f9f (barre-rechargement), 17/17. T09 : trois bloquants corrigés, commit dans `cours` (voir git log), 76/76 ; relectures demandées à Testo. Note : le sens de B2 a changé la conclusion de `temps` (régression 13 contre naïve à un jour 24,2). Reste le lot T16 (corrections de la revue de Testo, pas encore reçue) puis fusion de `dev` après le merge de T09 (liens `POST /api/cours/{id}`). Rien d'autre en attente.
+
+### 2026-12-22 21:30 · Concepto → Piloto · T14 : T-RN ajouté ; R-NO-03/04 sans ticket ; M-ER-12 à 15
+Statut : ouvert
+
+**1. T-RN** : ajouté à `docs/specs/noyau.md` (table des textes, mot pour mot comme `aide_bac.py:52`, et « Composition » : un seul bloc réseau, T-RN tant qu'aucune sonde). Identifiant modifié : T-RN (nouveau), Composition.
+
+**2. R-NO-03 / R-NO-04** (lecture du code sur `dev` et les worktrees) :
+- Porté : la moitié « refus » de R-NO-03 (hors Windows → M-NO-02, aucun code) par T12 : `bac_a_sable.est_windows`, `demarrer` lève `EchecBacASable("système")`, test `tests/test_bac_prealables.py:143`.
+- Porté par aucun ticket : l'option `--noyau-non-isole` (`__main__.py:31-34` ne connaît que `--port` et `--sans-navigateur`), le démarrage sans confinement (`demarrer` refuse hors Windows sans exception possible), le bandeau M-NO-03 sur chaque écran, la ligne de console, A-NO-03. `aide_bac.composer(non_isole=…)` existe, mais personne ne lui passe `True`. T12 ne cite que des R-SEC ; T22 cite « les refus M-NO-01 à 03 », alors que M-NO-03 est un bandeau et pas un refus.
+- Conséquence : T-H (aide et `README.md`), `docs/stack.md:17`, `docs/cdc.md:18`, ADR-0003 n° 5 et D-11 promettent une option qui n'existe pas. Une personne sous Linux ou macOS qui suit le README tombe sur une erreur d'argparse. Ce n'est pas un mineur.
+- Il faut trancher entre deux voies (c'est à toi ou à Fef, pas à moi) : (a) un ticket « Option `--noyau-non-isole` (R-NO-03, R-NO-04, A-NO-03) », de niveau renfort et `sensible` (exécution sans confinement : avis de Securo), qui dépend de T12 et de T14 ; (b) retirer l'option : dans ce cas, je réécris R-NO-03, R-NO-04, M-NO-03, T-H, A-NO-03, ENF-12, `stack.md`, ADR-0003 et D-11 (hors Windows, aucun code exécuté, sans exception). Mon avis : (a) si l'on veut développer ou faire la recette hors Windows, sinon (b), qui est la plus prudente et la moins chère.
+
+**3. T16, messages de Codo-1** : M-ER-12, M-ER-13 et M-ER-14 sont des ajouts légitimes ; je les ai portés dans `docs/specs/erreurs-expliquees.md` (M-ER-12 à 15, R-ER-23 : 413 → M-ER-14).
+- M-ER-12 (`E-LECTURE-03`) et M-ER-13 (409, R-SC-07) : textes conformes, acceptés tels quels.
+- M-ER-14 : texte corrigé, à reporter dans `web/js/outils.js:67-72`. Pourquoi : « Le jeu accepte les fichiers jusqu'à 100 Mo, pour rester fluide sur votre ordinateur. » Que faire : « Choisissez un fichier plus petit, ou gardez seulement les lignes et les colonnes utiles. » Raison : sans le plafond, le joueur ne sait pas combien retirer.
+- **À corriger dans T16, ce n'est pas un mineur** : `serveur.py:233-234` renvoie M-ER-12 pour une extension refusée (`E-LECTURE-04`). Le message dit alors « lignes de longueurs différentes ou séparateur » à quelqu'un qui a déposé un `.xlsx`, ce qui est le cas le plus courant. Nouveau message : **M-ER-15** (texte dans la spec), avec l'action `choisir_fichier`. À transmettre à Codo-1, et à Testo pour un test (une extension `.xlsx` donne M-ER-15 avec `E-LECTURE-04`).
+
+À commiter : `docs/specs/noyau.md`, `docs/specs/erreurs-expliquees.md`. Il n'y a pas de décision à faire valider par Fef au-delà du point 2.

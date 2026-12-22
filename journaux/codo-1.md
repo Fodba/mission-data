@@ -202,3 +202,11 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 21:30 · non-régression : cellules/jeu/verdict 52, rendu+serveur+sécurité_api 106, client 5/5 (bandeau relancé seul : échec de démarrage serveur au premier passage), accueil+récit 48, canal_noyau 62+ verts (un test de durée rsec22 et un F isolé non reproduits au 2e passage : charge machine), echange 18+ ; commit
 - 21:40 · commit 76b60b7 ; messages Testo et Piloto déposés
 - 21:40 · FIN : T16 codé et commité (76b60b7), revue demandée à Testo ; reste suite complète au jalon, revue Securo, merge avec T09 (serveur.py)
+- 20:08 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 20:09 · DÉBUT : reprise lots T24 puis T09 (bloquants), puis T16 selon revue ; tickets 20:10 et 21:50 lus
+- 20:11 · T24 : routeur numéroté (app.js), lancement test_barre_haut
+- 20:18 · T24 : test_barre_haut 17/17 verts ; commit fait (voir git log barre-rechargement)
+- 20:22 · T09 : textes categorie/evaluer/temps modifiés (B1, B2, a), régénération des sorties
+- 20:37 · T09 : sorties régénérées (categorie, evaluer, temps), textes alignés ; lancement test_cours_contenu
+- 20:53 · T09 : test_cours_contenu + test_cours_api 76/76 verts ; commit fait
+- 20:54 · FIN : T24 (cb13f9f) et T09 (36ce274) corrigés, ciblés verts, messages Testo/Piloto ; T16 attend la revue de Testo

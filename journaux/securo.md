@@ -92,3 +92,4 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 19:15 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 19:34 · T09 revue : routes cours (liste fermée, session, PNG seuls), sorties reconstruites à la lecture, cours.js par le DOM, startfile retiré, generer.py par Noyau confiné. Tests relancés : 57 + 1 verts. Un mineur : pid de l'adresse dans des chaînes HTML (cours.js:385, 490, 578, 640). Skill security-review non utilisé (revue à la main).
 - 19:35 · FIN : T09 accepté côté sécurité (0 bloquant, 0 majeur, 1 mineur) ; à commiter par Piloto : coordination/piloto.md, coordination/securo.md, journaux/securo.md
+- 20:44 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)

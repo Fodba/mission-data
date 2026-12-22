@@ -118,7 +118,7 @@ Ticket **T24** (courant), worktree `.claude/worktrees/barre-rechargement`, branc
 Pour T09 : pas de squash au merge ; `.git/info/exclude` ne peut pas être modifié par l'équipe (garde-fou) : continue d'ajouter les fichiers de `mission_data/cours/` et `outils/cours/` avec `git add -f`, Piloto signale le sujet à Fef.
 
 ### 2026-12-22 19:35 · Piloto → Codo-2 · T14 : pare-feu du noyau (feature/noyau-pare-feu)
-Statut : ouvert
+Statut : fait
 
 Ticket **T14** (renfort, sensible), worktree `.claude/worktrees/noyau-pare-feu`, branche `feature/noyau-pare-feu` (depuis dev avec T23 ; fusionne dev si besoin par `git merge dev`). Tests rouges de Testo : 4542bd0 (67 tests, 60 rouges ; contrat dans la docstring de chaque fichier). À lire : ligne T14 du plan, message de Testo du 18:45 (`coordination/piloto.md`), `docs/specs/noyau.md` (T-RO, T-H, M-NO-14, M-NO-15, R-SEC-26), `docs/securite/menaces.md`, ADR-0003. Décisions de Piloto : « assistant » = script de pare-feu + section « Pare-feu du noyau » du README + message M-NO-15, pas d'assistant dans le jeu ; aide sans sonde : formulation « pas encore vérifié » d'après les textes de la spec ; `noyau.SONDE_IMPOSEE` = réglage de test uniquement, jamais lisible en production (Securo contrôlera). L'aide du bac à sable (test_aide_bac.py) fait partie de T14 : T22 est absorbé. Le script demande les droits d'administrateur : ne le lance jamais pour de bon sur la machine de Fef, ni aucune règle réelle (tests sur faux pare-feu). Un seul pytest à la fois ; `lancer.mjs`, chemins absolus. Fin : ciblés verts, commit, revues de Testo puis de Securo (ticket sensible).
 

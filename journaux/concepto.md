@@ -89,3 +89,4 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 19:18 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 20:15 · ticket 19:55 (A-CO-06) : relu nettoyer, evaluer, temps (worktree cours) ; chiffres confrontés aux sorties JSON ; ventes.json (temperature relevée) et erreurs-expliquees consultés ; message à Piloto
 - 20:15 · FIN : relecture rendue, 2 bloquants (B1 evaluer médiane avant découpage, B2 temps fuite température et horizon inéquitable), mineurs C1-C5 probablement systématiques ; rien dans docs/
+- 20:44 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
