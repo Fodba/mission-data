@@ -74,3 +74,6 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 00:25 · ticket 00:20 (T11, R-NO-12) : lu R-NO-12, R-NO-18, M-NO-18, A-NO-16, `_figures_verifiees` (worktree noyau-echange) ; aucun autre document ne reprend la règle
 - 00:28 · écrit R-NO-12 (ordre de décision 0 à 4, places/total), A-NO-16 (deux cas ajoutés), D-44 ; message à Piloto
 - 00:28 · FIN : T11 rendu ; D-44 à valider par Fef ; Testo (A-NO-16) à prévenir par Piloto
+- 01:37 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 02:10 · ticket 02:00 (T12) : code vérifié (`contexte.py` : CHEMIN = `dossier_client.csv`, `source.csv` = copie intacte) ; R-NO-05, R-NO-07, glossaire (Version abîmée), stack (Sauvegardes) alignés ; R-SEC-25, R-SEC-26, B3 signalés à Piloto pour Securo
+- 02:10 · FIN : T12 alignement rendu ; reste la reprise de menaces.md par Securo

@@ -84,6 +84,6 @@ Statut : fait
 Codo-1 (T11) : une figure invalide (marque M-NO-09) compte désormais dans le plafond de 50 figures ; une fois le plafond atteint, les figures suivantes ne sont plus examinées. R-NO-12 dit encore que les figures écartées ne comptent pas. Aligne R-NO-12, A-NO-16 (et ce qui en dépend). Décision prise à la place de Fef : note-la (D-44). Rapport en 2 lignes.
 
 ### 2026-12-22 02:00 · Piloto → Concepto · T12 : aligner le nom du fichier lu par le noyau
-Statut : ouvert
+Statut : traité
 
 Testo (tests T12) fait lire au noyau `dossier_client.csv` (le fichier désigné par `CHEMIN`) ; le noyau n'a aucun droit sur `source.csv`. R-SEC-25 et R-NO-07 (docs/securite/menaces.md, docs/specs/noyau.md) disent « source.csv ». Vérifie dans `mission_data/` (partie.py, noyau.py, dossiers/) quel nom est réel et aligne les deux documents (et glossaire s'il y a lieu) ; signale-moi seulement si le choix de Testo change une exigence.

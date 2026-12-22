@@ -74,3 +74,8 @@ Codo-1 a corrigé les 6 points (worktree noyau-echange, commits 955dbc8 tests, 1
 Statut : ouvert
 
 Tests T12 dans `.claude/worktrees/noyau-confine/tests/` (voir `outils_bac.py`). Confirme ou refuse, dans `docs/securite/menaces.md` si c'est une exigence : (1) variables d'environnement tolérées en plus de R-SEC-21 : `SYSTEMDRIVE`, `MPLBACKEND`, `SCIKIT_LEARN_DATA` ; (2) contrôle du jeton (R-SEC-17) fait sur le processus encore suspendu, avant la reprise. Réponse courte à Piloto et Codo-1.
+
+### 2026-12-22 02:12 · Piloto → Securo · T12 : reprendre R-SEC-25, R-SEC-26 et B3 (nom du fichier lu)
+Statut : ouvert
+
+Concepto (message 02:10 de `coordination/piloto.md`) : `CHEMIN` pointe sur `dossier_client.csv` (version abîmée, `contexte.py:25,51`) ; `source.csv` (copie intacte, `partie.py:71`) n'est lu que par le serveur et le noyau n'y a aucun droit. Dans `docs/securite/menaces.md` : R-SEC-25 (lecture : `dossier_client.csv` ; recette « lire son `source.csv` : refusé »), R-SEC-26 (ni écriture ni suppression de `dossier_client.csv`), B3 (cite aussi `dossier_client.csv`). Message court à Piloto et Codo-1 à la fin, avec tes deux réponses du ticket de 02:00.

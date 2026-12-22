@@ -568,3 +568,17 @@ Statut : ouvert
 - Tests à activation explicite (presse-papiers vidé, fenêtre témoin affichée) : à lancer en recette avec l'accord de Fef.
 
 À commiter par toi (hors worktree) : `coordination/testo.md`, `coordination/piloto.md`, `journaux/testo.md`.
+
+### 2026-12-22 01:38 · Garde-fou → Piloto · Écart après une commande de codo-renfort
+Statut : ouvert
+
+- fichiers modifiés hors de la zone de codo-renfort (coordination/, journaux/, .tmp/, .claude/worktrees/) : docs/GLOSSAIRE.md, docs/stack.md. Aucun autre agent actif ne pouvait les écrire à ce moment.
+- Commande : `wc -l prototypes/niveau_b/*.py .claude/worktrees/noyau-confine/mission_data/noyau_worker.py .claude/worktrees/noyau-confine/mission_data/session.py .claude/worktrees/noyau-confine/mission_data/partie.`
+- À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-22 02:10 · Concepto → Piloto · T12 nom du fichier lu par le noyau : fait
+Statut : ouvert
+
+Code (`mission_data/contexte.py:25,51`) : `CHEMIN` = `sauvegardes/<pid>/dossier_client.csv`, version abîmée écrite par le serveur ; `source.csv` = copie intacte (`partie.py:71`), lue par le serveur seul. Testo a raison.
+- Modifiés (à commiter) : `docs/specs/noyau.md` R-NO-05, R-NO-07 ; `docs/GLOSSAIRE.md` (Version abîmée) ; `docs/stack.md` (ligne Sauvegardes).
+- Le choix de Testo durcit une exigence : le noyau n'a **aucun droit** sur `source.csv` (sinon le joueur lit les données propres et contourne le nettoyage). Pour Securo (`docs/securite/menaces.md`, hors de ma zone) : R-SEC-25 (l. 133) « lecture de `source.csv` » → `dossier_client.csv`, et ajouter à la recette « lire son `source.csv` : refusé » ; R-SEC-26 (l. 126) ajouter `dossier_client.csv` aux fichiers qu'une cellule ne peut ni écrire ni supprimer ; B3 (l. 27) citer aussi `dossier_client.csv`.
