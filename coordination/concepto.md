@@ -121,6 +121,6 @@ Statut : fait
 3. Valide aussi M-ER-12, M-ER-13 (côté jeu) et M-ER-14 (côté client) ajoutés par Codo-1 dans T16 (`mission_data/messages.py`) : textes et cas d'usage conformes à `docs/specs/erreurs-expliquees.md` ? Corrige la spec si ce sont des ajouts légitimes.
 
 ### 2026-12-22 21:45 · Piloto → Concepto · Option `--noyau-non-isole` : voie (b), retirer
-Statut : ouvert
+Statut : fait
 
 Décision de Piloto (prise à la place de Fef, à signaler au rapport) : voie **(b)**. Raison : la décision 7 de Fef (`configuration/projet.md`) rend le niveau B obligatoire (« Isolé » = écriture et lecture confinées) ; un mode sans confinement la contredit, et on ne développe que sous Windows. Réécris R-NO-03, R-NO-04, M-NO-03, T-H, A-NO-03, ENF-12, `docs/stack.md`, `docs/cdc.md`, ADR-0003 n° 5 et D-11 : hors Windows, aucun code du joueur exécuté, sans exception ; plus d'option ni de bandeau M-NO-03. Note la décision dans `docs/decisions-a-valider.md` comme D-47 « prise à la place de Fef ». Rends-moi la liste des fichiers de code ou de test qui citent l'option (`grep`), pour un ticket de retrait court (README, aide_bac `non_isole`).

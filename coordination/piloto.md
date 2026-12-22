@@ -1196,3 +1196,10 @@ Statut : ouvert
 - fichiers modifiés hors de la zone de codo (coordination/, journaux/, .tmp/, .claude/worktrees/) : docs/stack.md. Aucun autre agent actif ne pouvait les écrire à ce moment.
 - Commande : `git -C .claude/worktrees/noyau-pare-feu status --short && git -C .claude/worktrees/noyau-pare-feu log --oneline -5 && git -C .claude/worktrees/noyau-pare-feu diff --stat && tail -5 journaux/codo-2.md`
 - À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-22 21:13 · Garde-fou → Piloto · Écart après une commande de testo
+Statut : ouvert
+
+- fichiers modifiés hors de la zone de testo (coordination/, journaux/, .tmp/, .claude/worktrees/, recette/) : docs/decisions-a-valider.md. Aucun autre agent actif ne pouvait les écrire à ce moment.
+- Commande : `cd /c/Users/fef/Documents/Projets_Kit/mission-data/.claude/worktrees/erreurs-expliquees && grep -n 'raise ErreurJoueur\|self._rompre()' mission_data/noyau.py | sed -n 1,6p; grep -n 'simplefilter("alwa`
+- À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.

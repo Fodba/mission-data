@@ -24,3 +24,14 @@ Règle de Fef (chat, 2026-12-22) : lors des revues, les points **mineurs** sont 
 | T14 (Securo) | En session administrateur, le banc `lancer` du script de pare-feu tourne quand même : sauter les essais si `_est_administrateur()` | `tests/test_pare_feu_script.py:189-196` | idem |
 | T14 (Securo) | Aucun test ne garde que `SONDE_IMPOSEE` n'est écrit que par les tests : recherche dans `mission_data/**/*.py` | `tests/test_sonde_reseau.py:172` | idem |
 | T14 (Securo) | M-NO-15 a deux textes (`noyau.md:46` et `erreurs-expliquees.md:116`) : à unifier (Concepto) | docs/specs | idem |
+| T16 (Testo) | `syntaxe` sans numéro de ligne : « Python ne comprend pas la ligne . » | `erreurs.py:571-575` | rapport Testo 21:15 |
+| T16 (Testo) | « le tableau » entre accents graves comme un nom de variable quand le DataFrame n'a pas de nom | `erreurs.py:547-555` | idem |
+| T16 (Testo) | `_tableau_concerne` peut citer le mauvais tableau (colonnes les plus proches) | `erreurs.py:436-444` | idem |
+| T16 (Testo) | `evaluer` : un `erreur` non texte rompt le noyau puis lève `ErreurJoueur` ; après la rupture, `ErreurNoyau` | `noyau.py:492-500` | idem |
+| T16 (Testo) | Textes en double avec `messages.py` : `cadrage.js:81-90` (M-ER-08, commentaire faux), `outils.js:35-73` (M-ER-05, 09, 11) | JS | idem |
+| T16 (Testo) | Un 404 hors `/api/parties/` donne M-ER-11 (cours absent : « fichier n'est plus disponible ») | `outils.js:85`, `sorties.js:305-308` | idem |
+| T16 (Testo) | 404 en texte simple, pas au format R-ER-24 ; mission inconnue affiche M-ER-05 | `serveur.py:150, 378, 510` | idem |
+| T16 (Testo) | `simplefilter("always")` : boucle qui avertit à chaque ligne plus lente ; à mesurer | `noyau_worker.py:228` | idem |
+| T16 (Testo) | `COURS_DU_THEME` : catalogue côté client ; libellé « Revoir le cours » manque avant `/api/competences` | `sorties.js:180` | idem |
+| T16 (Testo) | Noms réservés Windows (`CON.csv`, `NUL.csv`) non traités dans `_nom_import` (pas de fuite ; avis Securo) | `serveur.py:222` | idem |
+| T11/T16 | `test_rsec22_entier_geant_refuse_vite` : seuil de durée fragile sous charge ; démarrage serveur > 60 s dans `test_erreurs_client` (même symptôme ailleurs) | tests | idem |
