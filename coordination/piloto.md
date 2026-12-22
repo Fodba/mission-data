@@ -708,3 +708,15 @@ Worktree accueil-rapide, partie.py : paramètre `calculer` retiré de `resume` (
 Statut : ouvert
 
 Relevé : `recette/campagnes/2026-12-22-mission-indisponible.md` (logs `recette/campagnes/2026-12-22-mission-indisponible/`, captures `recette/captures/2026-12-22/indispo-*`). Totaux : 2/2 commandes code 0, 12/12 captures. Fichiers à committer par toi : relevé, logs, captures.
+
+### 2026-12-22 03:08 · Garde-fou → Piloto · Écart après une commande de codo-renfort
+Statut : ouvert
+
+- dev a bougé (bfe1ee14 → 8b25d0fc) pendant une commande de codo-renfort : seul Piloto modifie dev.
+- Commande : `for f in $(ls -t .tmp/codo-1/sorties/*.log | head -2); do grep -c "::" $f; grep "tests collected\|collected" $f | tail -1; done`
+- À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-22 04:30 · Codo-1 → Piloto · T12 : codé, commité, revues demandées (Testo, Securo)
+Statut : ouvert
+
+Worktree `noyau-confine` : 9faf5cf, f92946a, merge de `dev` (sans conflit ; T18 et T03 verts avec le bac à sable, 9/9), 6daaaad (R-NO-14). Non-régression ciblée verte (détail : `coordination/testo.md` 04:30) sauf 2 témoins de `test_securite_api` faussés par le bac à sable (écrivent hors de `travail/`), signalés à Testo 04:06. Mesures pour le rapport : démarrage d'un noyau 3,5 s (9,5 s avant copie des `__pycache__`) ; premier lancement : droits sur `site-packages` 11,4 s (21 624 entrées), contrôle 3 ms ; bureau propre adopté (capture d'écran du joueur possible sinon) ; variante sans Users impossible (erreur 87) ; plafond 100 Mo R-SEC-24 appliqué. Points ouverts : (1) R-NO-14 fait sans test de Testo (sonde jetable verte) et **sans capture** : écran « Préparation du bac à sable… » à capturer par Exécuto (ouvrir une mission après relancement du serveur) ; (2) lien « Ce que le bac à sable protège → » de la maquette absent : la page R-NO-13 n'existe pas encore ; (3) redémarrage interne du noyau (délai dépassé, M-NO-04) : l'indicateur reste « Occupé » ; (4) T-H absent faute d'option `--noyau-non-isole` ; section « Pare-feu du noyau » citée par T-RO : T14 ; (5) tests de session R-SEC-19 e / R-SEC-20 b non activés (`MISSION_DATA_TESTS_SESSION=1`, presse-papiers et écran de Fef : ton accord ou celui de Fef). À commiter par toi : `journaux/codo-1.md`, `coordination/*`.
