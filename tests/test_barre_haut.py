@@ -332,3 +332,42 @@ def test_t24_quitter_une_mission_en_chargement_ne_reecrit_ni_la_barre_ni_la_page
         if retenue:
             retenue.relacher()
         contexte.close()
+
+
+AUTRE_MISSION = "s1.types"
+
+
+def test_t24_mission_abandonnee_ne_retire_pas_le_nettoyage_de_la_mission_ouverte(jeu, navigateur, partie):
+    """T24 (revue) : le joueur ouvre une mission A, part vers une mission B avant que A ait répondu ; B s'affiche,
+    puis A répond enfin. La réponse tardive de A ne doit rien écrire, pas même le nettoyage que le routeur garde
+    pour la page ouverte : en quittant B, son carnet est enregistré (`carnet.sauver`, POST des cellules de B)."""
+    from playwright.sync_api import expect
+
+    contexte, page = _nouvelle_page(navigateur, 1280)
+    chemin_a = f"/api/parties/{partie}/missions/{MISSION}"
+    cellules_b = f"/api/parties/{partie}/missions/{AUTRE_MISSION}/cellules"
+    retenue = None
+    try:
+        _ouvrir(page, jeu)
+        retenue = _Retenue(page, chemin_a)
+        page.goto(_adresse_mission(page, partie))
+        for _ in range(50):
+            if retenue.tenues:
+                break
+            page.wait_for_timeout(100)
+        assert retenue.tenues, "la mission A n'a pas été demandée"
+
+        page.goto(page.url.split("#")[0] + f"#/p/{partie}/m/{AUTRE_MISSION}")
+        expect(page.locator("#app .mission")).to_be_visible()
+
+        with page.expect_response(lambda r: urlsplit(r.url).path == chemin_a, timeout=DELAI_PARTIE):
+            retenue.relacher()
+        page.wait_for_timeout(500)  # laisse au code de la page A le temps de traiter sa réponse tardive
+        expect(page.locator("#app .mission")).to_be_visible()
+
+        with page.expect_request(lambda r: urlsplit(r.url).path == cellules_b, timeout=DELAI):
+            page.locator("#barre .marque").click()
+    finally:
+        if retenue:
+            retenue.relacher()
+        contexte.close()
