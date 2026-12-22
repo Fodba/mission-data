@@ -17,7 +17,7 @@ Vocabulaire du domaine, tiré de `CONCEPTION.md`, du code et des spécifications
 | Tâche | Le problème de la partie : régression (cible numérique) ou classification (cible catégorielle). | — |
 | Tâche annexe | Tâche de l'autre type, dérivée par le jeu (ex. « charges au-dessus de la médiane »), pour que toutes les compétences soient jouables. | tâche secondaire |
 | Piège | Colonne à écarter du modèle, repérée par le jeu : identifiant, texte libre, date, constante, forte cardinalité, fuite de la cible. | — |
-| Version abîmée | Copie du dossier client salie avec une graine fixe (doublons, trous, nombres en texte, catégories mal saisies) ; c'est elle que le joueur nettoie. | export sale (dans l'interface), fichier corrompu |
+| Version abîmée | Copie du dossier client salie avec une graine fixe (doublons, trous, nombres en texte, catégories mal saisies) ; c'est elle que le joueur nettoie. Fichier `sauvegardes/<pid>/dossier_client.csv` (variable `CHEMIN`) ; la copie intacte `source.csv` n'est lue que par le serveur (R-NO-07). | export sale (dans l'interface), fichier corrompu |
 | Version nettoyée de référence | Version abîmée nettoyée par le jeu (`ctx.propre`) ; elle sert aux vérifications et à l'entraînement. | — |
 
 ## Missions et progression

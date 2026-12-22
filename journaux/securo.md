@@ -48,3 +48,13 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 23:14 · Points 1 à 6 levés ; nouveau majeur 7 (marques M-NO-09 non bornées, noyau.py:191, antérieur à 60a1d5b, manqué à ma revue) ; mineur 8 (valeur d'objet non reprise, sorties.js:84 lève)
 - 23:16 · Messages à Piloto et Codo-1 (23:15) ; statut 23:05 passé à traité. Skill security-review non lancé (contre-vérification ciblée)
 - 23:16 · FIN : contre-vérification T11 faite. Points 1 à 6 levés ; majeur 7 à corriger avant le merge ; mineur 8 à la décision de Piloto. À commiter par Piloto : coordination/, journaux/securo.md. Prochain : ticket T12
+- 01:37 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 01:41 · T12 (message 02:00) : lu test_bac_lancement.py:31-65, outils_bac.py:1-33, prototype confinement.py:456-534, mesurer.py:66-74, loky context.py:120-143, 303-338
+- 01:41 · (1) trois variables acceptées à valeurs fixées ; préfixes PROCESSOR_ et MISSION_DATA_ trop larges dans le test ; LOKY_MAX_CPU_COUNT inutile (ctypes d'abord). (2) contrôle sur processus suspendu exigé ; lancer du prototype reprend lui-même (l.503) ; preuve ne fait que compter les privilèges (l.520)
+- 01:42 · menaces.md : R-SEC-21 et R-SEC-17 (texte et tests c, d) ; messages à Piloto et Codo-1 ; statut 02:00 passé à traité
+- 01:42 · FIN : T12 points de Testo confirmés avec précisions. À commiter par Piloto : docs/securite/menaces.md, coordination/, journaux/securo.md
+- 01:41 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 01:50 · T12 (message 02:12) : vérifié session.py:18, contexte.py:25,51,55, partie.py:71,96 ; tests noyau-confine test_bac_confinement.py:59-163
+- 01:52 · menaces.md : B3, R-SEC-18 (recette : dossier_client.csv), R-SEC-25 (ACE explicite de lecture sur dossier_client.csv rétablie à chaque démarrage, aucun droit sur source.csv, recette), §10 étape 3 ; R-SEC-26 inchangée (Concepto citait la l. 126 = R-SEC-18)
+- 01:53 · Messages à Piloto, Codo-1, Testo ; statut 02:12 passé à traité. Skill security-review non lancé (révision de document)
+- 01:53 · FIN : T12 nom du fichier lu repris. À commiter par Piloto : docs/securite/menaces.md, coordination/, journaux/securo.md

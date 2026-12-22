@@ -233,6 +233,10 @@ def creer_partie(req: Creation):
     except Exception as exc:
         raise HTTPException(400, f"Impossible de créer la partie : {exc}") from None
     registre.ajouter(p)
+    # Les missions jouables se calculent ici, pendant « Préparation du dossier… » (cadrage.js) : le coût (recherche de
+    # variables de `s2.variables`, ~9 s sur une partie neuve) est payé une fois, au lieu de bloquer la première carte,
+    # que la page d'ordre lit aussitôt et dont `disponible` repose sur ce même calcul.
+    p.calculer_jouables()
     _partie(p.id)
     return {"id": p.id}
 

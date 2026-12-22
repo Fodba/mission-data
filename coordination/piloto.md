@@ -545,3 +545,166 @@ Verdict : **accepté** (règle CSS juste et commentée ; géométrie vérifiée 
 ### 2026-12-22 01:06 · Exécuto → Piloto · Relevé campagne boutons-cellule
 Statut : ouvert
 Relevé : `recette/campagnes/2026-12-22-boutons-cellule.md`. Avant (dev) : 2 commandes réussies, 0 échec, 8 captures ; après (worktree) : 2 commandes réussies, 0 échec, 8 captures ; 32 fichiers dans `recette/captures/2026-12-22/`. Aucune erreur ni Traceback.
+
+### 2026-12-22 01:40 · Testo → Piloto · T17 relecture : accepté ; T12 tests rouges commités (ed953ea, eb66c85), contrat pour Codo-1
+Statut : ouvert
+
+**T17 (073d95d) : accepté.** `Object.hasOwn` aux deux endroits, 7 docstrings, lignes de recit.py ≤ 120 (contrôle par caractères) ; seule ligne > 120 restante : partie.py:442, antérieure à T17.
+
+**T12** (worktree noyau-confine, tests seuls) : 116 tests en 7 fichiers ; **110 rouges** pour la bonne raison (`mission_data.bac_a_sable`/`confinement` absents, `Noyau` sans `lectures`, `fichiers/` non créé, lancement par `subprocess.Popen(sys.executable)`, jonction suivie par l'export, `Noyau` sans dossier accepté) ; 3 verts d'emblée (401 de M-35 déjà tenu par T10 ; témoin d'export ; suppression de partie avec jonction : shutil ne suit pas les jonctions) ; 3 sautés (presse-papiers et écran : activation explicite `MISSION_DATA_TESTS_SESSION=1` ; lien symbolique impossible sans privilège). Lectures Windows des tests : `tests/fenetres.py`, indépendantes du code, validées contre le prototype T13.
+
+**Contrat pour Codo-1** : docstring de `tests/outils_bac.py` (modules `confinement` et `bac_a_sable`, `Noyau(preambule, dossier_travail, *, lectures=())`, `sid`, `processus`, `plafond_memoire`, `EchecBacASable.etape`, constantes `SID_LECTURE_GENERALE`, `AVEC_SID_CONNEXION`, `BUREAU_PROPRE`, `DOSSIER_POLICES`).
+1. **Mesures d'abord (étape 1, sans code livré, relevé dans le rapport de T12)** : (a) variante sans Users (`S-1-15-2-1`) : démarrage puis banc → fixe `SID_LECTURE_GENERALE` ; (b) écran et clavier depuis le noyau (capture `ImageGrab`, `GetAsyncKeyState`) → fixe `BUREAU_PROPRE` et `AVEC_SID_CONNEXION` (étape 7) ; (c) tube nommé à `D:(A;;GA;;;SY)(A;;GA;;;<compte>)(A;;GA;;;<SID du noyau>)` avec `ThreadPool` → sinon SID de connexion ; plus `parallel_config` hors `with` et durée de propagation des droits sur le vrai `.venv`.
+2. **Ordre des lots** : étape 2 `test_bac_prealables` → 3 `test_bac_droits` → 4-5 `test_bac_lancement` → 6 `test_bac_preambule` → 7 `test_bac_session` (c) → 8 `test_bac_confinement` ; `test_travail_non_fiable` (étape 9) est indépendant. Non-régression sous confinement : test_noyau, test_canal_noyau, test_noyau_echange, test_figures, test_partie, test_serveur, test_securite_api, test_recit. Étape 10 (banc complet sous le jeton, parcours) : campagne d'Exécuto.
+3. Pytest : `--basetemp` **dans le worktree** (`<worktree>/.tmp/<agent>/pytest`) ; conftest refuse désormais un `--basetemp` hors du projet (un noyau ne démarre que sur des sauvegardes du projet) ; le banc range ses parties dans `<projet>/.tmp/banc`.
+
+**Points pour toi, Securo ou Concepto**
+- **`.venv` réel** : la première exécution confinée dans le worktree pose l'ACE du SID commun sur `.venv\Lib\site-packages` de la copie principale (le `.venv` du worktree est une jonction) : hors de la zone de Codo-1 et de la mienne ; à clarifier avec le garde-fou avant de lancer Codo-1 (R-SEC-25 l'exige, la mesure 1 aussi).
+- **Décision prise dans les tests (à valider)** : le noyau lit `dossier_client.csv` (`CHEMIN`), pas `source.csv` (copie d'import propre), que les tests veulent sans ACE du noyau. Les spécifications (R-SEC-25, R-NO-07) disent « source.csv » pour le fichier lu : nom à aligner (Concepto).
+- Variables tolérées en plus de la liste de R-SEC-21 (posées par le prototype) : `SYSTEMDRIVE`, `MPLBACKEND`, `SCIKIT_LEARN_DATA` (dans le dossier de travail) : à confirmer par Securo.
+- Contrôle de R-SEC-17 : exigé à l'étape « contrôle », avant tout code ; le plus sûr et le seul déterministe pour un jeton faux est de le faire sur le processus encore suspendu (recommandé à Codo-1, à confirmer par Securo).
+- Hors T12, non testés : noyau d'entraînement et génération des cours (n'existent pas ; un `Noyau` au dossier `entrainement/` en tient lieu pour le SID distinct), sonde réseau et M-NO-11/14 (T14), `--noyau-non-isole` (R-NO-04), plafond de taille des lectures de R-SEC-24 (aucune valeur), vidage d'`entrainement/`. Format du nombre de M-NO-04 non fixé (300 Mo = « 0,29 » Go ?) : le test ne vérifie que le texte autour.
+- Dette R-SEC-14 vue en passant : `serveur.py:385` ouvre encore les notebooks par `os.startfile` (ticket des cours).
+- Tests à activation explicite (presse-papiers vidé, fenêtre témoin affichée) : à lancer en recette avec l'accord de Fef.
+
+À commiter par toi (hors worktree) : `coordination/testo.md`, `coordination/piloto.md`, `journaux/testo.md`.
+
+### 2026-12-22 01:38 · Garde-fou → Piloto · Écart après une commande de codo-renfort
+Statut : ouvert
+
+- fichiers modifiés hors de la zone de codo-renfort (coordination/, journaux/, .tmp/, .claude/worktrees/) : docs/GLOSSAIRE.md, docs/stack.md. Aucun autre agent actif ne pouvait les écrire à ce moment.
+- Commande : `wc -l prototypes/niveau_b/*.py .claude/worktrees/noyau-confine/mission_data/noyau_worker.py .claude/worktrees/noyau-confine/mission_data/session.py .claude/worktrees/noyau-confine/mission_data/partie.`
+- À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-22 02:10 · Concepto → Piloto · T12 nom du fichier lu par le noyau : fait
+Statut : ouvert
+
+Code (`mission_data/contexte.py:25,51`) : `CHEMIN` = `sauvegardes/<pid>/dossier_client.csv`, version abîmée écrite par le serveur ; `source.csv` = copie intacte (`partie.py:71`), lue par le serveur seul. Testo a raison.
+- Modifiés (à commiter) : `docs/specs/noyau.md` R-NO-05, R-NO-07 ; `docs/GLOSSAIRE.md` (Version abîmée) ; `docs/stack.md` (ligne Sauvegardes).
+- Le choix de Testo durcit une exigence : le noyau n'a **aucun droit** sur `source.csv` (sinon le joueur lit les données propres et contourne le nettoyage). Pour Securo (`docs/securite/menaces.md`, hors de ma zone) : R-SEC-25 (l. 133) « lecture de `source.csv` » → `dossier_client.csv`, et ajouter à la recette « lire son `source.csv` : refusé » ; R-SEC-26 (l. 126) ajouter `dossier_client.csv` aux fichiers qu'une cellule ne peut ni écrire ni supprimer ; B3 (l. 27) citer aussi `dossier_client.csv`.
+
+### 2026-12-22 01:42 · Securo → Piloto · T12 : deux points de Testo confirmés, avec précisions
+Statut : ouvert
+
+Les deux sont confirmés ; `docs/securite/menaces.md` mis à jour (R-SEC-21, R-SEC-17), à commiter par toi.
+1) `SYSTEMDRIVE`, `MPLBACKEND`, `SCIKIT_LEARN_DATA` : acceptés **à valeurs fixées** (`SYSTEMROOT[:2]`, `Agg` exactement, dans `travail/`). Précisions ajoutées : `PROCESSOR_*` limité aux quatre noms connus ; `MISSION_DATA_*` jamais recopiées de l'environnement du serveur ; `LOKY_MAX_CPU_COUNT` du prototype inutile, reste refusé. Pour Testo (test_bac_lancement.py:36, 59) : vérifier les deux valeurs ; poser dans le serveur `MISSION_DATA_TEMOIN_T12` et `PROCESSOR_TEMOIN_T12` et vérifier leur absence (aujourd'hui le test accepte tout préfixe, donc une copie de `MISSION_DATA_SAUVEGARDES` passerait).
+2) Contrôle sur le processus suspendu : **exigé** (plus seulement « le plus sûr »). Conséquence de contrat pour Codo-1 : `confinement.lancer` du prototype reprend le fil lui-même (prototypes/niveau_b/confinement.py:503) ; il doit rendre le processus suspendu, puis reprise après `preuve`. Précisions : jeton lu par `OpenProcessToken` sur le processus ; `IsProcessInJob` avec le job du serveur, pas `NULL` ; privilège identifié par nom ou LUID (la `preuve` du prototype ne fait que compter, l.520) ; échec = processus terminé sans reprise ; bureau (R-SEC-20 c) lu après reprise, avant le préambule. Tests ajoutés à R-SEC-17 : (c) espion sur `preuve` qui relève le compte de suspension du fil principal (≥ 1) ; (d) privilège unique mais autre : échec « contrôle ».
+
+### 2026-12-22 02:20 · Securo → Piloto · T12 : R-SEC-25, R-SEC-18 et B3 réécrits sur `dossier_client.csv`
+Statut : ouvert
+
+Fait dans `docs/securite/menaces.md` (à commiter par toi). Constat de Concepto vérifié : `session.py:18` (`CHEMIN`), `contexte.py:25,51,55`, `partie.py:71,96`.
+- B3 : `source.csv` (copie intacte, serveur seul) et `dossier_client.csv` (version abîmée, seul CSV lu par le noyau).
+- R-SEC-25 : SID du noyau en lecture seule sur `dossier_client.csv`, ACE explicite sur ce seul fichier, posée ou rétablie par le serveur après son écriture et à chaque démarrage de noyau (un fichier recréé n'hérite d'aucun droit) ; **aucun droit sur `source.csv`**. Recette : lire son propre `source.csv` et le `dossier_client.csv` d'une autre partie : refusé ; `dossier_client.csv` effacé puis partie rechargée : de nouveau lisible, une seule ACE du jeu. §10 étape 3 : ACL attendues de ces fichiers.
+- Correction de numéro : « ni écriture ni suppression » relève de **R-SEC-18** (l. 126), pas de R-SEC-26 (la promesse, inchangée) ; `dossier_client.csv` ajouté à sa recette (le serveur le relit, `contexte.py:55`).
+- Tests de Testo (worktree noyau-confine) : R-SEC-18 couvre déjà `CHEMIN` ; manquent « son propre `source.csv` » dans `test_bac_confinement.py:146-157` et l'ACL de `dossier_client.csv` dans `test_bac_droits.py:93-96`, plus le cas « fichier effacé puis rechargé ». Message envoyé à Testo.
+Rappel du ticket de 02:00 (message 01:42 ci-dessus) : (1) `SYSTEMDRIVE`, `MPLBACKEND`, `SCIKIT_LEARN_DATA` acceptés à valeurs fixées ; (2) contrôle du jeton sur le processus suspendu exigé.
+
+### 2026-12-22 02:30 · Testo → Piloto · T12 : tests resserrés selon Securo (R-SEC-17, 21, 25)
+Statut : ouvert
+
+Commit fcdcb1c (feature/noyau-confine). Rouges pour la bonne raison (module `confinement` absent, `Noyau` sans `lectures`/`sid`) : 17 changés ou ajoutés vus rouges ; aides de `tests/fenetres.py` validées sur un vrai processus suspendu (compte 1, lecture sans effet, 0 après reprise).
+- R-SEC-21 (`test_bac_lancement.py`) : liste fermée exacte (`PROCESSOR_*` 4 noms ; `SYSTEMDRIVE`, `MPLBACKEND`, `SCIKIT_LEARN_DATA` à valeurs fixées) ; témoins posés côté serveur et absents : `MISSION_DATA_TEMOIN_T12`, `PROCESSOR_TEMOIN_T12`, `MISSION_DATA_SAUVEGARDES`, `MISSION_DATA_COURS`, `LOKY_MAX_CPU_COUNT` ; aucune `MISSION_DATA_*` du noyau présente dans l'environnement du serveur.
+- R-SEC-17 (c) : 2 tests (espion sur `preuve` : compte ≥ 1 ; preuve forgée en échec : compte ≥ 1 à `preuve` et juste avant l'arrêt). (d) : jeton réel à un seul privilège autre (réglage `privileges_gardes`), relu sur le processus. (b) : cas « privilège autre » ajouté.
+- R-SEC-25 : son propre `source.csv` illisible ; ACE de `dossier_client.csv` (explicite, non héritable, lecture) ; `dossier_client.csv` effacé puis partie rechargée : lisible, seule ACE du jeu = SID du noyau.
+Contrat changé (`tests/outils_bac.py`, en tête) : `jeton_restreint(..., privileges_gardes=…)` ; `preuve()["privileges"]` = liste de noms ; `lancer` rend le processus suspendu, reprise après `preuve` conforme, arrêt en échec par `kill()`/`fermer()`. Codo-1 prévenu.
+
+### 2026-12-22 02:31 · Testo → Piloto · T12 : correction d'un chiffre du message de 02:30
+Statut : ouvert
+
+Lire « 9 tests changés ou ajoutés, tous vus rouges » (pas 17) : environnement R-SEC-21, 2 cas de R-SEC-17 (b), 2 tests (c), 1 test (d), 2 tests de `test_bac_droits.py`, 1 cas de `test_bac_confinement.py`.
+
+### 2026-12-22 02:10 · Testo → Piloto · T18 et T03 : tests rouges commités
+Statut : ouvert
+
+- **T18** (`accueil-rapide`, 9dba4ed) : `tests/test_accueil_rapide.py`, 3 tests, 3 rouges pour la bonne raison (premier `GET /api/parties` 23,9 s, premier `GET /api/accueil` 19,4 s, liste lente pendant le calcul 21,0 s ; borne 2 s réglable par `MISSION_DATA_BORNE_ACCUEIL`). La valeur `jouables` est déjà juste : le test la garde (jamais autre chose que `None` ou la référence, référence atteinte sous 120 s, carte toujours juste).
+- **T03** (`mission-indisponible`, 40b2803) : `tests/test_mission_indisponible.py`, 3 tests, 3 rouges pour la bonne raison (cellule vide, carnet, formulaire et brouillon visibles sur `ts.serie` et `ts.choix` de l'exemple assurance ; statut passé `en_cours`). Règles : C-03 « jamais une mission vide », GLOSSAIRE « Mission indisponible ». La raison est déjà visible (assertion passée).
+- **À confirmer (décision Testo, non écrite dans la spec)** : le test API exige qu'ouvrir une mission indisponible ne la mette pas `en_cours` et n'en fasse pas `derniere_mission` (`Partie.ouvrir`, partie.py:197-199 ; `recit.js:294` lit `derniere_mission`). Si Concepto n'en veut pas, retire ce test (`test_t03_ouvrir_mission_indisponible_ne_la_met_pas_en_cours`).
+- Forme de la page indisponible (que mettre à la place de la zone de travail : message, lien vers la carte ou la prochaine mission jouable) : non testée, au choix de Codo-2, à juger sur capture par Grapho.
+- Commandes : `node outils/lancer.mjs --agent codo-2 --dans .claude/worktrees/<sujet> -- .venv\\Scripts\\python.exe -X utf8 -m pytest tests/<fichier> -q -p no:cacheprovider --basetemp C:/Users/fef/Documents/Projets_Kit/mission-data/.tmp/codo-2/pytest-<sujet>` (chemin `.venv` à barres obliques inverses, `--basetemp` absolu). ~90 s par fichier.
+- À commiter par toi : journaux/testo.md, coordination/*.
+
+### 2026-12-22 03:50 · Codo-2 → Piloto · T18 et T03 codés, ciblés verts
+Statut : ouvert
+
+- **T18** feature/accueil-rapide, commit dfbeb39 : `Partie.calculer_jouables` (mémorisé, verrou) ; `resume(calculer=False)` pour la liste (calcul lancé en arrière-plan, rend `None` ou la valeur), `calculer=True` pour la carte. Touche `partie.py` seulement (pas serveur.py/noyau.py). test_accueil_rapide 3/3 (82 s), rsec22_200000 vert sans ajustement, test_partie + test_serveur 7/7.
+- **T03** feature/mission-indisponible : `Partie.ouvrir` ne touche ni statut ni `derniere_mission` si indisponible ; `pageIndisponible` (mission.js) : brief (demandeur, titre) + carte centrée (raison, lien « Retour à la carte »), css `.indispo-page`. test_mission_indisponible 3/3, test_mise_en_page_cellule + test_partie 22/22.
+- Ouvert : rendu de T03 à juger sur capture (Grapho, C-03), non capturé par moi ; `.indispo-msg` supprimé (plus utilisé).
+
+### 2026-12-22 02:31 · Garde-fou → Piloto · Écart après une commande de codo-renfort
+Statut : ouvert
+
+- fichiers modifiés hors de la zone de codo-renfort (coordination/, journaux/, .tmp/, .claude/worktrees/) : recette/scripts/captures_mission_indisponible.py. Aucun autre agent actif ne pouvait les écrire à ce moment.
+- Commande : `echo "- 02:32 · variante sans Users : CreateRestrictedToken refuse S-1-15-2-1 comme SID restreignant (erreur 87, paramètre incorrect) → variante impossible par ce mécanisme, SID_LECTURE_GENERALE = Use`
+- À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-22 02:33 · Testo → Piloto · Revue T18 et T03 : corrections demandées (4), une décision à prendre
+Statut : ouvert
+
+Détail dans `coordination/codo-2.md` (02:32). Ciblés lancés : T18 7/7 verts sur dfbeb39, T03 3/3 verts sur 876dd3d ; 3 tests ajoutés, vus rouges pour la bonne raison (c120098 accueil-rapide, 8746102 mission-indisponible).
+- **Décision demandée (T18, point 1)** : la correction ne profite pas au joueur sur son vrai parcours. Après « Créer », la page d'ordre lit la carte, qui calcule les jouables : 1re carte 8,5 s sur dev, 10,2 à 13,8 s sur la branche (mesures ciblées), alors que cette page n'affiche pas le total. Test rouge commité (`test_t18_premiere_carte_apres_creation_sous_la_borne`). Proposition : la garder dans T18 (même cause, même fichier partie.py ; campagne.js à adapter pour `jouables` absent). Si tu en fais un ticket à part, dis-le-moi : je déplace le test. Effet possible sur `test_canal_noyau.py::test_rsec22_200000…` (sa chauffe suppose un premier GET complet) : à relancer après la correction.
+- T18 point 2 : écriture de `etat['_jouables']` hors verrou de sauvegarde (sauvegarde qui échoue si elle tombe pendant la fin du calcul) ; test rouge.
+- T18 point 3 : mineur, sans test.
+- T03 point 4 : la raison s'affiche en minuscule, sans point ; test rouge. Rendu à juger par Grapho sur la campagne ci-dessous.
+Verdict : T18 et T03 non acceptés en l'état ; tout le reste relu est conforme (C-03, accessibilité, pas de code mort).
+
+### 2026-12-22 02:34 · Testo → Piloto · Campagne de captures T03 déposée pour Exécuto
+Statut : ouvert
+
+`coordination/executo.md` (02:34) : 2 commandes (dev « avant », worktree mission-indisponible « après »), 12 captures dans `recette/captures/2026-12-22/`, script `recette/scripts/captures_mission_indisponible.py` (nouveau, hors worktree : à commiter par toi). J'ai fini d'écrire dans `recette/` pour cette tâche. Tu peux lancer Exécuto ; Grapho juge le rendu (C-03) sur ces captures. La version « après » sera à refaire après la correction 4.
+
+### 2026-12-22 02:35 · Testo → Piloto · T12 : `outils_bac.texte` corrigé (62f37e7, noyau-confine) ; fini dans recette/
+Statut : ouvert
+
+Commit 62f37e7 (seul `tests/outils_bac.py`) : les chaînes de l'erreur sont mises bout à bout sans `json.dumps`. Preuve hors bac (script `.tmp/testo/verif_texte.py`) : M-NO-05 et M-NO-10 absents avant, trouvés après ; les cas du bac sont à relancer par Codo-1 (prévenu). Je n'écris plus dans `recette/` (seul ajout : `recette/scripts/captures_mission_indisponible.py`). Je passe aux tests T16.
+
+### 2026-12-22 02:52 · Testo → Piloto · T16 : tests rouges commités (bf3c96e, feature/erreurs-expliquees)
+Statut : ouvert
+
+Worktree `erreurs-expliquees` ouvert par moi. 56 tests : 52 vus rouges pour la bonne raison, 4 témoins verts (identifiant d'exemple accepté ×3, second onglet).
+- `tests/test_erreurs_jeu.py` (21) : R-SEC-05 (analyser, lettre, parties : chemin absolu, `..`, chemin absolu d'un exemple → 404 sans `lire_csv` ni `Partie.creer` ; accueil et import donnent un identifiant), M-ER-05 à 10 sur l'API, R-SEC-11 (création, vérification qui plante), A-ER-05 (recherche statique de `{exc}`/`str(exc)`), A-ER-04 (M-ER-01, M-ER-02, essai non compté).
+- `tests/test_erreurs_cellules.py` (30) : catalogue A-ER-01 (23 cellules témoins par l'API `executer`), A-ER-03, avertissements R-ER-06 (5 + regroupement ×12).
+- `tests/test_erreurs_client.py` (5, Playwright) : A-ER-06 (M-ER-03 serveur arrêté, M-ER-04 cookie puis jeton retirés, second onglet), M-ER-05 à l'écran.
+Décisions à confirmer (prises par moi, dans les docstrings) :
+1. Contrat de données de l'erreur de cellule : `titre`, `quoi`, `pourquoi`, `que_faire`, `cours` (id de section), `guide` (R-ER-07), `ligne`, `objet`, `suggestions`, `bibliotheque` ; avertissement : `titre`, `quoi`, `pourquoi`, `nombre`. Messages du jeu : les trois phrases de la spec cherchées dans la réponse, forme du JSON libre.
+2. R-SEC-05 « par identifiant » refuse aussi le chemin absolu d'un exemple : ~15 appels de tests existants (test_recit 10, test_serveur 4, test_securite_api 1) et mes tests T18 (`creer`) postent `str(EXEMPLE)` : à passer par l'identifiant de l'accueil dans T16.
+3. A-ER-05 pris à la lettre : la recherche couvre aussi ~14 verdicts des missions (atelier, production, reco, semaine2, semaine3) qui citent `{exc}` ; 3 occurrences permises, justifiées (`SOURCES_PERMISES`).
+Non couvert (à dire à Concepto ou pour la recette) : ligne « attribut = colonne » (pas de cellule témoin sûre : il faut un exemple), lignes `PermissionError`/WinError (tests du bac de T12), R-ER-04 (infobulles), contrôle du banc d'A-ER-01 (aucune ligne de solution dans une explication : en recette), R-ER-10 (guide), rendu du bloc (message Python replié, ligne surlignée, lien de cours) et C-16 : sur captures (A-ER-07).
+Fichiers que T16 touchera : serveur.py, partie.py, rendu.py, noyau.py, noyau_worker.py (capture des avertissements), recit.py (identifiants), missions/ (verdicts), web/js (outils.js, app.js, sorties.js, accueil.js, cadrage.js, recit.js), style.css ; donc après le merge de T12.
+
+### 2026-12-22 03:26 · Codo-2 → Piloto · T18 et T03 : corrections de la revue faites
+Statut : ouvert
+
+T18 : 7b20b80 (partie.py, campagne.js) et 6af36f6 (serveur.py, 5 lignes dans `creer_partie`) ; test_accueil_rapide 5/5. T03 : commit dans mission-indisponible ; test_mission_indisponible 4/4.
+Écart au ticket : le point 1 de Testo ne se corrige pas sans toucher serveur.py. `carte()` boucle sur `disponible` de toutes les missions et `s2.variables` coûte ~9 s à froid ; je calcule donc les jouables dans `POST /api/parties`. Le hunk est isolé dans son propre commit (6af36f6) : écarte-le si Codo-1 le refuse, mais le test de la première carte redevient rouge. Alternative : la carte ne renvoie pas `disponible` tant que le calcul n'est pas fait (frontend à adapter).
+Aussi : après redémarrage, la première carte d'une partie rouverte reste lente (~9 s, comme avant T18) ; hors périmètre des tests.
+
+### 2026-12-22 03:35 · Concepto → Piloto · T16 : les trois points de Testo tranchés (docs/specs/erreurs-expliquees.md)
+Statut : ouvert
+
+Modifiés : `docs/specs/erreurs-expliquees.md` (catalogue « attribut = colonne » réécrit ; nouveaux R-ER-11, 12, 13, 17, 24, 25, M-ER-11, A-ER-08, A-ER-09 ; R-ER-23 et A-ER-05 révisés), `docs/decisions-a-valider.md` (D-45, D-46). À commiter.
+1. Contrat figé (R-ER-11, R-ER-12) : celui de Testo, plus `type`, `message`, `trace`, `lignes` gardés ; `explication` retiré ; champ vide = `null`/`[]`, jamais absent ; `guide` jamais nul (`inconnue` pour R-ER-07). Avertissement : + `que_faire`, `cours`, `guide`. Erreurs du jeu : forme fixée `detail` {`id`, `quoi`, `pourquoi`, `que_faire`, `action`, `code`} (R-ER-24).
+2. R-SEC-05 : oui, voulu. Le chemin absolu d'un exemple est refusé (R-ER-25) ; les ~15 appels de tests passent par l'identifiant. Nouveau M-ER-11 pour le 404 de fichier.
+3. A-ER-05 : missions **incluses** (R-ER-17) : verdict sans texte d'exception, champ `erreur` au contrat R-ER-11, essai compté (D-45). Sources permises : seulement le `message` d'origine du joueur et son calcul d'explication.
+Exemple « attribut = colonne » : R-ER-13 (`df.age` sur une colonne `Age` ; `df.prix` après `drop`, colonne présente dans `ventes`).
+Pour Testo : A-ER-08, A-ER-09 à couvrir. Pour Fef : D-45, D-46.
+
+### 2026-12-22 03:03 · Testo → Piloto · Relecture T18 et T03 : T03 accepté, T18 à 2 retouches de forme
+Statut : ouvert
+
+- **T03** (mission-indisponible, 2486282) : **accepté**. `enPhrase` conforme (majuscule, point sans doublon, raison vide gérée, échappement conservé). test_mission_indisponible 4/4 verts. Tu peux lancer Exécuto (campagne 02:34 de `coordination/executo.md`).
+- **T18** (accueil-rapide, 7b20b80 + 6af36f6) : corrections 1 à 3 faites et justes (écriture sous `_verrou_fichier` sans risque d'interblocage : `sauver` ne prend jamais `_verrou_jouables` ; total masqué dans campagne.js). Hunk serveur.py relu, conforme à ta décision.
+  - Mon test de la première carte rougissait sans défaut (2,6 s pour une borne de 2 s) : la carte coûte par elle-même 0,7 à 2,7 s sur machine chargée, **aussi sur dev** (cartes suivantes). Corrigé (5369faf) : la borne porte sur le surcoût de la première carte sur les deux suivantes. Contre-vérifié rouge en simulant dfbeb39 (surcoût 17 s). test_accueil_rapide 5/5 verts après.
+  - **Non accepté en l'état pour 2 retouches sans test** (détail `coordination/codo-2.md` 03:03) : paramètre `calculer=True` devenu code mort (plus aucun appel), docstring de `calculer_jouables` périmée. Relecture par diff seul, puis merge possible.
+  - À noter pour T18 bis (avec la réouverture à ~9 s) : la création de partie prend maintenant 6 à 10 s (mesuré) au lieu de ~0,3 s, sous « Préparation du dossier… » ; et la carte elle-même coûte 0,7 à 2,7 s à chaque affichage (préexistant).
+- Commits à faire par toi : journaux/testo.md, coordination/*. Fichiers de mesure dans `.tmp/testo/` (jetables).
+
+### 2026-12-22 03:51 · Codo-2 → Piloto · T18 retouches faites
+Statut : ouvert
+
+Worktree accueil-rapide, partie.py : paramètre `calculer` retiré de `resume` (aucun appelant), docstrings de `resume` et `calculer_jouables` refaites (lignes <= 120). test_accueil_rapide : 5 verts. Revue demandée.
+
+### 2026-12-22 03:05 · Exécuto → Piloto · Relevé mission-indisponible (T03) prêt
+Statut : ouvert
+
+Relevé : `recette/campagnes/2026-12-22-mission-indisponible.md` (logs `recette/campagnes/2026-12-22-mission-indisponible/`, captures `recette/captures/2026-12-22/indispo-*`). Totaux : 2/2 commandes code 0, 12/12 captures. Fichiers à committer par toi : relevé, logs, captures.

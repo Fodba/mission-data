@@ -56,6 +56,9 @@ class Partie:
         # requête la demandent en même temps ; sans verrou, chacun réécrit l'export abîmé pendant que l'autre le
         # relit, et la lecture d'un fichier vide échoue (EmptyDataError, vu sur test_recit après un relancement).
         self._verrou_ctx = threading.Lock()
+        self._jouables: int | None = None  # missions jouables, calculé une fois (`calculer_jouables`)
+        self._verrou_jouables = threading.Lock()
+        self._calcul_lance = False  # le calcul en arrière-plan de l'accueil est déjà parti
 
     # -- création et chargement --------------------------------------------
     @classmethod
@@ -198,11 +201,13 @@ class Partie:
         m = PAR_ID[mid]
         ctx = self.ctx
         s = self.suivi(mid)
-        if s["statut"] == "a_faire":
-            s["statut"] = "en_cours"
-        self.etat["derniere_mission"] = mid
+        jouable = m.disponible(ctx) is None
+        if jouable:  # une mission injouable sur ce fichier ne se joue pas : ni « en cours », ni « dernière mission »
+            if s["statut"] == "a_faire":
+                s["statut"] = "en_cours"
+            self.etat["derniere_mission"] = mid
         fournies = []
-        if m.disponible(ctx) is None:
+        if jouable:
             with self.verrou:
                 try:
                     fournies = preparer_mission(m, ctx, self.noyau)
@@ -342,15 +347,41 @@ class Partie:
                             "colonnes": len(ctx.base.columns), "format": vars(ctx.fmt),
                             "pieges": ctx.pieges}}
 
+    def calculer_jouables(self) -> int:
+        """Nombre de missions jouables sur le fichier de la partie (`disponible(ctx)` est `None`), mémorisé.
+
+        Le calcul parcourt toutes les missions sur le contexte : il prend plusieurs secondes sur une partie neuve.
+        Il se fait donc une fois par ouverture (verrou) : en arrière-plan, lancé par `resume` pour l'accueil et la
+        carte, ou sur place à la création de la partie (serveur), pendant « Préparation du dossier… ».
+        """
+        with self._verrou_jouables:
+            if self._jouables is None:
+                ctx = self.ctx
+                self._jouables = sum(1 for m in TOUTES if m.disponible(ctx) is None)
+                # L'état s'écrit sous le verrou de sauvegarde : `sauver` sérialise `etat` sous ce verrou, et ajouter
+                # la clé pendant `json.dumps` ferait échouer la sauvegarde (dictionnaire modifié pendant le parcours).
+                with self._verrou_fichier:
+                    if self.etat.get("_jouables") != self._jouables:
+                        self.etat["_jouables"] = self._jouables
+            return self._jouables
+
     def resume(self) -> dict:
-        """Résumé de la partie pour l'accueil et la barre : avancement, XP, client, question, semaine."""
+        """Résumé de la partie pour l'accueil et la barre : avancement, XP, client, question, semaine.
+
+        `jouables` : valeur déjà calculée si elle existe. Sinon `resume`, appelée à chaque affichage de l'accueil et de
+        la carte, ne bloque jamais : elle lance le calcul en arrière-plan et rend la dernière valeur sauvegardée, ou
+        `None` (l'accueil affiche alors « n missions » sans total) ; la valeur est juste dès l'appel suivant.
+        """
         jouables = self.etat.get("_jouables")
         faites = sum(1 for s in self.etat["missions"].values() if s.get("statut") in ("reussie", "vue"))
         reussies = sum(1 for s in self.etat["missions"].values() if s.get("statut") == "reussie")
-        if self._ctx is not None:
-            jouables = sum(1 for m in TOUTES if m.disponible(self._ctx) is None)
-            if self.etat.get("_jouables") != jouables:
-                self.etat["_jouables"] = jouables
+        if self._jouables is not None:
+            jouables = self._jouables
+        elif self._ctx is not None and not self._calcul_lance:
+            # `_calcul_lance` est lu puis posé hors verrou : deux appels simultanés peuvent lancer deux fils, sans
+            # effet faux (le second attend `_verrou_jouables` puis rend la valeur mémorisée).
+            self._calcul_lance = True
+            threading.Thread(target=self.calculer_jouables, daemon=True).start()
         return {"id": self.id, "nom": self.etat["nom"], "fichier": self.etat["fichier"], "cible": self.etat["cible"],
                 "cree": self.etat["cree"], "modifie": self.etat["modifie"], "xp": self.xp(),
                 "faites": faites, "reussies": reussies, "jouables": jouables,

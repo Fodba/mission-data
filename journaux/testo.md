@@ -84,3 +84,37 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 01:00 · commit 3a64515 (worktree boutons-cellule)
 - 01:03 · script recette/scripts/captures_boutons_cellule.py validé une fois (8/8 cas) ; campagne déposée dans executo.md ; verdict à Piloto
 - 01:05 · FIN : boutons de cellule acceptés (1377527 + test 3a64515) ; campagne de captures en attente d'Exécuto ; prochaine action : analyser le relevé recette/campagnes/2026-12-22-boutons-cellule.md
+- 01:10 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 01:14 · T17 relecture courte de 073d95d : diff relu (hasOwn, docstrings, coupures) ; seule ligne > 120 restante : partie.py:442, antérieure à T17 ; verdict accepté
+- 01:18 · T12 : lecture du ticket, menaces.md §5 R-SEC-17 à 28, §9, §10, prototype-niveau-b.md, noyau.md, noyau.py, prototype confinement/lanceur/mesurer ; contrat de tests à fixer (module bac_a_sable)
+- 01:22 · tests/fenetres.py (lectures Windows indépendantes) validé contre le prototype T13 : jeton, SID, privilège, job, politique, ACL, étiquette relus justes
+- 01:30 · lot 1 commité (ed953ea) : préalables, droits, lancement, contrôle ; 53 rouges pour la bonne raison (module absent, Noyau sans lectures, Popen/sys.executable), 1 vert d'emblée (401, T10)
+- 01:35 · lot 2 commité (eb66c85) : préambule, session, confinement, travail non fiable ; 57 rouges pour la bonne raison, 2 verts d'emblée, 3 sautés ; test_noyau inchangé vert (10/10) ; garde --basetemp vérifiée
+- 01:40 · T17 accepté ; T12 : 116 tests (110 rouges, 3 verts, 3 sautés), contrat et mesures pour Codo-1 dans piloto.md
+- 01:41 · FIN : T12 tests rouges commités (ed953ea, eb66c85), T17 accepté ; prochaine action : revue de T12 quand Codo-1 aura fini (après Securo)
+- 01:41 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 02:30 · T12 resserré (Piloto 02:20 + Securo 02:20) : R-SEC-21 liste exacte et témoins serveur ; R-SEC-17 (c) 2 tests, (d) 1 test, (b) +1 cas ; R-SEC-25 source.csv, ACE dossier_client.csv, fichier recréé ; aides fenetres (fils, compte de suspension) validées sur processus réel ; 9 tests changés ou ajoutés, vus rouges pour la bonne raison ; commit fcdcb1c
+- 02:30 · FIN : T12 tests resserrés commités (fcdcb1c), Piloto et Codo-1 prévenus ; prochaine action : revue de T12 après Codo-1 et Securo
+- 01:59 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 02:02 · T18 et T03 (Piloto 03:00) : lecture partie.py, serveur.py (lister, accueil, préchauffage), mission.js, campagne.js, C-03, temps.py
+- 02:06 · T18 : test_accueil_rapide.py, 3/3 rouges pour la bonne raison (23,9 s, 19,4 s, 21,0 s ; borne 2 s) ; commit 9dba4ed (accueil-rapide)
+- 02:08 · T03 : test_mission_indisponible.py, 3/3 rouges pour la bonne raison (cellule vide et carnet visibles sur ts.serie et ts.choix, statut en_cours) ; raison déjà visible ; commit 40b2803 (mission-indisponible)
+- 02:10 · messages piloto.md (dont le point API à confirmer) et codo-2.md
+- 02:10 · FIN : T18 et T03 tests rouges commités ; prochaine action : revues de T18 puis T03 après Codo-2
+- 02:22 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 02:24 · revue T18 (dfbeb39) : ciblés 7/7 verts (accueil_rapide 3, partie 4) ; mesure : 1re carte après création 8,5 s (dev) / 10,2 s (branche), dont 7,4 s de calcul des jouables
+- 02:30 · T18 : 2 tests ajoutés, rouges pour la bonne raison (1re carte 13,8 s > 2 s ; `etat['_jouables']` écrit pendant une sauvegarde) ; commit c120098
+- 02:29 · revue T03 (876dd3d) : 3/3 verts ; test ajouté (raison en phrase), rouge (minuscule initiale) ; commit 8746102
+- 02:32 · campagne T03 : recette/scripts/captures_mission_indisponible.py (syntaxe vérifiée), message à Exécuto
+- 02:35 · T12 : outils_bac.texte sans json.dumps (vu absent avant, trouvé après, script .tmp/testo/verif_texte.py) ; commit 62f37e7 (noyau-confine) ; messages Codo-1, Piloto ; statut du message Codo-1 02:22 passé à traité
+- 02:40 · T16 : worktree erreurs-expliquees ouvert ; test_erreurs_jeu.py 18 rouges (bonne raison) + 3 témoins verts
+- 02:44 · T16 : test_erreurs_cellules.py 30 rouges (titres et champs absents ; cellules témoins lèvent les bonnes exceptions)
+- 02:49 · T16 : test_erreurs_client.py 4 rouges (M-ER-03, M-ER-04 ×2, M-ER-05 absents) + 1 témoin vert ; commit bf3c96e
+- 02:52 · messages Piloto (revue, campagne, T12, T16), Codo-2 (corrections T18/T03), Codo-1 (outils_bac), Exécuto (campagne T03)
+- 02:52 · FIN : revues T18/T03 rendues (4 corrections, 3 tests rouges), campagne T03 déposée, outils_bac corrigé (62f37e7), T16 tests rouges (bf3c96e) ; prochaine action : relecture des corrections de Codo-2, analyse du relevé d'Exécuto
+- 02:52 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 02:56 · relecture T18 (7b20b80, 6af36f6) et T03 (2486282) : diffs relus ; `calculer=True` sans appelant (code mort), docstring de calculer_jouables périmée
+- 02:58 · test_accueil_rapide : 4/5, première carte 2,6 s > 2 s ; mesure : cartes suivantes 1 à 2,3 s (branche) et 0,7 à 2,7 s (dev) : coût propre de la carte, pas de défaut T18
+- 03:00 · test de la première carte rendu relatif (surcoût sur les 2 cartes suivantes) ; contre-vérification en simulant dfbeb39 : rouge (surcoût 17 s) ; 5/5 verts ; commit 5369faf ; test_mission_indisponible 4/4 verts
+- 03:03 · verdict : T03 accepté ; T18 2 retouches de forme (codo-2.md 03:03) ; message piloto.md
+- 03:03 · FIN : T03 accepté, T18 à 2 retouches sans test (relecture par diff) ; prochaine action : relire ces retouches, analyser le relevé d'Exécuto T03
