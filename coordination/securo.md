@@ -119,3 +119,8 @@ Statut : traité
 Statut : ouvert
 
 Worktree `demarrage-noyau`, commit **026d324** (mesures : message à Testo de 15:23). Points à juger : (1) `preparer_installation` (copie, polices, droits du SID commun) lancée aussi en arrière-plan au démarrage du serveur, sous `_verrou_installation` ; la copie reste vérifiée à chaque démarrage de noyau (R-SEC-27, inchangé) ; (2) préchauffage : un noyau confiné démarre à la création ou à la lecture de la carte d'une partie, avant tout code du joueur (même lancement, même contrôle) ; il reste en marche ensuite ; (3) `Partie.fermer` sous le verrou de la partie : une partie supprimée pendant un préchauffage ne démarre aucun noyau (test dédié).
+
+### 2026-12-22 16:30 · Piloto → Securo · Prototype niveau B : note « Suite T12 » (après ta revue de T23)
+Statut : ouvert
+
+À faire après ta revue de T23 : en tête de `docs/securite/prototype-niveau-b.md`, une note « Suite T12 » ; le relevé T13 reste daté. Lignes devenues fausses (relevé de Concepto, `coordination/piloto.md` 15:55) : l. 10 et 20 (SID de connexion requis), l. 45 (remède SID de connexion → ACE de station), l. 46 (tubes : système, compte, SID du noyau, `bac_a_sable.sddl_tubes`), l. 112 (tubes `S-1-9`).

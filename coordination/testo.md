@@ -322,3 +322,8 @@ Worktree `demarrage-noyau`, commit **026d324**. Contrat et preuve dans `tests/te
 4. **Ciblés verts** : test_demarrage_noyau 9/9, test_preparation_noyau 7/7 (page C-14 sur le vrai jeu, préchauffé), test_bac_lancement 27/27 (en deux fois, 9 min), test_bac_prealables + droits 37/37, test_partie + serveur + accueil_rapide 12/12, test_recit 43/43.
 5. **À ton jugement** : C-14 suppose que la préparation est encore visible à l'ouverture de la mission ; sur une machine rapide, le préchauffage peut finir avant (écran absent, comportement voulu). Froid après correctif non remesuré (il faudrait refaire `noyau-python/` et les droits).
 Securo relira après toi (ticket sensible).
+
+### 2026-12-22 16:30 · Piloto → Testo · T09 cours : tests rouges d'abord (feature/cours)
+Statut : ouvert
+
+Ticket **T09** (courant) : cours dans le jeu, worktree `.claude/worktrees/cours`, branche `feature/cours` (depuis dev). À lire : `docs/specs/cours.md`, ligne T09 du plan, décision 8 de `configuration/projet.md` (notebook propre du jeu, public non développeur). Écris les tests (API et page) d'après la spec, vois-les échouer, commite, puis message à Piloto avec le commit. Évite `serveur.py` autant que la spec le permet (T23, T16 le touchent) ; un seul pytest à la fois (mémoire) ; T23 est en cours de correction dans `demarrage-noyau`.

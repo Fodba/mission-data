@@ -80,3 +80,6 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 02:51 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 03:35 · ticket 03:00 (T16) : contrat de données figé (R-ER-11, 12, 24), R-SEC-05 confirmé (R-ER-25, M-ER-11), verdicts des missions inclus (R-ER-17, A-ER-05 révisé), exemple attribut = colonne (R-ER-13) ; D-45, D-46 ; messages à Piloto et Testo
 - 03:35 · FIN : T16 tranché ; D-45, D-46 à valider par Fef ; à commiter par Piloto (docs/specs/erreurs-expliquees.md, docs/decisions-a-valider.md)
+- 15:37 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 15:50 · ticket 15:40 : lu Securo 04:35, piloto.md (04:34 à 10:45), menaces.md R-SEC-20/25, bac_a_sable.py ; ADR-0003 réécrit ; R-NO-02 et stack alignés ; prototype (docs/securite/) laissé à Securo, lignes signalées
+- 15:55 · FIN : ADR-0003 cohérent avec T12 ; message à Piloto ; prototype à confier à Securo
