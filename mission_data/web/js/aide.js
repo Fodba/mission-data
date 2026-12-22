@@ -29,9 +29,7 @@ const typographier = (texte) => texte.replace(/ ([:;?!»])/g, "\u00a0$1").replac
 
 /** Affiche l'aide. « Retour » ramène à l'écran d'où vient le joueur (sa mission, le plus souvent), sinon à l'accueil. */
 export async function pageAideBac(app) {
-  const adresse = location.hash;
   const aide = await api("/api/aide/bac-a-sable");
-  if (location.hash !== adresse) return;  // le joueur est déjà ailleurs : ne pas écrire par-dessus l'autre page
   majBarre({ etapes: ["Aide", "Bac à sable"] });
   const blocs = aide.sections.map((s) =>
     `<section class="aide-bloc ${MISE_EN_PAGE[s.id] || ""}" data-bloc="${esc(s.id)}"><div class="md">${md(typographier(s.texte))}</div></section>`).join("");
