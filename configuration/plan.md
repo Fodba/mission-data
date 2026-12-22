@@ -25,7 +25,7 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | T01 | Analyse des menaces de l'existant (R-SEC) — docs/securite/menaces.md | 5 | R-SEC | — |  |  | Securo |  | fait |  |  |
 | T02 | Retours de Fef sur son test de l'ensemble | 5 |  | — |  |  | Fef |  | à faire |  |  |
-| T03 | Mission indisponible : cellule de code vide | 4 |  | — | courant |  |  | feature/mission-indisponible | à faire |  |  |
+| T03 | Mission indisponible : cellule de code vide | 4 |  | — | courant |  |  | feature/mission-indisponible | fait (mergé sur dev, 2026-12-22) |  |  |
 | T04 | Entraînement libre (CONCEPTION.md §Principe de jeu, point 5) : spécification puis construction | 4 | | T08, T12 | renfort | | | feature/entrainement-libre | à faire | | |
 | T05 | Charte globale et maquettes de tous les écrans (Grapho), puis jugement sur captures | 2 | | T08 | | | Grapho | | à faire | | |
 | T06 | Audit de sécurité avant livraison (API locale, Origin/Host, /api/analyser) | 5 | R-SEC | T01, T10 |  | sensible | Securo |  | à faire |  |  |
@@ -34,7 +34,7 @@
 | T09 | Cours dans le jeu : cours tirés et adaptés des notebooks ; bouton « Cours » conservé, sans lire hors du projet | 4 | | T08 | courant | | | feature/cours | à faire | | |
 | T10 | Durcissement de l'API locale : contrôle Host, secret de session, anti-intersites (R-SEC-01 à 03), avant tout autre ticket touchant serveur.py | 4 | R-SEC-01, R-SEC-02, R-SEC-03 | T01 | renfort | sensible | Testo | feature/durcissement-api | fait | | |
 | T11 | Noyau : format d'échange sans pickle côté serveur, sorties HTML assainies, lecture bornée (R-SEC-12, 22, 23) + mineurs T15 | 4 | R-SEC-12, R-SEC-22, R-SEC-23 | T10 | renfort | sensible | Codo-1 | feature/noyau-echange | fait (mergé sur dev c32d2cb, 2026-12-22 00:40) | | |
-| T12 | Noyau confiné (niveaux A et B fusionnés, prototype de T13 réutilisé) : jeton restreint, Job Object, travail/ seul inscriptible, lecture confinée, environnement fermé, vérification avant cellule ; R-SEC-17 à 21, 24, 25 | 4 | R-SEC-17 à 21, R-SEC-24, R-SEC-25 | T11 | renfort | sensible | Securo | feature/noyau-confine | revue (Securo : 2 majeurs, 2 mineurs à corriger ; Testo ajoute les tests) | | |
+| T12 | Noyau confiné (niveaux A et B fusionnés, prototype de T13 réutilisé) : jeton restreint, Job Object, travail/ seul inscriptible, lecture confinée, environnement fermé, vérification avant cellule ; R-SEC-17 à 21, 24, 25 | 4 | R-SEC-17 à 21, R-SEC-24, R-SEC-25 | T11 | renfort | sensible | Securo | feature/noyau-confine | fait (mergé sur dev, 2026-12-22 ; reste : captures de l écran de préparation, tests à froid, ADR-0003) | | |
 | T13 | Prototype du niveau B (mesures, module réutilisable) : mergé sur dev | 4 | R-SEC-25 | T01 | renfort | sensible | | feature/proto-niveau-b | fait | | |
 | T14 | Pare-feu : règle posée une fois en administrateur pour couper le réseau du noyau, avec assistant et message au joueur (Q-01 acceptée) | 4 | R-SEC | T12 | renfort | sensible | | feature/noyau-pare-feu | à faire | | |
 | T15 | Mineurs de la revue T10 : jeton aussi en en-tête (cookie lisible par un autre port local, R-SEC-02 à réviser), pages /docs /redoc /openapi.json désactivées (R-SEC-16) | 4 | R-SEC-02, R-SEC-16 | T10 | courant | sensible | | feature/durcissement-api-2 | fait | | |
