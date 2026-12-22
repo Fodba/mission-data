@@ -263,9 +263,9 @@ def _descripteur(h) -> tuple[list, list]:
         k.LocalFree(sd)
 
 
-def _ajouter_temoin(h, sid_texte: str) -> None:
-    """Ajoute à la fin de la DACL de la station une ACE (`DROIT_TEMOIN`) pour `sid_texte`, sans rien changer aux ACE
-    existantes (copiées telles quelles, dans l'ordre)."""
+def _ajouter_temoin(h, sid_texte: str, masque: int = DROIT_TEMOIN) -> None:
+    """Ajoute à la fin de la DACL de la station une ACE permise de `masque` pour `sid_texte`, sans rien changer aux
+    ACE existantes (copiées telles quelles, dans l'ordre)."""
     _, a, k = _api()
     sd, dacl, sid = ctypes.c_void_p(), ctypes.c_void_p(), ctypes.c_void_p()
     assert a.GetSecurityInfo(h, SE_WINDOW_OBJECT, DACL_INFO, None, None, ctypes.byref(dacl), None,
@@ -282,7 +282,7 @@ def _ajouter_temoin(h, sid_texte: str) -> None:
             premiere = ctypes.c_void_p()
             assert a.GetAce(dacl, 0, ctypes.byref(premiere))
             assert a.AddAce(neuve, revision, 0xFFFFFFFF, premiere, taille[1] - 8), ctypes.get_last_error()
-        assert a.AddAccessAllowedAce(neuve, revision, DROIT_TEMOIN, sid), ctypes.get_last_error()
+        assert a.AddAccessAllowedAce(neuve, revision, masque, sid), ctypes.get_last_error()
         code = a.SetSecurityInfo(h, SE_WINDOW_OBJECT, DACL_INFO, None, None, neuve, None)
         assert code == 0, f"SetSecurityInfo(station, témoin) : {code}"
     finally:
@@ -290,8 +290,32 @@ def _ajouter_temoin(h, sid_texte: str) -> None:
         k.LocalFree(sd)
 
 
+def _poser_masque(h, sid_texte: str, masque: int) -> int | None:
+    """Donne à l'ACE permise de `sid_texte` dans la DACL de la station le masque `masque`, en place (rien d'autre ne
+    change) ; s'il n'y en a pas, l'ajoute à la fin (`_ajouter_temoin`). Rend le masque d'avant, ou `None` si l'ACE
+    n'existait pas."""
+    _, a, k = _api()
+    sd, dacl = ctypes.c_void_p(), ctypes.c_void_p()
+    assert a.GetSecurityInfo(h, SE_WINDOW_OBJECT, DACL_INFO, None, None, ctypes.byref(dacl), None,
+                             ctypes.byref(sd)) == 0
+    try:
+        for i, ace in enumerate(_aces(dacl.value)):
+            if ace[0] == 0x0 and ace[3] == sid_texte:
+                p = ctypes.c_void_p()
+                assert a.GetAce(dacl, i, ctypes.byref(p)), ctypes.get_last_error()
+                ctypes.c_uint32.from_address(p.value + 4).value = masque
+                code = a.SetSecurityInfo(h, SE_WINDOW_OBJECT, DACL_INFO, None, None, dacl, None)
+                assert code == 0, f"SetSecurityInfo(station, masque de {sid_texte}) : {code}"
+                return ace[2]
+    finally:
+        k.LocalFree(sd)
+    _ajouter_temoin(h, sid_texte, masque)
+    return None
+
+
 def _retirer_temoin(h, sid_texte: str) -> None:
-    """Retire de la DACL de la station les seules ACE qui citent `sid_texte` (le témoin), le reste tel quel."""
+    """Retire de la DACL de la station les seules ACE qui citent `sid_texte` (le témoin, ou l'ACE du SID commun posée
+    par le test), le reste tel quel."""
     _, a, k = _api()
     sd, dacl = ctypes.c_void_p(), ctypes.c_void_p()
     assert a.GetSecurityInfo(h, SE_WINDOW_OBJECT, DACL_INFO, None, None, ctypes.byref(dacl), None,
@@ -313,52 +337,78 @@ def _sous_suite(petite: list, grande: list) -> bool:
     return all(any(x == y for y in reste) for x in petite)
 
 
-def test_rsec20d_station_partagee_rien_retire_une_ace_ajoutee(tmp_path):
-    """R-SEC-20 (d), contre-vérification de Securo sur 7adc655 : la station de service de la session est partagée
-    (bacs à sable de Brave et de WebView2) ; le démarrage d'un noyau n'y retire, n'y remplace ni n'y affaiblit aucune
-    ACE, il y ajoute au plus une ACE, au SID commun, sans `WRITE_DAC` ni `WRITE_OWNER` (ni `GENERIC_ALL`), et ne
-    change pas l'étiquette.
+@pytest.mark.parametrize("masque_commun_avant", [None, 0x2037F, 0x3],
+                         ids=["station-telle-quelle", "ace-commun-plus-large-0x2037F", "ace-commun-autre-0x3"])
+def test_rsec20d_station_partagee_rien_retire_une_ace_ajoutee(tmp_path, masque_commun_avant):
+    """R-SEC-20 (d), contre-vérification de Securo sur 7adc655, complétée après l'accord de Fef sur 0x20062 (Securo,
+    04:53) : la station de service de la session est partagée (bacs à sable de Brave et de WebView2) ; le démarrage
+    d'un noyau n'y retire, n'y remplace ni n'y change aucune ACE d'un autre SID, ne change pas l'étiquette, et laisse
+    au SID commun **exactement une** ACE permise dont le masque est **égal** à `DROITS_STATION` (0x20062) : ni moins
+    (le noyau ne démarrerait pas), ni plus, même si une ACE du SID commun plus large existait déjà (`0x2037F`, droits
+    d'une version antérieure du jeu, lecture de l'écran comprise) ou portait un droit hors du minimum (`0x3` :
+    énumération des bureaux).
 
     La station de la session peut déjà avoir été réécrite par une version antérieure du jeu : une comparaison
     « avant / après » seule passerait alors à tort (le code réécrit ce qu'il a déjà écrit). Le test pose donc d'abord
     une ACE témoin, pour un SID tiré au hasard que nul ne porte (sans effet sur aucun programme), et la retire à la fin
-    (elle seule) : une DACL remplacée la perd. Un seul noyau démarré ici (jetable)."""
+    (elle seule) : une DACL remplacée la perd. Selon le cas, il donne d'abord à l'ACE du SID commun le masque
+    `masque_commun_avant` (en place, ou ajoutée si absente), et lui rend à la fin le masque qu'elle avait (ou la
+    retire si elle n'existait pas) : la station est laissée comme le test l'a trouvée. Un noyau démarré par cas
+    (jetable, l'un après l'autre) ; aucun appel à `ExitWindowsEx`."""
     if not bac().BUREAU_PROPRE:
         pytest.skip("R-SEC-20 (c) non adopté : le jeu ne touche pas la station de service")
     u, _, _ = _api()
     station, nom = _station_de_service(READ_CONTROL | WRITE_DAC)
-    temoin = confinement().sid_aleatoire()
+    temoin, commun = confinement().sid_aleatoire(), bac().sid_commun()
+    pose, masque_trouve = False, None
     try:
         _ajouter_temoin(station, temoin)
         try:
+            if masque_commun_avant is not None:
+                masque_trouve, pose = _poser_masque(station, commun, masque_commun_avant), True
             avant, etiquette_avant = _descripteur(station)
             assert (0x0, 0x0, DROIT_TEMOIN, temoin) in avant, f"ACE témoin non posée : test sans valeur ({avant})"
+            if pose:
+                assert [ace[2] for ace in avant if ace[3] == commun] == [masque_commun_avant], (
+                    f"ACE du SID commun non posée à {masque_commun_avant:#x} : test sans valeur ({avant})")
             k = noyau(tmp_path / "travail", preambule="")
             k.arreter()
             apres, etiquette_apres = _descripteur(station)
         finally:
             _retirer_temoin(station, temoin)
+            if pose and masque_trouve is None:
+                _retirer_temoin(station, commun)
+            elif pose:
+                _poser_masque(station, commun, masque_trouve)
     finally:
         u.CloseWindowStation(station)
 
-    retirees = [ace for ace in avant if ace not in apres]
+    autres_avant = [ace for ace in avant if ace[3] != commun]
+    autres_apres = [ace for ace in apres if ace[3] != commun]
+    retirees = [ace for ace in autres_avant if ace not in autres_apres]
     assert not retirees, f"R-SEC-20 (d) : ACE retirées de la station partagée {nom} : {retirees} (après : {apres})"
-    assert _sous_suite(avant, apres), f"R-SEC-20 (d) : ordre des ACE changé sur {nom} : {avant} → {apres}"
-    ajoutees = list(apres)
-    for ace in avant:
-        ajoutees.remove(ace)
-    commun = bac().sid_commun()
-    assert len(ajoutees) <= 1 and all(ace[3] == commun for ace in ajoutees), (
-        f"R-SEC-20 (d) : ACE ajoutées à {nom} : {ajoutees} (une seule permise, au SID commun {commun})")
+    assert autres_apres == autres_avant, (
+        f"R-SEC-20 (d) : ACE des autres SID changées sur {nom} (ajout, ordre ou droits) : {avant} → {apres}")
     au_commun = [ace for ace in apres if ace[3] == commun]
     assert len(au_commun) == 1, f"R-SEC-20 (d) : ACE du SID commun sur {nom} : {au_commun} (exactement une attendue)"
-    assert not au_commun[0][2] & (WRITE_DAC | WRITE_OWNER | GENERIC_ALL), (
-        f"R-SEC-20 (d) : l'ACE du SID commun donne WRITE_DAC, WRITE_OWNER ou GENERIC_ALL : {au_commun[0][2]:#x}")
+    attendu = bac().DROITS_STATION
+    assert au_commun[0][:3] == (0x0, 0x0, attendu), (
+        f"R-SEC-20 (d) : l'ACE du SID commun sur {nom} doit être permise, sans héritage, de masque égal à "
+        f"DROITS_STATION {attendu:#x} : {au_commun[0][:3]} (avant : "
+        f"{[hex(ace[2]) for ace in avant if ace[3] == commun] or 'absente'})")
     if etiquette_avant:
         assert etiquette_apres == etiquette_avant, (
             f"R-SEC-20 (d) : étiquette de {nom} changée : {etiquette_avant} → {etiquette_apres}")
 
 
+STATION_SAINE = pytest.mark.skipif(
+    os.environ.get("MISSION_DATA_TESTS_STATION_SAINE") != "1",
+    reason="diagnostic : la station de service de la session de Fef a été réécrite par une version antérieure du jeu "
+           "(7adc655) et ne redevient saine qu'à la fermeture de sa session Windows (décision de Fef, 2026-12-22) ; "
+           "activation explicite MISSION_DATA_TESTS_STATION_SAINE=1, sur une session ouverte après cette version")
+
+
+@STATION_SAINE
 def test_rsec20d_station_de_service_saine():
     """R-SEC-20 (d) : la station de service de la session garde les ACE que Windows lui donne, celles dont ont besoin
     les autres programmes du joueur. Référence figée, d'après les sondes de Securo (T12, 03:33 et 04:26 : la station
