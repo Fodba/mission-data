@@ -27,7 +27,7 @@ from .missions import PAR_ID
 from .missions import prechauffer
 from .missions.base import CHAPITRES
 from .noyau import ErreurNoyau, Noyau
-from .partie import COUT_ESSAI, COUT_INDICE, PLANCHER, POINTS_BASE, SAUVEGARDES, Partie, Registre
+from .partie import COUT_ESSAI, COUT_INDICE, PLANCHER, POINTS_BASE, SAUVEGARDES, Partie, PartieSupprimee, Registre
 from .securite import Garde, MiddlewareGarde
 
 warnings.filterwarnings("ignore", category=UserWarning)
@@ -54,6 +54,13 @@ garde = Garde()
 app.add_middleware(MiddlewareGarde, garde=garde)
 
 
+@app.exception_handler(PartieSupprimee)
+def _partie_supprimee(_requete, _exc):
+    """Une partie supprimée pendant la requête (une ouverture de mission qui attendait son verrou, par exemple)
+    répond comme une partie absente : 404, au lieu d'une erreur interne."""
+    return JSONResponse({"detail": "partie introuvable"}, status_code=404)
+
+
 def configurer(port: int, secret: str) -> None:
     """Vaut un lancement : fixe le port réel (permis dans `Host` et `Origin`) et le secret de l'adresse ouverte.
 
@@ -64,7 +71,7 @@ def configurer(port: int, secret: str) -> None:
 
 PRECHAUFFAGE_NOYAU = False
 """Vrai au lancement réel (`preparer_lancement`) : créer une partie ou lire sa carte démarre son noyau en
-arrière-plan (`Partie.prechauffer_noyau`). Faux par défaut : les tests et les outils qui chargent ce module ne
+arrière-plan (`Registre.prechauffer` : seul le noyau de la dernière partie lue reste préchauffé). Faux par défaut : les tests et les outils qui chargent ce module ne
 démarrent un noyau que lorsqu'ils l'utilisent (chaque noyau pèse plusieurs centaines de Mo)."""
 
 
@@ -252,7 +259,7 @@ def creer_partie(req: Creation):
         raise HTTPException(400, f"Impossible de créer la partie : {exc}") from None
     registre.ajouter(p)
     if PRECHAUFFAGE_NOYAU:  # avant le calcul ci-dessous, qui dure : le noyau se prépare pendant ce temps (T23)
-        p.prechauffer_noyau()
+        registre.prechauffer(p)
     # Les missions jouables se calculent ici, pendant « Préparation du dossier… » (cadrage.js) : le coût (recherche de
     # variables de `s2.variables`, ~9 s sur une partie neuve) est payé une fois, au lieu de bloquer la première carte,
     # que la page d'ordre lit aussitôt et dont `disponible` repose sur ce même calcul.
@@ -268,8 +275,11 @@ def parties():
 
 @app.delete("/api/parties/{pid}")
 def supprimer_partie(pid: str):
-    _partie(pid)
-    registre.supprimer(pid)
+    """Supprime la partie ; absente ou déjà en cours de suppression (deux demandes à la fois) : 404."""
+    try:
+        registre.supprimer(pid)
+    except KeyError:
+        raise HTTPException(404, "partie introuvable") from None
     return {"ok": True}
 
 
@@ -279,7 +289,7 @@ def carte(pid: str):
     écran de la partie : elle préchauffe son noyau (`PRECHAUFFAGE_NOYAU`), le joueur s'apprêtant à jouer."""
     p = _partie(pid)
     if PRECHAUFFAGE_NOYAU:
-        p.prechauffer_noyau()
+        registre.prechauffer(p)
     return p.carte()
 
 

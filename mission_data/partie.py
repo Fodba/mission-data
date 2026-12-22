@@ -37,6 +37,10 @@ COUT_ESSAI = 10
 PLANCHER = 30
 
 
+class PartieSupprimee(LookupError):
+    """La partie a été supprimée pendant la requête : son dossier ne reçoit plus rien (le serveur répond 404)."""
+
+
 def _slug(texte: str) -> str:
     t = unicodedata.normalize("NFKD", texte).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")[:30] or "fichier"
@@ -59,10 +63,17 @@ class Partie:
         self._jouables: int | None = None  # missions jouables, calculé une fois (`calculer_jouables`)
         self._verrou_jouables = threading.Lock()
         self._calcul_lance = False  # le calcul en arrière-plan de l'accueil est déjà parti
-        self._prechauffage_lance = False  # le noyau a déjà été préchauffé (`prechauffer_noyau`) : une fois par partie
+        # Préchauffage demandé (`prechauffer_noyau`) : une fois par partie, tant qu'il n'est pas retiré par
+        # `liberer_noyau_prechauffe` (une autre partie est préchauffée) ; lu et écrit sous `_verrou_prechauffage`.
+        self._prechauffage_lance = False
         self._verrou_prechauffage = threading.Lock()
-        # Posé par `fermer` (partie supprimée, serveur arrêté) : un préchauffage encore en attente ne démarre plus rien.
+        # Le noyau a servi à une action du joueur (mission, cellule, variables, redémarrage) : il porte ses variables
+        # et n'est plus arrêté quand une autre partie se préchauffe.
+        self._noyau_sert = False
+        # Posé par `fermer` (partie supprimée, serveur arrêté) : plus aucun noyau ne démarre pour cette partie.
         self._fermee = False
+        # Posé par `supprimer`, lu par `sauver` sous `_verrou_fichier` : plus rien ne s'écrit dans le dossier.
+        self._supprimee = False
 
     # -- création et chargement --------------------------------------------
     @classmethod
@@ -105,8 +116,23 @@ class Partie:
 
     @property
     def noyau(self) -> Noyau:
-        """Noyau de la partie, démarré si besoin. Le même objet sert d'un redémarrage à l'autre : il garde son SID,
-        donc ses droits (R-SEC-25). Un bac à sable impossible à mettre en place lève `EchecBacASable` (M-NO-01)."""
+        """Noyau de la partie pour une action du joueur, démarré si besoin (appelant : sous `verrou`). Le même objet
+        sert d'un redémarrage à l'autre : il garde son SID, donc ses droits (R-SEC-25). Un bac à sable impossible à
+        mettre en place lève `EchecBacASable` (M-NO-01) ; une partie fermée, `ErreurNoyau` (`_demarrer_noyau`).
+
+        Toute demande passe ici, sauf le préchauffage : elle marque le noyau comme ayant servi (`_noyau_sert`)."""
+        self._noyau_sert = True
+        return self._demarrer_noyau()
+
+    def _demarrer_noyau(self) -> Noyau:
+        """Crée et démarre le noyau s'il n'est pas en marche (appelant : sous `verrou`).
+
+        Une partie fermée n'en démarre plus : la suppression attend la fin d'un démarrage en cours (`fermer`), mais
+        une ouverture de mission ou une cellule qui attendait le verrou l'obtient ensuite ; sans ce refus, elle
+        démarrerait pour une partie supprimée un noyau orphelin qui tiendrait ses fichiers jusqu'à l'arrêt du jeu
+        (revue de Securo, T23)."""
+        if self._fermee:
+            raise ErreurNoyau("Cette partie est fermée : son noyau Python ne démarre plus.")
         if self._noyau is None:
             self._noyau = creer_noyau(self.ctx)
         if not self._noyau.vivant:
@@ -125,31 +151,60 @@ class Partie:
             preparer_mission(PAR_ID[mid], self.ctx, noyau)
         return noyau
 
-    def prechauffer_noyau(self) -> None:
-        """Démarre le noyau de la partie en arrière-plan, une fois par partie ouverte (T23).
+    def prechauffer_noyau(self, liberer: "Partie | None" = None) -> None:
+        """Démarre le noyau de la partie en arrière-plan, une fois par partie ouverte, ou de nouveau si une autre
+        partie préchauffée depuis l'a libéré (`liberer_noyau_prechauffe`) (T23).
 
         Le démarrage d'un noyau est fait à 95 % des imports de numpy, pandas et matplotlib (mesures de T23) ; payé
         pendant que le joueur lit la lettre, l'ordre ou la carte, il ne s'ajoute plus à l'ouverture de sa première
         mission. Le fil tient `verrou`, comme une ouverture de mission : celle qui arrive pendant le préchauffage
         l'attend, l'indicateur affiche « Préparation du bac à sable… » (R-NO-14), puis elle trouve le noyau prêt. Un
         échec du bac à sable (M-NO-01) n'est pas affiché ici : l'ouverture de la mission redémarre le noyau et le dit
-        (« Réessayez »)."""
-        with self._verrou_prechauffage:
-            if self._prechauffage_lance or self._fermee:
-                return
-            self._prechauffage_lance = True
-        threading.Thread(target=self._prechauffer, name=f"prechauffage-{self.id}", daemon=True).start()
+        (« Réessayez »).
 
-    def _prechauffer(self) -> None:
-        """Corps du fil de `prechauffer_noyau`. `_fermee` est relu sous `verrou`, que `fermer` prend aussi : une
-        partie fermée pendant que ce fil attendait le verrou ne démarre aucun noyau."""
+        `liberer` : partie préchauffée juste avant celle-ci (`Registre.prechauffer`). Son noyau, s'il n'a servi à
+        rien, est arrêté dans le même fil, avant que celui-ci démarre : un seul noyau préchauffé à la fois, et la
+        mémoire est rendue avant d'en reprendre (M-18)."""
+        with self._verrou_prechauffage:
+            lancer = not (self._prechauffage_lance or self._fermee)
+            if lancer:
+                self._prechauffage_lance = True
+        if lancer or liberer is not None:
+            threading.Thread(target=self._prechauffer, args=(liberer, lancer), name=f"prechauffage-{self.id}",
+                             daemon=True).start()
+
+    def _prechauffer(self, liberer: "Partie | None", lancer: bool) -> None:
+        """Corps du fil de `prechauffer_noyau` : arrête le noyau inutilisé de `liberer`, puis démarre celui de la
+        partie si `lancer`. Le fil ne tient jamais le verrou de deux parties à la fois (pas d'interblocage entre deux
+        préchauffages croisés). La demande est relue sous `verrou`, que `fermer` et `liberer_noyau_prechauffe`
+        prennent aussi : une partie fermée ou libérée pendant que ce fil attendait ne démarre aucun noyau."""
+        if liberer is not None:
+            liberer.liberer_noyau_prechauffe()
+        if not lancer:
+            return
         with self.verrou:
-            if self._fermee or (self._noyau is not None and self._noyau.vivant):
+            with self._verrou_prechauffage:
+                voulu = self._prechauffage_lance
+            if not voulu or self._fermee or (self._noyau is not None and self._noyau.vivant):
                 return
             try:
-                _ = self.noyau
+                self._demarrer_noyau()
             except ErreurNoyau:
                 pass  # M-NO-01 : redit par l'ouverture de la mission, qui relance le démarrage (docstring ci-dessus)
+
+    def liberer_noyau_prechauffe(self) -> None:
+        """Arrête le noyau préchauffé de la partie s'il n'a servi à aucune action du joueur, et retire la demande de
+        préchauffage : revenir à cette partie la préchauffera de nouveau. Appelé quand une autre partie se
+        préchauffe (`prechauffer_noyau`, argument `liberer`).
+
+        Un noyau qui a servi (`_noyau_sert`) porte les variables du joueur : il reste en vie, comme avant T23."""
+        with self.verrou:
+            if self._noyau_sert:
+                return
+            with self._verrou_prechauffage:
+                self._prechauffage_lance = False
+            if self._noyau is not None and self._noyau.vivant:
+                self._noyau.arreter()
 
     def etat_noyau(self) -> str:
         """État du noyau pour la page (`Noyau.etat`), sans le démarrer ni prendre `verrou` : la requête qui le
@@ -225,9 +280,24 @@ class Partie:
             if self._noyau:
                 self._noyau.arreter()
 
-    def sauver(self) -> None:
-        """Écrit l'état de façon atomique ; plusieurs requêtes peuvent sauver en même temps."""
+    def supprimer(self) -> None:
+        """Ferme la partie, puis efface son dossier de sauvegarde (R-SEC-13). Appelant : `Registre.supprimer`.
+
+        La partie est marquée supprimée avant `fermer`, qui peut attendre la fin d'un démarrage : une requête qui
+        obtient le verrou de la partie entre-temps ne sauve plus rien (`PartieSupprimee`). L'effacement se fait sous
+        `_verrou_fichier` : une sauvegarde déjà commencée finit avant lui, au lieu de laisser un fichier temporaire
+        dans un dossier en cours d'effacement, qui l'empêcherait de disparaître."""
+        self._supprimee = True
+        self.fermer()
         with self._verrou_fichier:
+            shutil.rmtree(self.dossier, ignore_errors=True)
+
+    def sauver(self) -> None:
+        """Écrit l'état de façon atomique ; plusieurs requêtes peuvent sauver en même temps. Une partie supprimée
+        pendant la requête lève `PartieSupprimee` (le serveur répond 404) : rien ne s'écrit plus dans son dossier."""
+        with self._verrou_fichier:
+            if self._supprimee:
+                raise PartieSupprimee(self.id)
             self.etat["modifie"] = datetime.now().isoformat(timespec="seconds")
             texte = json.dumps(self.etat, ensure_ascii=False, indent=2, default=str)
             tmp = self.dossier / f"partie.json.{threading.get_ident()}.tmp"
@@ -500,19 +570,37 @@ class Registre:
     def __init__(self):
         self._parties: dict[str, Partie] = {}
         self._verrou = threading.Lock()
+        # Parties en cours de suppression : plus rouvertes depuis leur dossier, encore présent tant que `fermer`
+        # attend la fin d'un démarrage de leur noyau. Gardées si l'effacement n'a pas tout retiré.
+        self._en_suppression: set[str] = set()
+        self._prechauffee: Partie | None = None  # dernière partie préchauffée (`prechauffer`)
 
     def obtenir(self, pid: str) -> Partie:
+        """Partie `pid`, ouverte depuis son dossier si besoin ; `KeyError` si elle n'existe pas ou se supprime."""
         with self._verrou:
-            if pid not in self._parties:
-                dossier = SAUVEGARDES / pid
-                if not (dossier / "partie.json").exists() or "/" in pid or "\\" in pid or ".." in pid:
-                    raise KeyError(pid)
-                self._parties[pid] = Partie(dossier)
-            return self._parties[pid]
+            return self._obtenir(pid)
+
+    def _obtenir(self, pid: str) -> Partie:
+        """Corps d'`obtenir` (appelant : sous `_verrou`)."""
+        if pid not in self._parties:
+            dossier = SAUVEGARDES / pid
+            if (pid in self._en_suppression or not (dossier / "partie.json").exists()
+                    or "/" in pid or "\\" in pid or ".." in pid):
+                raise KeyError(pid)
+            self._parties[pid] = Partie(dossier)
+        return self._parties[pid]
 
     def ajouter(self, p: Partie) -> None:
         with self._verrou:
             self._parties[p.id] = p
+
+    def prechauffer(self, p: Partie) -> None:
+        """Préchauffe le noyau de `p` (`Partie.prechauffer_noyau`), la partie dont le joueur lit la carte, et libère
+        celui de la partie préchauffée avant elle s'il n'a pas servi : parcourir les écrans de plusieurs parties
+        ne laisse en vie qu'un noyau préchauffé (M-18, revue de Securo et de Testo, T23)."""
+        with self._verrou:
+            precedente, self._prechauffee = self._prechauffee, p
+        p.prechauffer_noyau(liberer=precedente if precedente is not p else None)
 
     def lister(self) -> list[dict]:
         """Toutes les parties sauvegardées, la plus récente d'abord, sans charger celles qui ne sont pas ouvertes."""
@@ -541,12 +629,24 @@ class Registre:
         return sorted(res, key=lambda r: r.get("modifie") or r["cree"], reverse=True)
 
     def supprimer(self, pid: str) -> None:
-        p = self.obtenir(pid)
-        p.fermer()
+        """Supprime la partie `pid` : retirée du registre et marquée en suppression d'un seul tenant (une carte lue
+        pendant la suppression répond 404 au lieu de la rouvrir), puis fermée et effacée (`Partie.supprimer`)."""
         with self._verrou:
+            p = self._obtenir(pid)
+            self._en_suppression.add(pid)
             self._parties.pop(pid, None)
-        shutil.rmtree(p.dossier, ignore_errors=True)
+            if self._prechauffee is p:
+                self._prechauffee = None
+        try:
+            p.supprimer()
+        finally:
+            if not p.dossier.exists():
+                with self._verrou:
+                    self._en_suppression.discard(pid)
 
     def fermer_tout(self) -> None:
-        for p in self._parties.values():
+        """Ferme toutes les parties ouvertes (arrêt du serveur)."""
+        with self._verrou:
+            parties = list(self._parties.values())
+        for p in parties:
             p.fermer()
