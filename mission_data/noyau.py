@@ -14,6 +14,8 @@ Le noyau exécute du code quelconque : ce qu'il renvoie est traité comme une do
   (`rendu.reprendre_sorties`, `rendu.reprendre_erreur`), HTML des tableaux construit ici (`rendu.completer`), tout
   HTML venu du noyau retiré, chaque figure vérifiée (`echange.figure_png`) et bornée en nombre et en poids (M-NO-09,
   M-NO-18).
+- L'état du réseau que le noyau annonce à son démarrage (sonde de `preambule_noyau`, R-NO-15) n'est cru que pour la
+  valeur exacte « bloque » (`lire_reseau`) : tout le reste vaut « réseau ouvert ».
 
 Dans l'autre sens (valeurs placées dans le noyau par le jeu : `injecter`, injections d'`evaluer`), pickle reste
 employé : ces valeurs viennent du serveur (jeux de données, pipelines de référence entraînés), et c'est le noyau,
@@ -397,10 +399,13 @@ class Noyau:
         return "pret" if self.vivant else "arrete"
 
     @staticmethod
-    def reponse_echec(message: str, redemarre: bool) -> dict:
-        """Réponse d'une cellule que le noyau n'a pas pu exécuter (délai, M-NO-04, M-NO-08, M-NO-01…)."""
+    def reponse_echec(message: str, redemarre: bool, *, aide_bac: bool = False) -> dict:
+        """Réponse d'une cellule que le noyau n'a pas pu exécuter (délai, M-NO-04, M-NO-08, M-NO-01…).
+
+        `aide_bac` : l'échec vient du bac à sable, qui n'a pas pu être mis en place (M-NO-01, M-NO-02, M-NO-16) ; la
+        page ajoute alors sous le message le lien vers l'aide « Ce que le bac à sable protège » (R-NO-13)."""
         return {"ok": False, "stdout": "", "resultat": None, "figures": [],
-                "erreur": {"type": "Noyau", "message": message, "trace": "", "ligne": None},
+                "erreur": {"type": "Noyau", "message": message, "trace": "", "ligne": None, "aide_bac": aide_bac},
                 "redemarre": redemarre}
 
     @staticmethod
@@ -535,7 +540,8 @@ class Noyau:
         except ErreurNoyau as exc:
             # Un bac à sable qui n'a pas pu être mis en place (`EchecBacASable`, qui porte son étape) n'a rien
             # redémarré : aucun noyau ne tourne.
-            return self.reponse_echec(str(exc), redemarre=getattr(exc, "etape", None) is None)
+            bac_impossible = getattr(exc, "etape", None) is not None
+            return self.reponse_echec(str(exc), redemarre=not bac_impossible, aide_bac=bac_impossible)
         return self._preparer_execution({cle: rep[cle] for cle in _CHAMPS_EXECUTION})
 
     @staticmethod

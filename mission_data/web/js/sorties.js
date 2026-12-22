@@ -1,6 +1,6 @@
 // Affichage des sorties d'une cellule (charte : graphisme/charte-sorties.md).
 // Le noyau envoie des sorties typées (mission_data/rendu.py) ; ce module les met en page.
-import { esc, enLigne, nombre, toast } from "./outils.js";
+import { esc, enLigne, nombre, toast, ADRESSE_AIDE_BAC, TITRE_AIDE_BAC } from "./outils.js";
 
 const ESPACE_FIN = "\u202f";
 const MOINS = "\u2212";
@@ -182,11 +182,15 @@ export function rendreErreur(e) {
   const sugg = e.suggestions?.length
     ? `<div class="suggestion">Vouliez-vous dire ${e.suggestions.map((s) => `<button type="button" class="so-puce" data-copier="${esc(s)}" title="Copier">${esc(s)}</button>`).join(" ou ")} ?</div>` : "";
   const expl = e.explication ? `<p>${enLigne(e.explication)}</p>` : `<p>${esc(e.message)}</p>`;
-  // Aide du bac à sable (M-NO-05, 07, 10) : texte choisi par le serveur, sous l'explication de l'erreur Python.
+  // Aide du bac à sable (M-NO-05, 07, 10, 15) : texte choisi par le serveur, sous l'explication de l'erreur Python.
+  // Ce refus, comme un bac à sable qui n'a pas pu être mis en place (`aide_bac` : M-NO-01, 02, 16), renvoie à la
+  // page qui dit ce que le bac à sable protège (R-NO-13).
   const bac = typeof e.bac === "string" && e.bac ? `<p class="so-bac">${enLigne(e.bac)}</p>` : "";
+  const aide = bac || e.aide_bac === true
+    ? `<p class="so-aide"><a href="${ADRESSE_AIDE_BAC}">${esc(TITRE_AIDE_BAC)} →</a></p>` : "";
   const internes = e.internes ? `\n(${e.internes} étape${e.internes > 1 ? "s" : ""} interne${e.internes > 1 ? "s" : ""} de ${e.bibliotheque || "bibliothèque"} masquée${e.internes > 1 ? "s" : ""})` : "";
   return `<div class="so-erreur"><div class="titre"><span class="ico">!</span>${titre}${objet ? ` : ${objet}` : ""}</div>
-    ${expl}${bac}<div class="bloc">${derniere ? ligneFautive(derniere, typeof e.objet === "string" ? e.objet : "") : ""}${colonnes}${sugg}</div>
+    ${expl}${bac}${aide}<div class="bloc">${derniere ? ligneFautive(derniere, typeof e.objet === "string" ? e.objet : "") : ""}${colonnes}${sugg}</div>
     <details><summary>Détails techniques · ${esc(e.type)}</summary><pre>${esc(`${e.type} : ${e.message}`)}\n${esc(String(e.trace || "").replace(/\n\s*\(.*masquée.*\)$/, ""))}${esc(internes)}</pre></details></div>`;
 }
 

@@ -7,6 +7,11 @@ export class SessionExpiree extends Error {}
  * programme local, sur un autre port, ne le lit pas. Rangé par `app.js` (`recevoirJetonDeSession`). */
 export const CLE_JETON = "mission_data_jeton";
 
+/** Adresse et titre de la page d'aide « Ce que le bac à sable protège » (R-NO-13, `aide.js`), pour les liens qui y
+ * mènent : indicateur du noyau, écran de préparation, refus du bac à sable, accueil. */
+export const ADRESSE_AIDE_BAC = "#/aide/bac-a-sable";
+export const TITRE_AIDE_BAC = "Ce que le bac à sable protège";
+
 /**
  * Appel de contrôle : vrai si le serveur accepte `jeton` comme jeton de session (avec le cookie du lancement).
  * Sert à ne ranger qu'un jeton valide. Un refus n'affiche pas l'écran « relancer le jeu » : c'est le jeton
