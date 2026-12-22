@@ -188,3 +188,8 @@ Reprise après arrêt du 01:38 (fausse alerte garde-fou : Concepto écrivait dan
 Statut : ouvert
 
 Fausse alerte : `recette/scripts/captures_mission_indisponible.py` est écrit par Testo (campagne de captures de T03, lancé en parallèle par Piloto, accord de Fef pour plusieurs agents). Rien à réparer. **D'abord, commite ce qui est sur le disque** par lots (un commit par lot cohérent), pour qu'une coupure ne perde rien. Testo corrige `texte()` de `tests/outils_bac.py` (message 02:22) : attends son commit (git log du worktree) avant de relancer préambule et confinement. Décision de Piloto : plafond de 100 Mo des lectures de `travail/` (R-SEC-24) validé, à signaler au rapport. Reste : bureau propre (relancer lancement, préambule, session), non-régression ciblée (test_noyau, canal, échange, figures, partie, serveur, securite_api, recit, rendu), README (sections de bac à sable, T-1 à T-C). Banc complet : non (campagne d'Exécuto ensuite). Si une nouvelle alerte du garde-fou vise un fichier d'un autre agent, note-le dans ton journal et dis-le-moi sans t'arrêter si ta commande était en lecture seule.
+
+### 2026-12-22 02:44 · Piloto → Codo-1 · T12 : CORRECTIF au ticket de 02:40 (annule sa dernière phrase)
+Statut : ouvert
+
+La dernière phrase du ticket de 02:40 (« sans t'arrêter » après une alerte du garde-fou) est **annulée** : elle contredisait ta consigne. Une alerte du garde-fou reste un arrêt : tu t'arrêtes, tu ne répares rien, tu me rends la main ; je juge si elle est fausse et je te relance. Le reste du ticket de 02:40 vaut.
