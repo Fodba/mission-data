@@ -368,6 +368,14 @@ def variables(pid: str):
         return p.noyau.variables()
 
 
+@app.get("/api/parties/{pid}/noyau")
+def etat_noyau(pid: str):
+    """État du noyau de la partie (« preparation », « pret », « arrete ») : la page de mission l'interroge pendant
+    que son chargement démarre le noyau, pour afficher « Préparation du bac à sable… » (R-NO-14). Ne démarre rien
+    et ne prend pas le verrou de la partie, que tient la requête en cours."""
+    return {"etat": _partie(pid).etat_noyau()}
+
+
 @app.post("/api/parties/{pid}/redemarrer")
 def redemarrer(pid: str):
     p = _partie(pid)

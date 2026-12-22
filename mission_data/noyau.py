@@ -277,6 +277,9 @@ class Noyau:
         self._reponses: queue.Queue = queue.Queue()
         self._compteur = 0
         self.redemarrages = 0
+        # Vrai pendant `demarrer` : lu sans verrou par la route d'état (R-NO-14), pendant que le démarrage tient
+        # `_verrou` ; une écriture de booléen est atomique en Python.
+        self._en_preparation = False
 
     # -- cycle de vie -------------------------------------------------------
     def demarrer(self) -> None:
@@ -285,34 +288,42 @@ class Noyau:
         Le bac à sable (`bac_a_sable.lancer`) vérifie les préalables, pose les droits, lance le processus suspendu,
         le contrôle et le reprend ; une étape en échec lève `EchecBacASable` (M-NO-01), sans qu'aucun code ait tourné.
         Un nouvel appel recommence tout le démarrage (« Réessayer »)."""
+        with self._verrou:
+            self._en_preparation = True
+            try:
+                self._demarrer()
+            finally:
+                self._en_preparation = False
+
+    def _demarrer(self) -> None:
+        """Corps de `demarrer`, sous `_verrou` (voir sa documentation)."""
         from . import bac_a_sable  # importé ici : `bac_a_sable` dérive `ErreurNoyau` de ce module
 
-        with self._verrou:
+        self.arreter()
+        if self.plafond_memoire is None:
+            self.plafond_memoire = bac_a_sable.plafond_memoire()
+        self._proc = bac_a_sable.lancer(self)
+        self._reponses = queue.Queue()
+        proc = self._proc
+        plafonds = (self.taille_max_ligne, self.conteneurs_max_ligne, self.separateurs_max_ligne)
+        threading.Thread(target=self._lire, args=(proc, self._reponses, *plafonds), daemon=True).start()
+        threading.Thread(target=self._vider_erreurs, args=(proc,), daemon=True).start()
+        try:
+            pret = self._attendre(DELAI_DEMARRAGE)
+        except (TimeoutError, _ProtocoleRompu):
+            pret = {}
+        if not pret.get("pret"):
             self.arreter()
-            if self.plafond_memoire is None:
-                self.plafond_memoire = bac_a_sable.plafond_memoire()
-            self._proc = bac_a_sable.lancer(self)
-            self._reponses = queue.Queue()
-            proc = self._proc
-            plafonds = (self.taille_max_ligne, self.conteneurs_max_ligne, self.separateurs_max_ligne)
-            threading.Thread(target=self._lire, args=(proc, self._reponses, *plafonds), daemon=True).start()
-            threading.Thread(target=self._vider_erreurs, args=(proc,), daemon=True).start()
-            try:
-                pret = self._attendre(DELAI_DEMARRAGE)
-            except (TimeoutError, _ProtocoleRompu):
-                pret = {}
-            if not pret.get("pret"):
-                self.arreter()
-                raise ErreurNoyau("le noyau Python n'a pas démarré")
-            try:
-                bac_a_sable.controler_bureau(proc, pret)
-            except bac_a_sable.EchecBacASable:
-                self.arreter()
-                raise
-            if self.preambule:
-                res = self.executer(self.preambule, delai=120)
-                if not res["ok"]:
-                    raise ErreurNoyau(f"préambule en échec : {res['erreur']}")
+            raise ErreurNoyau("le noyau Python n'a pas démarré")
+        try:
+            bac_a_sable.controler_bureau(proc, pret)
+        except bac_a_sable.EchecBacASable:
+            self.arreter()
+            raise
+        if self.preambule:
+            res = self.executer(self.preambule, delai=120)
+            if not res["ok"]:
+                raise ErreurNoyau(f"préambule en échec : {res['erreur']}")
 
     def arreter(self) -> None:
         """Arrête le processus s'il tourne (ses variables sont perdues) et libère ses handles : fermer le job arrête
@@ -337,6 +348,15 @@ class Noyau:
     def vivant(self) -> bool:
         """Vrai si le processus du noyau tourne."""
         return self._proc is not None and self._proc.poll() is None
+
+    @property
+    def etat(self) -> str:
+        """« preparation » tant que le démarrage (bac à sable puis préambule) n'a pas abouti, « pret » si le
+        processus tourne, sinon « arrete ». Se lit sans attendre le verrou : c'est ce que la page interroge pendant
+        qu'une requête démarre le noyau (indicateur « Préparation du bac à sable… », R-NO-14)."""
+        if self._en_preparation:
+            return "preparation"
+        return "pret" if self.vivant else "arrete"
 
     @staticmethod
     def reponse_echec(message: str, redemarre: bool) -> dict:

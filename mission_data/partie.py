@@ -109,6 +109,12 @@ class Partie:
             self._noyau.demarrer()
         return self._noyau
 
+    def etat_noyau(self) -> str:
+        """État du noyau pour la page (`Noyau.etat`), sans le démarrer ni prendre `verrou` : la requête qui le
+        démarre tient ce verrou pendant toute la préparation. « arrete » tant qu'aucun noyau n'a été créé."""
+        noyau = self._noyau
+        return noyau.etat if noyau is not None else "arrete"
+
     # -- récit (EF-18) ---------------------------------------------------------
     def dossier_client(self) -> dict:
         """Dossier résolu de la partie (`recit.resoudre`), avec la cible retenue au cadrage."""
