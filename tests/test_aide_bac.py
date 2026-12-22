@@ -5,11 +5,12 @@ Contrat fixé par ces tests pour le code (Codo, T14). Ce qui n'est pas écrit ic
 `mission_data.aide_bac` : seul module des textes T-1 à T-H de `docs/specs/noyau.md` (section « Textes de l'aide et du
 `README.md` »), mise en forme comprise (gras, puces `- `, code entre accents graves).
 - `TITRE = "Ce que le bac à sable protège"` ;
-- `composer(*, windows, non_isole, avec_users, fenetres_protegees, reseau) -> list[str]` : fonction pure, identifiants
-  des blocs de la page d'aide dans l'ordre (composition de la spec) ; `reseau` : « bloque » ou « ouvert » ;
+- `composer(*, windows, avec_users, fenetres_protegees, reseau) -> list[str]` : fonction pure, identifiants des blocs
+  de la page d'aide dans l'ordre (composition de la spec) ; `reseau` : « bloque », « ouvert » ou None (aucune sonde
+  depuis le lancement : T-RN) ; aucun autre paramètre (D-47 : plus d'option de lancement sans confinement) ;
 - `markdown(ids) -> str` : texte des blocs `ids`, dans l'ordre ; T-F s'ajoute en dernière puce de T-2 et T-U en
   dernière puce de T-3, la puce précédente finissant alors par « ; » ;
-- `blocs_en_service(reseau, *, windows=None, non_isole=False) -> list[str]` : `composer` avec `avec_users` et
+- `blocs_en_service(reseau, *, windows=None) -> list[str]` : `composer` avec `avec_users` et
   `fenetres_protegees` lus dans les constantes qui construisent le jeton et le bureau (`bac_a_sable.SID_LECTURE_GENERALE`
   égal à Users, `bac_a_sable.BUREAU_PROPRE`), au moment de l'appel ; `windows=None` : `bac_a_sable.est_windows()` ;
 - `markdown_readme() -> str` : la section « Ce que le bac à sable protège » du `README.md` (sans son titre) : T-1,
@@ -18,7 +19,7 @@ Contrat fixé par ces tests pour le code (Codo, T14). Ce qui n'est pas écrit ic
 Le `README.md` reprend `markdown_readme()` mot pour mot et documente le script de pare-feu dans une section
 « Pare-feu du noyau » (lancement en administrateur, retrait par `-Retirer`), celle que T-RO désigne.
 
-Non fixé ici (question posée à Piloto) : le bloc réseau de l'aide quand aucun noyau n'a encore démarré (aucune sonde).
+Aucune sonde encore (aucun noyau démarré depuis le lancement) : T-RN, page seulement (décision de Piloto, spec à jour).
 """
 from __future__ import annotations
 
@@ -31,7 +32,7 @@ import pytest
 RACINE = Path(__file__).resolve().parents[1]
 SPEC = RACINE / "docs" / "specs" / "noyau.md"
 README = RACINE / "README.md"
-IDS = ("T-1", "T-2", "T-F", "T-3", "T-U", "T-RB", "T-RO", "T-C", "T-H")
+IDS = ("T-1", "T-2", "T-F", "T-3", "T-U", "T-RB", "T-RO", "T-RN", "T-C", "T-H")
 
 
 def aide():
@@ -100,34 +101,46 @@ def puces(texte: str) -> list[str]:
 # Composition (fonction pure, A-NO-07)
 # ---------------------------------------------------------------------------
 @pytest.mark.parametrize("reglage, attendu", [
-    (dict(windows=True, non_isole=False, avec_users=True, fenetres_protegees=True, reseau="bloque"),
+    (dict(windows=True, avec_users=True, fenetres_protegees=True, reseau="bloque"),
      ["T-1", "T-2", "T-F", "T-3", "T-U", "T-RB", "T-C"]),
-    (dict(windows=True, non_isole=False, avec_users=True, fenetres_protegees=True, reseau="ouvert"),
+    (dict(windows=True, avec_users=True, fenetres_protegees=True, reseau="ouvert"),
      ["T-1", "T-2", "T-F", "T-3", "T-U", "T-RO", "T-C"]),
-    (dict(windows=True, non_isole=False, avec_users=False, fenetres_protegees=False, reseau="ouvert"),
+    (dict(windows=True, avec_users=False, fenetres_protegees=False, reseau="ouvert"),
      ["T-1", "T-2", "T-3", "T-RO", "T-C"]),
-    (dict(windows=True, non_isole=False, avec_users=False, fenetres_protegees=True, reseau="bloque"),
+    (dict(windows=True, avec_users=False, fenetres_protegees=True, reseau="bloque"),
      ["T-1", "T-2", "T-F", "T-3", "T-RB", "T-C"]),
-    (dict(windows=False, non_isole=False, avec_users=True, fenetres_protegees=True, reseau="ouvert"), ["T-H", "T-C"]),
-    (dict(windows=True, non_isole=True, avec_users=True, fenetres_protegees=True, reseau="bloque"), ["T-H", "T-C"]),
+    (dict(windows=True, avec_users=False, fenetres_protegees=True, reseau=None),
+     ["T-1", "T-2", "T-F", "T-3", "T-RN", "T-C"]),
+    (dict(windows=False, avec_users=True, fenetres_protegees=True, reseau="ouvert"), ["T-H", "T-C"]),
+    (dict(windows=False, avec_users=True, fenetres_protegees=True, reseau=None), ["T-H", "T-C"]),
 ])
 def test_rno13_composition_de_l_aide(reglage, attendu):
-    """R-NO-13, composition de la spec : Windows confiné T-1, T-2 (+ T-F), T-3 (+ T-U), T-RB ou T-RO, T-C ; hors
-    Windows ou option `--noyau-non-isole` : T-H, T-C."""
+    """R-NO-13, composition de la spec : Windows confiné T-1, T-2 (+ T-F), T-3 (+ T-U), un seul bloc réseau (T-RB,
+    T-RO, ou T-RN sans sonde), T-C ; hors Windows : T-H, T-C (R-NO-03, A-NO-03)."""
     assert aide().composer(**reglage) == attendu
 
 
+def test_rno04_d47_composer_sans_reglage_de_confinement():
+    """R-NO-04 (D-47) : aucun mode sans confinement ; la composition ne prend que la plateforme, le jeton, le bureau
+    et la sonde, et `blocs_en_service` que la sonde et la plateforme."""
+    import inspect
+    A = aide()
+    assert list(inspect.signature(A.composer).parameters) == ["windows", "avec_users", "fenetres_protegees", "reseau"]
+    assert list(inspect.signature(A.blocs_en_service).parameters) == ["reseau", "windows"]
+
+
 def test_ano07_jamais_t_rb_et_t_ro_ensemble():
-    """A-NO-07 : quel que soit l'état, T-RB ou T-RO seul (ou aucun hors bac à sable), jamais les deux ; T-U si et
+    """A-NO-07 : quel que soit l'état, un seul bloc réseau (T-RB, T-RO ou T-RN ; aucun hors bac à sable) ; T-U si et
     seulement si le jeton contient Users ; T-F si et seulement si les fenêtres sont protégées."""
-    for w, ni, u, f, r in itertools.product((True, False), (True, False), (True, False), (True, False),
-                                            ("bloque", "ouvert")):
-        ids = aide().composer(windows=w, non_isole=ni, avec_users=u, fenetres_protegees=f, reseau=r)
-        assert not ("T-RB" in ids and "T-RO" in ids), ids
-        confine = w and not ni
-        assert ("T-U" in ids) == (confine and u), ids
-        assert ("T-F" in ids) == (confine and f), ids
-        assert ("T-RB" in ids) == (confine and r == "bloque") and ("T-RO" in ids) == (confine and r == "ouvert"), ids
+    for w, u, f, r in itertools.product((True, False), (True, False), (True, False), ("bloque", "ouvert", None)):
+        ids = aide().composer(windows=w, avec_users=u, fenetres_protegees=f, reseau=r)
+        reseau = [i for i in ids if i in ("T-RB", "T-RO", "T-RN")]
+        assert len(reseau) == (1 if w else 0), ids
+        assert ("T-U" in ids) == (w and u), ids
+        assert ("T-F" in ids) == (w and f), ids
+        assert ("T-RB" in ids) == (w and r == "bloque") and ("T-RO" in ids) == (w and r == "ouvert"), ids
+        assert ("T-RN" in ids) == (w and r is None), ids
+        assert ("T-H" in ids) == (not w), ids
 
 
 def test_rno13_conditions_lues_dans_les_constantes_du_jeton_et_du_bureau(monkeypatch):
@@ -150,7 +163,7 @@ def test_rno13_conditions_lues_dans_les_constantes_du_jeton_et_du_bureau(monkeyp
 # Textes : ceux de la spec, mot pour mot (R-NO-13 « exactement »)
 # ---------------------------------------------------------------------------
 def test_rno13_la_spec_cite_chaque_bloc():
-    """Garde du test suivant : la lecture de la spec trouve les neuf blocs et leurs passages."""
+    """Garde du test suivant : la lecture de la spec trouve les dix blocs et leurs passages."""
     blocs = textes_de_la_spec()
     assert set(blocs) == set(IDS), sorted(blocs)
     assert all(blocs[i] for i in IDS)
@@ -158,7 +171,7 @@ def test_rno13_la_spec_cite_chaque_bloc():
 
 @pytest.mark.parametrize("ids, cite", [
     (["T-1"], "T-1"), (["T-2"], "T-2"), (["T-2", "T-F"], "T-F"), (["T-3"], "T-3"), (["T-3", "T-U"], "T-U"),
-    (["T-RB"], "T-RB"), (["T-RO"], "T-RO"), (["T-C"], "T-C"), (["T-H"], "T-H"),
+    (["T-RB"], "T-RB"), (["T-RO"], "T-RO"), (["T-RN"], "T-RN"), (["T-C"], "T-C"), (["T-H"], "T-H"),
 ])
 def test_rno13_textes_mot_pour_mot_de_la_spec(ids, cite):
     """R-NO-13 : chaque passage cité par la spec pour le bloc se retrouve tel quel dans son texte."""
