@@ -383,7 +383,10 @@ def test_aco05_panneau_lateral_depuis_une_mission(jeu, page, partie):
     expect(page.locator(".toast").filter(has_text=M_CO["05"][:40])).to_be_visible()
     expect(_cellules(page)).to_have_count(n_avant + 1)
     derniere = _cellules(page).last
-    texte = derniere.locator(".cm-content").inner_text().replace("\r", "").replace("\u00a0", " ")
+    # Texte de la cellule ligne à ligne (`.cm-line`) : `inner_text` rend une ligne vide de CodeMirror par
+    # plusieurs sauts de ligne, et le test ne pourrait pas passer pour un code qui en contient.
+    texte = derniere.locator(".cm-content").evaluate(
+        "(e) => [...e.querySelectorAll('.cm-line')].map((l) => l.textContent).join('\\n')").replace("\u00a0", " ")
     entete = "# Exemple du cours « Ouvrir et parcourir un tableau » : adaptez les noms de colonnes à votre fichier"
     premiere, _, reste = texte.partition("\n")
     assert premiere.strip() == entete, premiere

@@ -515,6 +515,80 @@ def test_aco03_au_plus_dix_pour_cent_de_cellules_illustratives():
     _verdict(defauts)
 
 
+DECIMAL_CITE = re.compile(r"(?:\b(plus|moins) de )?(?<![\w.,])(-?\d+),(\d+)(?!\w)")
+NOMBRE_BRUT = re.compile(r"-?\d+(?:\.\d+)?(?:e[-+]?\d+)?")
+DECIMAUX_NON_AFFICHES = {
+    ("categorie", "clf.roc", "0,82"): "lu dans la légende de la figure (« AUC = 0.82 »), vérifié à la revue de T09",
+    ("conclure", "metier.significatif", "0,05"): "seuil usuel de la valeur p, pas un résultat",
+}
+"""Décimaux cités sans être affichés en texte, chacun justifié : toute nouvelle entrée passe par Testo."""
+
+
+def _nombres(valeur) -> list[float]:
+    """Tous les nombres d'une valeur JSON de sortie (textes, segments, grilles de tableaux), parcours sans récursion."""
+    trouves, pile = [], [valeur]
+    while pile:
+        v = pile.pop()
+        if isinstance(v, dict):
+            pile.extend(v.values())
+        elif isinstance(v, list):
+            pile.extend(v)
+        elif isinstance(v, (int, float)) and not isinstance(v, bool):
+            trouves.append(float(v))
+        elif isinstance(v, str):
+            trouves += [float(x) for x in NOMBRE_BRUT.findall(v.replace(",", "."))]
+    return trouves
+
+
+def test_rco05_decimaux_de_comment_lire_ce_resultat_affiches_par_les_sorties():
+    """R-CO-05 (« Comment lire ce résultat » commente les chiffres affichés), R-CO-13 : chaque nombre **décimal**
+    cité dans une ligne « Comment lire ce résultat » (« 0,80 ») est affiché par une sortie d'une cellule exécutable
+    du cours qui la précède, à l'arrondi cité près, ou figure comme seuil dans le code du cours (`< 0.25`).
+
+    Garde contre la dérive des textes quand les sorties sont régénérées. Portée limitée aux décimaux : les entiers
+    des commentaires sont souvent arrondis à dessein (« environ 34 490 » pour 34 489), dérivés (« un peu plus de
+    10 % ») ou lus sur une figure ; mesuré à la revue de T09 : 29 sur 148, tous légitimes. Une valeur lue sur une
+    figure seulement n'est pas vérifiable : la cellule doit l'afficher aussi."""
+    defauts = []
+    for cid in IDS:
+        c = oc.lire_cours(cid)
+        try:
+            entrees = lire_sorties(cid).get("cellules") or []
+        except AssertionError as exc:
+            defauts.append(str(exc))
+            continue
+        seuils = [float(x) for cel in c.cellules for x in NOMBRE_BRUT.findall(cel.code) if "." in x]
+        affiches: list[float] = []
+        rang = 0
+        for s in c.sections:
+            for sous in s.sous:
+                for ligne in sous.lignes:
+                    if ligne.startswith("\x00"):
+                        if not s.cellules[int(ligne[1:])].illustratif:
+                            if rang < len(entrees):
+                                e = entrees[rang]
+                                affiches += _nombres([e.get("sorties"), e.get("resultat")])
+                            rang += 1
+                        continue
+                    if not ligne.startswith("Comment lire ce résultat"):
+                        continue
+                    for m in DECIMAL_CITE.finditer(oc.texte_lisible(ligne)):
+                        borne, cite = m.group(1), f"{m.group(2)},{m.group(3)}"
+                        v, n = float(f"{m.group(2)}.{m.group(3)}"), len(m.group(3))
+                        pas, eps = 10 ** -n, 1e-9
+                        # « plus de 0,99 » : une valeur affichée qui, tronquée au rang cité, vaut 0,99 (0,999).
+                        if borne == "plus":
+                            juste = [x for x in affiches if v - eps <= x < v + pas]
+                        elif borne == "moins":
+                            juste = [x for x in affiches if v - pas < x <= v + eps]
+                        else:
+                            juste = [x for x in affiches if abs(x - v) <= pas / 2 + eps]
+                        if not juste and v not in seuils and (cid, s.ancre, cite) not in DECIMAUX_NON_AFFICHES:
+                            defauts.append(f"{cid}/{s.ancre} : « {m.group(0)} » n'est affiché par aucune sortie "
+                                           f"qui précède (ni seuil du code)")
+    _verdict(defauts)
+
+
 # ---------------------------------------------------------------------------
 # Retraits (A-CO-04, R-CO-30)
 # ---------------------------------------------------------------------------
