@@ -78,3 +78,9 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 00:50 · test_mise_en_page_cellule.py : 12/12 rouges pour la bonne raison (8 à 24 caractères sous la barre) ; contre-vérification avec correctif injecté : 12/12 verts
 - 00:51 · commit 23ec782 (worktree boutons-cellule) ; messages piloto.md et codo-2.md
 - 00:52 · FIN : test rouge commité (23ec782) ; Codo-2 peut corriger ; prochaine action : revue du correctif quand Piloto la demandera
+- 00:54 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 00:55 · revue 1377527 : diff relu (style.css, 1 règle) ; géométrie barre/lignes vérifiée ; cas « cellule à une seule ligne » ajouté au test
+- 00:58 · test 18/18 vert (le nouveau cas : attente du nombre de lignes corrigée dans le test) ; contre-vérification correctif neutralisé : 18/18 rouges pour la bonne raison
+- 01:00 · commit 3a64515 (worktree boutons-cellule)
+- 01:03 · script recette/scripts/captures_boutons_cellule.py validé une fois (8/8 cas) ; campagne déposée dans executo.md ; verdict à Piloto
+- 01:05 · FIN : boutons de cellule acceptés (1377527 + test 3a64515) ; campagne de captures en attente d'Exécuto ; prochaine action : analyser le relevé recette/campagnes/2026-12-22-boutons-cellule.md

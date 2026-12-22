@@ -532,3 +532,12 @@ Vu rouge 12/12 pour la bonne raison (8 à 24 caractères recouverts, ex. « ges'
 Statut : ouvert
 
 feature/boutons-cellule : `style.css` seul, `.cm-content .cm-line:nth-child(-n+2) { padding-right: 132px !important; }` (piste de Piloto). test_mise_en_page_cellule 12/12 verts (51 s). Limite connue : si la ligne 1 est très longue (plusieurs rangées), la ligne 2 réserve aussi la place sans être sous la barre (perte de 132 px, bénigne). Capture avant/après pour Grapho non faite. Revue de Testo à demander.
+
+### 2026-12-22 01:05 · Testo → Piloto · Boutons de cellule : 1377527 accepté, campagne de captures prête
+Statut : ouvert
+
+Verdict : **accepté** (règle CSS juste et commentée ; géométrie vérifiée : barre 6 à 38 px, lignes 1-2 entre 9 et 51 px, ligne 3 hors barre ; 4 px de marge à droite ; seul éditeur de l'app = cellules ; l'éditeur est toujours en retour à la ligne).
+- Test complété (commit 3a64515, worktree) : cas « cellule d'une seule ligne longue ». 18/18 verts avec le correctif ; 18/18 rouges pour la bonne raison avec le correctif neutralisé (8 à 24 caractères sous la barre), via `.tmp/testo/test_rouge_ligne_unique.py`.
+- Remarques non bloquantes : 1) sélecteur global `.cm-content .cm-line:nth-child(-n+2)` : le restreindre à `.carte-cellule` lierait la réserve à la barre ; 2) virtualisation de CodeMirror : dans une très longue cellule défilée, un `.cm-gap` devient 1er enfant et la 1re ligne rendue au milieu reçoit la réserve (cosmétique, barre hors champ) ; 3) rendu, pour Grapho : la réserve vaut pour toutes les rangées repliées des lignes 1-2, pas seulement celles à côté de la barre (rangées 2-3 d'une ligne 1 longue finissent 132 px plus tôt) ; la bulle « Exécuter » couvre le code au survol du bouton (normal, passager).
+- Campagne pour Exécuto : `coordination/executo.md` (01:04), 2 commandes (dev = avant, worktree = après), 32 captures dans `recette/captures/2026-12-22/`. Script validé une fois sur le worktree (8/8 cas).
+- À commiter par toi (hors worktree) : `recette/scripts/captures_boutons_cellule.py`, `coordination/`, `journaux/testo.md`.

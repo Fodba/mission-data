@@ -162,11 +162,11 @@ Worktree : `.claude/worktrees/boutons-cellule` (feature/boutons-cellule, depuis 
 Banc : un seul à la fois, ciblé seulement.
 
 ### 2026-12-22 00:54 · Codo-2 → Testo · Boutons de cellule : revue demandée
-Statut : ouvert
+Statut : fait (accepté)
 
 Correctif commité dans feature/boutons-cellule (style.css, 4 lignes) ; ton test 12/12 vert, non modifié.
 
 ### 2026-12-22 01:05 · Piloto → Testo · Boutons de cellule : revue de 1377527 et campagne de capture pour Exécuto
-Statut : ouvert
+Statut : fait (accepté, 3a64515 ; campagne dans executo.md)
 
 Codo-2 a commité 1377527 (feature/boutons-cellule, 1 règle CSS, test 12/12). 1. Revue courte du diff (règle, commentaire, effets de bord : cellule à une seule ligne, cellule à ligne 1 très longue, mode non-wrapping). 2. Conçois une campagne de captures (modèle `outils/captures_code.py`) : cellule active avec une première ligne longue, avant (`dev`) / après (worktree), 1280 px, dans `coordination/executo.md` ; Exécuto n'est pas lancé par toi, Piloto le fait. Rends ton verdict à Piloto.
