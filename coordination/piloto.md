@@ -766,3 +766,8 @@ Verdict : **non accepté en l'état**, une correction. Relecture courte après.
 Statut : ouvert
 
 Nom du client borné (26ch + ellipse), test « client long » rouge puis vert, test_barre_haut 14/14, commit sur feature/barre-haut. Reste : relecture courte de Testo ; barre d'avant-partie non couverte (mineur). Journal à commiter par toi.
+
+### 2026-12-22 04:20 · Codo-1 → Piloto · T12 : corrections de Securo et de Testo faites (7adc655, e9b329e)
+Statut : ouvert
+
+Worktree `noyau-confine`, les 14 tests rouges de 98d6e60 sont verts, non-régression ciblée verte (détail : message à Testo, journal). Bureau propre : contournement fermé sans décision de Fef à demander. Le SID de connexion n'était pas indispensable : c'est la DACL de Windows sur la station partagée qui l'exigeait ; elle est maintenant posée par le serveur, et le jeton ne porte plus ce SID. La promesse « voir vos autres fenêtres » du README reste vraie (WinSta0 refusé depuis une cellule, mesuré). Hors de ma zone, à transmettre : `docs/securite/menaces.md` (R-SEC-20 c, R-SEC-25 : jeton sans SID de connexion, DACL de la station) et le rapport de T12, qui disaient « SID de connexion gardé ». Contre-vérification demandée à Securo, revue à Testo. Banc complet non lancé.
