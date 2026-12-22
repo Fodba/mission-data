@@ -1,4 +1,4 @@
-"""T12 étape 7 et tests à activation explicite : session du joueur (R-SEC-19 e, R-SEC-20 b et c, M-33).
+"""T12 étape 7 et tests à activation explicite : session du joueur (R-SEC-19 e, R-SEC-20 b, c et d, M-33).
 
 Presse-papiers et écran touchent la session de Fef : ces tests ne tournent que si `MISSION_DATA_TESTS_SESSION=1`
 (R-SEC-19 e, R-SEC-20 b). Le presse-papiers est vidé à la fin. Le bureau propre (R-SEC-20 c) n'est vérifié que si
@@ -11,11 +11,12 @@ import ctypes
 import ctypes.wintypes as wt
 import json
 import os
+import struct
 import textwrap
 
 import pytest
 
-from .outils_bac import WINDOWS, bac, noyau, sortie_json
+from .outils_bac import WINDOWS, bac, confinement, noyau, sortie_json
 
 pytestmark = WINDOWS
 
@@ -174,3 +175,208 @@ def test_rsec20c_bureau_propre_si_adopte(n):
         pytest.skip("R-SEC-20 (c) non adopté par la mesure de l'étape 1 (voir le rapport de T12)")
     station, bureau = sortie_json(n, BUREAU)
     assert (station, bureau) != ("WinSta0", "Default"), (station, bureau)
+
+
+# -- R-SEC-20 (d) : station de service de la session, partagée avec d'autres programmes du joueur ---------------------
+
+READ_CONTROL, WRITE_DAC, WRITE_OWNER, GENERIC_ALL = 0x20000, 0x40000, 0x80000, 0x10000000
+DACL_INFO, LABEL_INFO, SE_WINDOW_OBJECT = 0x4, 0x10, 7
+DROIT_TEMOIN = 0x100  # WINSTA_ENUMERATE : droit quelconque de l'ACE témoin, posée pour un SID que nul ne porte
+GA_GX_GW_GR, OI_CI_IO, NP = 0xF0000000, 0x0B, 0x04
+SID_SYSTEME = "S-1-5-18"
+
+
+def _api():
+    """user32, advapi32 et kernel32 avec les signatures utilisées ici (chargés à l'appel : hors Windows, le module
+    se collecte quand même)."""
+    pv, dw = ctypes.c_void_p, wt.DWORD
+    u = ctypes.WinDLL("user32", use_last_error=True)
+    a = ctypes.WinDLL("advapi32", use_last_error=True)
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    u.CreateWindowStationW.restype = pv
+    u.CreateWindowStationW.argtypes = [wt.LPCWSTR, dw, dw, pv]
+    u.CloseWindowStation.argtypes = [pv]
+    u.GetUserObjectInformationW.argtypes = [pv, ctypes.c_int, pv, dw, ctypes.POINTER(dw)]
+    a.GetSecurityInfo.restype = a.SetSecurityInfo.restype = dw
+    a.GetSecurityInfo.argtypes = [pv, ctypes.c_int, dw, pv, pv, ctypes.POINTER(pv), ctypes.POINTER(pv),
+                                  ctypes.POINTER(pv)]
+    a.SetSecurityInfo.argtypes = [pv, ctypes.c_int, dw, pv, pv, pv, pv]
+    a.GetAclInformation.argtypes = [pv, pv, dw, ctypes.c_int]
+    a.GetAce.argtypes = [pv, dw, ctypes.POINTER(pv)]
+    a.AddAce.argtypes = [pv, dw, dw, pv, dw]
+    a.DeleteAce.argtypes = [pv, dw]
+    a.InitializeAcl.argtypes = [pv, dw, dw]
+    a.AddAccessAllowedAce.argtypes = [pv, dw, dw, pv]
+    a.ConvertSidToStringSidW.argtypes = [pv, ctypes.POINTER(wt.LPWSTR)]
+    a.ConvertStringSidToSidW.argtypes = [wt.LPCWSTR, ctypes.POINTER(pv)]
+    a.GetLengthSid.restype = dw
+    a.GetLengthSid.argtypes = [pv]
+    k.LocalFree.argtypes = [pv]
+    return u, a, k
+
+
+def _station_de_service(droits: int):
+    """Handle de la station de service de la session, obtenu comme le serveur l'obtient (`CreateWindowStationW(NULL)`,
+    qui rend la station existante `Service-0x0-<LUID>$`), et son nom."""
+    u, _, _ = _api()
+    h = u.CreateWindowStationW(None, 0, droits, None)
+    assert h, f"CreateWindowStationW(NULL) refusé : {ctypes.get_last_error()}"
+    tampon = ctypes.create_unicode_buffer(256)
+    u.GetUserObjectInformationW(h, 2, tampon, ctypes.sizeof(tampon), None)  # UOI_NAME
+    return h, tampon.value or "station de service de la session"
+
+
+def _aces(acl) -> list[tuple]:
+    """ACE d'une ACL, dans l'ordre : (type, drapeaux, masque, SID en texte) ; type inconnu : (type, drapeaux, None,
+    octets en hexadécimal)."""
+    _, a, k = _api()
+    if not acl:
+        return []
+    taille = (wt.DWORD * 3)()  # ACL_SIZE_INFORMATION : AceCount, AclBytesInUse, AclBytesFree
+    assert a.GetAclInformation(acl, taille, ctypes.sizeof(taille), 2), ctypes.get_last_error()
+    res = []
+    for i in range(taille[0]):
+        p = ctypes.c_void_p()
+        assert a.GetAce(acl, i, ctypes.byref(p)), ctypes.get_last_error()
+        genre, drapeaux, longueur = struct.unpack("<BBH", ctypes.string_at(p.value, 4))
+        brut = ctypes.string_at(p.value, longueur)
+        if genre in (0x0, 0x1, 0x2, 0x11):  # accès permis, refusé, audit, étiquette : masque puis SID
+            sid = wt.LPWSTR()
+            assert a.ConvertSidToStringSidW(p.value + 8, ctypes.byref(sid)), ctypes.get_last_error()
+            res.append((genre, drapeaux, struct.unpack_from("<I", brut, 4)[0], sid.value))
+            k.LocalFree(sid)
+        else:
+            res.append((genre, drapeaux, None, brut.hex()))
+    return res
+
+
+def _descripteur(h) -> tuple[list, list]:
+    """(ACE de la DACL, ACE de l'étiquette d'intégrité) de la station `h`, relues en `READ_CONTROL`."""
+    _, a, k = _api()
+    sd, dacl, sacl = ctypes.c_void_p(), ctypes.c_void_p(), ctypes.c_void_p()
+    code = a.GetSecurityInfo(h, SE_WINDOW_OBJECT, DACL_INFO | LABEL_INFO, None, None, ctypes.byref(dacl),
+                             ctypes.byref(sacl), ctypes.byref(sd))
+    assert code == 0, f"GetSecurityInfo(station) : {code}"
+    try:
+        return _aces(dacl.value), _aces(sacl.value)
+    finally:
+        k.LocalFree(sd)
+
+
+def _ajouter_temoin(h, sid_texte: str) -> None:
+    """Ajoute à la fin de la DACL de la station une ACE (`DROIT_TEMOIN`) pour `sid_texte`, sans rien changer aux ACE
+    existantes (copiées telles quelles, dans l'ordre)."""
+    _, a, k = _api()
+    sd, dacl, sid = ctypes.c_void_p(), ctypes.c_void_p(), ctypes.c_void_p()
+    assert a.GetSecurityInfo(h, SE_WINDOW_OBJECT, DACL_INFO, None, None, ctypes.byref(dacl), None,
+                             ctypes.byref(sd)) == 0
+    assert a.ConvertStringSidToSidW(sid_texte, ctypes.byref(sid)), ctypes.get_last_error()
+    try:
+        assert dacl.value, "station sans DACL : test sans objet"
+        taille = (wt.DWORD * 3)()
+        assert a.GetAclInformation(dacl, taille, ctypes.sizeof(taille), 2)
+        revision = ctypes.string_at(dacl.value, 1)[0]
+        neuve = ctypes.create_string_buffer(taille[1] + 8 + a.GetLengthSid(sid))
+        assert a.InitializeAcl(neuve, ctypes.sizeof(neuve), revision), ctypes.get_last_error()
+        if taille[0]:
+            premiere = ctypes.c_void_p()
+            assert a.GetAce(dacl, 0, ctypes.byref(premiere))
+            assert a.AddAce(neuve, revision, 0xFFFFFFFF, premiere, taille[1] - 8), ctypes.get_last_error()
+        assert a.AddAccessAllowedAce(neuve, revision, DROIT_TEMOIN, sid), ctypes.get_last_error()
+        code = a.SetSecurityInfo(h, SE_WINDOW_OBJECT, DACL_INFO, None, None, neuve, None)
+        assert code == 0, f"SetSecurityInfo(station, témoin) : {code}"
+    finally:
+        k.LocalFree(sid)
+        k.LocalFree(sd)
+
+
+def _retirer_temoin(h, sid_texte: str) -> None:
+    """Retire de la DACL de la station les seules ACE qui citent `sid_texte` (le témoin), le reste tel quel."""
+    _, a, k = _api()
+    sd, dacl = ctypes.c_void_p(), ctypes.c_void_p()
+    assert a.GetSecurityInfo(h, SE_WINDOW_OBJECT, DACL_INFO, None, None, ctypes.byref(dacl), None,
+                             ctypes.byref(sd)) == 0
+    try:
+        indices = [i for i, ace in enumerate(_aces(dacl.value)) if ace[3] == sid_texte]
+        for i in reversed(indices):
+            assert a.DeleteAce(dacl, i), ctypes.get_last_error()
+        if indices:
+            code = a.SetSecurityInfo(h, SE_WINDOW_OBJECT, DACL_INFO, None, None, dacl, None)
+            assert code == 0, f"SetSecurityInfo(station, retrait du témoin) : {code}"
+    finally:
+        k.LocalFree(sd)
+
+
+def _sous_suite(petite: list, grande: list) -> bool:
+    """Vrai si `petite` se lit dans `grande`, dans le même ordre (d'autres éléments pouvant s'intercaler)."""
+    reste = iter(grande)
+    return all(any(x == y for y in reste) for x in petite)
+
+
+def test_rsec20d_station_partagee_rien_retire_une_ace_ajoutee(tmp_path):
+    """R-SEC-20 (d), contre-vérification de Securo sur 7adc655 : la station de service de la session est partagée
+    (bacs à sable de Brave et de WebView2) ; le démarrage d'un noyau n'y retire, n'y remplace ni n'y affaiblit aucune
+    ACE, il y ajoute au plus une ACE, au SID commun, sans `WRITE_DAC` ni `WRITE_OWNER` (ni `GENERIC_ALL`), et ne
+    change pas l'étiquette.
+
+    La station de la session peut déjà avoir été réécrite par une version antérieure du jeu : une comparaison
+    « avant / après » seule passerait alors à tort (le code réécrit ce qu'il a déjà écrit). Le test pose donc d'abord
+    une ACE témoin, pour un SID tiré au hasard que nul ne porte (sans effet sur aucun programme), et la retire à la fin
+    (elle seule) : une DACL remplacée la perd. Un seul noyau démarré ici (jetable)."""
+    if not bac().BUREAU_PROPRE:
+        pytest.skip("R-SEC-20 (c) non adopté : le jeu ne touche pas la station de service")
+    u, _, _ = _api()
+    station, nom = _station_de_service(READ_CONTROL | WRITE_DAC)
+    temoin = confinement().sid_aleatoire()
+    try:
+        _ajouter_temoin(station, temoin)
+        try:
+            avant, etiquette_avant = _descripteur(station)
+            assert (0x0, 0x0, DROIT_TEMOIN, temoin) in avant, f"ACE témoin non posée : test sans valeur ({avant})"
+            k = noyau(tmp_path / "travail", preambule="")
+            k.arreter()
+            apres, etiquette_apres = _descripteur(station)
+        finally:
+            _retirer_temoin(station, temoin)
+    finally:
+        u.CloseWindowStation(station)
+
+    retirees = [ace for ace in avant if ace not in apres]
+    assert not retirees, f"R-SEC-20 (d) : ACE retirées de la station partagée {nom} : {retirees} (après : {apres})"
+    assert _sous_suite(avant, apres), f"R-SEC-20 (d) : ordre des ACE changé sur {nom} : {avant} → {apres}"
+    ajoutees = list(apres)
+    for ace in avant:
+        ajoutees.remove(ace)
+    commun = bac().sid_commun()
+    assert len(ajoutees) <= 1 and all(ace[3] == commun for ace in ajoutees), (
+        f"R-SEC-20 (d) : ACE ajoutées à {nom} : {ajoutees} (une seule permise, au SID commun {commun})")
+    au_commun = [ace for ace in apres if ace[3] == commun]
+    assert len(au_commun) == 1, f"R-SEC-20 (d) : ACE du SID commun sur {nom} : {au_commun} (exactement une attendue)"
+    assert not au_commun[0][2] & (WRITE_DAC | WRITE_OWNER | GENERIC_ALL), (
+        f"R-SEC-20 (d) : l'ACE du SID commun donne WRITE_DAC, WRITE_OWNER ou GENERIC_ALL : {au_commun[0][2]:#x}")
+    if etiquette_avant:
+        assert etiquette_apres == etiquette_avant, (
+            f"R-SEC-20 (d) : étiquette de {nom} changée : {etiquette_avant} → {etiquette_apres}")
+
+
+def test_rsec20d_station_de_service_saine():
+    """R-SEC-20 (d) : la station de service de la session garde les ACE que Windows lui donne, celles dont ont besoin
+    les autres programmes du joueur. Référence figée, d'après les sondes de Securo (T12, 03:33 et 04:26 : la station
+    d'une session saine a la DACL de `WinSta0`) : pour le SID de connexion puis pour le système, une ACE héritable aux
+    bureaux (OI CI IO, GA GX GW GR) et une ACE propre à la station (NP, 0xF037F), dans cet ordre. Lecture seule ; aucun
+    noyau démarré.
+
+    Rouge tant que la station de la session a été réécrite par une version du jeu qui remplaçait sa DACL (7adc655) :
+    le code corrigé n'y retire rien, donc ne la répare pas ; seule la fin de la session Windows la rétablit."""
+    u, _, _ = _api()
+    station, nom = _station_de_service(READ_CONTROL)
+    try:
+        dacl, _ = _descripteur(station)
+    finally:
+        u.CloseWindowStation(station)
+    connexion = confinement().sid_connexion()
+    reference = [(0x0, OI_CI_IO, GA_GX_GW_GR, connexion), (0x0, NP, 0xF037F, connexion),
+                 (0x0, OI_CI_IO, GA_GX_GW_GR, SID_SYSTEME), (0x0, NP, 0xF037F, SID_SYSTEME)]
+    assert _sous_suite(reference, dacl), (
+        f"R-SEC-20 (d) : {nom} n'a plus les ACE d'une session saine {reference} : {dacl}. Si elle a été réécrite par "
+        "une version antérieure du jeu, fermer la session Windows la rétablit.")
