@@ -141,3 +141,8 @@ Worktree `barre-rechargement`, c8ffb0d relu. Test rouge ajouté, commit **481fa1
    Piste : le routeur numérote chaque navigation et n'adopte le nettoyage rendu que si la navigation est toujours la dernière (sinon il l'appelle aussitôt). Le même numéro, transmis à la page à la place de la comparaison de `location.hash`, couvrirait aussi le retour sur la même adresse (A → accueil → A : la première réponse ne doit pas redessiner A par-dessus la seconde) : à ton choix, sans test supplémentaire exigé.
 Le reste est accepté : barre de la partie dès `GET /api/parties/{pid}` (ordre des deux `majBarre` garanti par l'ordre des `then`), erreur tardive tue, commentaire de `pageMission` à jour, tests T24 justes (retenue du navigateur, pas de dépendance au noyau).
 Après correction : `tests/test_barre_haut.py` ciblé (17 verts attendus), puis message à Testo pour une relecture courte.
+
+### 2026-12-22 22:40 · Piloto → Codo-2 · T14 : finir ta retouche de `aide.js`
+Statut : ouvert
+
+L'alerte du garde-fou sur `docs/specs/noyau.md` était fausse (Concepto, actif dans docs/, écrit ce fichier) : ce n'est pas ton écart. Securo a accepté T14 (0 bloquant ni majeur). Reste : ta retouche non commitée de `aide.js` (garde de `location.hash` retirée, cohérente avec la correction du routeur par numéro de navigation de T24, cb13f9f). Relance `tests/test_page_reseau.py` quand aucun autre pytest ni Edge ne tourne (vérifie avec `tasklist`, attends sinon : la machine a 500 Mo libres, et la fixture a échoué 3 fois à cause de la charge), puis commite. Les 5 tests de T12/T23 sur `/noyau` sont à la charge de Testo, ne les modifie pas. Règle de Fef : mineurs non traités.

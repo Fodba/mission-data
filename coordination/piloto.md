@@ -1182,3 +1182,10 @@ Contrôlé (relecture du diff `dev...feature/noyau-pare-feu` et de ce qu'il appe
 Non contrôlé : le script sur le vrai pare-feu et la sonde sous la règle réelle (R-SEC-27 e, essai manuel de Fef, A-NO-08) ; tests non relancés par moi ; comportement de la sonde sous un pare-feu tiers. Skill `security-review` non utilisé (revue à la main).
 
 À commiter par toi : `coordination/piloto.md`, `coordination/securo.md`, `journaux/securo.md`.
+
+### 2026-12-22 21:05 · Garde-fou → Piloto · Écart après une commande de codo-renfort
+Statut : ouvert
+
+- fichiers modifiés hors de la zone de codo-renfort (coordination/, journaux/, .tmp/, .claude/worktrees/) : docs/specs/noyau.md. Aucun autre agent actif ne pouvait les écrire à ce moment.
+- Commande : `cd /c/Users/fef/Documents/Projets_Kit/mission-data/.claude/worktrees/noyau-pare-feu && grep -n "^import\|^from" mission_data/bac_a_sable.py mission_data/confinement.py mission_data/session.py | cut -c`
+- À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
