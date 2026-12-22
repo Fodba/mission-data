@@ -170,3 +170,4 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 15:22 · test_recit 43/43 verts ; tous les ciblés verts ; commit
 - 15:23 · commit 026d324 ; revues demandées à Testo puis Securo ; Piloto prévenu ; statut du ticket 12:00 passé à fait
 - 15:24 · FIN : T23 commité dans demarrage-noyau (026d324), tous les ciblés verts ; en attente : revue Testo puis Securo ; ouverts : mémoire (un noyau par partie visitée), F5 sur une mission juste après le lancement encore 6-12 s, froid non remesuré, conflit possible avec T16 sur serveur.py
+- 15:40 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)

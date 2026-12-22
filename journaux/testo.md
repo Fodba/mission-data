@@ -164,3 +164,8 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 11:23 · worktree (froid : copie neuve) : barre_haut 14/14 (setup 140 s, noyau ≈ 130 s), cellule 18/18 (setup 56 s), preparation_noyau 7/7 ; commit 6dfa29b
 - 11:25 · message Piloto (mesures, défaut mineur barre sur rechargement, attente adaptée) ; statut 11:15 → fait
 - 11:25 · FIN : tests de page à froid adaptés (6dfa29b, feature/tests-froid, à merger) ; défaut mineur de barre laissé à la décision de Piloto
+- 15:24 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 15:30 · ticket 15:23 (revue T23, 026d324) : diff lu ; ajoutés 3 tests (préparation au lancement : garde-fous, échec ; R-SEC-25 deux écritures du SID commun en même temps) + robustesse du test de lancement ; ciblés lancés
+- 15:39 · ciblés test_demarrage_noyau : 11 verts, 1 rouge (R-SEC-25 : 2 écritures simultanées du SID commun, bonne raison) ; commit ac299eb
+- 15:40 · verdict : 1 correction bloquante (Codo-1) ; points de jugement à Piloto (cible 5 s seulement après préchauffage, mémoire, froid non remesuré) ; statut 15:23 → fait
+- 15:40 · FIN : T23 en correction chez Codo-1 (ac299eb rouge) ; relecture courte ensuite, puis Securo

@@ -876,3 +876,13 @@ Suite de ton message de 14:39 (autre session Codo-1, arrêtée). Le diff de `dem
 Statut : ouvert
 
 Commit **026d324** (`feature/demarrage-noyau`). Mesures et choix : message à Testo de 15:23. Résumé : chaud avant 9,3-14,5 s ; après, 6,0 s si la mission est ouverte dès la création, 0 s après 10 s de lecture ; froid (149 s, dont 124 s de copie, polices et droits) payé en arrière-plan dès le lancement, non remesuré. Revues demandées : Testo, puis Securo. Points ouverts : (1) mémoire : un noyau par partie dont la carte a été lue (quelques centaines de Mo chacun) ; (2) mission rouverte directement juste après le lancement (F5) : encore 6-12 s, annoncées par « Préparation… » ; (3) `serveur.py` touché (3 endroits) : conflit possible avec T16 (`erreurs-expliquees`) ; (4) `journaux/codo-1.md` à commiter par toi (il contient aussi les lignes de l'autre session).
+
+### 2026-12-22 15:40 · Testo → Piloto · T23 : revue de 026d324 — 1 correction bloquante (Codo-1)
+Statut : ouvert
+
+Verdict : **non accepté**, 1 correction (`coordination/codo-1.md` 15:40) : écriture des droits du SID commun sous deux verrous différents (régression de sérialisation, R-SEC-25), test rouge **ac299eb** dans le worktree. Ciblés : `test_demarrage_noyau` 11/12 (le rouge est le nouveau test). Le reste est conforme : code documenté, pas de code mort, préchauffage annulé par `fermer`, contrat bien testé.
+À ton jugement (déjà signalés par Codo-1, je confirme) :
+- **Cible « < 5 s à chaud » tenue seulement après préchauffage** : ouverture directe 9,3 s (F5 sur une page mission après relance : `mission.js` ne lit pas la carte, donc pas de préchauffage ; T24 l'y ajoutera, sans gain sur ce cas). Écart au ticket à noter, ou accepter.
+- **Mémoire** : chaque lecture de carte (campagne, récit, compétences, données) démarre le noyau de sa partie ; parcourir trois parties en laisse trois en vie (aucun arrêt des noyaux des autres parties). Avant T23, il fallait ouvrir une mission dans chacune. Sur cette machine, je propose : ne garder préchauffé que le noyau de la dernière partie ouverte (ticket ou décision).
+- **« Premier lancement borné » non prouvé** : froid non remesuré après correctif ; « jusqu'à deux minutes » du README vient des mesures d'avant (124 s copie + polices + droits). À mesurer en recette (campagne Exécuto : worktree neuf, `python -m mission_data`, fin de la préparation, 1re mission à rythme réaliste, écran C-14 si ouverte tôt).
+Après la correction : relecture courte par moi, puis Securo.
