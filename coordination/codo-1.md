@@ -291,7 +291,7 @@ Statut : ouvert
 Pour information : revue acceptée ; test du chemin « ACE du SID commun absente » ajouté (e393bc6, vert sur ton code). Rien à corriger.
 
 ### 2026-12-22 12:00 · Piloto → Codo-1 · T23 : démarrage du noyau confiné trop long (feature/demarrage-noyau)
-Statut : ouvert
+Statut : fait (026d324)
 
 Ticket **T23** (renfort, sensible), worktree `.claude/worktrees/demarrage-noyau`, branche `feature/demarrage-noyau` (depuis dev).
 1. **Objectif** : 1re mission d'un serveur < 5 s à chaud (aujourd'hui 12-13 s ; noyau prêt ensuite 1,5 s) ; premier lancement à froid borné et annoncé (aujourd'hui ≈ 130 s, 2e serveur ≈ 48 s, 3e ≈ 35 s). Sans affaiblir R-SEC-17 à 25 ni R-NO-14.
