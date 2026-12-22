@@ -312,3 +312,43 @@ def test_rno15_api_etat_reseau_du_noyau_et_aide(serveur, monkeypatch):
         assert c.get(f"{base}/noyau").json()["reseau"] == "bloque"
         aide = c.get("/api/aide/bac-a-sable").json()
         assert "T-RB" in aide["blocs"] and "T-RO" not in aide["blocs"], aide["blocs"]
+
+
+# ---------------------------------------------------------------------------
+# Lien vers l'aide sous un bac à sable impossible (R-NO-13 : « depuis M-NO-01, M-NO-02 »), revue Testo de T14
+# ---------------------------------------------------------------------------
+def test_rno13_bac_impossible_la_reponse_de_cellule_demande_le_lien_d_aide(serveur, monkeypatch):
+    """R-NO-13 : une cellule refusée parce que le bac à sable n'a pas pu être mis en place (M-NO-01, étape
+    « contrôle ») porte `erreur.aide_bac` vrai, que la page traduit en lien vers l'aide ; une réponse d'échec
+    ordinaire du noyau (délai, mémoire) ne le porte pas."""
+    from mission_data import bac_a_sable as B
+    N = module_noyau()
+
+    def lancer_en_echec(n):
+        raise B.EchecBacASable("contrôle")
+
+    monkeypatch.setattr(B, "lancer", lancer_en_echec)
+    monkeypatch.setattr(B, "plafond_memoire", lambda: 2**30)
+    p = serveur.Partie.creer(JEUX / "titanic.csv", "Survived", nom="lien-aide-m-no-01")
+    serveur.registre.ajouter(p)
+    with client_securise(serveur) as c:
+        r = c.post(f"/api/parties/{p.id}/executer", json={"code": "x = 1"}).json()
+    assert r["ok"] is False and r["erreur"]["type"] == "Noyau", r
+    assert "contrôle" in r["erreur"]["message"], r
+    assert r["erreur"]["aide_bac"] is True, r
+    assert N.Noyau.reponse_echec("délai dépassé", redemarre=True)["erreur"]["aide_bac"] is False
+
+
+def test_ano03_systeme_non_windows_m_no_02_avec_lien_et_aide_t_h(serveur, monkeypatch):
+    """A-NO-03, R-NO-03 : système simulé non Windows : aucune cellule exécutée, M-NO-02 avec le lien d'aide
+    (`aide_bac`), et l'aide composée de T-H puis T-C."""
+    from mission_data import bac_a_sable as B
+    monkeypatch.setattr(B, "est_windows", lambda: False)
+    p = serveur.Partie.creer(JEUX / "titanic.csv", "Survived", nom="non-windows")
+    serveur.registre.ajouter(p)
+    with client_securise(serveur) as c:
+        r = c.post(f"/api/parties/{p.id}/executer", json={"code": "x = 1"}).json()
+        aide = c.get("/api/aide/bac-a-sable").json()
+    assert r["ok"] is False and r["erreur"]["message"] == B.M_NO_02, r
+    assert r["erreur"]["aide_bac"] is True, r
+    assert aide["blocs"] == ["T-H", "T-C"], aide["blocs"]

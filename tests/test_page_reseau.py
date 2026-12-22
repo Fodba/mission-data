@@ -119,3 +119,61 @@ def test_rno13_aide_depuis_l_indicateur_texte_de_la_derniere_sonde(jeu, navigate
         assert "réseau coupé" not in affiche.lower()
     finally:
         contexte.close()
+
+
+# ---------------------------------------------------------------------------
+# Autres chemins vers l'aide (R-NO-13 : « depuis l'aide … depuis M-NO-01, M-NO-02 »), revue Testo de T14
+# ---------------------------------------------------------------------------
+M_NO_01_CONTROLE = ("Le bac à sable du noyau n'a pas pu être mis en place (étape : contrôle). Par prudence, aucun code "
+                    "n'est exécuté. Réessayez ; si le problème persiste, relancez le jeu.")
+
+
+def _reponse_echec(message: str, aide_bac: bool) -> str:
+    """Réponse de `POST …/executer` d'une cellule que le noyau n'a pas exécutée (`Noyau.reponse_echec`)."""
+    return json.dumps({"ok": False, "stdout": "", "resultat": None, "figures": [], "redemarre": False,
+                       "erreur": {"type": "Noyau", "message": message, "trace": "", "ligne": None,
+                                  "aide_bac": aide_bac}})
+
+
+@pytest.mark.parametrize("aide_bac", [True, False])
+def test_rno13_lien_d_aide_sous_un_bac_a_sable_impossible(jeu, navigateur, partie, aide_bac):
+    """R-NO-13 : sous M-NO-01 (réponse simulée, `aide_bac` vrai), un lien vers `#/aide/bac-a-sable` qui ouvre l'aide ;
+    sous un échec ordinaire du noyau (`aide_bac` faux, sans refus du bac à sable), aucun lien."""
+    from playwright.sync_api import expect
+
+    contexte, page = _nouvelle_page(navigateur, 1280)
+    corps = _reponse_echec(M_NO_01_CONTROLE if aide_bac else "Le calcul a dépassé le délai.", aide_bac)
+    page.route(re.compile(rf"/api/parties/{re.escape(partie)}/executer$"),
+               lambda route: route.fulfill(status=200, content_type="application/json", body=corps))
+    try:
+        _ouvrir_mission(page, jeu, partie)
+        page.locator("[data-a=tout]").click()
+        erreur = page.locator(".so-erreur").first
+        expect(erreur).to_be_visible(timeout=DELAI)
+        lien = erreur.locator(f"a[href='{ADRESSE_AIDE}']")
+        if not aide_bac:
+            expect(lien).to_have_count(0)
+            return
+        expect(lien).to_have_count(1)
+        lien.click()
+        page.wait_for_url(re.compile(re.escape(ADRESSE_AIDE) + "$"))
+        expect(page.get_by_role("heading", name=TITRE)).to_be_visible()
+    finally:
+        contexte.close()
+
+
+def test_rno13_lien_d_aide_dans_la_barre_de_l_accueil(jeu, navigateur, partie):
+    """R-NO-13 (« depuis l'aide ») et C-14 : l'accueil, hors de toute mission, mène à l'aide du bac à sable.
+    `partie` : l'introduction du premier lancement est déjà passée, l'accueil s'affiche."""
+    from playwright.sync_api import expect
+
+    contexte, page = _nouvelle_page(navigateur, 1280)
+    try:
+        _ouvrir(page, jeu)
+        lien = page.locator(f"#barre a[href='{ADRESSE_AIDE}']")
+        expect(lien).to_have_count(1)
+        lien.click()
+        page.wait_for_url(re.compile(re.escape(ADRESSE_AIDE) + "$"))
+        expect(page.get_by_role("heading", name=TITRE)).to_be_visible()
+    finally:
+        contexte.close()
