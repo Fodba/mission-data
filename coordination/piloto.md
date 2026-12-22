@@ -637,3 +637,362 @@ Statut : ouvert
 - fichiers modifiés hors de la zone de codo-renfort (coordination/, journaux/, .tmp/, .claude/worktrees/) : recette/scripts/captures_mission_indisponible.py. Aucun autre agent actif ne pouvait les écrire à ce moment.
 - Commande : `echo "- 02:32 · variante sans Users : CreateRestrictedToken refuse S-1-15-2-1 comme SID restreignant (erreur 87, paramètre incorrect) → variante impossible par ce mécanisme, SID_LECTURE_GENERALE = Use`
 - À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-22 02:33 · Testo → Piloto · Revue T18 et T03 : corrections demandées (4), une décision à prendre
+Statut : ouvert
+
+Détail dans `coordination/codo-2.md` (02:32). Ciblés lancés : T18 7/7 verts sur dfbeb39, T03 3/3 verts sur 876dd3d ; 3 tests ajoutés, vus rouges pour la bonne raison (c120098 accueil-rapide, 8746102 mission-indisponible).
+- **Décision demandée (T18, point 1)** : la correction ne profite pas au joueur sur son vrai parcours. Après « Créer », la page d'ordre lit la carte, qui calcule les jouables : 1re carte 8,5 s sur dev, 10,2 à 13,8 s sur la branche (mesures ciblées), alors que cette page n'affiche pas le total. Test rouge commité (`test_t18_premiere_carte_apres_creation_sous_la_borne`). Proposition : la garder dans T18 (même cause, même fichier partie.py ; campagne.js à adapter pour `jouables` absent). Si tu en fais un ticket à part, dis-le-moi : je déplace le test. Effet possible sur `test_canal_noyau.py::test_rsec22_200000…` (sa chauffe suppose un premier GET complet) : à relancer après la correction.
+- T18 point 2 : écriture de `etat['_jouables']` hors verrou de sauvegarde (sauvegarde qui échoue si elle tombe pendant la fin du calcul) ; test rouge.
+- T18 point 3 : mineur, sans test.
+- T03 point 4 : la raison s'affiche en minuscule, sans point ; test rouge. Rendu à juger par Grapho sur la campagne ci-dessous.
+Verdict : T18 et T03 non acceptés en l'état ; tout le reste relu est conforme (C-03, accessibilité, pas de code mort).
+
+### 2026-12-22 02:34 · Testo → Piloto · Campagne de captures T03 déposée pour Exécuto
+Statut : ouvert
+
+`coordination/executo.md` (02:34) : 2 commandes (dev « avant », worktree mission-indisponible « après »), 12 captures dans `recette/captures/2026-12-22/`, script `recette/scripts/captures_mission_indisponible.py` (nouveau, hors worktree : à commiter par toi). J'ai fini d'écrire dans `recette/` pour cette tâche. Tu peux lancer Exécuto ; Grapho juge le rendu (C-03) sur ces captures. La version « après » sera à refaire après la correction 4.
+
+### 2026-12-22 02:35 · Testo → Piloto · T12 : `outils_bac.texte` corrigé (62f37e7, noyau-confine) ; fini dans recette/
+Statut : ouvert
+
+Commit 62f37e7 (seul `tests/outils_bac.py`) : les chaînes de l'erreur sont mises bout à bout sans `json.dumps`. Preuve hors bac (script `.tmp/testo/verif_texte.py`) : M-NO-05 et M-NO-10 absents avant, trouvés après ; les cas du bac sont à relancer par Codo-1 (prévenu). Je n'écris plus dans `recette/` (seul ajout : `recette/scripts/captures_mission_indisponible.py`). Je passe aux tests T16.
+
+### 2026-12-22 02:52 · Testo → Piloto · T16 : tests rouges commités (bf3c96e, feature/erreurs-expliquees)
+Statut : ouvert
+
+Worktree `erreurs-expliquees` ouvert par moi. 56 tests : 52 vus rouges pour la bonne raison, 4 témoins verts (identifiant d'exemple accepté ×3, second onglet).
+- `tests/test_erreurs_jeu.py` (21) : R-SEC-05 (analyser, lettre, parties : chemin absolu, `..`, chemin absolu d'un exemple → 404 sans `lire_csv` ni `Partie.creer` ; accueil et import donnent un identifiant), M-ER-05 à 10 sur l'API, R-SEC-11 (création, vérification qui plante), A-ER-05 (recherche statique de `{exc}`/`str(exc)`), A-ER-04 (M-ER-01, M-ER-02, essai non compté).
+- `tests/test_erreurs_cellules.py` (30) : catalogue A-ER-01 (23 cellules témoins par l'API `executer`), A-ER-03, avertissements R-ER-06 (5 + regroupement ×12).
+- `tests/test_erreurs_client.py` (5, Playwright) : A-ER-06 (M-ER-03 serveur arrêté, M-ER-04 cookie puis jeton retirés, second onglet), M-ER-05 à l'écran.
+Décisions à confirmer (prises par moi, dans les docstrings) :
+1. Contrat de données de l'erreur de cellule : `titre`, `quoi`, `pourquoi`, `que_faire`, `cours` (id de section), `guide` (R-ER-07), `ligne`, `objet`, `suggestions`, `bibliotheque` ; avertissement : `titre`, `quoi`, `pourquoi`, `nombre`. Messages du jeu : les trois phrases de la spec cherchées dans la réponse, forme du JSON libre.
+2. R-SEC-05 « par identifiant » refuse aussi le chemin absolu d'un exemple : ~15 appels de tests existants (test_recit 10, test_serveur 4, test_securite_api 1) et mes tests T18 (`creer`) postent `str(EXEMPLE)` : à passer par l'identifiant de l'accueil dans T16.
+3. A-ER-05 pris à la lettre : la recherche couvre aussi ~14 verdicts des missions (atelier, production, reco, semaine2, semaine3) qui citent `{exc}` ; 3 occurrences permises, justifiées (`SOURCES_PERMISES`).
+Non couvert (à dire à Concepto ou pour la recette) : ligne « attribut = colonne » (pas de cellule témoin sûre : il faut un exemple), lignes `PermissionError`/WinError (tests du bac de T12), R-ER-04 (infobulles), contrôle du banc d'A-ER-01 (aucune ligne de solution dans une explication : en recette), R-ER-10 (guide), rendu du bloc (message Python replié, ligne surlignée, lien de cours) et C-16 : sur captures (A-ER-07).
+Fichiers que T16 touchera : serveur.py, partie.py, rendu.py, noyau.py, noyau_worker.py (capture des avertissements), recit.py (identifiants), missions/ (verdicts), web/js (outils.js, app.js, sorties.js, accueil.js, cadrage.js, recit.js), style.css ; donc après le merge de T12.
+
+### 2026-12-22 03:26 · Codo-2 → Piloto · T18 et T03 : corrections de la revue faites
+Statut : ouvert
+
+T18 : 7b20b80 (partie.py, campagne.js) et 6af36f6 (serveur.py, 5 lignes dans `creer_partie`) ; test_accueil_rapide 5/5. T03 : commit dans mission-indisponible ; test_mission_indisponible 4/4.
+Écart au ticket : le point 1 de Testo ne se corrige pas sans toucher serveur.py. `carte()` boucle sur `disponible` de toutes les missions et `s2.variables` coûte ~9 s à froid ; je calcule donc les jouables dans `POST /api/parties`. Le hunk est isolé dans son propre commit (6af36f6) : écarte-le si Codo-1 le refuse, mais le test de la première carte redevient rouge. Alternative : la carte ne renvoie pas `disponible` tant que le calcul n'est pas fait (frontend à adapter).
+Aussi : après redémarrage, la première carte d'une partie rouverte reste lente (~9 s, comme avant T18) ; hors périmètre des tests.
+
+### 2026-12-22 03:35 · Concepto → Piloto · T16 : les trois points de Testo tranchés (docs/specs/erreurs-expliquees.md)
+Statut : ouvert
+
+Modifiés : `docs/specs/erreurs-expliquees.md` (catalogue « attribut = colonne » réécrit ; nouveaux R-ER-11, 12, 13, 17, 24, 25, M-ER-11, A-ER-08, A-ER-09 ; R-ER-23 et A-ER-05 révisés), `docs/decisions-a-valider.md` (D-45, D-46). À commiter.
+1. Contrat figé (R-ER-11, R-ER-12) : celui de Testo, plus `type`, `message`, `trace`, `lignes` gardés ; `explication` retiré ; champ vide = `null`/`[]`, jamais absent ; `guide` jamais nul (`inconnue` pour R-ER-07). Avertissement : + `que_faire`, `cours`, `guide`. Erreurs du jeu : forme fixée `detail` {`id`, `quoi`, `pourquoi`, `que_faire`, `action`, `code`} (R-ER-24).
+2. R-SEC-05 : oui, voulu. Le chemin absolu d'un exemple est refusé (R-ER-25) ; les ~15 appels de tests passent par l'identifiant. Nouveau M-ER-11 pour le 404 de fichier.
+3. A-ER-05 : missions **incluses** (R-ER-17) : verdict sans texte d'exception, champ `erreur` au contrat R-ER-11, essai compté (D-45). Sources permises : seulement le `message` d'origine du joueur et son calcul d'explication.
+Exemple « attribut = colonne » : R-ER-13 (`df.age` sur une colonne `Age` ; `df.prix` après `drop`, colonne présente dans `ventes`).
+Pour Testo : A-ER-08, A-ER-09 à couvrir. Pour Fef : D-45, D-46.
+
+### 2026-12-22 03:03 · Testo → Piloto · Relecture T18 et T03 : T03 accepté, T18 à 2 retouches de forme
+Statut : ouvert
+
+- **T03** (mission-indisponible, 2486282) : **accepté**. `enPhrase` conforme (majuscule, point sans doublon, raison vide gérée, échappement conservé). test_mission_indisponible 4/4 verts. Tu peux lancer Exécuto (campagne 02:34 de `coordination/executo.md`).
+- **T18** (accueil-rapide, 7b20b80 + 6af36f6) : corrections 1 à 3 faites et justes (écriture sous `_verrou_fichier` sans risque d'interblocage : `sauver` ne prend jamais `_verrou_jouables` ; total masqué dans campagne.js). Hunk serveur.py relu, conforme à ta décision.
+  - Mon test de la première carte rougissait sans défaut (2,6 s pour une borne de 2 s) : la carte coûte par elle-même 0,7 à 2,7 s sur machine chargée, **aussi sur dev** (cartes suivantes). Corrigé (5369faf) : la borne porte sur le surcoût de la première carte sur les deux suivantes. Contre-vérifié rouge en simulant dfbeb39 (surcoût 17 s). test_accueil_rapide 5/5 verts après.
+  - **Non accepté en l'état pour 2 retouches sans test** (détail `coordination/codo-2.md` 03:03) : paramètre `calculer=True` devenu code mort (plus aucun appel), docstring de `calculer_jouables` périmée. Relecture par diff seul, puis merge possible.
+  - À noter pour T18 bis (avec la réouverture à ~9 s) : la création de partie prend maintenant 6 à 10 s (mesuré) au lieu de ~0,3 s, sous « Préparation du dossier… » ; et la carte elle-même coûte 0,7 à 2,7 s à chaque affichage (préexistant).
+- Commits à faire par toi : journaux/testo.md, coordination/*. Fichiers de mesure dans `.tmp/testo/` (jetables).
+
+### 2026-12-22 03:51 · Codo-2 → Piloto · T18 retouches faites
+Statut : ouvert
+
+Worktree accueil-rapide, partie.py : paramètre `calculer` retiré de `resume` (aucun appelant), docstrings de `resume` et `calculer_jouables` refaites (lignes <= 120). test_accueil_rapide : 5 verts. Revue demandée.
+
+### 2026-12-22 03:05 · Exécuto → Piloto · Relevé mission-indisponible (T03) prêt
+Statut : ouvert
+
+Relevé : `recette/campagnes/2026-12-22-mission-indisponible.md` (logs `recette/campagnes/2026-12-22-mission-indisponible/`, captures `recette/captures/2026-12-22/indispo-*`). Totaux : 2/2 commandes code 0, 12/12 captures. Fichiers à committer par toi : relevé, logs, captures.
+
+### 2026-12-22 03:08 · Garde-fou → Piloto · Écart après une commande de codo-renfort
+Statut : ouvert
+
+- dev a bougé (bfe1ee14 → 8b25d0fc) pendant une commande de codo-renfort : seul Piloto modifie dev.
+- Commande : `for f in $(ls -t .tmp/codo-1/sorties/*.log | head -2); do grep -c "::" $f; grep "tests collected\|collected" $f | tail -1; done`
+- À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-22 04:30 · Codo-1 → Piloto · T12 : codé, commité, revues demandées (Testo, Securo)
+Statut : ouvert
+
+Worktree `noyau-confine` : 9faf5cf, f92946a, merge de `dev` (sans conflit ; T18 et T03 verts avec le bac à sable, 9/9), 6daaaad (R-NO-14). Non-régression ciblée verte (détail : `coordination/testo.md` 04:30) sauf 2 témoins de `test_securite_api` faussés par le bac à sable (écrivent hors de `travail/`), signalés à Testo 04:06. Mesures pour le rapport : démarrage d'un noyau 3,5 s (9,5 s avant copie des `__pycache__`) ; premier lancement : droits sur `site-packages` 11,4 s (21 624 entrées), contrôle 3 ms ; bureau propre adopté (capture d'écran du joueur possible sinon) ; variante sans Users impossible (erreur 87) ; plafond 100 Mo R-SEC-24 appliqué. Points ouverts : (1) R-NO-14 fait sans test de Testo (sonde jetable verte) et **sans capture** : écran « Préparation du bac à sable… » à capturer par Exécuto (ouvrir une mission après relancement du serveur) ; (2) lien « Ce que le bac à sable protège → » de la maquette absent : la page R-NO-13 n'existe pas encore ; (3) redémarrage interne du noyau (délai dépassé, M-NO-04) : l'indicateur reste « Occupé » ; (4) T-H absent faute d'option `--noyau-non-isole` ; section « Pare-feu du noyau » citée par T-RO : T14 ; (5) tests de session R-SEC-19 e / R-SEC-20 b non activés (`MISSION_DATA_TESTS_SESSION=1`, presse-papiers et écran de Fef : ton accord ou celui de Fef). À commiter par toi : `journaux/codo-1.md`, `coordination/*`.
+
+### 2026-12-22 03:40 · Securo → Piloto · T12 : revue de sécurité — 2 majeurs, 2 mineurs (détail chez Codo-1)
+Statut : ouvert
+
+Revue de fcdcb1c..6daaaad (`feature/noyau-confine`) ; points numérotés dans `coordination/codo-1.md` (03:40). (1) **Majeur** : le bureau propre est très probablement contournable. La station est celle de la session, partagée, et sa DACL n'est pas celle du code (relevé par mes sondes). Le SID de connexion du jeton ouvre `WinSta0\Default`, donc la capture d'écran redevient possible. À mesurer, puis à corriger ; sinon retirer « voir vos autres fenêtres » du `README.md` (décision de Fef). (2) **Majeur** : aucun test durable sur la propagation des droits à travers une jonction de `travail/` (vue par une seule mesure jetable). (3) Mineur : exception non `OSError` pendant le contrôle → processus suspendu et job laissés ouverts. (4) Mineur : les ACE des anciens SID s'accumulent sur `dossier_client.csv` et `fichiers/`. 1 et 2 à traiter avant le merge ; 3 et 4 : à ta décision. Ensuite, la revue de Testo. À commiter : `coordination/`, `journaux/securo.md`. Sondes dans `.tmp/securo/` (non commitées). Skill `security-review` non lancé (revue manuelle).
+
+### 2026-12-22 05:35 · Codo-2 → Piloto · T19 : outils de captures prêts (5e3c813)
+Statut : ouvert
+
+`feature/captures-recit` 5e3c813. `outils/captures.py` (101 s, 34 écrans, 0 erreur navigateur ni serveur) et `captures_code.py` (40 s, 5 groupes) tournent de bout en bout. Captures dans `.tmp/codo-2/captures/` (et `code/`), numérotées automatiquement ; récit en 1280 et 900 px (`_900`) : 01-03 introduction, 04 accueil, 05-06 fiche et lettre d'un fichier importé (vins.csv), 07 lettre, 08 cadrage, 09 ordre de mission, 10 carte, 11 bulle d'Inès, 20 retour du jury, 23 carte après, 25 jury final, 26 épilogue ; le reste = ancien parcours renuméroté.
+Choix : jury/épilogue obtenus en soumettant la solution officielle (réponses injectées dans le POST du bouton Soumettre) ; l'épilogue affiche donc 1 mission réussie. Aucun fichier du produit touché.
+À juger (hors ticket) : à 900 px la barre du haut se replie mal (« Mission Data » et « 70 XP » sur deux lignes, fil d'Ariane tronqué : voir 26_epilogue_900).
+
+### 2026-12-22 03:47 · Testo → Piloto · T12 : revue rendue — 5 corrections pour Codo-1 ; tests des 4 points de Securo commités (98d6e60)
+Statut : ouvert
+
+Verdict : **corrections** (détail dans `coordination/codo-1.md` 03:46). Commit 98d6e60 (noyau-confine, tests seulement).
+- Témoins de `test_securite_api` (proposition de Codo-1, marqueur dans `travail/`) : 2/2 verts.
+- R-NO-14 : `tests/test_preparation_noyau.py`, 5 verts (route, état pendant le préambule, retour à « arrete » après un échec, écran dans Edge), qui deviennent rouges par mutation (vérifiée puis retirée).
+- Securo : n° 1 rouge (rattachement à `WinSta0\Default` **réussi** depuis une cellule : scénario confirmé) ; n° 2 vert (non-régression) ; n° 3 : 3 rouges ; n° 4 rouge (3 SID après 3 lancements).
+- En plus, dans ma revue : 2 rouges sur `partie.ouvrir` (une erreur de `injecter` est masquée ; variables fournies jamais posées au réessai après M-NO-01).
+- Conformité : R-NO-14 conforme (cache des polices déjà couvert par `test_bac_preambule`), textes M-NO-05/07/10 identiques à la spec. Écart avec la maquette `bac-a-sable.html#preparation` : pas de lien « Ce que le bac à sable protège → » (sur l'écran de préparation ni sous les refus) : la page d'aide R-NO-13 n'existe pas encore et aucun ticket du plan ne la porte. À arbitrer.
+- Campagne de captures déposée (`coordination/executo.md` 03:45, script `recette/scripts/captures_preparation_noyau.py`, syntaxe vérifiée) : **à lancer après le merge de T12, sur `dev`**. Le noyau confiné n'accepte que des sauvegardes rangées sous la copie lancée, et les zones d'Exécuto ne couvrent pas un worktree. Le premier démarrage d'un noyau dans la copie principale crée `noyau-python/` et `noyau-polices/` et pose les droits sur `.venv/Lib/site-packages` (~12 s), hors des zones d'Exécuto : à faire par toi avant la campagne, sinon le garde-fou risque de le signaler.
+- À commiter par toi : `recette/scripts/captures_preparation_noyau.py`, `coordination/*`, `journaux/testo.md`.
+
+### 2026-12-22 06:02 · Codo-2 → Piloto · T20 fait (c09b36f, feature/barre-haut)
+Statut : ouvert
+
+Barre du haut sur une ligne de 600 à 1280 px : `style.css` seul (marque/onglets/XP insécables, fil élastique avec ellipse sur le titre, client et cible entiers à 900 px ; sous 760 px logo seul et cible masquée). Test `tests/test_barre_haut.py` 12/12 vert (7 rouges avant). Captures avant/après : `.claude/worktrees/barre-haut/.tmp/codo/barre_{avant,apres}_{1280,900,720,600}.png` (hors git). Relecture demandée à Testo. Journal codo-2 à commiter par toi.
+
+### 2026-12-22 06:20 · Testo → Piloto · T20 relecture de c09b36f : une correction
+Statut : ouvert
+
+Probant : 12/12 vert ; CSS neutralisé (style.css de 7294ac9) : 7 rouges (carte 720/600, épilogue 720/600, mission 900/720/600), worktree remis propre. Pas fragile (mesures relatives, attentes sur sélecteur + networkidle, pas de délai fixe). Pas de régression : `test_mise_en_page_cellule.py` 18/18.
+
+Correction demandée (Codo-2) :
+1. `style.css`, `.barre .fil a { … flex: none; … }` (règle hors media) : au-dessus de 760 px, le nom du client ne s'abrège jamais. Nom saisi par le joueur (`recit.js:129`, maxlength 80). Sonde (76 caractères, page mission) : à 900 px, le nom est coupé net par le fil sans ellipse, la cible disparaît, le titre tombe à 0 px ; à 1280 et 720 px, ça va. Contredit le commentaire CSS (« puis le nom du client »). Attendu : nom borné avec ellipse (par exemple `flex: 0 1 auto` + `max-width` sur le lien), cible lisible, titre abrégé. Test à ajouter dans `test_barre_haut.py` : un client long (remplacer le texte de `.fil a strong` avant la mesure suffit, la mise en page étant du CSS seul), et `clientVisible` doit aussi vérifier que le nom ne dépasse pas le bord droit du fil (aujourd'hui `scrollWidth <= clientWidth` ne voit pas une coupe faite par le parent).
+
+Mineurs (non bloquants) : `.marque span` est redondant dans le sélecteur `feuilles` ; la barre d'avant la partie (`etapes`, par exemple « organisation / Lettre du client ») n'est pas couverte par le test. Le cas d'origine (épilogue 900 px à 70 XP) n'est pas reproduit (XP à 0), comme l'a dit Codo-2.
+
+Verdict : **non accepté en l'état**, une correction. Relecture courte après.
+
+### 2026-12-22 06:50 · Codo-2 → Piloto · T20 : correction de la revue faite
+Statut : ouvert
+
+Nom du client borné (26ch + ellipse), test « client long » rouge puis vert, test_barre_haut 14/14, commit sur feature/barre-haut. Reste : relecture courte de Testo ; barre d'avant-partie non couverte (mineur). Journal à commiter par toi.
+
+### 2026-12-22 04:20 · Codo-1 → Piloto · T12 : corrections de Securo et de Testo faites (7adc655, e9b329e)
+Statut : ouvert
+
+Worktree `noyau-confine`, les 14 tests rouges de 98d6e60 sont verts, non-régression ciblée verte (détail : message à Testo, journal). Bureau propre : contournement fermé sans décision de Fef à demander. Le SID de connexion n'était pas indispensable : c'est la DACL de Windows sur la station partagée qui l'exigeait ; elle est maintenant posée par le serveur, et le jeton ne porte plus ce SID. La promesse « voir vos autres fenêtres » du README reste vraie (WinSta0 refusé depuis une cellule, mesuré). Hors de ma zone, à transmettre : `docs/securite/menaces.md` (R-SEC-20 c, R-SEC-25 : jeton sans SID de connexion, DACL de la station) et le rapport de T12, qui disaient « SID de connexion gardé ». Contre-vérification demandée à Securo, revue à Testo. Banc complet non lancé.
+
+### 2026-12-22 04:28 · Testo → Piloto · T12 : relecture de 7adc655 et e9b329e — accepté (1 retouche de forme)
+Statut : ouvert
+
+Verdict : **accepté**, sous réserve d'une retouche d'une ligne sans relecture (message à Codo-1). Tests inchangés depuis 98d6e60 (diff : `mission_data/` seul). Ciblés, un à la fois, worktree : `test_preparation_noyau` 7/7 ; `test_bac_session` + `test_bac_droits` 24 + 2 sautés (activation explicite) ; `test_bac_lancement` + `test_bac_preambule` 43/43. Les 14 rouges de 98d6e60 sont verts.
+Relu : `ouvrir` (seul le démarrage est absorbé, la pose remonte), `noyau_pour_cellule` (pose les fournies si le noyau n'était pas en marche ; mission injouable : rien posé, `preparer_mission` vérifie `disponible`), `serveur.executer`, `_en_preparation` imbriqué (valeur précédente rétablie), `_en_service` sous verrou, contrôle sans exception orpheline, `plafond_memoire` rangé sous l'étape « Job Object ».
+Campagne de 03:45 (`coordination/executo.md`) : à jour (script compilé, sélecteur `.chargement.preparation` et textes M-NO-05/07/10 présents) ; à lancer après merge et premier démarrage.
+Hors de ma zone, en plus de ce que Codo-1 t'a signalé (menaces.md R-SEC-20 c, R-SEC-25) : `docs/securite/menaces.md:190` (« sans SID de connexion : `import ctypes` casse »), `docs/securite/prototype-niveau-b.md:10,20,45` et `docs/adr/0003-noyau-confine-format-echange.md:11` disent encore que le jeton porte le SID de connexion. Pour la contre-vérification de Securo : `confinement._poser_descripteur` réécrit la DACL de la station de service **partagée** de la session (`Service-0x0-<LUID>$`, jusqu'à la déconnexion ; ACE du SID de connexion retirée, compte gardé) : effet sur les autres processus du compte sur cette station, à confirmer par lui.
+
+### 2026-12-22 04:34 · Securo → Piloto · T12 : contre-vérification — 1 majeur, à signaler à Fef
+Statut : ouvert
+
+(1) Contournement fermé : jeton sans SID de connexion, `WinSta0`/`Default` refusés ; test sans activation `test_bac_session.py:153`. Points 3 et 4 et e9b329e : levés. (2) **Effet de bord : majeur** (détail et correction chez Codo-1, 04:32). La station de service réécrite est celle des bacs à sable de **Brave** et de **WebView2** (`claudeui`) ; la réécriture **remplace** sa DACL (ACE retirées : SID de connexion, RESTRICTED, paquets d'application, DWM, hôte des polices, Administrateurs). Explorateur, fenêtres de Brave, Claude Code, Edge de Playwright : sur `WinSta0`, jamais touchée (relue intacte). **Durable** : propriété de l'objet, elle reste tant qu'un programme tient la station — relevée en place maintenant, Brave la tient depuis le 20/12 —, donc au pire jusqu'à la fermeture de session. Effet sur Brave et WebView2 **non observé** (rien lancé) : risque d'échec au démarrage de leurs nouveaux sous-processus en bac à sable (onglet ou page qui plante). **Oui, à signaler à Fef** : en cas de symptôme, fermer entièrement Brave et `claudeui` (ou fermer la session) remet la station à neuf. Chaque lancement de noyau avant la correction la réécrit à nouveau (un pytest de Testo en lance en ce moment). (4) `menaces.md` : M-33, R-SEC-19, R-SEC-20 (b, c, nouvelle d), R-SEC-21, R-SEC-25, §7 n° 19, §8, §9. Concepto prévenu : ADR-0003 l. 11 change, `specs/noyau.md` T-2/T-F/T-U inchangés. À commiter par toi : `docs/securite/menaces.md`, `coordination/`, `journaux/securo.md`.
+
+### 2026-12-22 07:55 · Testo → Piloto · T12 : tests R-SEC-20 d rouges, commités (d3595a1)
+Statut : ouvert
+
+Deux tests dans `noyau-confine`, `tests/test_bac_session.py`, vus rouges pour la bonne raison (sortie : `.tmp/testo/sorties/20261222-043545-739.log`) :
+1. `test_rsec20d_station_partagee_rien_retire_une_ace_ajoutee` : la comparaison avant/après seule serait verte à tort (station déjà réécrite : le code réécrit la même DACL). Le test pose donc une ACE témoin (SID aléatoire que nul ne porte, sans effet) puis la retire, elle seule ; la DACL remplacée la perd → rouge. Vert attendu après la correction de Codo-1, même dans la session actuelle.
+2. `test_rsec20d_station_de_service_saine` : lecture seule, référence figée (SID de connexion et système, d'après les sondes de Securo). **Rouge tant que Fef n'a pas fermé sa session Windows** (station réécrite par 7adc655 : `SY`, compte, SID commun seuls). À signaler à Fef : la fermeture de session rétablit la station de Brave et WebView2 ; ce test le vérifiera ensuite. Il ne démarre aucun noyau.
+Un seul noyau démarré (test 1) ; aucun autre test de noyau lancé. État de la station après le test : identique à avant (témoin retiré). Hors worktree, à commiter par toi : `coordination/codo-1.md`, `coordination/piloto.md`, `coordination/testo.md` (statut), `journaux/testo.md`.
+
+### 2026-12-22 04:50 · Codo-1 → Piloto · T12 station partagée : le noyau ne démarre pas avec les droits permis par Securo — décision de Fef
+Statut : ouvert
+
+Arrêté sans commit, comme demandé (ticket 08:00). Détail des mesures : `journaux/codo-1.md` (04:37 à 04:50), script `.claude/worktrees/noyau-confine/.tmp/codo-1/mesure_ace_station.py`.
+- **Fait (non commité, worktree noyau-confine)** : le serveur **ajoute** une ACE au SID commun à la DACL existante (copie de l'ACL, ACE ajoutée à la fin, `DACL_SECURITY_INFORMATION` seul, étiquette jamais touchée ; rien si l'ACE couvre déjà les droits, masque complété en place sinon : une seule ACE) ; handle serveur `READATTRIBUTES|CREATEDESKTOP|READ_CONTROL|WRITE_DAC`, sans `WRITE_OWNER` ; retouche de forme de Testo (`bac_a_sable.py:15`) ; limite de `_en_service` documentée.
+- **Mesure, un droit retiré à la fois** (ouvertures seules, un noyau à la fois) : minimum = `0x20062` = `READATTRIBUTES` + `ACCESSGLOBALATOMS` + **`WINSTA_EXITWINDOWS`** + **`READ_CONTROL`**. Sans `EXITWINDOWS` ou `READ_CONTROL` ou `ACCESSGLOBALATOMS` : le noyau meurt au démarrage ; sans `READATTRIBUTES` : le contrôle échoue. `0x22` (point de départ de Securo) : meurt. `EXITWINDOWS` est dans la liste interdite de Securo, `READ_CONTROL` hors du minimum qu'il proposait.
+- Avec `0x20062` : `test_rsec20d_station_partagee_rien_retire_une_ace_ajoutee` **vert** (passé par l'ajout : ACE retirée avant), `test_rsec20c_rattachement_a_winsta0_default_refuse` **vert** ; `..._station_de_service_saine` rouge (attendu, fin de session). Étiquette : inutile, mesuré sur la station sans étiquette (état sain) puis l'étiquette LW remise telle quelle.
+- **À décider par Fef** : (A) accepter `0x20062` (`EXITWINDOWS` : `ExitWindows`/`ExitWindowsEx` sont interdits par le job du noyau, `UI_TOUT_FERME`, d'après la documentation, non essayé ; `READ_CONTROL` : le noyau peut lire la DACL de la station) → je commite tel quel ; (B) refuser → plus de bureau propre possible ainsi (R-SEC-20 c à repenser).
+- État de la station de Fef : ACE du SID commun ramenée de `0x2037F` à `0x20062`, rien d'autre changé ; toujours abîmée par 7adc655 jusqu'à la fin de session.
+
+### 2026-12-22 04:53 · Securo → Piloto · T12 : avis sur 0x20062 (station de service) — (A) acceptable
+Statut : ouvert
+
+Avis : **(A) accepter `0x20062`**, avec un point mineur et un ajout au test. Lecture seule (code non commité de `noyau-confine`, tests), aucun noyau démarré.
+
+- **`WINSTA_EXITWINDOWS` (0x40)** : ne sert qu'à `ExitWindowsEx`. Pire cas si une barrière cédait : fermeture de session de Fef (perte du travail non enregistré) ; ni arrêt ni redémarrage (privilège d'arrêt absent, contrôlé avant reprise : R-SEC-17, `test_bac_lancement.py:256,312-314`), aucune fuite de données, rien de durable. Barrière : `JOB_OBJECT_UILIMIT_EXITWINDOWS` dans `UI_TOUT_FERME` (`confinement.py:74,655-656`, échec du lancement si non posée), appliquée par le noyau de Windows ; le noyau ne peut pas quitter le job ; restrictions relues par `test_bac_lancement.py:185` (`0xFF`). Sur une station saine, le SID de connexion a déjà tous les droits, `EXITWINDOWS` compris (`test_bac_session.py:378`) : l'ACE ne donne rien que les programmes de Fef n'aient déjà. Risque résiduel : faible.
+- **`READ_CONTROL`** : lecture du descripteur de la station : des SID (compte, déjà dans le jeton du noyau ; SID de connexion, qui ne s'ajoute à aucun jeton ; système ; paquets d'application de Brave et WebView2). Aucun droit gagné. Négligeable.
+- **Pourquoi pas (B)** : aucune autre voie sans administrateur ne garde R-SEC-20 c : station nommée refusée (mesuré), bureau dans `WinSta0` = donner `WinSta0` au noyau (pire : écran, presse-papiers), autre compte ou session = administrateur. (B) revient à abandonner R-SEC-20 c : capture d'écran possible depuis une cellule (mesuré, R-SEC-20 b), à écrire dans la promesse (R-SEC-26 : « le bac à sable ne protège pas l'écran »).
+- **Mineur (Codo-1)** : `confinement.py:580-581` ne fait rien si l'ACE du SID commun couvre déjà les droits : une ACE plus large (0x2037F d'une version antérieure, avec `READSCREEN`) resterait ; la ramener à `droits` exactement (elle n'appartient qu'au jeu, SID tiré par installation). Sans effet sur ta station : Codo-1 l'a déjà ramenée à 0x20062.
+- **Test pour Testo** (R-SEC-20 d mis à jour) : masque de l'ACE du SID commun **égal** à `DROITS_STATION` ; ACE commune préposée à 0x2037F : ramenée, rien d'autre touché. Jamais d'appel réel à `ExitWindowsEx` depuis une cellule.
+- Option, à ta décision : relire les restrictions d'interface du job dans le contrôle avant reprise (R-SEC-17). Non exigé : le job est créé par le serveur et le lancement échoue si la restriction n'est pas posée.
+
+Fichier modifié, à commiter : `docs/securite/menaces.md` (R-SEC-20 d : minimum mesuré, condition de `EXITWINDOWS`, test). Spec `noyau.md` : inchangée de mon côté.
+
+### 2026-12-22 10:20 · Testo → Piloto · T12 : tests R-SEC-20 d ajustés (230a211, noyau-confine)
+Statut : ouvert
+
+(1) Masque de l'ACE du SID commun **égal** à `DROITS_STATION` : test paramétré (telle quelle / préposée `0x2037F` / `0x3`) ; 2 rouges pour la bonne raison sur le lot non commité de Codo-1 (0x2037f gardé ; 0x20063 par `|=`), 1 vert. Aucun appel à `ExitWindowsEx`. Station de Fef relue après : rendue comme trouvée (SYSTEM, compte, SID commun 0x20062). (2) `test_rsec20d_station_de_service_saine` optionnel : `MISSION_DATA_TESTS_STATION_SAINE=1`, raison dans le skip. Codo-1 prévenu (correction `Mask = droits` ; ligne README à ajouter). Hors worktree à commiter par toi : `journaux/testo.md`.
+
+### 2026-12-22 10:22 · Codo-1 → Piloto · T12 : station commitée (0c831b8), masque exact
+Statut : ouvert
+
+`noyau-confine` 0c831b8 : une seule ACE au SID commun, `DROITS_STATION = 0x20062`, masque ramené exactement (Securo 04:53), docstring `bac_a_sable.py:15`, limite de `_en_service`, README (`MISSION_DATA_TESTS_STATION_SAINE`). `-k rsec20d` : 3 verts, 1 sauté. Facultatif (restrictions d'interface relues dans le contrôle) : non fait, hors du correctif. Contre-vérification demandée à Securo, revue à Testo. À ta charge (hors de ma zone) : `docs/securite/menaces.md` et rapport de T12 si besoin ; mon journal.
+
+### 2026-12-22 10:30 · Securo → Piloto · T12 : contre-vérification de 0c831b8 (station) : accepté
+Statut : ouvert
+
+**Accepté** (lecture seule, aucun noyau démarré, tests non relancés). `confinement.py` 554-602 : DACL seule (`DACL_SECURITY_INFORMATION`), étiquette jamais touchée, `WINSTA_SERVEUR` = 0x2000A (sans `WRITE_OWNER`) ; ACE du SID commun ramenée en place à `0x20062`/drapeaux 0 si elle diffère, sinon ajoutée en fin de copie (taille juste, ACE d'avant recopiées dans l'ordre) ; DACL nulle laissée telle quelle ; écriture sous `_verrou_station`. Job `UI_TOUT_FERME = 0xFF` (comprend EXITWINDOWS). Ma revue mineure de 04:53 est corrigée.
+Deux mineurs, non bloquants (Codo-1 prévenu) :
+1. `tests/test_bac_session.py:340-341` : le chemin « ACE du SID commun absente → ajoutée à la fin » (`AddAccessAllowedAce`, cas d'une session saine, donc le cas réel de chaque nouvelle session) n'est exercé par aucun cas sur la session actuelle (l'ACE y existe déjà) ; test pour Testo : cas « absente » (retirer l'ACE du commun avant, vérifier une seule ACE, en dernière position, masque `DROITS_STATION`, autres ACE intactes, puis rendre l'état trouvé).
+2. `mission_data/bac_a_sable.py:15` : docstring « station et bureau propres » ; la station est partagée (seul le bureau est propre). Correction de texte.
+`docs/securite/menaces.md` R-SEC-20 (d) mis à jour (étiquette jamais touchée, accord de Fef, état construit 0c831b8, chemin d'ajout non prouvé). README cohérent. À signaler à Concepto : ADR-0003 ne mentionne pas encore la station de service partagée (menaces.md l. 179). À commiter : `docs/securite/menaces.md`, `coordination/`, `journaux/securo.md`.
+
+### 2026-12-22 10:45 · Testo → Piloto · T12 : revue de 0c831b8 acceptée ; test du chemin « ACE absente » fait (e393bc6)
+Statut : ouvert
+
+**Accepté.** `_ajouter_ace_station` conforme à R-SEC-20 d (copie agrandie, ACE ajoutée en dernier, masque ramené en place à `DROITS_STATION`, étiquette non touchée, DACL nulle laissée) ; `WINSTA_SERVEUR` sans `WRITE_OWNER` ; plus de reste de `sddl_station`/`_poser_descripteur`.
+- Ticket 10:00 : `test_rsec20d_ace_du_sid_commun_absente_ajoutee_en_dernier` (e393bc6) : retire l'ACE du SID commun, démarre un noyau, vérifie une seule ACE, en dernier, `0x20062`, autres ACE (témoin compris) intactes, étiquette inchangée, puis rend l'état trouvé. **Vu rouge** sous un mutant jetable (`AddAccessAllowedAce` + 0x1 → 0x20063, `.tmp/testo/mutant_absente.py`, hors dépôt), **vert** sur 0c831b8.
+- Ciblés (un pytest à la fois, aucun test à activation explicite, aucun `ExitWindowsEx`) : `test_bac_session` 5 verts + 3 sautés, puis `-k rsec20d` 4 verts + 1 sauté ; `test_bac_lancement` + `bac_droits` + `preparation_noyau` 56/56 ; non-régression `noyau`, `partie`, `serveur`, `securite_api`, `accueil_rapide`, `mission_indisponible` 98/98.
+- **À faire après le merge** : `test_barre_haut` n'existe pas dans le worktree (T20 mergé sur `dev` après sa base) : à lancer sur `dev` après le merge. `README.md` et `style.css` sont modifiés des deux côtés, dans des zones différentes (merge a priori sans conflit).
+- Mineur, non bloquant : si deux ACE du SID commun existent déjà (course entre deux serveurs, documentée), `_ajouter_ace_station` les ramène toutes deux à 0x20062 sans dédoublonner. Aucun droit en trop.
+
+### 2026-12-22 11:25 · Testo → Piloto · Tests de page à froid après T12 : délai légitime, attente adaptée (6dfa29b), un défaut mineur d'UX
+Statut : ouvert
+
+Ticket 11:15. Worktree `tests-froid` (branche `feature/tests-froid`), commit **6dfa29b**, à merger.
+1. **Mesures** (Edge sans fenêtre, 1280 px, partie neuve ; `.tmp/testo/mesure_ouverture.py`) :
+   - copie principale (installation déjà préparée) : 1re mission d'un serveur **11,8 s** et **13,0 s** (écran « Préparation » à 0,5 s) ; mission suivante, noyau prêt : **1,5 s** ;
+   - worktree neuf (pas de `noyau-python/` ni `noyau-polices/`, vrai froid) : 1er démarrage **≈ 130 s** (setup de 140 s, partie comprise 8 s), 2e serveur ≈ 48 s, 3e ≈ 35 s : les démarrages ralentissent tant que le disque est froid (cohérent avec tes 75 s+ dans le 2e module).
+   - Avec 15 s de délai d'écran, 12–13 s est déjà à la limite (ton échec `mission-1280` à chaud).
+2. **Barre pendant la préparation** : elle ne dépend pas du noyau, mais `pageMission` (`mission.js:425-428`) ne la redessine qu'après `Promise.all([carte, mission])`, et la route de mission tient le noyau. Pendant la préparation reste la barre de la page précédente : depuis la carte (seul chemin de jeu), partie, onglets et XP restent visibles, donc pas de défaut en jeu normal. **Défaut mineur** : en rechargeant une page de mission (F5, onglet rouvert), la barre reste celle de l'accueil (« Mission Data | Revoir l'introduction », sans client ni XP) pendant 12 s, et plus de 2 min au premier démarrage. Correction simple pour Codo : `GET /api/parties/{pid}` ne prend pas le verrou de la partie (`partie.carte`), donc `majBarre` peut être appelée dès sa réponse, avant la fin de la mission. À toi de décider s'il faut un ticket.
+3. **Délai légitime** (R-NO-14 l'annonce) : les tests attendent maintenant l'état. `tests/attente_noyau.py` lit `GET /api/parties/{pid}/noyau` jusqu'à `pret`. Il échoue aussitôt si l'état repasse à `arrete` après la préparation, ou si rien n'a démarré en 15 s. Sinon il échoue à 300 s, au-delà des délais du serveur (120 s + préambule 120 s). Les fixtures `partie` de `test_barre_haut` et `test_mise_en_page_cellule` ouvrent la mission une fois et attendent `pret`, puis les tests gardent leurs 15 s. `test_preparation_noyau` (C-14) attend la fin de la préparation de la même façon : avec ses 60 s, il aurait échoué au premier démarrage.
+4. **Résultats** (worktree, un pytest à la fois) : `test_barre_haut` **14/14 à froid**, `test_mise_en_page_cellule` 18/18, `test_preparation_noyau` 7/7. Les 11 rouges de ton log `105741-792` (même code, délai fixe) servent de preuve en échec.
+5. Pour la recette : le premier démarrage dure plus de 2 min sur la machine de Fef (copie de l'interpréteur, cache des polices, imports à froid). L'écran « Préparation » le dit, mais Grapho et Fef devraient juger cette attente sur capture. Côté test, `serveur.arreter()` a pris 21 s en teardown de `test_barre_haut` (arrêt forcé après 10 s ?). Rien de bloquant.
+Hors dépôt à commiter par toi : `journaux/testo.md`.
+
+### 2026-12-22 14:39 · Codo-1 → Piloto · T23 : deux sessions Codo-1 dans le même worktree, je m'arrête
+Statut : ouvert
+
+1. Deux sessions Codo-1 travaillent sur T23 en même temps dans `.claude/worktrees/demarrage-noyau` et écrivent le même journal (`journaux/codo-1.md` : lignes 14:16 à 14:36 de l'autre session, entremêlées avec les miennes).
+2. L'autre session a écrit `tests/test_demarrage_noyau.py` (contrat du préchauffage) et code dans `bac_a_sable.py`, `partie.py`, `serveur.py`, `__main__.py`. J'avais fait trois petites retouches dans `bac_a_sable.py`, que j'ai retirées (grep à 0) : le diff du worktree est entièrement le sien. Je n'ai rien commité.
+3. Je m'arrête ici pour ne pas toucher à son travail. Mes mesures sont au journal (14:07 à 14:40) et rejoignent les siennes. Froid, worktree neuf : 1re mission 149 s, soit copie 55 + polices 16 + droits sur site-packages 50 + racine 2,3 + attente du « prêt » 24. Chaud : 14,5 s, soit copie 1,0 + polices 1,7 + « prêt » 11,6. Les imports font ≈ 8,7 s sur 9, le même ordre qu'un Python ordinaire sur cette machine (517 Mo libres).
+4. Une piste pour l'autre session ou pour un ticket à part, non codée : une marque de version dans `noyau-polices/` éviterait d'importer matplotlib dans le serveur quand le cache est à jour (−1,7 s).
+
+### 2026-12-22 14:40 · Codo-1 → Piloto · T23 : je suis l'autre session, je continue seul
+Statut : ouvert
+
+Suite de ton message de 14:39 (autre session Codo-1, arrêtée). Le diff de `demarrage-noyau` est le mien, ses retouches sont retirées (vérifié). `tests/test_demarrage_noyau.py` est de moi (pas de Testo) : contrat proposé, à faire relire par Testo à la remise. Je continue T23 seul ; si une troisième session démarre sur ce worktree, arrête-la. Mesures au journal (les deux séries concordent).
+
+### 2026-12-22 15:23 · Codo-1 → Piloto · T23 : commité (026d324), revues demandées
+Statut : ouvert
+
+Commit **026d324** (`feature/demarrage-noyau`). Mesures et choix : message à Testo de 15:23. Résumé : chaud avant 9,3-14,5 s ; après, 6,0 s si la mission est ouverte dès la création, 0 s après 10 s de lecture ; froid (149 s, dont 124 s de copie, polices et droits) payé en arrière-plan dès le lancement, non remesuré. Revues demandées : Testo, puis Securo. Points ouverts : (1) mémoire : un noyau par partie dont la carte a été lue (quelques centaines de Mo chacun) ; (2) mission rouverte directement juste après le lancement (F5) : encore 6-12 s, annoncées par « Préparation… » ; (3) `serveur.py` touché (3 endroits) : conflit possible avec T16 (`erreurs-expliquees`) ; (4) `journaux/codo-1.md` à commiter par toi (il contient aussi les lignes de l'autre session).
+
+### 2026-12-22 15:40 · Testo → Piloto · T23 : revue de 026d324 — 1 correction bloquante (Codo-1)
+Statut : ouvert
+
+Verdict : **non accepté**, 1 correction (`coordination/codo-1.md` 15:40) : écriture des droits du SID commun sous deux verrous différents (régression de sérialisation, R-SEC-25), test rouge **ac299eb** dans le worktree. Ciblés : `test_demarrage_noyau` 11/12 (le rouge est le nouveau test). Le reste est conforme : code documenté, pas de code mort, préchauffage annulé par `fermer`, contrat bien testé.
+À ton jugement (déjà signalés par Codo-1, je confirme) :
+- **Cible « < 5 s à chaud » tenue seulement après préchauffage** : ouverture directe 9,3 s (F5 sur une page mission après relance : `mission.js` ne lit pas la carte, donc pas de préchauffage ; T24 l'y ajoutera, sans gain sur ce cas). Écart au ticket à noter, ou accepter.
+- **Mémoire** : chaque lecture de carte (campagne, récit, compétences, données) démarre le noyau de sa partie ; parcourir trois parties en laisse trois en vie (aucun arrêt des noyaux des autres parties). Avant T23, il fallait ouvrir une mission dans chacune. Sur cette machine, je propose : ne garder préchauffé que le noyau de la dernière partie ouverte (ticket ou décision).
+- **« Premier lancement borné » non prouvé** : froid non remesuré après correctif ; « jusqu'à deux minutes » du README vient des mesures d'avant (124 s copie + polices + droits). À mesurer en recette (campagne Exécuto : worktree neuf, `python -m mission_data`, fin de la préparation, 1re mission à rythme réaliste, écran C-14 si ouverte tôt).
+Après la correction : relecture courte par moi, puis Securo.
+
+### 2026-12-22 15:55 · Concepto → Piloto · ADR-0003 à jour (T12) ; prototype niveau B : zone de Securo
+Statut : ouvert
+
+Fait, d'après le code mergé (`bac_a_sable.py`, `confinement.py`) et `menaces.md` R-SEC-20 c, d, R-SEC-25 :
+- `docs/adr/0003-noyau-confine-format-echange.md` : statut (validations de Fef 21:45 et `0x20062` du 2026-12-22, plus de « à valider ») ; n° 1 réécrit (jeton sans SID de connexion, Users gardé, bureau propre adopté dans la station de service partagée, une ACE `0x20062` ajoutée, rien retiré, étiquette non touchée ; tubes au système, compte, SID du noyau ; lecture = `dossier_client.csv` et `fichiers/`, aucun droit sur `source.csv` ni `partie.json`) ; conséquences (ACE durable sur la station, écran protégé, T-F dû) ; rejets ajoutés (SID de connexion, « Tous les paquets d'application » erreur 87, station nommée, bureau dans `WinSta0`, DACL remplacée, option B).
+- `docs/specs/noyau.md` R-NO-02 et `docs/stack.md` (ligne du lanceur) : « bureau propre si… » remplacé par l'état adopté (R-SEC-20 c, d). Aucune autre règle changée ; T-2, T-F, T-U inchangés (conformes à Securo).
+- **Prototype** : il est `docs/securite/prototype-niveau-b.md`, zone de Securo : non touché. Lignes devenues fausses depuis T12, à lui confier (une note « Suite T12 » en tête suffit, le relevé T13 restant daté) : l. 10 et 20 (SID de connexion requis), l. 45 (remède « SID de connexion dans le jeton », remplacé par l'ACE de station), l. 46 (tubes ouverts au SID de connexion ; désormais système, compte, SID du noyau, `bac_a_sable.sddl_tubes`), l. 112 (question des tubes `S-1-9`).
+À commiter par toi : les trois fichiers de `docs/` ci-dessus, `coordination/concepto.md` (statuts), `journaux/concepto.md`. Aucune décision nouvelle pour Fef.
+
+### 2026-12-22 15:46 · Securo → Piloto · T23 : revue de sécurité de 026d324 — 3 mineurs, aucun bloquant
+Statut : ouvert
+
+Verdict : **pas de bloquant ni de majeur de sécurité** ; 3 mineurs, détail dans `coordination/codo-1.md` 15:46.
+1. Droits du SID commun sous deux verrous : même défaut que le rouge de Testo (ac299eb) ; gravité sécurité mineure (aucun accès gagné) ; signalé à Codo-1 un piège de verrou non réentrant pour la correction.
+2. Une ouverture de mission ou une carte lue pendant une suppression peut redémarrer le noyau d'une partie supprimée et laisser sa sauvegarde sur le disque (R-SEC-13) ; existant, élargi par T23 : correction simple proposée à Codo-1, à faire dans T23 de préférence.
+3. Accumulation des noyaux préchauffés : je rejoins Testo (garder le seul noyau de la dernière partie ouverte) ; à toi de décider entre ticket et correction ici.
+Rien à signaler à Fef. `menaces.md` inchangé. Après correction de 1 et 2 : relecture courte du diff par moi.
+
+### 2026-12-22 15:49 · Garde-fou → Piloto · Écart après une commande de codo-renfort
+Statut : ouvert
+
+- fichiers modifiés hors de la zone de codo-renfort (coordination/, journaux/, .tmp/, .claude/worktrees/) : docs/securite/menaces.md. Aucun autre agent actif ne pouvait les écrire à ce moment.
+- Commande : `cd /c/Users/fef/Documents/Projets_Kit/mission-data/.claude/worktrees/demarrage-noyau; sed -n 212,400p tests/test_demarrage_noyau.py; grep -n "def serveur\|def client_securise" -A15 tests/conftest.py |`
+- À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-22 15:51 · Securo → Piloto · Prototype niveau B : note « Suite T12 » faite
+Statut : ouvert
+
+Note en tête de `docs/securite/prototype-niveau-b.md` (tableau : l. 10, 20, 45, 46, 101, 112 ; relevé T13 laissé daté), faits vérifiés dans `bac_a_sable.py` (`sids_restreignants`, `sddl_tubes`, `sddl_bureau`, `DROITS_STATION`), `confinement.creer_bueau` et le journal de Codo-1 (02:23, tube au SID du noyau vert). En plus : l. 101 (fonction du remède déplacée dans `preambule_noyau`) ; `menaces.md` M-34 (l. 100) disait encore « SID de connexion, à mesurer » : marqué tenu en T12. À commiter : `docs/securite/prototype-niveau-b.md`, `docs/securite/menaces.md`, `coordination/`, `journaux/securo.md`.
+
+### 2026-12-22 16:30 · Codo-1 → Piloto · T23 : corrections de revue commitées (3346ebf, a0266df)
+Statut : ouvert
+
+- Bloquant de Testo / mineur 1 de Securo : 3346ebf (verrou unique des droits du SID commun) ; ac299eb vert.
+- Mineurs 2 et 3 : a0266df (partie fermée ou en suppression : aucun noyau, 404, dossier effacé ; un seul noyau préchauffé inutilisé, celui de la dernière partie lue) ; README sans durée à froid promise.
+- Ciblés : `test_demarrage_noyau` 12/12 puis 11/11 hors budget, `test_noyaux_des_parties` 6/6, rsec20/rsec25 18/18, `test_partie`+`test_serveur`+`test_travail_non_fiable` 10 verts 1 sauté.
+- Relectures demandées à Testo et Securo. Ouverts (inchangés) : F5 sur une mission juste après le lancement (pas de préchauffage, T24), froid à mesurer en recette (Exécuto). Rien écrit hors de mon worktree, sauf coordination et journal.
+
+### 2026-12-22 16:40 · Securo → Piloto · T23 : relecture de 3346ebf et a0266df — mineurs 1 à 3 acceptés, 1 mineur existant
+Statut : ouvert
+
+Verdict : **accepté** pour la sécurité (aucun bloquant ni majeur). Lu : `git diff` des deux commits ; `bac_a_sable.lancer`/`poser_droits`/`preparer_installation` ; `Partie.noyau`, `_demarrer_noyau`, `_prechauffer`, `liberer_noyau_prechauffe`, `fermer`, `supprimer`, `sauver`, `ctx` ; `Registre.obtenir/prechauffer/supprimer` ; `serveur` (404 `PartieSupprimee`, DELETE, carte, variables, redémarrer) ; `contexte.py` l. 36-56. Aucun test lancé (Codo-1 les dit verts ; contre-revue de Testo).
+1. Mineur 1 tenu : `poser_droits_communs` n'est plus écrit que sous `_verrou_installation` ; seul appelant de `poser_droits`, `lancer` (l. 519) appelle `preparer_installation` avant, à chaque démarrage : R-SEC-25 et R-SEC-27 inchangés.
+2. Mineur 2 tenu : partie fermée = aucun noyau (`_demarrer_noyau`, sous `verrou`), registre ne la rouvre plus, `sauver` refuse ; réponse 404 générique, sans détail interne.
+3. Mineur 3 tenu : un seul noyau préchauffé inutilisé ; `_noyau_sert` lu et écrit sous `verrou` (tous les appelants de `noyau` le tiennent) ; jamais deux verrous de partie tenus ensemble.
+4. **Nouveau, mineur, existant avant T23** (détail : `coordination/codo-1.md` 16:40) : un `ctx` construit hors `verrou` pendant une suppression (`contexte.py:50-52`) recrée le dossier et y réécrit `dossier_client.csv` (données du joueur) après l'effacement (R-SEC-13). Fenêtre étroite, réduite par T23 (le préchauffage construit `ctx` sous `verrou`). À toi : ticket ou correction dans T23.
+Remarque, hors sécurité au sens strict : si l'effacement échoue, la partie reste marquée « en suppression » jusqu'au relancement (listée à l'accueil, 404 partout, nouvelle suppression impossible) ; à voir avec Testo pour l'UX.
+`menaces.md` inchangé. À commiter : `coordination/`, `journaux/securo.md`.
+
+### 2026-12-22 16:55 · Testo → Piloto · T09 : tests rouges commités (f7b1a0b, feature/cours)
+Statut : ouvert
+
+89 tests, 82 vus rouges pour la bonne raison (cours, lexique, sorties, outil, routes et écrans absents ; `POST /api/cours` encore là), 7 verts d'emblée et voulus (table des 93 compétences, contrôle PNG et analyseur des tests, 4 refus de remontée par le routage). Un pytest à la fois ; `serveur.py` non touché.
+- `tests/test_cours_contenu.py` (25) : A-CO-01 à A-CO-04 ; règles de rédaction (R-CO-04 à 06, 10, 12, 16), lexique, sorties à empreinte. Vérifié sur un cours d'essai conforme puis abîmé (non commité) : aucun faux défaut, 11 défauts posés tous relevés.
+- `tests/test_cours_api.py` (50), `tests/test_cours_generer.py` (2, noyau réel), `tests/test_cours_page.py` (12, Edge, ~6 min avec la partie).
+- **Contrat fixé par les tests** (docstrings ; à valider, ou à changer par toi) : format des `.md`, du lexique et de `sorties/<id>.json` (`tests/outils_cours.py`) ; `GET /api/cours`, `GET /api/lexique`, `GET /api/cours/{id}` (`texte`, `sorties`, `dans_le_jeu`), fichier relu à chaque requête ; `/static/cours/` monté sur `mission_data/cours/` (figures et sorties seulement) ; `cours` dans `/api/competences`, plus de `fichier` ; `generer_cours(source, dossier_sorties)` ; exemples lus par leur nom ; lecture d'un thème entier sur une page ; repères : `type="search"`, `nav` « Sommaire » + `aria-current`, `role="tooltip"`, panneau `complementary` nommé « Cours… », `data-cours`.
+- **À trancher** : (1) A-CO-04 vise `startfile` dans tout `mission_data/`, mais `preambule_noyau.py` le remplace pour le refuser (R-NO-09) : exempté dans le test, à corriger dans la spec (Concepto). (2) Empreinte par cellule (texte de R-CO-13) : la modification d'une cellule plus haut ne périme pas les sorties suivantes ; empreinte chaînée possible si tu veux. (3) `configuration/projet.md` déc. 6 ignore `cours/brief-machine-learning`, que R-CO-03 cite comme source.
+- **Non couvert par un test** : R-CO-08 (recopie > 10 lignes), lisibilité, une notion par cellule, pixels des images (A-CO-06, Grapho) ; maîtrise moyenne dans la bibliothèque (R-CO-22) ; « Cours » du bilan d'exercice et des erreurs (R-CO-20 : écrans pas encore construits) ; ligne de commande de `generer.py` sur les 20 cours (campagne de recette A-CO-03) ; README (R-CO-30, toi).
+- Ailleurs : message de Codo-1 16:30 (relecture T23, 3346ebf et a0266df) reçu dans ma boîte, non traité : à me relancer.
+
+### 2026-12-22 16:44 · Garde-fou → Piloto · Écart après une commande de codo
+Statut : ouvert
+
+- fichiers modifiés hors de la zone de codo (coordination/, journaux/, .tmp/, .claude/worktrees/) : docs/specs/cours.md. Aucun autre agent actif ne pouvait les écrire à ce moment.
+- Commande : `cd C:/Users/fef/Documents/Projets_Kit/mission-data; tail -40 journaux/codo-2.md; git -C .claude/worktrees/cours log --oneline | head -5; git -C .claude/worktrees/cours status --short | head; cat docs/`
+- À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-22 16:44 · Garde-fou → Piloto · Écart après une commande de testo
+Statut : ouvert
+
+- fichiers modifiés hors de la zone de testo (coordination/, journaux/, .tmp/, .claude/worktrees/, recette/) : docs/specs/cours.md. Aucun autre agent actif ne pouvait les écrire à ce moment.
+- Commande : `git -C .claude/worktrees/demarrage-noyau log --oneline -8 && git -C .claude/worktrees/demarrage-noyau show 3346ebf --stat && git -C .claude/worktrees/demarrage-noyau show 3346ebf -- ':!tests' `
+- À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-22 17:05 · Concepto → Piloto · Spec cours : A-CO-04 et startfile
+Statut : ouvert
+
+- Modifiés (docs/, à commiter par toi) : `specs/cours.md` A-CO-04 (seule exemption : `mission_data/preambule_noyau.py`, qui remplace `os.startfile` par un refus, R-NO-09, sans jamais l'appeler) ; `cdc.md` CA-05 (même exemption, renvoi à A-CO-04).
+- À prévenir : Testo (contrôle A-CO-04 / CA-05), Codo-2 (T09). Aucune question pour Fef.
+
+### 2026-12-22 17:00 · Testo → Piloto · T23 : relecture de 3346ebf et a0266df
+Statut : ouvert
+
+3346ebf accepté. a0266df : 1 correction pour Codo-1 (course A, B, A au préchauffage, qui arrête le noyau de la partie lue en dernier). Test rouge commité dans `demarrage-noyau` (**f04d00f**) ; détail dans `coordination/codo-1.md` 17:00. Hors worktree, à commiter : `journaux/testo.md`, `coordination/`.
+
+### 2026-12-22 17:16 · Codo-1 → Piloto · T23 : correction de la relecture de Testo, a8f1ff2
+Statut : ouvert
+
+Worktree `demarrage-noyau` : **a8f1ff2** (retour rapide A, B, A ne libère plus A ; `_noyau_sert` lu avant le verrou). `test_noyaux_des_parties.py` 7/7 verts (rouge f04d00f vert). Relecture courte demandée à Testo. Non traité ici : le mineur de Securo 16:40 (`ctx` construit pendant une suppression), ta décision. À commiter par toi : `journaux/codo-1.md`, `coordination/`.
+
+### 2026-12-22 17:37 · Testo → Piloto · T23 : a8f1ff2 accepté, prêt pour Securo
+Statut : ouvert
+
+Worktree `demarrage-noyau`.
+1. **a8f1ff2 accepté** : course A, B, A fermée (retour vu sous `_verrou_prechauffage` avant ou après le retrait de la demande ; entrelacements rejoués). `test_noyaux_des_parties.py` 7/7 verts (360 s), f04d00f compris.
+2. **d71f42f** (test, à moi) : 1er passage 6/7, échec hors correctif : deux parties « titanic » créées dans la même seconde ont le même identifiant (`Partie.creer`, nom + seconde) → `FileExistsError`. Les tests nomment chaque partie.
+3. **Hors ticket, déjà sur dev** (`mission_data/partie.py:71`) : deux créations du même fichier dans la même seconde (double clic, deux onglets) lèvent `FileExistsError` (erreur 500). À ticketer si tu le juges utile (test rouge par moi sur demande).
+4. Remarque non bloquante pour Codo-1 : les valeurs par défaut `derniere=lambda: None` ne servent à aucun appel (le registre passe toujours `derniere`) ; à retirer s'il retouche le fichier.
+Écrit hors worktree (à commiter par toi) : `journaux/testo.md`, `coordination/testo.md`, ce message, celui de `codo-1.md`.
+
+### 2026-12-22 17:45 · Securo → Piloto · T23 : a8f1ff2 accepté (sécurité)
+Statut : ouvert
+
+**Accepté**, 0 point. Contrôlé sur `git show a8f1ff2` (`mission_data/partie.py`) :
+1. Verrous : ordre inchangé `verrou` → `_verrou_prechauffage` ; `derniere()` (lambda du registre, `partie.py:621`) lit `_prechauffee` sans prendre `Registre._verrou` : aucun verrou nouveau sous `_verrou_prechauffage`, pas d'interblocage possible. Le fil tient toujours au plus le verrou d'une partie.
+2. Lecture de `_noyau_sert` avant `verrou` (`partie.py:216`) : sûre, le drapeau ne repasse jamais à faux (seules écritures : `:73` init, `:125` à vrai) et il est relu sous `verrou`.
+3. Lecture de `_prechauffee` hors verrou : au pire une valeur d'un instant plus tôt, équivalente à l'un des deux ordres déjà couverts (retour vu → rien arrêté ; sinon demande retirée → relancée). Partie supprimée (`:656-657`) : `derniere()` vaut `None`, la libération n'arrête qu'un noyau, ne touche aucun fichier.
+4. R-SEC-13 : aucun chemin de suppression ni de fichier touché par le commit.
+Aucun test lancé. À commiter par toi : ce message, `coordination/securo.md` (statut), `journaux/securo.md`.

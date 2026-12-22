@@ -40,6 +40,7 @@ def main() -> None:
     port = port_libre(args.port)
     secret = secrets.token_urlsafe(32)  # 256 bits
     serveur.configurer(port=port, secret=secret)
+    serveur.preparer_lancement()  # bac à sable préparé et noyaux préchauffés pendant que le joueur lit (T23)
     url = f"http://127.0.0.1:{port}/?jeton={secret}"
     print(f"Mission Data : {url}", flush=True)
     print("Cette adresse ne vaut que pour ce lancement. Gardez cette fenêtre ouverte ; Ctrl+C pour arrêter.",

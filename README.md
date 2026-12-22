@@ -18,6 +18,33 @@ Options : `--port 9000`, `--sans-navigateur`. Python 3.10 ou plus récent.
 
 Chaque lancement crée une **adresse secrète**, affichée dans la fenêtre de lancement et ouverte d'office dans le navigateur : elle relie la page au jeu (aucune autre page web, aucun autre compte de l'ordinateur ne peut piloter le jeu). Un favori ou un onglet d'un lancement précédent ne fonctionne plus : la page le dit, et il suffit de relancer `lancer.bat`. Avec `--sans-navigateur`, ouvrez l'adresse complète affichée dans la console.
 
+Le code des missions s'exécute dans un **bac à sable** (section suivante), sous Windows 10 ou 11, édition Famille comprise, sans droits d'administrateur. Le dossier du jeu doit être sur le disque de l'ordinateur : sur une clé USB ou une carte mémoire, qui ne gardent pas les droits d'accès, le jeu le dit et n'exécute aucun code. Au premier lancement après l'installation, le jeu prépare le bac à sable dès son démarrage, en arrière-plan, pendant que vous choisissez votre fichier (une seule fois ; plus long sur un ordinateur chargé) : il copie l'interpréteur Python réservé au code des missions dans `noyau-python/`, ouvre en lecture les bibliothèques du `.venv` à ce seul code, et construit dans `noyau-polices/` le cache des polices des graphiques. Ces deux dossiers sont refaits d'eux-mêmes s'ils manquent ou ont changé. Ensuite, le Python d'une partie démarre dès que vous ouvrez la partie (création, carte) : le temps de lire la lettre ou la carte, il est prêt pour la première mission ; si vous l'ouvrez plus tôt, l'écran « Préparation du bac à sable… » patiente jusqu'à ce qu'il le soit. Un seul Python attend ainsi d'avance, celui de la dernière partie ouverte : passer à une autre partie arrête celui de la précédente s'il n'a pas encore servi (aucune mission ouverte), et garde celui qui contient votre travail.
+
+## Ce que le bac à sable protège
+
+Le code que vous exécutez dans les missions, l'entraînement et les cours tourne à part du jeu, avec des droits réduits.
+
+**Il ne peut pas :**
+
+- modifier ni effacer vos fichiers, ceux du jeu ni ceux de Windows : il n'écrit que dans le dossier de travail de la partie ;
+- lire votre dossier personnel (Documents, Bureau, Images, Téléchargements…), vos autres parties ni les réglages de votre compte ;
+- lancer d'autres programmes (les calculs `n_jobs` passent par des fils, à l'intérieur du noyau) ;
+- agir sur le jeu ni sur vos autres programmes, ni rester actif après la fermeture du jeu ;
+- voir vos autres fenêtres ni ce que vous tapez au clavier.
+
+**Il peut encore :**
+
+- lire ce que Windows laisse lire à tous les comptes de l'ordinateur : les fichiers de Windows et des programmes installés, et des informations générales sur l'ordinateur (programmes installés, nom de l'ordinateur, réseaux Wi-Fi connus) ;
+- lire les fichiers rangés hors de votre dossier personnel : sur un autre disque, dans un dossier créé directement à la racine de C: (par exemple C:\Projets), ou dans les données que certains programmes gardent dans C:\ProgramData.
+
+Selon le pare-feu du noyau :
+
+**Réseau : connexions directes bloquées.** Le code ne peut pas ouvrir de connexion vers Internet. Certains services de Windows restent joignables : la résolution de noms (DNS), les dossiers partagés (`\\serveur\partage`) et les services qui tournent sur cet ordinateur.
+
+**Réseau : ouvert.** La règle de pare-feu du noyau n'est pas en service : le code peut se connecter à Internet. Pour la poser (une fois, en administrateur), suivez la section « Pare-feu du noyau » du fichier `README.md` du jeu.
+
+Exécutez seulement du code que vous comprenez ou dont vous connaissez l'origine : le bac à sable limite les dégâts possibles, il ne les rend pas impossibles.
+
 ## Jouer
 
 1. **Premier jour au cabinet** : au premier lancement, une introduction en trois volets présente le cabinet Clairval Conseil, Inès Garnier (votre cheffe de projet), le déroulé d'une mission et vos outils. Elle ne s'ouvre qu'une fois (préférence dans `sauvegardes/preferences.json`) ; « Revoir l'introduction », dans la barre de l'accueil, la rouvre.
@@ -62,6 +89,9 @@ mission_data/
   noyau.py           processus Python du joueur (variables gardées, délai, redémarrage) ; lit ses réponses
                      comme des données non fiables : ligne bornée, figures vérifiées, HTML des tableaux construit ici
   noyau_worker.py    exécution des cellules, figures, transmission des variables
+  bac_a_sable.py     mise en place du bac à sable d'un noyau : préalables, droits, jeton, lancement, contrôle
+  confinement.py     primitives Windows du bac à sable (jeton restreint, Job Object, droits d'accès), par ctypes
+  preambule_noyau.py premières instructions du noyau confiné : tubes, refus des programmes, joblib par fils, polices
   echange.py         format d'échange noyau → serveur sans pickle (liste fermée de types), vérification des PNG
   rendu.py           description des sorties (dans le noyau) et HTML des tableaux (dans le serveur)
   verif.py           comparaisons tolérantes et messages d'écart
@@ -76,6 +106,8 @@ tests/
 outils/
   captures.py        parcours de l'application dans un navigateur, avec captures
   editeur/           reconstruction de l'éditeur embarqué (npm run build)
+noyau-python/        copie de l'interpréteur réservée au code des missions (faite par le jeu, ignorée par git)
+noyau-polices/       cache des polices des graphiques, construit par le jeu pour les noyaux (ignoré par git)
 ```
 
 ## Vérifier
@@ -84,10 +116,13 @@ outils/
 .venv\Scripts\python -m pytest -q tests                      # noyau, parties
 .venv\Scripts\python -X utf8 -m tests.banc tous              # toutes les missions, 7 fichiers (long)
 .venv\Scripts\python -X utf8 -m tests.banc titanic s2.baseline s3.cv   # missions ciblées
-.venv\Scripts\python -X utf8 outils/captures.py              # parcours navigateur (Edge) + captures
+.venv\Scripts\python -X utf8 outils/captures.py              # parcours navigateur (Edge) : introduction, accueil, lettre, ordre de mission, missions, jury, épilogue ; captures numérotées, récit en 1280 et 900 px
+.venv\Scripts\python -X utf8 outils/captures_code.py         # espace de code : sorties, erreurs, cellule périmée ou en cours
 ```
 
 Les tests et le parcours utilisent un dossier de sauvegarde temporaire (`MISSION_DATA_SAUVEGARDES`) : ils ne touchent pas aux vraies parties.
+
+Les tests du bac à sable (`tests/test_bac_*.py`) lancent de vrais noyaux confinés. Deux d'entre eux touchent la session Windows (ils posent puis vident le presse-papiers, ouvrent une fenêtre témoin) : ils ne tournent qu'avec `MISSION_DATA_TESTS_SESSION=1`. Le test `test_rsec20d_station_de_service_saine` vérifie que la station de service de la session Windows a gardé ses droits d'origine : une version antérieure du jeu a pu les réécrire jusqu'à la fermeture de la session, il ne tourne donc qu'avec `MISSION_DATA_TESTS_STATION_SAINE=1`, sur une session ouverte après l'installation de cette version.
 
 ## Dossier des cours
 

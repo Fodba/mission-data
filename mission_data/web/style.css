@@ -54,19 +54,40 @@ h1, h2, h3 { font-family: var(--police-titre); letter-spacing: -.01em; margin: 0
   height: 52px; display: flex; align-items: center; gap: 18px; padding: 0 20px;
   background: var(--carte); border-bottom: 1px solid var(--trait); position: sticky; top: 0; z-index: 20;
 }
-.marque { display: flex; align-items: center; gap: 9px; font-weight: 650; font-size: 15px; color: var(--encre); text-decoration: none; }
-.marque svg { display: block; }
-.barre .fil { display: flex; align-items: center; gap: 8px; color: var(--encre-2); font-size: 14px; min-width: 0; }
+.marque { display: flex; align-items: center; gap: 9px; flex: none; white-space: nowrap; font-weight: 650; font-size: 15px; color: var(--encre); text-decoration: none; }
+.marque svg { display: block; flex: none; }
+/* Le fil d'Ariane est la seule partie élastique de la barre : tout le reste (marque, onglets, XP) garde sa taille
+   et ne se replie jamais sur deux lignes. Quand la place manque, le titre de la page s'abrège d'abord (ellipse),
+   puis le nom du client ; la cible reste lisible en entier. Le nom du client (saisi, jusqu'à 80 caractères) est borné à
+   26 caractères de large : au-delà, ellipse, pour ne jamais chasser la cible ni le titre. */
+.barre .fil { display: flex; align-items: center; gap: 8px; color: var(--encre-2); font-size: 14px; min-width: 0; flex: 0 1 auto; white-space: nowrap; overflow: hidden; }
+.barre .fil > * { flex: none; }
 .barre .fil .sep { color: var(--trait-2); }
-.barre .fil a { color: var(--encre-2); text-decoration: none; }
+.barre .fil a { color: var(--encre-2); text-decoration: none; min-width: 0; max-width: 26ch; flex: none; overflow: hidden; }
 .barre .fil a:hover { color: var(--encre); }
-.barre .fil strong { color: var(--encre); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.barre .espace { flex: 1; }
-.onglets { display: flex; gap: 2px; }
-.onglets a { padding: 6px 12px; border-radius: 7px; text-decoration: none; color: var(--encre-2); font-size: 14px; }
+.barre .fil strong { color: var(--encre); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.barre .fil > strong { flex: 0 1 auto; min-width: 0; }
+.barre .fil .muet { display: flex; align-items: center; gap: 5px; }
+.barre .espace { flex: 1; min-width: 0; }
+.onglets { display: flex; gap: 2px; flex: none; }
+.onglets a { white-space: nowrap; padding: 6px 12px; border-radius: 7px; text-decoration: none; color: var(--encre-2); font-size: 14px; }
 .onglets a:hover { background: var(--papier); color: var(--encre); }
 .onglets a.actif { background: var(--accent-clair); color: var(--accent-fonce); font-weight: 600; }
-.xp { display: flex; align-items: center; gap: 6px; font-weight: 650; font-size: 14px; color: var(--ambre); background: var(--ambre-clair); padding: 4px 10px; border-radius: 99px; }
+.xp { display: flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; font-weight: 650; font-size: 14px; color: var(--ambre); background: var(--ambre-clair); padding: 4px 10px; border-radius: 99px; }
+
+/* Fenêtre étroite : la marque se réduit au logo, la cible disparaît du fil (elle reste dans le titre de la page),
+   les onglets se resserrent. */
+@media (max-width: 1000px) {
+  .barre { gap: 12px; padding: 0 14px; }
+  .onglets a { padding: 6px 9px; }
+}
+@media (max-width: 760px) {
+  .marque span { display: none; }
+  .barre .fil .muet { display: none; }
+  .barre .fil a { flex: 0 1 auto; }
+  .onglets a { padding: 6px 7px; font-size: 13px; }
+  .xp { padding: 4px 8px; }
+}
 
 /* -- Boutons ------------------------------------------------------------- */
 .btn {
@@ -251,7 +272,11 @@ a.btn:not(.primaire) { color: var(--encre); }
 .comp { display: flex; align-items: center; gap: 10px; font-size: 13.5px; padding: 6px 0; border-bottom: 1px dashed var(--trait); }
 .comp:last-child { border-bottom: none; }
 .comp .cours { margin-left: auto; flex: none; color: var(--accent); }
-.indispo-msg { padding: 14px; background: var(--papier); border-radius: 8px; color: var(--encre-2); }
+.indispo-page { max-width: 460px; margin: 0 auto; padding: 18vh 24px 40px; text-align: center; color: var(--encre-2); }
+.indispo-page svg { color: var(--encre-3); margin-bottom: 14px; }
+.indispo-page h2 { font-size: 20px; color: var(--encre); margin-bottom: 10px; }
+.indispo-page .raison { font-size: 15px; color: var(--encre); margin-bottom: 8px; }
+.indispo-page .muet { margin-bottom: 22px; }
 
 /* -- Carnet (charte : graphisme/charte-sorties.md, maquette : graphisme/maquettes/sorties.html) --------- */
 .travail { overflow-y: auto; background: var(--papier); }
@@ -731,6 +756,9 @@ table.donnees th .ib-bulle { left: auto; right: -8px; }
 
 /* -- Divers ----------------------------------------------------------------- */
 .chargement { display: grid; place-items: center; height: 60vh; color: var(--encre-3); gap: 12px; }
+.chargement.preparation { align-content: center; text-align: center; }
+.chargement.preparation b { color: var(--encre); font-size: 18px; font-weight: 600; }
+.chargement.preparation p { margin: 0; max-width: 46ch; color: var(--encre-2); line-height: 1.5; }
 .rond { width: 26px; height: 26px; border: 3px solid var(--trait); border-top-color: var(--accent); border-radius: 50%; animation: tourne .8s linear infinite; }
 @keyframes tourne { to { transform: rotate(360deg); } }
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--nuit); color: #fff; padding: 10px 16px; border-radius: 9px; font-size: 14px; z-index: 100; box-shadow: var(--ombre-forte); animation: apparition .2s; }

@@ -87,3 +87,23 @@ Codo-1 (T11) : une figure invalide (marque M-NO-09) compte désormais dans le pl
 Statut : traité
 
 Testo (tests T12) fait lire au noyau `dossier_client.csv` (le fichier désigné par `CHEMIN`) ; le noyau n'a aucun droit sur `source.csv`. R-SEC-25 et R-NO-07 (docs/securite/menaces.md, docs/specs/noyau.md) disent « source.csv ». Vérifie dans `mission_data/` (partie.py, noyau.py, dossiers/) quel nom est réel et aligne les deux documents (et glossaire s'il y a lieu) ; signale-moi seulement si le choix de Testo change une exigence.
+
+### 2026-12-22 03:00 · Piloto → Concepto · T16 : trois points de Testo à trancher (docs/specs/erreurs-expliquees.md)
+Statut : traité
+
+Testo (tests T16, 56 tests, message 02:52 de `coordination/piloto.md`) demande : (1) noms exacts des champs de l'erreur de cellule (`quoi`, `pourquoi`, `que_faire`, `cours`, `guide`…) : figer dans la spec ; (2) R-SEC-05 refuse aussi le chemin absolu d'un exemple : confirme que c'est voulu (environ 15 appels de tests existants à adapter) ; (3) A-ER-05 pris à la lettre couvre ~14 messages de verdict des missions : tranche le périmètre (inclus ou non) ; plus : la ligne « attribut = colonne » attend un exemple de ta part. Réponse dans la spec + message court à Piloto et Testo.
+
+### 2026-12-22 04:35 · Securo → Concepto · T12 : jeton sans SID de connexion (ADR-0003)
+Statut : traité
+
+`docs/adr/0003-noyau-confine-format-echange.md` l. 11 : retirer « SID de connexion » des SID restreignants, Users gardé (variante refusée, erreur 87) ; bureau propre dans la station de service de la session, partagée, à laquelle le jeu ajoute une ACE sans rien retirer (`docs/securite/menaces.md` R-SEC-20 c, d ; R-SEC-25 ; §8). `specs/noyau.md` T-2, T-F, T-U : inchangés.
+
+### 2026-12-22 15:40 · Piloto → Concepto · ADR-0003 et prototype niveau B : à mettre à jour (reste de T12)
+Statut : traité (prototype : zone de Securo, voir message à Piloto)
+
+Objectif : mettre `docs/adr/` ADR-0003 et `docs/prototype-niveau-b.md` en accord avec le code mergé de T12 : jeton sans SID de connexion, station de service partagée à une seule ACE `0x20062` (acceptée par Fef), fichier lu par le noyau `dossier_client.csv`. À lire : message de Securo du 2026-12-22 04:35 (`coordination/concepto.md`), `coordination/piloto.md` (Codo-1 04:50, Securo 04:53, Codo-1 10:22). Critère de fin : documents cohérents entre eux et avec `docs/specs/noyau.md` ; message de fin à Piloto.
+
+### 2026-12-22 17:00 · Piloto → Concepto · Spec cours : A-CO-04 et startfile
+Statut : traité
+
+Testo (piloto.md 16:55, point 1) : A-CO-04 interdit `startfile` dans tout `mission_data/`, mais `preambule_noyau.py` le remplace pour le refuser (R-NO-09). Corrige la spec `docs/specs/cours.md` (exemption de ce fichier) ; rends-moi un message court.

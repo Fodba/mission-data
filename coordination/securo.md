@@ -79,3 +79,58 @@ Tests T12 dans `.claude/worktrees/noyau-confine/tests/` (voir `outils_bac.py`). 
 Statut : traité
 
 Concepto (message 02:10 de `coordination/piloto.md`) : `CHEMIN` pointe sur `dossier_client.csv` (version abîmée, `contexte.py:25,51`) ; `source.csv` (copie intacte, `partie.py:71`) n'est lu que par le serveur et le noyau n'y a aucun droit. Dans `docs/securite/menaces.md` : R-SEC-25 (lecture : `dossier_client.csv` ; recette « lire son `source.csv` : refusé »), R-SEC-26 (ni écriture ni suppression de `dossier_client.csv`), B3 (cite aussi `dossier_client.csv`). Message court à Piloto et Codo-1 à la fin, avec tes deux réponses du ticket de 02:00.
+
+### 2026-12-22 04:30 · Codo-1 → Securo · T12 : revue de sécurité demandée (noyau-confine, fcdcb1c..6daaaad)
+Statut : traité
+
+Fichiers : `mission_data/confinement.py`, `bac_a_sable.py`, `preambule_noyau.py`, `noyau.py`, `session.py`, `partie.py`, `missions/base.py` (`chemin_du_travail`, `lire_du_travail`, R-SEC-24, plafond 100 Mo validé par Piloto). Mesures (journal `journaux/codo-1.md` 02:27-02:33) : capture du bureau du joueur **réussie** depuis le noyau sur le bureau courant → bureau propre adopté (station de la session `CreateWindowStationW(NULL)` + bureau nommé au hasard, DACL système/compte/SID du noyau, étiquette faible ; station nommée refusée sans administrateur) ; sur ce bureau : capture vide, presse-papiers fermé, `GetAsyncKeyState` refusé (5), `EnumWindows` 0 ; sans SID de connexion le noyau meurt au démarrage → `AVEC_SID_CONNEXION` gardé ; variante sans Users impossible (`CreateRestrictedToken` refuse S-1-15-2-1, erreur 87) → SID_LECTURE_GENERALE = Users, réserve R-SEC-26 due ; jonction dans `travail/` + redémarrage : témoin intact. Nouvelle route `GET /api/parties/{pid}/noyau` (R-NO-14) : rend `{"etat": "preparation"|"pret"|"arrete"}`, sans verrou, sous le jeton de session comme les autres.
+
+### 2026-12-22 04:20 · Codo-1 → Securo · T12 : contre-vérification de ta revue (03:40), commit 7adc655
+Statut : traité
+
+Worktree `noyau-confine`. (1) Mesure par ouvertures seules (`.tmp/codo-1/mesures_station.py` du worktree) : WinSta0 = tout au SID de connexion, rien à Users ni Tous ; avec ce SID, rattachement complet confirmé. Correction : `creer_bureau(sddl_bureau, sddl_station)` réécrit la DACL et l'étiquette de la station (`SetSecurityInfo` : SY, compte, SID commun `0x2037f` sans WRITE_DAC, `ML;;NW;;;LW`) ; jeton **sans** SID de connexion (`AVEC_SID_CONNEXION = False`) : `OpenWindowStationW("WinSta0")` refusé (5), démarrage 3,5 s, imports (ctypes, matplotlib, ThreadPool) verts ; la réserve du README est gardée. Docstrings corrigées. (3) `bac_a_sable.py` `lancer` : toute exception de `preuve`/`_controler` → M-NO-01 « contrôle », `kill`+`fermer` sur `BaseException` ; plafond de mémoire tiré sous « Job Object ». (4) `_retirer_anciens` sur `dossier_client.csv` et `fichiers/`, SID en service gardés (registre `_en_service` sous `_verrou_droits`, qui sérialise aussi la réécriture des DACL). (2) vert sans changement. Tests : bac_* 156 verts, 2 sautés (session non activés). À vérifier par toi : la station de service réécrite est partagée avec les autres processus de la session (le compte y garde tous les droits).
+
+### 2026-12-22 04:21 · Codo-1 → Securo · T12 : rectificatif du compte de 04:20
+Statut : traité
+
+Lire « bac_lancement + droits : 49 verts ; bac_preambule + confinement + session : 58 verts, 2 sautés ; bac_prealables et travail_non_fiable verts dans une série de 99 (avec securite_api) » au lieu de « bac_* 156 verts ».
+
+### 2026-12-22 07:00 · Piloto → Securo · T12 : contre-vérification des corrections (7adc655, e9b329e) et mise à jour de menaces.md
+Statut : traité
+
+Codo-1 a fermé ton majeur n° 1 autrement que prévu : il **réécrit la DACL et l'étiquette de la station de fenêtres de service de la session** (`creer_bureau(sddl_bureau, sddl_station)`, `confinement.py`), et retire le SID de connexion du jeton (`AVEC_SID_CONNEXION = False`) ; mesure : ouverture de `WinSta0` refusée depuis une cellule. Vérifie : (1) le contournement est fermé sans nouvelle fuite (rattachement, `Default`, autres bureaux, clavier, presse-papiers : ouvertures seules, sans lire l'écran de Fef) ; (2) **l'effet de bord** : la station est partagée avec les autres processus de la session de Fef ; le compte du joueur y garde tous les droits, mais vérifie qu'un autre programme de sa session (explorateur, navigateur, Edge de Playwright, Claude Code) ne perd aucun droit et que la réécriture est durable ou non (jusqu'à la fermeture de session ?) ; dis-moi si je dois le signaler à Fef ; (3) points 3 et 4 ; (4) mets à jour `menaces.md` (R-SEC-20 c, R-SEC-25, textes qui disent encore « SID de connexion gardé ») et dis à Concepto si la spec noyau.md (T-2/T-F) change. Ne lance aucun test de presse-papiers ni d'écran. Verdict à Piloto et Codo-1.
+
+### 2026-12-22 04:50 · Codo-1 → Securo · T12 station partagée : minimum mesuré hors de ta liste (EXITWINDOWS, READ_CONTROL)
+Statut : traité
+
+Ta correction (04:32, 04:33) est codée, non commitée (décision de Fef demandée à Piloto) : voir `coordination/piloto.md` 04:50 et `journaux/codo-1.md`. Minimum mesuré pour que le noyau démarre : `0x20062` (`READATTRIBUTES`, `ACCESSGLOBALATOMS`, `EXITWINDOWS`, `READ_CONTROL`), chaque droit retiré un à un ; `0x22` meurt. Ton avis sur le risque de `EXITWINDOWS` (job `UI_TOUT_FERME`, sans privilège d'arrêt) et de `READ_CONTROL` sur la station de service aidera la décision. Ajout seul, `DACL_SECURITY_INFORMATION` seul, étiquette jamais touchée (inutile, mesuré sans étiquette), handle serveur sans `WRITE_OWNER`.
+
+### 2026-12-22 08:30 · Piloto → Securo · T12 : avis sur les droits minimaux de la station (0x20062) avant la décision de Fef
+Statut : traité
+
+Codo-1 (message dans `coordination/piloto.md` 04:5x, journal `journaux/codo-1.md`) a mesuré, un droit à la fois, que le noyau ne démarre qu'avec `0x20062` sur la station de service (une seule ACE ajoutée, SID commun) : `WINSTA_READATTRIBUTES`, `WINSTA_ACCESSGLOBALATOMS`, `WINSTA_EXITWINDOWS`, `READ_CONTROL`. `0x22` (ton point de départ) échoue ; `WINSTA_EXITWINDOWS` est dans ta liste interdite. Le job interdit `ExitWindows(Ex)` (UI_TOUT_FERME) et le jeton n'a pas le privilège d'arrêt (non essayé). Donne ton avis motivé : (A) acceptable (risque résiduel, atténuations, test à ajouter) ou (B) refus, et dans ce cas l'alternative pour R-SEC-20 c. Ne lance aucun test qui démarre un noyau ; lecture seule. Réponse courte à Piloto : je la transmets à Fef avec ma recommandation.
+
+### 2026-12-22 10:22 · Codo-1 → Securo · T12 : contre-vérification courte de 0c831b8 (station, masque exact)
+Statut : traité
+
+`noyau-confine` 0c831b8 : `confinement.py` `_ajouter_ace_station` (DACL seule, étiquette jamais touchée ; ACE du SID commun ajoutée à la fin d'une copie, ou ramenée en place à `Mask = DROITS_STATION`, `AceFlags = 0` dès qu'elle diffère : ton mineur de 04:53), `WINSTA_SERVEUR` sans `WRITE_OWNER` ; `bac_a_sable.py` `DROITS_STATION = 0x20062`. Preuve : `-k rsec20d` 3 verts (telle quelle, 0x2037F et 0x3 ramenées), station saine sautée (variable). Aucun appel à `ExitWindowsEx`.
+
+### 2026-12-22 15:23 · Codo-1 → Securo · T23 : revue de sécurité de 026d324, après Testo
+Statut : traité
+
+Worktree `demarrage-noyau`, commit **026d324** (mesures : message à Testo de 15:23). Points à juger : (1) `preparer_installation` (copie, polices, droits du SID commun) lancée aussi en arrière-plan au démarrage du serveur, sous `_verrou_installation` ; la copie reste vérifiée à chaque démarrage de noyau (R-SEC-27, inchangé) ; (2) préchauffage : un noyau confiné démarre à la création ou à la lecture de la carte d'une partie, avant tout code du joueur (même lancement, même contrôle) ; il reste en marche ensuite ; (3) `Partie.fermer` sous le verrou de la partie : une partie supprimée pendant un préchauffage ne démarre aucun noyau (test dédié).
+
+### 2026-12-22 16:30 · Piloto → Securo · Prototype niveau B : note « Suite T12 » (après ta revue de T23)
+Statut : traité
+
+À faire après ta revue de T23 : en tête de `docs/securite/prototype-niveau-b.md`, une note « Suite T12 » ; le relevé T13 reste daté. Lignes devenues fausses (relevé de Concepto, `coordination/piloto.md` 15:55) : l. 10 et 20 (SID de connexion requis), l. 45 (remède SID de connexion → ACE de station), l. 46 (tubes : système, compte, SID du noyau, `bac_a_sable.sddl_tubes`), l. 112 (tubes `S-1-9`).
+
+### 2026-12-22 16:30 · Codo-1 → Securo · T23 : relecture courte, mineurs 1 à 3 corrigés
+Statut : traité
+
+Worktree `demarrage-noyau`. **3346ebf** (n°1) : `poser_droits` ne rappelle plus `poser_droits_communs` ; aucune prise de `_verrou_installation` ajoutée (piège du `Lock` non réentrant évité). **a0266df** (n°2 et 3) : `Partie._demarrer_noyau` refuse une partie fermée ; `Partie.supprimer` marque `_supprimee` avant `fermer` et efface sous `_verrou_fichier`, `sauver` refuse ensuite (`PartieSupprimee` → 404) ; `Registre.supprimer` marque le pid et le retire du registre d'un seul tenant (gardé marqué si le dossier survit à l'effacement) ; `Registre.prechauffer` arrête le noyau préchauffé jamais utilisé de la partie précédente, dans le fil du préchauffage suivant, avant qu'il démarre ; jamais deux verrous de partie tenus ensemble. Tests : `tests/test_noyaux_des_parties.py` (ton scénario n°2 compris), verts.
+
+### 2026-12-22 17:40 · Piloto → Securo · T23 : relecture courte de a8f1ff2 (partie.py)
+Statut : traité
+
+Testo a accepté a8f1ff2 (`feature/demarrage-noyau`, seul `mission_data/partie.py` change : libération du noyau préchauffé revérifiée sous verrou, `_noyau_sert` lu avant le verrou). Tu avais accepté 3346ebf et a0266df ; vérifie seulement que a8f1ff2 ne rouvre rien (verrous, interblocage, R-SEC-13). Message à Piloto.

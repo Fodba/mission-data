@@ -72,7 +72,7 @@ Le joueur est consultant junior : il ouvre un dossier client (un CSV), choisit l
 | CA-02 | ENF-05 : banc complet sans échec. | `python -X utf8 -m tests.banc tous` |
 | CA-03 | `pytest -q tests` vert, tests des règles `R-EL-…` et `R-CO-…` compris. | Testo |
 | CA-04 | EF-14 : critères de `docs/specs/entrainement-libre.md` §Acceptation. | banc d'entraînement + parcours |
-| CA-05 | EF-15 : critères de `docs/specs/cours.md` §Acceptation ; aucun chemin hors projet dans le code (`grep DevIA`, `grep MISSION_DATA_COURS`, `grep startfile` vides). | Testo |
+| CA-05 | EF-15 : critères de `docs/specs/cours.md` §Acceptation ; aucun chemin hors projet dans le code (`grep DevIA`, `grep MISSION_DATA_COURS`, `grep startfile` vides, hors `preambule_noyau.py` : A-CO-04). | Testo |
 | CA-06 | ENF-09, ENF-11 : verdict favorable de Grapho sur les captures de tous les écrans. | Grapho |
 | CA-07 | ENF-10 : audit de Securo sans point bloquant (T06). | Securo |
 | CA-08 | ENF-12 : critères A-NO-01 à A-NO-11 de `docs/specs/noyau.md` ; banc complet vert avec le noyau confiné. | Testo, Securo |

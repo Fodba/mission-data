@@ -96,7 +96,7 @@ export async function pageCampagne(app, pid) {
           <a class="btn primaire" style="width:100%" href="#/p/${esc(pid)}/m/${esc(prochaine.id)}">${prochaine.statut === "en_cours" ? "Reprendre" : "Commencer"}</a></div>`
           : `<div class="carte"><h3>Mission accomplie</h3><p class="muet">Toutes les missions jouables sont terminées.</p></div>`}
         <div class="carte"><h3>Progression du dossier</h3>
-          <div class="chiffres-lateral"><div><b>${p.faites}<span> / ${p.jouables}</span></b><small>missions</small></div>
+          <div class="chiffres-lateral"><div><b>${p.faites}${p.jouables ? `<span> / ${p.jouables}</span>` : ""}</b><small>missions</small></div>
             <div><b class="ambre">${p.xp}</b><small>XP</small></div></div>
           <p class="petit">Parcours conseillé : semaines 1 à 3, puis les approfondissements. Le meilleur score de chaque mission est gardé.</p></div>
         <div class="carte"><h3>Compétences</h3>${domaines}

@@ -106,3 +106,88 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 02:30 · T18 : 2 tests ajoutés, rouges pour la bonne raison (1re carte 13,8 s > 2 s ; `etat['_jouables']` écrit pendant une sauvegarde) ; commit c120098
 - 02:29 · revue T03 (876dd3d) : 3/3 verts ; test ajouté (raison en phrase), rouge (minuscule initiale) ; commit 8746102
 - 02:32 · campagne T03 : recette/scripts/captures_mission_indisponible.py (syntaxe vérifiée), message à Exécuto
+- 02:35 · T12 : outils_bac.texte sans json.dumps (vu absent avant, trouvé après, script .tmp/testo/verif_texte.py) ; commit 62f37e7 (noyau-confine) ; messages Codo-1, Piloto ; statut du message Codo-1 02:22 passé à traité
+- 02:40 · T16 : worktree erreurs-expliquees ouvert ; test_erreurs_jeu.py 18 rouges (bonne raison) + 3 témoins verts
+- 02:44 · T16 : test_erreurs_cellules.py 30 rouges (titres et champs absents ; cellules témoins lèvent les bonnes exceptions)
+- 02:49 · T16 : test_erreurs_client.py 4 rouges (M-ER-03, M-ER-04 ×2, M-ER-05 absents) + 1 témoin vert ; commit bf3c96e
+- 02:52 · messages Piloto (revue, campagne, T12, T16), Codo-2 (corrections T18/T03), Codo-1 (outils_bac), Exécuto (campagne T03)
+- 02:52 · FIN : revues T18/T03 rendues (4 corrections, 3 tests rouges), campagne T03 déposée, outils_bac corrigé (62f37e7), T16 tests rouges (bf3c96e) ; prochaine action : relecture des corrections de Codo-2, analyse du relevé d'Exécuto
+- 02:52 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 02:56 · relecture T18 (7b20b80, 6af36f6) et T03 (2486282) : diffs relus ; `calculer=True` sans appelant (code mort), docstring de calculer_jouables périmée
+- 02:58 · test_accueil_rapide : 4/5, première carte 2,6 s > 2 s ; mesure : cartes suivantes 1 à 2,3 s (branche) et 0,7 à 2,7 s (dev) : coût propre de la carte, pas de défaut T18
+- 03:00 · test de la première carte rendu relatif (surcoût sur les 2 cartes suivantes) ; contre-vérification en simulant dfbeb39 : rouge (surcoût 17 s) ; 5/5 verts ; commit 5369faf ; test_mission_indisponible 4/4 verts
+- 03:03 · verdict : T03 accepté ; T18 2 retouches de forme (codo-2.md 03:03) ; message piloto.md
+- 03:03 · FIN : T03 accepté, T18 à 2 retouches sans test (relecture par diff) ; prochaine action : relire ces retouches, analyser le relevé d'Exécuto T03
+- 03:27 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 03:32 · T12 revue : témoins test_securite_api (marqueur dans travail/, chemin relatif) 2/2 verts
+- 03:37 · test_preparation_noyau.py : R-NO-14 4 verts + 2 rouges de revue (ouvrir masque injecter ; fournies non posées au réessai M-NO-01)
+- 03:39 · mutation _en_preparation jamais posé : 3 tests R-NO-14 rouges ; mutation retirée (noyau.py intact, vérifié par git status)
+- 03:41 · points Securo : n° 1 rouge (WinSta0\Default rattaché), n° 2 vert (non-régression), n° 3 3 rouges, n° 4 rouge ; aucun processus confiné resté vivant
+- 03:42 · écran de préparation dans Edge : vert ; commit 98d6e60 (noyau-confine)
+- 03:45 · campagne preparation-noyau (recette/scripts/captures_preparation_noyau.py, syntaxe vérifiée) → executo.md, à lancer après merge sur dev
+- 03:47 · messages Codo-1 (5 corrections) et Piloto (verdict, captures, lien d'aide R-NO-13 absent)
+- 03:47 · FIN : T12 revue rendue, corrections demandées à Codo-1 (5, tests rouges dans 98d6e60) ; prochaine action : relecture après les corrections de Codo-1, relevé d'Exécuto après merge
+- 03:52 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 03:54 · T20 relecture courte c09b36f : début (diff lu)
+- 04:02 · T20 : 12/12 vert, neutralisé 7 rouges, cellule 18/18 ; sonde client long (76 car.) : coupé net à 900 px, cible et titre perdus ; 1 correction à Codo-2 et Piloto
+- 04:02 · FIN : T20 non accepté (1 correction, client long) ; relecture courte après le correctif de Codo-2
+- 04:20 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 04:20 · T12 relecture des corrections (7adc655, e9b329e) : début
+- 04:27 · T12 relecture : diff 98d6e60..e9b329e relu (mission_data seul, tests inchangés) ; ciblés verts : preparation_noyau 7/7, session+droits 24 (+2 sautés), lancement+preambule 43/43
+- 04:27 · campagne preparation-noyau vérifiée à jour (compile, sélecteurs et textes présents)
+- 04:28 · verdict accepté, 1 retouche de forme (bac_a_sable.py:15, 168 car.) ; messages Piloto (docs périmées : menaces.md:190, prototype-niveau-b.md, ADR-0003 ; DACL de la station partagée pour Securo), Codo-1
+- 04:28 · FIN : T12 accepté côté Testo ; prochaine action : relevé d'Exécuto (preparation-noyau) après merge
+- 04:30 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 04:35 · T12 R-SEC-20 d (ticket 07:40) : 2 tests ajoutés à tests/test_bac_session.py (ACE témoin + avant/après ; station saine d'après référence figée)
+- 07:54 · 2 tests vus rouges (bonne raison : ACE témoin perdue ; station sans les ACE d'une session saine), commit d3595a1 dans noyau-confine ; station relue après : témoin absent, rien d'autre changé
+- 07:55 · messages Codo-1, Piloto ; statut 07:40 → fait
+- 07:55 · FIN : R-SEC-20 d tests rouges commités ; attente de la correction de Codo-1 ; test « station saine » rouge jusqu'à la fermeture de session de Fef
+- 10:14 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 10:16 · T12 ticket 09:00 : test R-SEC-20 d paramétré (station telle quelle, ACE commun 0x2037F, 0x3) : masque égal à DROITS_STATION ; « station saine » optionnel (MISSION_DATA_TESTS_STATION_SAINE=1)
+- 10:19 · -k rsec20d : 1 vert (telle quelle), 2 rouges bonne raison (0x2037f gardé ; 0x20063), 1 sauté (station saine) ; station relue : rendue comme trouvée ; commit 230a211 ; messages Codo-1, Piloto ; statut 09:00 → fait
+- 10:20 · FIN : tests R-SEC-20 d ajustés et commités ; attente correction Codo-1 (Mask = droits) puis revue
+- 10:23 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 10:30 · T12 revue 0c831b8 : diff relu (_ajouter_ace_station, DROITS_STATION, WINSTA_SERVEUR sans WRITE_OWNER) ; test_bac_session 5 verts, 3 sautés (activation explicite) ; test_barre_haut absent du worktree (T20 sur dev après la base) : à lancer après merge
+- 10:35 · ticket 10:00 (mineur 1 Securo) : test_rsec20d_ace_du_sid_commun_absente_ajoutee_en_dernier écrit ; mutant jetable .tmp/testo/mutant_absente.py (AddAccessAllowedAce +0x1) pour le voir rouge
+- 10:28 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 10:33 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 10:38 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 10:42 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 10:33 · test absente : rouge sous mutant (0x20063 ≠ 0x20062), vert sur 0c831b8 (-k rsec20d 4 verts, 1 sauté) ; commit e393bc6
+- 10:44 · ciblés : bac_lancement+droits+preparation 56/56 ; noyau, partie, serveur, securite_api, accueil_rapide, mission_indisponible 98/98
+- 10:45 · verdict accepté ; messages Piloto, Codo-1 ; statuts 10:00, 10:22, 04:50 → fait
+- 10:45 · FIN : T12 accepté côté Testo ; test_barre_haut à lancer sur dev après le merge
+- 11:09 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 11:09 · ticket 11:15 (tests de page à froid après T12) : début
+- 11:12 · mesure (.tmp/testo/mesure_ouverture.py, installation préparée) : 1re mission d'un serveur 11,8 s et 13,0 s (écran préparation à 0,5 s), mission suivante 1,5 s ; barre pendant la préparation = barre de la page précédente (accueil dans les tests)
+- 11:15 · worktree tests-froid ouvert ; tests/attente_noyau.py (attente de « pret » sur GET /noyau, borne 300 s) ; fixtures partie de test_barre_haut et test_mise_en_page_cellule ; test_preparation_noyau (fin de préparation)
+- 11:23 · worktree (froid : copie neuve) : barre_haut 14/14 (setup 140 s, noyau ≈ 130 s), cellule 18/18 (setup 56 s), preparation_noyau 7/7 ; commit 6dfa29b
+- 11:25 · message Piloto (mesures, défaut mineur barre sur rechargement, attente adaptée) ; statut 11:15 → fait
+- 11:25 · FIN : tests de page à froid adaptés (6dfa29b, feature/tests-froid, à merger) ; défaut mineur de barre laissé à la décision de Piloto
+- 15:24 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 15:30 · ticket 15:23 (revue T23, 026d324) : diff lu ; ajoutés 3 tests (préparation au lancement : garde-fous, échec ; R-SEC-25 deux écritures du SID commun en même temps) + robustesse du test de lancement ; ciblés lancés
+- 15:39 · ciblés test_demarrage_noyau : 11 verts, 1 rouge (R-SEC-25 : 2 écritures simultanées du SID commun, bonne raison) ; commit ac299eb
+- 15:40 · verdict : 1 correction bloquante (Codo-1) ; points de jugement à Piloto (cible 5 s seulement après préchauffage, mémoire, froid non remesuré) ; statut 15:23 → fait
+- 15:40 · FIN : T23 en correction chez Codo-1 (ac299eb rouge) ; relecture courte ensuite, puis Securo
+- 15:45 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 15:58 · ticket T09 (cours) pris : spec cours.md, R-SEC-14, ADR-0002 lus ; contrat d'API et de fichiers à fixer par les tests
+- 16:20 · T09 : 4 fichiers de tests écrits (contenu, API, génération, page) + tests/outils_cours.py ; lancement des ciblés (fichier par fichier)
+- 16:50 · T09 ciblés : contenu 22 rouges / 3 verts, API 46 / 4, génération 2 / 0, page 12 / 0 (après correction de 2 attentes et du passage de l'introduction) ; contrôle des tests de contenu sur un cours d'essai conforme puis abîmé, retiré du worktree
+- 16:55 · commit f7b1a0b (feature/cours) ; message Piloto ; statut 16:30 → fait
+- 16:55 · FIN : T09 tests rouges prêts pour Codo ; relecture T23 de Codo-1 (16:30) en attente
+- 16:43 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 16:44 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 16:45 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+
+## 2026-12-22 · T23 relecture courte 3346ebf, a0266df
+- 16:45 · 3346ebf relu : lancer → preparer_installation (droits communs sous _verrou_installation) avant poser_droits ; correct.
+- 16:48 · a0266df relu ; course trouvée : A, B, A rapides pendant que A.verrou est tenu (préchauffage de A) → la libération de A demandée par B s'exécute après le retour à A et arrête son noyau ; aucun préchauffé à la fin. Test ajouté (test_t23_retour_rapide_…), lancé.
+- 16:58 · test_noyaux_des_parties : 6 verts, 1 rouge (le mien, bonne raison : A arrêté) ; commit f04d00f ; correction envoyée à Codo-1, Piloto prévenu.
+- 17:00 · FIN : T23 relecture rendue (3346ebf accepté ; a0266df 1 correction, test rouge f04d00f) ; reprendre à la relecture du correctif de Codo-1.
+- 17:16 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+
+## 2026-12-22 · T23 relecture courte a8f1ff2
+- 17:18 · a8f1ff2 relu (partie.py) : entrelacements A, B, A rejoués à la main (retour vu avant ou après le retrait de la demande) : correct, un seul noyau gardé, celui de A.
+- 17:24 · test_noyaux_des_parties : 6 verts, 1 rouge hors sujet (FileExistsError : deux parties « titanic » créées dans la même seconde, même identifiant). Test instable, pas le correctif : `_partie` donne un nom numéroté à chaque partie. Relance.
+- 17:36 · relance 7/7 verts (360 s) ; commit d71f42f ; a8f1ff2 accepté. Piloto et Codo-1 prévenus (point hors ticket : `Partie.creer` même seconde).
+- 17:37 · FIN : T23 relecture acceptée, prêt pour Securo.

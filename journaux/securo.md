@@ -58,3 +58,34 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 01:52 · menaces.md : B3, R-SEC-18 (recette : dossier_client.csv), R-SEC-25 (ACE explicite de lecture sur dossier_client.csv rétablie à chaque démarrage, aucun droit sur source.csv, recette), §10 étape 3 ; R-SEC-26 inchangée (Concepto citait la l. 126 = R-SEC-18)
 - 01:53 · Messages à Piloto, Codo-1, Testo ; statut 02:12 passé à traité. Skill security-review non lancé (révision de document)
 - 01:53 · FIN : T12 nom du fichier lu repris. À commiter par Piloto : docs/securite/menaces.md, coordination/, journaux/securo.md
+- 03:27 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 03:28 · T12 revue (message de Codo-1 04:30) : menaces.md R-SEC-16 à 28 et §9-10 relus ; diff dev...feature/noyau-confine (confinement.py, bac_a_sable.py, preambule_noyau.py, noyau.py, noyau_worker.py, session.py, partie.py, serveur.py, missions/base.py, atelier.py, semaine3.py, rendu.py, README, mission.js) relu
+- 03:33 · Sonde .tmp/securo/sonde_station.py : deux CreateWindowStationW(NULL) avec deux descripteurs → même station Service-0x0-1fe93$, DACL identique à WinSta0 (descripteur du code ignoré)
+- 03:35 · Sonde .tmp/securo/sonde_winsta0.py (READ_CONTROL seul, ni écran ni presse-papiers) : WinSta0 et Default ouverts en entier au SID de connexion, étiquette faible NW → bureau propre contournable (SID de connexion dans le jeton ; restriction d'interface du job : CreateDesktop/SwitchDesktop seulement)
+- 03:40 · Verdict à Codo-1 et Piloto : 2 majeurs (bureau contournable ; pas de test durable de la propagation par jonction), 2 mineurs (exception hors OSError au contrôle ; ACE des anciens SID accumulées). Statut 04:30 passé à traité. Skill security-review non lancé (revue manuelle)
+- 03:40 · FIN : revue T12 rendue ; corrections 1 et 2 attendues de Codo-1 avant le merge, puis revue de Testo. À commiter par Piloto : coordination/, journaux/securo.md
+- 04:20 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 04:24 · Contre-vérification T12 (ticket 07:00) : diff 7adc655 (confinement.py, bac_a_sable.py, noyau.py) et e9b329e (partie.py, serveur.py) lus ; test_bac_session.py:126-167 (sans activation)
+- 04:26 · Sonde .tmp/securo/sonde_station2.py (READ_CONTROL, énumération ; ni écran ni presse-papiers) : WinSta0 intacte ; Service-0x0-1fe93$ à DACL remplacée (SY, compte, SID commun 0x2037f), bureaux sbox_alternate_desktop de Brave (pid 7608) et msedgewebview2 de claudeui (pid 16468)
+- 04:30 · menaces.md : M-33, R-SEC-19, R-SEC-20 (b, c, d nouvelle), R-SEC-21, R-SEC-25, §7 n° 19, §8, §9
+- 04:35 · Verdict : contournement, points 3 et 4, e9b329e levés ; 1 majeur (station partagée réécrite : ajouter une ACE, ne rien retirer) ; messages à Codo-1 (04:32, rectificatif 04:33), Piloto (04:34, à signaler à Fef), Concepto (ADR-0003). Statuts 04:20, 04:21, 07:00 traités. Skill security-review non lancé (contre-vérification ciblée)
+- 04:35 · FIN : contre-vérification T12 rendue ; majeur à corriger par Codo-1 avant le merge. À commiter par Piloto : docs/securite/menaces.md, coordination/, journaux/securo.md
+- 04:51 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 04:52 · T12 avis 0x20062 (message 08:30) : lu confinement.py:554-596 (_ajouter_ace_station, non commité), bac_a_sable.py:236-247,406-414, test_bac_session.py:316-383, test_bac_lancement.py:185,256,312 ; aucun noyau démarré, aucune sonde
+- 04:53 · Avis (A) acceptable : EXITWINDOWS tenu par la restriction d'interface du job (+ pas de privilège d'arrêt), READ_CONTROL négligeable ; (B) = abandon de R-SEC-20 c. 1 mineur (ACE commune plus large gardée, l. 580-581). menaces.md R-SEC-20 d mis à jour. Messages à Piloto et Codo-1 (04:53) ; statuts 04:50 et 08:30 traités. Skill security-review non lancé (avis ciblé)
+- 04:53 · FIN : avis T12 sur 0x20062 rendu, décision de Fef attendue. À commiter par Piloto : docs/securite/menaces.md, coordination/, journaux/securo.md
+- 10:23 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 10:28 · T12 contre-vérification 0c831b8 : lu le diff (confinement.py 504-640, bac_a_sable.py), test_bac_session.py 340-430, sid_commun, UI_TOUT_FERME ; aucun noyau, aucun test lancé. Accepté ; 2 mineurs (chemin d'ajout non prouvé ; docstring « station propre »). menaces.md R-SEC-20 d mis à jour. Skill security-review non lancé (contre-vérification ciblée)
+- 10:30 · FIN : T12 station acceptée. À commiter par Piloto : docs/securite/menaces.md, coordination/, journaux/securo.md
+- 15:37 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 15:45 · T23 revue 026d324 : lu le diff (bac_a_sable, partie, serveur, __main__, README), Partie.noyau/fermer, Registre.supprimer, serveur.executer, lancer, poser_droits, confinement.accorder ; ac299eb de Testo (race SID commun, rouge). Aucun test lancé. 3 mineurs : SID commun sous deux verrous (= Testo ; piège Lock non réentrant), noyau redémarré pour une partie supprimée (R-SEC-13), accumulation des noyaux préchauffés (= Testo). Skill security-review non lancé (diff court, revue faite à la main)
+- 15:47 · FIN : T23 revue de sécurité rendue (aucun bloquant ni majeur, 3 mineurs) à Piloto et Codo-1 ; relecture courte après correction. À commiter par Piloto : coordination/, journaux/securo.md
+- 15:47 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 15:51 · Prototype niveau B : note « Suite T12 » (l. 10, 20, 45, 46, 101, 112) vérifiée sur bac_a_sable.py, confinement.creer_bureau, journal de Codo-1 02:23 ; M-34 de menaces.md marqué tenu
+- 15:51 · FIN : note « Suite T12 » rendue à Piloto ; à commiter par Piloto : docs/securite/prototype-niveau-b.md, docs/securite/menaces.md, coordination/, journaux/securo.md
+- 16:33 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 16:40 · T23 relecture courte de 3346ebf, a0266df : mineurs 1 à 3 tenus (lancer → preparer_installation avant poser_droits ; _demarrer_noyau refuse une partie fermée ; registre/sauver ; un seul noyau préchauffé). Nouveau mineur existant : ctx hors verrou recrée le dossier après suppression (contexte.py:50-52). Aucun test lancé.
+- 16:40 · FIN : T23 sécurité acceptée, 1 mineur existant signalé à Piloto et Codo-1 ; à commiter par Piloto : coordination/, journaux/securo.md
+- 17:38 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 17:45 · T23 relecture courte a8f1ff2 : ordre des verrous inchangé, derniere() sans verrou, _noyau_sert monotone, R-SEC-13 non touchée. Aucun test lancé.
+- 17:45 · FIN : a8f1ff2 accepté (0 point) ; à commiter par Piloto : coordination/piloto.md, coordination/securo.md, journaux/securo.md

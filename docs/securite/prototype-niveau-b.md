@@ -3,6 +3,16 @@
 2026-12-21 · Codo-2 · branche jetable `feature/proto-niveau-b` · Windows 10 Famille 19045, Python 3.10, 8 cœurs logiques, sans administrateur.
 Code : `prototypes/niveau_b/` (`confinement.py`, `lanceur_noyau.py`, `mesurer.py`, `sonde.py`, `sonde_tube.py`). Mesures brutes : `.tmp/codo-2/proto-b/resultats.json` (hors dépôt). Renvois : `menaces.md` §9, ADR-0003, `specs/noyau.md`.
 
+> **Suite T12 (2026-12-22, Securo).** Le relevé ci-dessous reste daté de T13 ; l'état adopté est dans `mission_data/bac_a_sable.py`, `mission_data/confinement.py`, ADR-0003 n° 1 et `menaces.md` R-SEC-19, R-SEC-20 c, d, R-SEC-25. Lignes devenues fausses :
+>
+> | Ligne | Relevé T13 | État T12 (source) |
+> |---|---|---|
+> | 10, 20 | SID de connexion requis dans le jeton | **retiré** : SID restreignants = Users, Tous, SID commun, SID du noyau (`bac_a_sable.sids_restreignants`, `AVEC_SID_CONNEXION = False`). Sans lui, le noyau ne peut pas revenir à `WinSta0` (écran, presse-papiers du joueur) |
+> | 45 | `import ctypes` réparé par le SID de connexion | bureau propre au noyau (`BUREAU_PROPRE`, `sddl_bureau` : système, compte, SID du noyau) dans la station de service de la session, partagée ; le serveur y **ajoute** une ACE au SID commun, `DROITS_STATION = 0x20062` (minimum mesuré), sans rien retirer (`confinement.creer_bureau`). Le contrôle `controler_bureau` vérifie le bureau avant tout code de la partie |
+> | 46 | tubes ouverts à système, compte, SID de connexion ; SID `S-1-9` refusé | descripteur système, compte, SID du noyau (`bac_a_sable.sddl_tubes`, passé par `MISSION_DATA_SDDL_TUBES`) ; remède dans `preambule_noyau._installer_tubes_nommes`. Mesuré en T12 : `ThreadPool` vert (journal de Codo-1, 02:23) ; M-34 tenu |
+> | 101 | `lanceur_noyau.installer_tubes_nommes` | `preambule_noyau._installer_tubes_nommes` |
+> | 112 | pourquoi un tube ouvert à un SID `S-1-9` est refusé | question close : sous le jeton de T12, le tube ouvert au SID du noyau passe ; la cause du refus au prototype n'a pas été recherchée |
+
 ## Verdict
 
 **Niveau B tenable : oui, avec réserves.** Sous le jeton retenu, le noyau importe et fait tourner toutes les bibliothèques du jeu, le banc ciblé (titanic, 6 missions) est vert, et le noyau ne lit plus les fichiers personnels du compte. Réserves :

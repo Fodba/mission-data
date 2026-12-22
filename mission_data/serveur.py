@@ -26,7 +26,8 @@ from .competences import COMPETENCES, DOMAINES, chemin_cours
 from .missions import PAR_ID
 from .missions import prechauffer
 from .missions.base import CHAPITRES
-from .partie import COUT_ESSAI, COUT_INDICE, PLANCHER, POINTS_BASE, SAUVEGARDES, Partie, Registre
+from .noyau import ErreurNoyau, Noyau
+from .partie import COUT_ESSAI, COUT_INDICE, PLANCHER, POINTS_BASE, SAUVEGARDES, Partie, PartieSupprimee, Registre
 from .securite import Garde, MiddlewareGarde
 
 warnings.filterwarnings("ignore", category=UserWarning)
@@ -53,12 +54,37 @@ garde = Garde()
 app.add_middleware(MiddlewareGarde, garde=garde)
 
 
+@app.exception_handler(PartieSupprimee)
+def _partie_supprimee(_requete, _exc):
+    """Une partie supprimée pendant la requête (une ouverture de mission qui attendait son verrou, par exemple)
+    répond comme une partie absente : 404, au lieu d'une erreur interne."""
+    return JSONResponse({"detail": "partie introuvable"}, status_code=404)
+
+
 def configurer(port: int, secret: str) -> None:
     """Vaut un lancement : fixe le port réel (permis dans `Host` et `Origin`) et le secret de l'adresse ouverte.
 
     Un nouvel appel invalide les sessions du lancement précédent (R-SEC-02).
     """
     garde.configurer(port, secret)
+
+
+PRECHAUFFAGE_NOYAU = False
+"""Vrai au lancement réel (`preparer_lancement`) : créer une partie ou lire sa carte démarre son noyau en
+arrière-plan (`Registre.prechauffer` : seul le noyau de la dernière partie lue reste préchauffé). Faux par défaut : les tests et les outils qui chargent ce module ne
+démarrent un noyau que lorsqu'ils l'utilisent (chaque noyau pèse plusieurs centaines de Mo)."""
+
+
+def preparer_lancement() -> None:
+    """Lancement réel du jeu (`python -m mission_data`), appelé avant de servir ; rend la main aussitôt (T23).
+
+    Prépare en arrière-plan l'installation du bac à sable (`bac_a_sable.preparer_au_lancement`), puis active le
+    préchauffage des noyaux."""
+    global PRECHAUFFAGE_NOYAU
+    from . import bac_a_sable
+
+    threading.Thread(target=bac_a_sable.preparer_au_lancement, name="preparation-installation", daemon=True).start()
+    PRECHAUFFAGE_NOYAU = True
 
 
 def _partie(pid: str) -> Partie:
@@ -232,6 +258,12 @@ def creer_partie(req: Creation):
     except Exception as exc:
         raise HTTPException(400, f"Impossible de créer la partie : {exc}") from None
     registre.ajouter(p)
+    if PRECHAUFFAGE_NOYAU:  # avant le calcul ci-dessous, qui dure : le noyau se prépare pendant ce temps (T23)
+        registre.prechauffer(p)
+    # Les missions jouables se calculent ici, pendant « Préparation du dossier… » (cadrage.js) : le coût (recherche de
+    # variables de `s2.variables`, ~9 s sur une partie neuve) est payé une fois, au lieu de bloquer la première carte,
+    # que la page d'ordre lit aussitôt et dont `disponible` repose sur ce même calcul.
+    p.calculer_jouables()
     _partie(p.id)
     return {"id": p.id}
 
@@ -243,15 +275,22 @@ def parties():
 
 @app.delete("/api/parties/{pid}")
 def supprimer_partie(pid: str):
-    _partie(pid)
-    registre.supprimer(pid)
+    """Supprime la partie ; absente ou déjà en cours de suppression (deux demandes à la fois) : 404."""
+    try:
+        registre.supprimer(pid)
+    except KeyError:
+        raise HTTPException(404, "partie introuvable") from None
     return {"ok": True}
 
 
 @app.get("/api/parties/{pid}")
 def carte(pid: str):
-    """Carte de la partie : chapitres, missions et récit (dossier, lettre, ordre, jury, épilogue)."""
-    return _partie(pid).carte()
+    """Carte de la partie : chapitres, missions et récit (dossier, lettre, ordre, jury, épilogue). Lue par chaque
+    écran de la partie : elle préchauffe son noyau (`PRECHAUFFAGE_NOYAU`), le joueur s'apprêtant à jouer."""
+    p = _partie(pid)
+    if PRECHAUFFAGE_NOYAU:
+        registre.prechauffer(p)
+    return p.carte()
 
 
 @app.put("/api/parties/{pid}/fiche")
@@ -310,7 +349,11 @@ def executer(pid: str, req: Execution):
     if req.mission and req.cellules is not None:
         p.enregistrer_cellules(req.mission, req.cellules)
     with p.verrou:
-        res = p.noyau.executer(req.code)
+        try:
+            noyau = p.noyau_pour_cellule(req.mission)
+        except ErreurNoyau as exc:  # bac à sable impossible (M-NO-01) : une réponse de cellule, pas une erreur 500
+            return Noyau.reponse_echec(str(exc), redemarre=False)
+        res = noyau.executer(req.code)
     return res
 
 
@@ -357,6 +400,14 @@ def variables(pid: str):
     p = _partie(pid)
     with p.verrou:
         return p.noyau.variables()
+
+
+@app.get("/api/parties/{pid}/noyau")
+def etat_noyau(pid: str):
+    """État du noyau de la partie (« preparation », « pret », « arrete ») : la page de mission l'interroge pendant
+    que son chargement démarre le noyau, pour afficher « Préparation du bac à sable… » (R-NO-14). Ne démarre rien
+    et ne prend pas le verrou de la partie, que tient la requête en cours."""
+    return {"etat": _partie(pid).etat_noyau()}
 
 
 @app.post("/api/parties/{pid}/redemarrer")

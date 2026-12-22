@@ -1,6 +1,7 @@
 """Semaine 3 : pipeline et optimisation (brief S3, notebooks 007 et 008)."""
 from __future__ import annotations
 
+import io
 import json
 import math
 
@@ -18,7 +19,8 @@ from sklearn.utils.validation import check_is_fitted
 from ..noyau import ErreurNoyau, ObjetNonTransmis
 from ..verif import (Verdict, comparer_dict_nombres, comparer_nombre, comparer_series, comparer_texte, normaliser_texte,
                      nombre, proche)
-from .base import Mission, code, fonction_definie, lire_ou_echec, objet_absent, q_choix, q_nombre
+from .base import (Mission, chemin_du_travail, code, fonction_definie, lire_du_travail, lire_ou_echec, objet_absent,
+                   q_choix, q_nombre)
 from .outils import fmt, liste_code
 from .semaine1 import noter_questions
 from .semaine2 import code_mesures, consigne_mesures, import_mesures, segments_erreur
@@ -1182,9 +1184,10 @@ class Sauvegarde(Mission):
                     "os.makedirs('modeles', exist_ok=True)", "joblib.dump(pipeline_final, 'modeles/modele.joblib')")
 
     def verifier(self, ctx, noyau):
-        dossier = ctx.dossier / "travail" / "modeles"
-        f_mod, f_meta = dossier / "modele.joblib", dossier / "modele.json"
-        if not f_mod.exists():
+        # Le serveur ne relit que des fichiers ordinaires du dossier de travail, sans jonction (R-SEC-24) ; le modèle,
+        # lui, n'est rechargé que par le noyau.
+        f_mod = chemin_du_travail(ctx, "modeles", "modele.joblib")
+        if f_mod is None:
             return Verdict.echec("Je ne trouve pas `modeles/modele.joblib` dans le dossier de travail.")
         # Recharger un joblib peut exécuter du code : c'est le noyau qui le recharge, jamais le serveur (R-SEC-12).
         charger = "__import__('joblib').load(_chemin)"
@@ -1204,10 +1207,11 @@ class Sauvegarde(Mission):
                  else np.array_equal(np.asarray(p), np.asarray(p_ref)))
         if not memes:
             return Verdict.echec("Le modèle sauvegardé ne donne pas les mêmes prédictions que `pipeline_final`.")
-        if not f_meta.exists():
+        brut_meta = lire_du_travail(ctx, "modeles", "modele.json")
+        if brut_meta is None:
             return Verdict.echec("Le modèle est là, mais pas `modeles/modele.json` : il manque les métadonnées.")
         try:
-            meta = json.loads(f_meta.read_text(encoding="utf-8"))
+            meta = json.loads(brut_meta.decode("utf-8"))
         except Exception as exc:
             return Verdict.echec(f"`modele.json` n'est pas un JSON valide : {exc}")
         for cle in ("date", "colonnes", "metriques"):
@@ -1217,7 +1221,7 @@ class Sauvegarde(Mission):
             return Verdict.echec("`colonnes` doit être la liste exacte des colonnes d'entrée, dans l'ordre.")
         if not isinstance(meta["metriques"], dict) or not meta["metriques"]:
             return Verdict.echec("`metriques` doit être un dictionnaire de mesures.")
-        return Verdict.reussite("Modèle livré avec ses métadonnées.", [f"✓ {f_mod.name}", f"✓ {f_meta.name}"])
+        return Verdict.reussite("Modèle livré avec ses métadonnées.", ["✓ modele.joblib", "✓ modele.json"])
 
     def bilan(self, ctx):
         return ("Un `.joblib` se recharge avec la **même version** de scikit-learn : notez-la aussi dans les "
@@ -1391,11 +1395,11 @@ class Suivi(Mission):
         return self.solution(ctx).replace("mode='a', header=not os.path.exists('experiences.csv')", "mode='w'")
 
     def verifier(self, ctx, noyau):
-        f = ctx.dossier / "travail" / "experiences.csv"
-        if not f.exists():
+        brut = lire_du_travail(ctx, "experiences.csv")  # fichier ordinaire seulement, sans lien (R-SEC-24)
+        if brut is None:
             return Verdict.echec("Je ne trouve pas `experiences.csv` dans le dossier de travail.")
         try:
-            d = pd.read_csv(f)
+            d = pd.read_csv(io.BytesIO(brut))
         except Exception as exc:
             return Verdict.echec(f"`experiences.csv` ne se lit pas : {exc}")
         cols = [normaliser_texte(c) for c in d.columns]

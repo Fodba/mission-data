@@ -357,11 +357,73 @@ function rendreConstats(conteneur, q, reponses, changement) {
   conteneur.appendChild(bloc);
 }
 
+/**
+ * Met une raison d'indisponibilité en phrase : majuscule initiale et point final (sans doubler un point existant).
+ * Les raisons du serveur sont écrites pour suivre « : » (minuscule, sans point) ; la page les affiche seules.
+ */
+function enPhrase(raison) {
+  const t = String(raison ?? "").trim();
+  if (!t) return "";
+  return t[0].toLocaleUpperCase("fr") + t.slice(1) + (/[.!?…]$/.test(t) ? "" : ".");
+}
+
+/**
+ * Page d'une mission injouable sur le fichier de la partie (C-03) : la raison en clair et le chemin de retour,
+ * jamais une zone de travail vide (ni carnet, ni formulaire, ni brouillon). Le brief garde le demandeur et le
+ * titre pour situer la mission ; l'espace de travail est remplacé par un seul message.
+ */
+function pageIndisponible(app, pid, d, { personne, position, total }) {
+  app.innerHTML = `<div class="mission">
+    <aside class="brief">
+      <div class="demandeur">${avatar(personne, 38, personne.demandeur)}<div><b>${esc(personne.nom)}</b><span>${esc(personne.role)}</span></div></div>
+      <div class="sur-titre">Mission ${position} sur ${total}</div>
+      <h1>${esc(d.titre)}</h1>
+    </aside>
+    <section class="travail"><div class="indispo-page">
+      <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M10 38 38 10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <h2>Cette mission n'est pas jouable sur ce fichier</h2>
+      <p class="raison">${esc(enPhrase(d.raison))}</p>
+      <p class="muet">D'autres missions du dossier le sont : elles vous attendent sur la carte.</p>
+      <a class="btn primaire grand" href="#/p/${pid}">Retour à la carte des missions</a>
+    </div></section></div>`;
+}
+
 // ---------------------------------------------------------------------------
 // Page
 // ---------------------------------------------------------------------------
+/** Intervalle, en millisecondes, entre deux lectures de l'état du noyau pendant le chargement d'une mission. */
+const SONDE_NOYAU_MS = 400;
+
+/**
+ * Attend `promesse` (le chargement d'une mission, qui démarre le noyau s'il ne tourne pas) en lisant l'état du
+ * noyau : tant que le serveur le dit en préparation, l'écran de chargement devient « Préparation du bac à sable… »
+ * avec son explication (R-NO-14, maquette `bac-a-sable.html#preparation`). Le premier démarrage pose les droits du
+ * bac à sable et peut durer une dizaine de secondes : un simple « Chargement… » laisserait croire à un blocage.
+ */
+async function attendreAvecPreparation(app, pid, promesse) {
+  let fini = false;
+  const page = location.hash;  // si le joueur part ailleurs pendant le chargement, la sonde n'écrit plus rien
+  const sonder = async () => {
+    while (!fini && location.hash === page) {
+      try {
+        const { etat } = await api(`/api/parties/${pid}/noyau`);
+        if (fini || location.hash !== page) return;
+        if (etat === "preparation" && !app.querySelector(".chargement.preparation")) {
+          app.innerHTML = `<div class="chargement preparation" role="status"><div class="rond" aria-hidden="true"></div>
+            <b>Préparation du bac à sable…</b>
+            <p>Le premier démarrage peut prendre plus de temps. Le jeu vérifie le noyau avant d'exécuter votre code.</p></div>`;
+        }
+      } catch { return; }  // la sonde n'est qu'un affichage : la requête principale dira l'erreur s'il y en a une
+      await new Promise((r) => setTimeout(r, SONDE_NOYAU_MS));
+    }
+  };
+  sonder();
+  try { return await promesse; } finally { fini = true; }
+}
+
 export async function pageMission(app, pid, mid) {
-  const [carte, d] = await Promise.all([api(`/api/parties/${pid}`), api(`/api/parties/${pid}/missions/${mid}`)]);
+  const [carte, d] = await attendreAvecPreparation(app, pid,
+    Promise.all([api(`/api/parties/${pid}`), api(`/api/parties/${pid}/missions/${mid}`)]));
   const partie = carte.partie;
   majBarre({ partie, titre: d.titre, xp: partie.xp });
   const toutes = carte.chapitres.flatMap((ch) => ch.missions);
@@ -371,6 +433,11 @@ export async function pageMission(app, pid, mid) {
   const reponses = JSON.parse(JSON.stringify(d.suivi.reponses || {}));
   let variablesOuvertes = localStorage.getItem("variables") === "1";
   let empreintesVars = null;
+
+  if (!d.disponible) {
+    pageIndisponible(app, pid, d, { personne, position, total: toutes.length });
+    return;
+  }
 
   app.innerHTML = `<div class="mission ${variablesOuvertes ? "avec-variables" : ""}">
     <aside class="brief"></aside>
@@ -390,15 +457,15 @@ export async function pageMission(app, pid, mid) {
     <div class="demandeur">${avatar(personne, 38, personne.demandeur)}<div><b>${esc(personne.nom)}</b><span>${esc(personne.role)}</span></div></div>
     <div class="sur-titre">Mission ${position} sur ${toutes.length}</div>
     <h1>${esc(d.titre)}</h1>
-    ${d.disponible ? `<div class="md">${md(d.enonce)}</div>` : `<div class="indispo-msg">Mission indisponible sur ce fichier : ${esc(d.raison)}.</div>`}
+    <div class="md">${md(d.enonce)}</div>
     ${fournies ? `<div class="bloc"><div class="etiquette">Préparé pour vous dans le noyau</div>${fournies}</div>` : ""}
     ${d.consigne ? `<div class="bloc"><div class="etiquette">À rendre</div><div class="consigne md">${md(d.consigne)}</div></div>` : ""}
     <div class="bloc indices"></div>
-    ${d.disponible ? `<div class="actions">
+    <div class="actions">
       <button class="btn primaire grand" data-a="soumettre">Soumettre</button>
       ${d.nb_indices ? `<button class="btn grand" data-a="indice" title="Coûte 20 points">Indice</button>` : ""}</div>
       <div class="actions" style="margin-top:6px"><button class="btn petit discret" data-a="solution" title="La mission ne rapportera plus de points">Voir la solution</button>
-        <span class="capsule-suivi" data-suivi hidden></span></div>` : ""}
+        <span class="capsule-suivi" data-suivi hidden></span></div>
     <div class="zone-verdict"></div>
     <div class="bloc"><div class="etiquette">Compétences travaillées</div><div class="comp-liste">${comps}</div></div>`;
 

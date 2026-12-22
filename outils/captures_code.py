@@ -10,7 +10,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from captures import lancer_serveur, port_libre, signaler_erreurs_serveur
+from captures import ouvrir_dossier, passer_introduction, lancer_serveur, port_libre, signaler_erreurs_serveur
 from playwright.sync_api import sync_playwright
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -62,14 +62,13 @@ def main() -> None:
                 page.screenshot(path=str(SORTIE / f"{nom}.png"), full_page=plein)
                 print("capture", nom, flush=True)
 
-            page.goto(adresse)  # ouvre la session, puis redirige vers l'accueil
-            page.wait_for_selector(".hero")
-            page.click(".exemple >> text=assurance.csv")
-            page.wait_for_selector(".colonne")
-            page.click("#lancer")
-            page.wait_for_selector(".tuile", timeout=120000)
+            page.goto(adresse)  # ouvre la session, puis affiche l'introduction du premier lancement
+            passer_introduction(page)
+            ouvrir_dossier(page, "Mutuelle Horizon Santé")  # lettre, cadrage, ordre de mission, carte
             pid = page.url.split("/p/")[1].split("/")[0]
             page.goto(f"{url}/#/p/{pid}/m/s1.charger")
+            page.wait_for_selector(".bulle-ines")
+            page.click(".bulle-ines [data-vu]")  # la bulle d'Inès, vue une fois, laisse voir la cellule vide
             page.wait_for_selector(".cm-editor")
             capture("01_mission_vide")
 

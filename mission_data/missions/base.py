@@ -12,9 +12,70 @@ seconde échoue.
 """
 from __future__ import annotations
 
+import os
+import stat
+import sys
+from pathlib import Path
+
 from ..contexte import Contexte
 from ..noyau import ABSENT, Noyau
 from ..verif import Verdict, absent
+
+TAILLE_MAX_FICHIER_TRAVAIL = 100 * 1024 * 1024
+"""Octets au plus qu'une vérification relit d'un fichier du dossier de travail (R-SEC-24 : taille bornée). Décision
+prise à la place de Fef, faute de valeur dans les spécifications : le plafond d'import des fichiers (R-SEC-06), au-delà
+duquel aucun fichier du joueur n'entre dans le jeu."""
+
+
+def chemin_du_travail(ctx: Contexte, *parties: str) -> Path | None:
+    """Chemin d'un fichier ordinaire du dossier de travail que le serveur peut relire, sinon None (R-SEC-24).
+
+    Le dossier de travail est écrit par le noyau, qui exécute du code quelconque : il peut y poser une jonction ou un
+    lien vers un dossier qu'il ne lit pas lui-même, et que le serveur, qui a tous les droits du compte, lirait. Ni le
+    dossier de travail, ni aucun dossier du chemin, ni le fichier ne doivent être un point d'analyse ; le fichier doit
+    être un fichier ordinaire."""
+    chemin = ctx.dossier / "travail"
+    for partie in ("", *parties):
+        chemin = chemin / partie if partie else chemin
+        try:
+            etat = os.lstat(chemin)
+        except OSError:
+            return None
+        if stat.S_ISLNK(etat.st_mode) or getattr(etat, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            return None
+    return chemin if stat.S_ISREG(etat.st_mode) else None
+
+
+def _chemin_final(fd: int) -> str:
+    """Chemin réel d'un fichier ouvert (Windows : `GetFinalPathNameByHandleW`), jonctions et liens résolus."""
+    import ctypes
+    import ctypes.wintypes as wt
+    import msvcrt
+    fonction = ctypes.WinDLL("kernel32", use_last_error=True).GetFinalPathNameByHandleW
+    fonction.argtypes, fonction.restype = [wt.HANDLE, wt.LPWSTR, wt.DWORD, wt.DWORD], wt.DWORD
+    tampon = ctypes.create_unicode_buffer(32768)
+    if not fonction(msvcrt.get_osfhandle(fd), tampon, 32768, 0):
+        raise ctypes.WinError(ctypes.get_last_error())
+    return tampon.value.removeprefix("\\\\?\\")
+
+
+def lire_du_travail(ctx: Contexte, *parties: str) -> bytes | None:
+    """Contenu d'un fichier du dossier de travail (voir `chemin_du_travail`), None s'il manque, n'est pas un fichier
+    ordinaire ou dépasse `TAILLE_MAX_FICHIER_TRAVAIL`.
+
+    Le contrôle est refait sur le fichier ouvert : son chemin réel doit rester sous le dossier de travail, sinon le
+    noyau aurait pu remplacer un dossier du chemin par une jonction entre le contrôle et la lecture."""
+    chemin = chemin_du_travail(ctx, *parties)
+    if chemin is None or chemin.stat().st_size > TAILLE_MAX_FICHIER_TRAVAIL:
+        return None
+    fd = os.open(chemin, os.O_RDONLY | getattr(os, "O_BINARY", 0))
+    with os.fdopen(fd, "rb") as f:
+        if sys.platform == "win32":
+            travail = os.path.normcase(os.path.realpath(ctx.dossier / "travail"))
+            if not os.path.normcase(_chemin_final(f.fileno())).startswith(travail.rstrip("\\/") + os.sep):
+                return None
+        contenu = f.read(TAILLE_MAX_FICHIER_TRAVAIL + 1)
+    return contenu if len(contenu) <= TAILLE_MAX_FICHIER_TRAVAIL else None
 
 CHAPITRES = [
     ("s1", "Semaine 1", "Comprendre les données"),
