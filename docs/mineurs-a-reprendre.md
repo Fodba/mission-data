@@ -35,3 +35,9 @@ Règle de Fef (chat, 2026-12-22) : lors des revues, les points **mineurs** sont 
 | T16 (Testo) | `COURS_DU_THEME` : catalogue côté client ; libellé « Revoir le cours » manque avant `/api/competences` | `sorties.js:180` | idem |
 | T16 (Testo) | Noms réservés Windows (`CON.csv`, `NUL.csv`) non traités dans `_nom_import` (pas de fuite ; avis Securo) | `serveur.py:222` | idem |
 | T11/T16 | `test_rsec22_entier_geant_refuse_vite` : seuil de durée fragile sous charge ; démarrage serveur > 60 s dans `test_erreurs_client` (même symptôme ailleurs) | tests | idem |
+| T14 (Testo) | `test_t23_preparation_annoncee_pendant_le_prechauffage` a échoué une fois dans un lot sous charge (passe seul, non reproduit) | tests | piloto.md 22:22 |
+| T14 (Testo) | `graphisme/maquettes/bac-a-sable.html:8-9` garde la vue « non-isole » (Grapho, T05) | graphisme | idem |
+| T14 (Testo) | Aucun test ne couvre les liens de l'écran « Préparation du bac à sable… » | tests | idem |
+| T24 (Testo) | L'erreur tardive d'une page abandonnée peut recouvrir la page ouverte | `app.js:93-96` | idem |
+| T16 (Testo) | Il manque une espace après `=` | `erreurs.py:458` | idem |
+| Retrait de l'option (Concepto) | `docs/securite/menaces.md:125` et `:209` citent encore l'option (Securo) ; `graphisme/charte.md:53` (Grapho) | docs, graphisme | piloto.md 22:00 |
