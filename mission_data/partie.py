@@ -17,6 +17,7 @@ import shutil
 import threading
 import time
 import unicodedata
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 
@@ -151,7 +152,8 @@ class Partie:
             preparer_mission(PAR_ID[mid], self.ctx, noyau)
         return noyau
 
-    def prechauffer_noyau(self, liberer: "Partie | None" = None) -> None:
+    def prechauffer_noyau(self, liberer: "Partie | None" = None,
+                          derniere: Callable[[], "Partie | None"] = lambda: None) -> None:
         """Démarre le noyau de la partie en arrière-plan, une fois par partie ouverte, ou de nouveau si une autre
         partie préchauffée depuis l'a libéré (`liberer_noyau_prechauffe`) (T23).
 
@@ -164,22 +166,27 @@ class Partie:
 
         `liberer` : partie préchauffée juste avant celle-ci (`Registre.prechauffer`). Son noyau, s'il n'a servi à
         rien, est arrêté dans le même fil, avant que celui-ci démarre : un seul noyau préchauffé à la fois, et la
-        mémoire est rendue avant d'en reprendre (M-18)."""
+        mémoire est rendue avant d'en reprendre (M-18).
+
+        `derniere` : partie dont la carte a été lue en dernier, relue au moment de libérer (`Registre.prechauffer`).
+        La libération est décidée à la lecture de la carte mais exécutée plus tard, une fois `liberer.verrou` obtenu
+        (jusqu'à ~10 s si `liberer` démarre encore) ; si le joueur est revenu à `liberer` entre-temps, elle n'a plus
+        lieu d'être (revue de Testo, T23)."""
         with self._verrou_prechauffage:
             lancer = not (self._prechauffage_lance or self._fermee)
             if lancer:
                 self._prechauffage_lance = True
         if lancer or liberer is not None:
-            threading.Thread(target=self._prechauffer, args=(liberer, lancer), name=f"prechauffage-{self.id}",
-                             daemon=True).start()
+            threading.Thread(target=self._prechauffer, args=(liberer, derniere, lancer),
+                             name=f"prechauffage-{self.id}", daemon=True).start()
 
-    def _prechauffer(self, liberer: "Partie | None", lancer: bool) -> None:
+    def _prechauffer(self, liberer: "Partie | None", derniere: Callable[[], "Partie | None"], lancer: bool) -> None:
         """Corps du fil de `prechauffer_noyau` : arrête le noyau inutilisé de `liberer`, puis démarre celui de la
         partie si `lancer`. Le fil ne tient jamais le verrou de deux parties à la fois (pas d'interblocage entre deux
         préchauffages croisés). La demande est relue sous `verrou`, que `fermer` et `liberer_noyau_prechauffe`
         prennent aussi : une partie fermée ou libérée pendant que ce fil attendait ne démarre aucun noyau."""
         if liberer is not None:
-            liberer.liberer_noyau_prechauffe()
+            liberer.liberer_noyau_prechauffe(derniere)
         if not lancer:
             return
         with self.verrou:
@@ -192,16 +199,27 @@ class Partie:
             except ErreurNoyau:
                 pass  # M-NO-01 : redit par l'ouverture de la mission, qui relance le démarrage (docstring ci-dessus)
 
-    def liberer_noyau_prechauffe(self) -> None:
+    def liberer_noyau_prechauffe(self, derniere: Callable[[], "Partie | None"] = lambda: None) -> None:
         """Arrête le noyau préchauffé de la partie s'il n'a servi à aucune action du joueur, et retire la demande de
         préchauffage : revenir à cette partie la préchauffera de nouveau. Appelé quand une autre partie se
         préchauffe (`prechauffer_noyau`, argument `liberer`).
 
-        Un noyau qui a servi (`_noyau_sert`) porte les variables du joueur : il reste en vie, comme avant T23."""
+        Un noyau qui a servi (`_noyau_sert`) porte les variables du joueur : il reste en vie, comme avant T23. Ce
+        drapeau ne repasse jamais à faux : il est lu une première fois avant `verrou`, pour ne pas attendre la fin
+        d'une cellule longue du joueur sur cette partie avant de préchauffer l'autre (remarque de Testo, T23).
+
+        Rien n'est libéré si la partie est redevenue `derniere()`, la dernière carte lue. Ce contrôle et le retrait
+        de la demande se font d'un seul tenant sous `_verrou_prechauffage`, que `prechauffer_noyau` prend aussi
+        après que le registre a désigné la partie : soit le retour du joueur est vu ici et rien n'est arrêté, soit
+        il voit la demande retirée et relance le préchauffage."""
+        if self._noyau_sert:
+            return
         with self.verrou:
             if self._noyau_sert:
                 return
             with self._verrou_prechauffage:
+                if derniere() is self:
+                    return
                 self._prechauffage_lance = False
             if self._noyau is not None and self._noyau.vivant:
                 self._noyau.arreter()
@@ -600,7 +618,7 @@ class Registre:
         ne laisse en vie qu'un noyau préchauffé (M-18, revue de Securo et de Testo, T23)."""
         with self._verrou:
             precedente, self._prechauffee = self._prechauffee, p
-        p.prechauffer_noyau(liberer=precedente if precedente is not p else None)
+        p.prechauffer_noyau(liberer=precedente if precedente is not p else None, derniere=lambda: self._prechauffee)
 
     def lister(self) -> list[dict]:
         """Toutes les parties sauvegardées, la plus récente d'abord, sans charger celles qui ne sont pas ouvertes."""
