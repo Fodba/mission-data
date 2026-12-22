@@ -208,3 +208,7 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 19:15 · Verdict corrections (1 bloquante, 4 mineures) à Codo-2 ; campagne captures cours (26) dans executo.md, après merge ; script recette/scripts/captures_cours.py ; message à Piloto.
 - 19:16 · FIN : T09 revue rendue ; attente des corrections de Codo-2 puis relecture courte.
 - 19:18 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 19:30 · T24 revue (feature/barre-rechargement, c8ffb0d) : diff relu (mission.js pageMission, test_barre_haut). Défaut vu : page abandonnée qui rend `undefined` au routeur → `nettoyage` de la page ouverte écrasé (carnet de la mission ouverte non enregistré en la quittant). Test ajouté : test_t24_mission_abandonnee_ne_retire_pas_le_nettoyage_de_la_mission_ouverte ; fichier lancé.
+- 19:38 · test_barre_haut.py : 16 verts, nouveau test rouge (pas de POST des cellules de B en quittant B ; carnet toujours créé, ligne 581) ; commit 481fa12.
+- 19:40 · Verdict : 1 correction à Codo-2 (codo-2.md 19:40) ; message à Piloto.
+- 19:40 · FIN : T24 revue rendue ; attente de la correction de Codo-2 puis relecture courte.
