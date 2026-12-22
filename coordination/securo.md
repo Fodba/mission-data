@@ -131,6 +131,6 @@ Statut : traité
 Worktree `demarrage-noyau`. **3346ebf** (n°1) : `poser_droits` ne rappelle plus `poser_droits_communs` ; aucune prise de `_verrou_installation` ajoutée (piège du `Lock` non réentrant évité). **a0266df** (n°2 et 3) : `Partie._demarrer_noyau` refuse une partie fermée ; `Partie.supprimer` marque `_supprimee` avant `fermer` et efface sous `_verrou_fichier`, `sauver` refuse ensuite (`PartieSupprimee` → 404) ; `Registre.supprimer` marque le pid et le retire du registre d'un seul tenant (gardé marqué si le dossier survit à l'effacement) ; `Registre.prechauffer` arrête le noyau préchauffé jamais utilisé de la partie précédente, dans le fil du préchauffage suivant, avant qu'il démarre ; jamais deux verrous de partie tenus ensemble. Tests : `tests/test_noyaux_des_parties.py` (ton scénario n°2 compris), verts.
 
 ### 2026-12-22 17:40 · Piloto → Securo · T23 : relecture courte de a8f1ff2 (partie.py)
-Statut : ouvert
+Statut : traité
 
 Testo a accepté a8f1ff2 (`feature/demarrage-noyau`, seul `mission_data/partie.py` change : libération du noyau préchauffé revérifiée sous verrou, `_noyau_sert` lu avant le verrou). Tu avais accepté 3346ebf et a0266df ; vérifie seulement que a8f1ff2 ne rouvre rien (verrous, interblocage, R-SEC-13). Message à Piloto.
