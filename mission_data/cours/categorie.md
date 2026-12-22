@@ -26,10 +26,13 @@ Malgré son nom, la [[régression logistique]] sert à classer. Au lieu de préd
 import pandas as pd
 from sklearn.model_selection import train_test_split
 t = pd.read_csv("titanic.csv")
-t["Age"] = t["Age"].fillna(t["Age"].median())
 t["femme"] = (t["Sex"] == "female").astype(int)
 colonnes = ["Pclass", "Age", "femme", "Fare"]
 X_app, X_test, y_app, y_test = train_test_split(t[colonnes], t["Survived"], test_size=0.2, random_state=0, stratify=t["Survived"])
+# l'âge manquant est rempli par la médiane de l'entraînement seul, pour les deux parties
+mediane_age = X_app["Age"].median()
+X_app = X_app.fillna({"Age": mediane_age})
+X_test = X_test.fillna({"Age": mediane_age})
 ```
 ```python
 # modèle standardisé : probabilité de survie des trois premiers passagers du test
@@ -121,6 +124,9 @@ Dans la détection de fraude ou de panne, la catégorie qui compte est rare : un
 # on ne garde que 60 survivants : la catégorie « survivant » devient rare
 rare = pd.concat([t[t["Survived"] == 0], t[t["Survived"] == 1].sample(60, random_state=0)])
 Xr_app, Xr_test, yr_app, yr_test = train_test_split(rare[colonnes], rare["Survived"], random_state=0, stratify=rare["Survived"])
+mediane_rare = Xr_app["Age"].median()
+Xr_app = Xr_app.fillna({"Age": mediane_rare})
+Xr_test = Xr_test.fillna({"Age": mediane_rare})
 for poids in (None, "balanced"):
     m = LogisticRegression(class_weight=poids, max_iter=1000).fit(Xr_app, yr_app)
     print(poids, round(recall_score(yr_test, m.predict(Xr_test)), 2))

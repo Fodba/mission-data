@@ -26,11 +26,11 @@
    "figures": []
   },
   {
-   "empreinte": "3bcf58478190e03910651d6f101bb01ba9592fec1b25546b845a88128b782eb1",
+   "empreinte": "c97d2aee797919877d84a8c3a94d764202518a9e62050924d26a7c4f2a9c975d",
    "sorties": [
     {
      "type": "texte",
-     "contenu": "Constat : un fumeur coûte 23,616 euros de plus par an qu'un non-fumeur.\nAction : introduire le tabac dans la grille de tarifs (20 % des assurés concernés).\n"
+     "contenu": "Constat : un fumeur coûte 23 616 euros de plus par an qu'un non-fumeur.\nAction : introduire le tabac dans la grille de tarifs (20 % des assurés concernés).\n"
     }
    ],
    "resultat": null,

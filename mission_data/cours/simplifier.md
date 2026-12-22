@@ -53,7 +53,7 @@ couleurs = echantillon["smoker_yes"].map({1: "tab:red", 0: "tab:blue"})
 plt.scatter(carte[:, 0], carte[:, 1], c=couleurs, s=10)
 plt.title("Carte de voisinage de 600 assurés (rouge : fumeurs)")
 ```
-Comment lire ce résultat : les fumeurs, en rouge, se rassemblent en paquets à part. La méthode retrouve ainsi, sans qu'on le lui dise, la séparation la plus nette du fichier. Les positions précises des paquets n'ont pas de signification : seule leur existence en a.
+Comment lire ce résultat : les fumeurs, en rouge, se rassemblent dans un paquet à part, alors que la carte n'a pas reçu la colonne « fumeur ». Elle a pourtant reçu les frais médicaux, qui sont très différents chez les fumeurs : c'est cette colonne, et non un « talent » de la méthode, qui les regroupe. Le même raisonnement vaut pour les paquets bleus, qui se distinguent par les autres colonnes fournies (région, sexe, nombre d'enfants). Les positions précises des paquets n'ont pas de signification : seule leur existence en a.
 
 ### Le piège
 Déduire des distances entre paquets. Deux paquets éloignés sur la carte ne sont pas forcément plus différents que deux paquets voisins.

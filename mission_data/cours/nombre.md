@@ -139,13 +139,17 @@ Quand un modèle a beaucoup de colonnes, il peut attribuer à certaines des [[co
 
 ### En pratique
 ```python
-# modèle pénalisé comparé au modèle ordinaire
+# modèle pénalisé comparé au modèle ordinaire, tous deux sur des colonnes standardisées
 from sklearn.linear_model import Ridge
-ridge = Ridge(alpha=10).fit(X_app, y_app)
-for nom, m in (("ordinaire", multiple), ("pénalisé", ridge)):
-    print(nom, round(r2_score(y_test, m.predict(X_test)), 3), round(abs(m.coef_).sum()))
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+ordinaire = make_pipeline(StandardScaler(), LinearRegression()).fit(X_app, y_app)
+ridge = make_pipeline(StandardScaler(), Ridge(alpha=10)).fit(X_app, y_app)
+for nom, m in (("ordinaire", ordinaire), ("pénalisé", ridge)):
+    # m[-1] est la dernière étape : le modèle lui-même, qui porte les coefficients
+    print(nom, round(r2_score(y_test, m.predict(X_test)), 3), round(abs(m[-1].coef_).sum()))
 ```
-Comment lire ce résultat : les deux modèles ont presque le même [[R²]], ce qui est normal sur peu de colonnes bien choisies. La somme des coefficients du modèle pénalisé est légèrement plus petite : la pénalité les a un peu rapprochés de zéro. Le gain apparaîtrait surtout avec beaucoup de colonnes.
+Comment lire ce résultat : les deux modèles ont presque le même [[R²]], ce qui est normal sur peu de colonnes bien choisies. La somme des coefficients du modèle pénalisé est légèrement plus petite (16 381 contre 16 561, sur des colonnes standardisées pour les comparer à armes égales) : la pénalité les a un peu rapprochés de zéro. Le gain apparaîtrait surtout avec beaucoup de colonnes.
 
 ### Le piège
 Régulariser des colonnes qui ne sont pas à la même échelle. La pénalité frappe les coefficients des colonnes à petites valeurs, qui ont mécaniquement de gros coefficients : on standardise d'abord.
@@ -156,7 +160,7 @@ Régulariser des colonnes qui ne sont pas à la même échelle. La pénalité fr
 
 ## Modéliser des courbes {#reg.polynome}
 ### L'essentiel
-Une droite ne suit pas une courbe. Pour que le modèle linéaire en épouse une, on ajoute des colonnes calculées à partir des anciennes : le carré de l'âge, le produit de l'âge et de l'indice de masse corporelle. Le modèle reste une somme pondérée, mais ces nouvelles colonnes lui permettent de dessiner des courbes et de combiner des effets. Plus le degré est élevé, plus la courbe est souple, et plus le risque d'apprendre le bruit grandit. Le degré deux suffit souvent. Là encore, c'est le score sur le test qui tranche.
+Une droite ne suit pas une courbe. Pour que le modèle linéaire en épouse une, on ajoute des colonnes calculées à partir des anciennes : le carré de l'âge, le produit de l'âge et de l'indice de masse corporelle. Le modèle reste une somme pondérée, mais ces nouvelles colonnes lui permettent de dessiner des courbes et de combiner des effets. Plus le degré est élevé, plus la courbe est souple, et plus le risque d'apprendre le bruit grandit. Le degré deux suffit souvent. Là encore, on choisit par [[validation croisée]] sur l'entraînement ; le test ne sert qu'à la fin, pour vérifier le choix.
 
 ### En pratique
 ```python
@@ -166,14 +170,14 @@ from sklearn.preprocessing import PolynomialFeatures
 courbe = make_pipeline(PolynomialFeatures(2), LinearRegression()).fit(X_app, y_app)
 print(round(courbe.score(X_app, y_app), 2), round(courbe.score(X_test, y_test), 2))
 ```
-Comment lire ce résultat : le [[R²]] sur le test atteint 0,88, contre 0,80 pour le modèle linéaire, car les produits de colonnes capturent des interactions, comme tabac et corpulence. Il dépasse même le score d'entraînement (0,84) : le gain est réel, et non un effet d'apprentissage par cœur.
+Comment lire ce résultat : le [[R²]] sur le test atteint 0,88, contre 0,80 pour le modèle linéaire, car les produits de colonnes capturent des interactions, comme tabac et corpulence. Il se trouve même au-dessus du score d'entraînement (0,84) : cela tient au hasard du découpage et montre seulement que le modèle n'apprend pas par cœur ; pour choisir le degré, la validation croisée sur l'entraînement tranche.
 
 ### Le piège
 Augmenter le degré jusqu'à obtenir un score d'entraînement parfait. La courbe passe alors par tous les points, bruit compris, et se comporte de façon aberrante sur de nouvelles valeurs.
 
 ### À retenir
 - Des colonnes calculées permettent à un modèle linéaire de suivre des courbes.
-- Le degré se choisit sur le test, pas sur l'entraînement.
+- Le degré se choisit par validation croisée sur l'entraînement ; le test ne sert qu'à la fin.
 
 ## Reconnaître des colonnes redondantes {#reg.multicolinearite}
 ### L'essentiel

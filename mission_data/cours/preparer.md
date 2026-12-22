@@ -20,17 +20,20 @@ Un modèle ne sait pas calculer avec une case vide. Combler consiste à y mettre
 
 ### En pratique
 ```python
-# l'outil de remplissage de scikit-learn : la stratégie est la médiane
+# la stratégie de l'outil de remplissage est la médiane
 import pandas as pd
 from sklearn.impute import SimpleImputer
+from sklearn.model_selection import train_test_split
 titanic = pd.read_csv("titanic.csv")
+# on met d'abord une partie de côté (le test) : la médiane ne la verra pas
+app, test = train_test_split(titanic, test_size=0.2, random_state=0)
 imputeur = SimpleImputer(strategy="median")
-
-# on apprend la médiane, puis on remplit
-titanic[["Age"]] = imputeur.fit_transform(titanic[["Age"]])
-print(imputeur.statistics_, titanic["Age"].isna().sum())
+# on apprend la médiane sur l'entraînement seul, puis on remplit les deux parties avec la même valeur
+app[["Age"]] = imputeur.fit_transform(app[["Age"]])
+test[["Age"]] = imputeur.transform(test[["Age"]])
+print(imputeur.statistics_, app["Age"].isna().sum(), test["Age"].isna().sum())
 ```
-Comment lire ce résultat : la médiane apprise est 28 ans, valeur qui a servi à remplacer les 177 cases vides de l'âge. Il ne reste plus de trou dans la colonne. L'outil retient cette valeur, pour l'appliquer à l'identique sur de futurs passagers.
+Comment lire ce résultat : la médiane apprise sur l'entraînement est 29 ans. Elle a servi à remplir les cases vides des deux parties : il reste 0 trou dans chacune (les deux derniers nombres). Le test n'a pas servi à calculer cette valeur ; l'outil la retient et l'applique à l'identique, comme il le ferait sur de futurs passagers.
 
 ### Le piège
 Calculer la valeur de remplissage sur tout le fichier avant de séparer apprentissage et test. Le modèle bénéficie alors d'informations venant des données de test, et son score est trop optimiste.
@@ -69,11 +72,14 @@ L'âge va de 0 à 80, le prix du billet de 0 à 512. Pour certains modèles, qui
 ```python
 # standardisation de deux colonnes : moyenne 0 et écart-type 1
 from sklearn.preprocessing import StandardScaler
-colonnes = titanic[["Age", "Fare"]]
-standard = StandardScaler().fit_transform(colonnes)
-print(standard.mean(axis=0).round(2), standard.std(axis=0).round(2))
+# la moyenne et l'écart-type s'apprennent sur l'entraînement (app) ; le test est transformé avec les mêmes valeurs
+echelle = StandardScaler()
+app_standard = echelle.fit_transform(app[["Age", "Fare"]])
+test_standard = echelle.transform(test[["Age", "Fare"]])
+print(app_standard.mean(axis=0).round(2), app_standard.std(axis=0).round(2))
+print(test_standard.mean(axis=0).round(2))
 ```
-Comment lire ce résultat : les deux colonnes sont désormais centrées sur zéro, avec un écart-type de un. L'âge et le prix du billet, qui n'avaient aucune commune mesure, peuvent maintenant peser de la même façon dans le modèle.
+Comment lire ce résultat : sur l'entraînement, les deux colonnes sont exactement centrées sur zéro, avec un écart-type de un (première et deuxième lignes). Sur le test, mis à l'échelle avec les valeurs de l'entraînement, les moyennes sont proches de zéro sans l'être exactement (−0,01 et 0,03) : c'est normal, et c'est le signe que le test n'a pas servi à régler l'échelle. L'âge et le prix du billet, qui n'avaient aucune commune mesure, peuvent maintenant peser de la même façon dans le modèle.
 
 ### Le piège
 Standardiser avant de séparer entraînement et test. La moyenne et l'écart-type doivent venir de l'entraînement seul, sinon des informations du test s'infiltrent dans la préparation.

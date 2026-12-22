@@ -2,7 +2,7 @@
  "cours": "preparer",
  "cellules": [
   {
-   "empreinte": "6dd9e4d2d07f28040a6009cb5f97ddb49897f506e95969ab5fb688c51b8500a2",
+   "empreinte": "3db25a7e896c5950baeff653bd18cb28f28f08f1167dc1fb9fa2f8c46d363a58",
    "sorties": [
     {
      "type": "objet",
@@ -16,8 +16,8 @@
       "elements": [
        {
         "genre": "nombre",
-        "texte": "28",
-        "exact": "28.0",
+        "texte": "29",
+        "exact": "29.0",
         "type": "float"
        }
       ]
@@ -25,7 +25,7 @@
     },
     {
      "type": "texte",
-     "contenu": "0\n"
+     "contenu": "0 0\n"
     }
    ],
    "resultat": null,
@@ -181,7 +181,7 @@
    "figures": []
   },
   {
-   "empreinte": "3684dad4bf34a482020780aedbbf0f27c643db372594ebd0bdf6efdd11186eb3",
+   "empreinte": "3e10c4435d455ef26c761a47e9b2aa591189db97e43ad466dcdac66ab6dd3446",
    "sorties": [
     {
      "type": "objet",
@@ -196,7 +196,7 @@
        {
         "genre": "nombre",
         "texte": "0",
-        "exact": "0.0",
+        "exact": "-0.0",
         "type": "float"
        },
        {
@@ -228,6 +228,31 @@
         "genre": "nombre",
         "texte": "1",
         "exact": "1.0",
+        "type": "float"
+       }
+      ]
+     }
+    },
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "array",
+      "dtype": "float64",
+      "forme": [
+       2
+      ],
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "−0.01",
+        "exact": "-0.01",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "0.03",
+        "exact": "0.03",
         "type": "float"
        }
       ]

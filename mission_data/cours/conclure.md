@@ -46,7 +46,9 @@ Une recommandation répond à la question du client : que faire maintenant ? Ell
 # la recommandation s'écrit à partir de chiffres calculés, pas de mémoire
 ecart = fumeurs.mean() - autres.mean()
 part = (df["smoker"] == "yes").mean() * 100
-print(f"Constat : un fumeur coûte {ecart:,.0f} euros de plus par an qu'un non-fumeur.")
+# Python sépare les milliers par une virgule (23,616) ; en français, c'est une espace (23 616)
+ecart_texte = f"{ecart:,.0f}".replace(",", " ")
+print(f"Constat : un fumeur coûte {ecart_texte} euros de plus par an qu'un non-fumeur.")
 print(f"Action : introduire le tabac dans la grille de tarifs ({part:.0f} % des assurés concernés).")
 ```
 Comment lire ce résultat : chaque phrase s'appuie sur un chiffre issu des données et peut être recalculée. L'action est concrète, et le nombre d'assurés concernés donne une idée de son ampleur. Il reste au client à décider, en connaissant les limites, que le chapitre suivant rappelle.

@@ -216,7 +216,7 @@
    ]
   },
   {
-   "empreinte": "7d154a7efb00608995947e0feb8b2ea7b0a44a1900f299d166e15ebe05947d1e",
+   "empreinte": "13edf2905c2613111d3b52a20235be0a454bbe608bf05ee2c77ae098e53a3d27",
    "sorties": [
     {
      "type": "ligne",
@@ -233,8 +233,8 @@
       },
       {
        "genre": "nombre",
-       "texte": "26 582",
-       "exact": "26582",
+       "texte": "16 561",
+       "exact": "16561",
        "type": "int"
       }
      ]
@@ -248,14 +248,14 @@
       },
       {
        "genre": "nombre",
-       "texte": "0.795",
-       "exact": "0.795",
+       "texte": "0.799",
+       "exact": "0.799",
        "type": "float"
       },
       {
        "genre": "nombre",
-       "texte": "25 073",
-       "exact": "25073",
+       "texte": "16 381",
+       "exact": "16381",
        "type": "int"
       }
      ]

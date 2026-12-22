@@ -2,7 +2,7 @@
  "cours": "categorie",
  "cellules": [
   {
-   "empreinte": "78137d040165fc1f188c72c4f1cd868122fe0acc4e145c75fc406243db911ae9",
+   "empreinte": "105373b2bba0cbf44266c2e29730b6cf3e93790053be6cdc3ce139ce10ece936",
    "sorties": [],
    "resultat": null,
    "figures": []
@@ -181,7 +181,7 @@
    "figures": []
   },
   {
-   "empreinte": "144e5a2c96ed64a8be7c65d68251527ae95146e8751e318cf843b8108afe8ca4",
+   "empreinte": "adc930dbae69edacf72130770f6d8174ccba6ef4573c9ceb54cf1ea9a6c377d3",
    "sorties": [
     {
      "type": "ligne",

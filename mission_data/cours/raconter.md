@@ -67,8 +67,11 @@ Vulgariser, c'est traduire sans trahir. Les mots du métier de l'analyste, comme
 # trois chiffres techniques, traduits en phrases pour le client
 mediane = df["charges"].median()
 moyenne = df["charges"].mean()
-print(f"La moitié des assurés coûte moins de {mediane:,.0f} euros par an.")
-print(f"Mais quelques contrats très chers font monter la moyenne à {moyenne:,.0f} euros.")
+# Python sépare les milliers par une virgule (9,382) ; en français, c'est une espace (9 382)
+mediane_texte = f"{mediane:,.0f}".replace(",", " ")
+moyenne_texte = f"{moyenne:,.0f}".replace(",", " ")
+print(f"La moitié des assurés coûte moins de {mediane_texte} euros par an.")
+print(f"Mais quelques contrats très chers font monter la moyenne à {moyenne_texte} euros.")
 ```
 Comment lire ce résultat : les deux phrases disent la même chose que le résumé chiffré, sans un mot technique. Le client comprend aussi pourquoi les deux nombres diffèrent, ce qui lui évite de croire que l'un des deux est faux.
 

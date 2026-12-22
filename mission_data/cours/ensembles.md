@@ -23,10 +23,13 @@ import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 t = pd.read_csv("titanic.csv")
-t["Age"] = t["Age"].fillna(t["Age"].median())
 t["femme"] = (t["Sex"] == "female").astype(int)
 colonnes = ["Pclass", "Age", "femme", "Fare"]
 X_app, X_test, y_app, y_test = train_test_split(t[colonnes], t["Survived"], test_size=0.2, random_state=0, stratify=t["Survived"])
+# l'âge manquant est rempli par la médiane de l'entraînement seul, pour les deux parties
+mediane_age = X_app["Age"].median()
+X_app = X_app.fillna({"Age": mediane_age})
+X_test = X_test.fillna({"Age": mediane_age})
 ```
 ```python
 # 200 arbres limités à 6 niveaux, comparés à un arbre seul
@@ -60,7 +63,7 @@ print(round(boost.score(X_app, y_app), 3), round(boost.score(X_test, y_test), 3)
 Comment lire ce résultat : le score du boosting sur le test se situe au niveau de la forêt, voire un peu au-dessus, avec des arbres bien plus petits. Le score d'entraînement (0,89) dépasse un peu celui du test (0,83) : l'écart de six points reste modéré, le modèle ne s'est pas contenté de retenir les données.
 
 ### Le piège
-Augmenter sans fin le nombre d'arbres. Le score d'entraînement monte sans cesse alors que celui du test finit par redescendre : on s'arrête à ce moment-là.
+Augmenter sans fin le nombre d'arbres. Le score d'entraînement monte sans cesse alors que celui de validation (des données mises de côté pendant l'apprentissage) finit par redescendre : on s'arrête à ce moment-là.
 
 ### À retenir
 - Le boosting ajoute des arbres qui corrigent les erreurs des précédents.
