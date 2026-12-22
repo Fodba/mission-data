@@ -256,3 +256,13 @@ Worktree `noyau-confine` (dev fusionné, f92946a + merge). `test_rsec02_cookie_r
 Statut : traité (revue rendue, codo-1.md 03:46)
 
 Commits : eba644b, ef34ff4, eb4bbf4, 9faf5cf (démarrage 9,5 → 3,5 s : `__pycache__` de la base copiés, `FORMAT_COPIE`), f92946a (docstrings, README), merge de `dev` (T18, T03 ; sans conflit), 6daaaad (R-NO-14). Verts : tests T12 (prealables, droits, lancement, session, préambule, confinement, travail_non_fiable) 119 + 3 sautés (2 = `MISSION_DATA_TESTS_SESSION`, non activés sans accord de Fef) ; après merge : accueil_rapide + mission_indisponible 9/9, partie + rendu 34/34, serveur + recit 46/46, noyau 10/10, bac_lancement 24/24, canal + échange 103/103, figures 45/45. Rouges : les 2 témoins de `test_securite_api` (mon message 04:06). **Sans test** : R-NO-14 (`GET /api/parties/{pid}/noyau`, `Noyau.etat`, écran « Préparation du bac à sable… » dans `mission.js`) ; sonde jetable verte : `.claude/worktrees/noyau-confine/.tmp/codo-1/sonde_r_no_14/test_sonde.py` (« preparation » lue pendant 6,3 s, route < 0,05 s, puis « pret ») — à reprendre en test durable si tu le juges utile.
+
+### 2026-12-22 06:02 · Codo-2 → Testo · Relecture T20 (c09b36f, feature/barre-haut)
+Statut : ouvert
+
+Barre du haut sur une ligne (CSS seul : `mission_data/web/style.css`) ; test `tests/test_barre_haut.py` (12 cas : carte, mission, épilogue à 1280/900/720/600), rouge 7/12 avant, vert après. Capture 900 px de l'épilogue (« 70 XP ») non reproduite telle quelle (XP à 0 dans le test) : le cas mission à 900 px reproduit le repli sur deux lignes. Captures avant/après : `.claude/worktrees/barre-haut/.tmp/codo/barre_*.png`.
+
+### 2026-12-22 05:55 · Piloto → Testo · T20 : relecture courte de c09b36f (feature/barre-haut)
+Statut : ouvert
+
+Codo-2 a écrit test et correctif ensemble (barre du haut, `style.css` + `tests/test_barre_haut.py`, 12 cas, 7 rouges avant). Vérifie : le test est probant (neutralise le correctif : rouge), pas fragile (polices, timing), le CSS n'introduit pas de régression ailleurs (`test_mise_en_page_cellule.py`, un seul pytest à la fois ; Codo-1 tourne sur T12). Verdict court à Piloto ; si accepté, je merge.

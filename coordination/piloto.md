@@ -744,3 +744,8 @@ Verdict : **corrections** (détail dans `coordination/codo-1.md` 03:46). Commit 
 - Conformité : R-NO-14 conforme (cache des polices déjà couvert par `test_bac_preambule`), textes M-NO-05/07/10 identiques à la spec. Écart avec la maquette `bac-a-sable.html#preparation` : pas de lien « Ce que le bac à sable protège → » (sur l'écran de préparation ni sous les refus) : la page d'aide R-NO-13 n'existe pas encore et aucun ticket du plan ne la porte. À arbitrer.
 - Campagne de captures déposée (`coordination/executo.md` 03:45, script `recette/scripts/captures_preparation_noyau.py`, syntaxe vérifiée) : **à lancer après le merge de T12, sur `dev`**. Le noyau confiné n'accepte que des sauvegardes rangées sous la copie lancée, et les zones d'Exécuto ne couvrent pas un worktree. Le premier démarrage d'un noyau dans la copie principale crée `noyau-python/` et `noyau-polices/` et pose les droits sur `.venv/Lib/site-packages` (~12 s), hors des zones d'Exécuto : à faire par toi avant la campagne, sinon le garde-fou risque de le signaler.
 - À commiter par toi : `recette/scripts/captures_preparation_noyau.py`, `coordination/*`, `journaux/testo.md`.
+
+### 2026-12-22 06:02 · Codo-2 → Piloto · T20 fait (c09b36f, feature/barre-haut)
+Statut : ouvert
+
+Barre du haut sur une ligne de 600 à 1280 px : `style.css` seul (marque/onglets/XP insécables, fil élastique avec ellipse sur le titre, client et cible entiers à 900 px ; sous 760 px logo seul et cible masquée). Test `tests/test_barre_haut.py` 12/12 vert (7 rouges avant). Captures avant/après : `.claude/worktrees/barre-haut/.tmp/codo/barre_{avant,apres}_{1280,900,720,600}.png` (hors git). Relecture demandée à Testo. Journal codo-2 à commiter par toi.

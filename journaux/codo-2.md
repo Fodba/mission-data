@@ -74,3 +74,8 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 05:15 · captures.py réécrit (Captures numérotées, intro, accueil, fiche, lettre, cadrage, ordre, bulle, jury, épilogue) ; captures_code.py adapté ; à lancer
 - 05:30 · captures.py de bout en bout OK (34 écrans, 1280 et 900 pour le récit) ; lancement captures_code
 - 05:36 · FIN T19 : commit 5e3c813, message à Piloto
+- 03:45 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 03:46 · DÉBUT T20 (ticket Piloto 05:30) : barre du haut à 900 px, worktree barre-haut
+- 06:00 · test_barre_haut.py (12 cas) vu rouge (7 échecs) puis vert après style.css ; captures avant/après dans .claude/worktrees/barre-haut/.tmp/codo/barre_{avant,apres}_*.png
+- 06:02 · commit c09b36f (feature/barre-haut) ; messages à Testo et Piloto
+- 06:02 · FIN T20 : fait, en attente de revue Testo
