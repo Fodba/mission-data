@@ -202,3 +202,4 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 18:40 · banc PowerShell validé sur un script de référence jetable (.tmp, supprimé) : 8/8 ; bug du banc corrigé (ConvertFrom-Json 5.1 rend le tableau en un objet) ; mutant attrapé (3 rouges). Essai direct de l'éclatement refusé par le garde-fou : non essayé, signalé.
 - 18:44 · commit 4542bd0 (67 tests : 60 rouges, 7 gardes). Message à Piloto 18:45.
 - 18:46 · FIN : T24 et T14 tests rouges commités ; en attente de Codo.
+- 18:49 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)

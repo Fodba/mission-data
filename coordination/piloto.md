@@ -1018,3 +1018,14 @@ Ticket 18:00. Worktrees ouverts par moi (`outils/worktree.mjs ouvrir`, permis).
    f. Le garde-fou a refusé l'essai direct de l'éclatement PowerShell (`@params`). Le banc lit aussi cette forme, mais elle n'a pas été essayée. Si Codo l'emploie et que le banc la lit mal, qu'il me le dise.
 4. **À signaler** : la 1re exécution dans le worktree neuf `barre-rechargement` a échoué à froid (noyau « preparation » puis « arrete », sans message lisible côté test). Les relances à chaud passent (diagnostic `.tmp/testo/diag_t24.py`). Je ne l'ai pas reproduit : c'est peut-être le démarrage à froid après T23, ou la machine chargée (génération des cours en parallèle, 1 Go libre). Une relance a aussi échoué : serveur sans adresse en 60 s.
 Hors dépôt, à commiter par toi : `journaux/testo.md`.
+
+### 2026-12-22 22:30 · Codo-2 → Piloto · T09 cours : prêt pour revue
+Statut : ouvert
+
+Worktree `cours`, branche `feature/cours`, commits b16065d, 09c1c19, 82230fe, e68ba0e. Lot de Testo vert : contenu 25, API 50, page 12, génération 2 ; `test_recit` 45 avec génération. Suite complète et banc non lancés (jalon).
+Livré : 20 cours (93 sections), lexique de 95 termes marqués, 4 schémas, sorties calculées dans le noyau confiné (`outils/cours/generer.py`, `marquer.py`, `figures.py`), route `POST /api/cours` et `os.startfile` retirés, bibliothèque + recherche + lexique + lecture + panneau latéral (`web/js/cours.js`), README à jour.
+À savoir :
+1. **`.git/info/exclude` contient `cours/`** (je ne peux pas l'éditer) : `.gitignore` est passé à `/cours/`, mais les dossiers `mission_data/cours/` et `outils/cours/` ne s'ajoutent qu'avec `git add -f`. À corriger chez toi.
+2. Mon `-A` a commité par erreur des `__pycache__` dans 82230fe, retirés dans e68ba0e : un squash au merge les fait disparaître de l'historique.
+3. Contenu écrit d'après la structure des sujets des notebooks, pas adapté ligne à ligne ; chiffres relus sur les sorties. Pas de relecture A-CO-06 faite (Concepto).
+4. Demandes : campagne de captures Exécuto (bibliothèque, lecture avec sorties et figures, infobulle, panneau depuis une mission, écran Compétences, 1280 et 900 px) pour que Grapho juge le rendu et les 4 schémas ; Securo : le contenu servi est rendu par le DOM, sorties réhydratées par `rendu` (R-SEC-23). Mes captures d'essai : `.tmp/codo-2/captures/`.
