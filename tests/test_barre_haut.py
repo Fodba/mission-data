@@ -39,7 +39,7 @@ MESURE = """() => {
   const coupes = [];
   const recouverts = [];
   const presents = {};
-  const feuilles = [...barre.querySelectorAll('a, strong, span, code, div, .marque span')]
+  const feuilles = [...barre.querySelectorAll('a, strong, span, code, div')]
     .filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()));
   for (const e of feuilles) {
     const s = getComputedStyle(e);
@@ -74,6 +74,11 @@ MESURE = """() => {
     plies, hors, coupes, presents,
     cibleVisible: !!cible && cible.getBoundingClientRect().right <= barre.querySelector('.fil').getBoundingClientRect().right + 0.5,
     clientVisible: (() => { const c = q('.fil a strong'); return !!c && c.scrollWidth <= c.clientWidth + 1; })(),
+    clientDansFil: (() => {
+      const c = q('.fil a strong');
+      return !!c && c.getBoundingClientRect().right <= barre.querySelector('.fil').getBoundingClientRect().right + 0.5;
+    })(),
+    titreVisible: (() => { const t = q('.fil > strong'); return !!t && t.getBoundingClientRect().width > 8; })(),
   };
 }"""
 
@@ -170,5 +175,32 @@ def test_t20_barre_du_haut_sur_une_ligne_sans_debordement(jeu, navigateur, parti
         if largeur >= 900:
             assert m["clientVisible"], f"{page_nom} {largeur} px : nom du client abrégé ({m['coupes']})"
             assert m["cibleVisible"], f"{page_nom} {largeur} px : cible du fil coupée ou absente"
+    finally:
+        contexte.close()
+
+
+NOM_LONG = "Cabinet de conseil en assurance et prévoyance collective du grand ouest — direction régionale"[:76]
+"""Nom de client saisi de 76 caractères (la saisie en accepte jusqu'à 80)."""
+
+
+@pytest.mark.parametrize("largeur", (1280, 900))
+def test_t20_nom_de_client_long_s_abrege_sans_chasser_le_reste(jeu, navigateur, partie, largeur):
+    """T20 (revue de Testo) : un nom de client très long s'abrège par une ellipse ; la barre reste sur une ligne,
+    le nom ne dépasse pas le fil, la cible et le titre de la page restent présents."""
+    contexte, page = _nouvelle_page(navigateur, largeur)
+    try:
+        _ouvrir(page, jeu)
+        page.goto(page.url.split("#")[0] + f"#/p/{partie}{PAGES['mission']}")
+        page.wait_for_selector("#barre .xp")
+        page.wait_for_load_state("networkidle")
+        page.evaluate("(nom) => { document.querySelector('#barre .fil a strong').textContent = nom; }", NOM_LONG)
+        m = page.evaluate(MESURE)
+        assert m["hauteur"] <= HAUTEUR_BARRE + 1, f"{largeur} px : barre sur plusieurs lignes ({m['hauteur']} px)"
+        assert not m["plies"], f"{largeur} px : textes sur plusieurs lignes : {m['plies']}"
+        assert not m["debordeBarre"] and not m["debordePage"], f"{largeur} px : débordement horizontal"
+        assert m["clientDansFil"], f"{largeur} px : le nom du client dépasse le fil"
+        assert NOM_LONG in m["coupes"], f"{largeur} px : le nom long n'est pas abrégé par une ellipse"
+        assert m["cibleVisible"], f"{largeur} px : cible du fil coupée ou absente"
+        assert m["titreVisible"], f"{largeur} px : titre de la page disparu"
     finally:
         contexte.close()
