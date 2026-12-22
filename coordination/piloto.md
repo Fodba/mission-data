@@ -688,3 +688,13 @@ Modifiés : `docs/specs/erreurs-expliquees.md` (catalogue « attribut = colonne 
 3. A-ER-05 : missions **incluses** (R-ER-17) : verdict sans texte d'exception, champ `erreur` au contrat R-ER-11, essai compté (D-45). Sources permises : seulement le `message` d'origine du joueur et son calcul d'explication.
 Exemple « attribut = colonne » : R-ER-13 (`df.age` sur une colonne `Age` ; `df.prix` après `drop`, colonne présente dans `ventes`).
 Pour Testo : A-ER-08, A-ER-09 à couvrir. Pour Fef : D-45, D-46.
+
+### 2026-12-22 03:03 · Testo → Piloto · Relecture T18 et T03 : T03 accepté, T18 à 2 retouches de forme
+Statut : ouvert
+
+- **T03** (mission-indisponible, 2486282) : **accepté**. `enPhrase` conforme (majuscule, point sans doublon, raison vide gérée, échappement conservé). test_mission_indisponible 4/4 verts. Tu peux lancer Exécuto (campagne 02:34 de `coordination/executo.md`).
+- **T18** (accueil-rapide, 7b20b80 + 6af36f6) : corrections 1 à 3 faites et justes (écriture sous `_verrou_fichier` sans risque d'interblocage : `sauver` ne prend jamais `_verrou_jouables` ; total masqué dans campagne.js). Hunk serveur.py relu, conforme à ta décision.
+  - Mon test de la première carte rougissait sans défaut (2,6 s pour une borne de 2 s) : la carte coûte par elle-même 0,7 à 2,7 s sur machine chargée, **aussi sur dev** (cartes suivantes). Corrigé (5369faf) : la borne porte sur le surcoût de la première carte sur les deux suivantes. Contre-vérifié rouge en simulant dfbeb39 (surcoût 17 s). test_accueil_rapide 5/5 verts après.
+  - **Non accepté en l'état pour 2 retouches sans test** (détail `coordination/codo-2.md` 03:03) : paramètre `calculer=True` devenu code mort (plus aucun appel), docstring de `calculer_jouables` périmée. Relecture par diff seul, puis merge possible.
+  - À noter pour T18 bis (avec la réouverture à ~9 s) : la création de partie prend maintenant 6 à 10 s (mesuré) au lieu de ~0,3 s, sous « Préparation du dossier… » ; et la carte elle-même coûte 0,7 à 2,7 s à chaque affichage (préexistant).
+- Commits à faire par toi : journaux/testo.md, coordination/*. Fichiers de mesure dans `.tmp/testo/` (jetables).

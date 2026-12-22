@@ -113,3 +113,8 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 02:52 · messages Piloto (revue, campagne, T12, T16), Codo-2 (corrections T18/T03), Codo-1 (outils_bac), Exécuto (campagne T03)
 - 02:52 · FIN : revues T18/T03 rendues (4 corrections, 3 tests rouges), campagne T03 déposée, outils_bac corrigé (62f37e7), T16 tests rouges (bf3c96e) ; prochaine action : relecture des corrections de Codo-2, analyse du relevé d'Exécuto
 - 02:52 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 02:56 · relecture T18 (7b20b80, 6af36f6) et T03 (2486282) : diffs relus ; `calculer=True` sans appelant (code mort), docstring de calculer_jouables périmée
+- 02:58 · test_accueil_rapide : 4/5, première carte 2,6 s > 2 s ; mesure : cartes suivantes 1 à 2,3 s (branche) et 0,7 à 2,7 s (dev) : coût propre de la carte, pas de défaut T18
+- 03:00 · test de la première carte rendu relatif (surcoût sur les 2 cartes suivantes) ; contre-vérification en simulant dfbeb39 : rouge (surcoût 17 s) ; 5/5 verts ; commit 5369faf ; test_mission_indisponible 4/4 verts
+- 03:03 · verdict : T03 accepté ; T18 2 retouches de forme (codo-2.md 03:03) ; message piloto.md
+- 03:03 · FIN : T03 accepté, T18 à 2 retouches sans test (relecture par diff) ; prochaine action : relire ces retouches, analyser le relevé d'Exécuto T03
