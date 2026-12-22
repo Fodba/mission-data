@@ -340,7 +340,8 @@ class Partie:
         """Nombre de missions jouables sur le fichier de la partie (`disponible(ctx)` est `None`), mémorisé.
 
         Le calcul parcourt toutes les missions sur le contexte : il prend plusieurs secondes sur une partie neuve.
-        Il se fait donc une fois par ouverture (verrou), à la demande de la carte ou en arrière-plan pour l'accueil.
+        Il se fait donc une fois par ouverture (verrou) : en arrière-plan, lancé par `resume` pour l'accueil et la
+        carte, ou sur place à la création de la partie (serveur), pendant « Préparation du dossier… ».
         """
         with self._verrou_jouables:
             if self._jouables is None:
@@ -353,19 +354,17 @@ class Partie:
                         self.etat["_jouables"] = self._jouables
             return self._jouables
 
-    def resume(self, calculer: bool = False) -> dict:
+    def resume(self) -> dict:
         """Résumé de la partie pour l'accueil et la barre : avancement, XP, client, question, semaine.
 
-        `jouables` : valeur déjà calculée si elle existe. Sinon, `calculer=True` la calcule sur place ; `calculer=False`
-        (la liste de l'accueil et la carte, appelées à chaque affichage) ne bloque jamais : elle lance le calcul en arrière-plan et rend la dernière valeur sauvegardée, ou `None`
-        (l'accueil affiche alors « n missions » sans total) ; la valeur est juste dès l'appel suivant.
+        `jouables` : valeur déjà calculée si elle existe. Sinon `resume`, appelée à chaque affichage de l'accueil et de
+        la carte, ne bloque jamais : elle lance le calcul en arrière-plan et rend la dernière valeur sauvegardée, ou
+        `None` (l'accueil affiche alors « n missions » sans total) ; la valeur est juste dès l'appel suivant.
         """
         jouables = self.etat.get("_jouables")
         faites = sum(1 for s in self.etat["missions"].values() if s.get("statut") in ("reussie", "vue"))
         reussies = sum(1 for s in self.etat["missions"].values() if s.get("statut") == "reussie")
-        if calculer:
-            jouables = self.calculer_jouables()
-        elif self._jouables is not None:
+        if self._jouables is not None:
             jouables = self._jouables
         elif self._ctx is not None and not self._calcul_lance:
             # `_calcul_lance` est lu puis posé hors verrou : deux appels simultanés peuvent lancer deux fils, sans
