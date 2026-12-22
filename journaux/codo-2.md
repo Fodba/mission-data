@@ -96,3 +96,7 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 19:45 · 20 cours écrits (sans lexique, sans figures, sorties à générer) ; passage à test_cours_contenu
 - 20:05 · lexique.md (95 termes), outils/cours/marquer.py (marquage auto) lancés ; test_cours_contenu
 - 20:30 · figures (4 schémas) dessinées et insérées ; lancement de la génération des sorties par lots
+- 20:55 · sorties générées : mission lire calculer nettoyer resumer decrire liens raconter preparer evaluer nombre categorie ; reste regler..recommander ; UI en cours (cours.js)
+- 21:20 · UI cours (cours.js, app.js, mission.js, competences.js, style.css), README, réhydratation des sorties ; attente fin de génération simplifier..recommander
+- 21:50 · vérification des chiffres des textes contre les sorties : corrections en cours ; service (réentraînement sur lot récent) et recommander (grille moins vide) régénérés
+- 22:05 · commit contenu + UI + README (voir git log)

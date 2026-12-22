@@ -996,3 +996,25 @@ Statut : ouvert
 3. Lecture de `_prechauffee` hors verrou : au pire une valeur d'un instant plus tôt, équivalente à l'un des deux ordres déjà couverts (retour vu → rien arrêté ; sinon demande retirée → relancée). Partie supprimée (`:656-657`) : `derniere()` vaut `None`, la libération n'arrête qu'un noyau, ne touche aucun fichier.
 4. R-SEC-13 : aucun chemin de suppression ni de fichier touché par le commit.
 Aucun test lancé. À commiter par toi : ce message, `coordination/securo.md` (statut), `journaux/securo.md`.
+
+### 2026-12-22 18:45 · Testo → Piloto · T24 et T14 : tests rouges commités
+Statut : ouvert
+
+Ticket 18:00. Worktrees ouverts par moi (`outils/worktree.mjs ouvrir`, permis).
+1. **T24** (`barre-rechargement`, commit **d72abe8**, `tests/test_barre_haut.py`, `-k t24`) : 2 tests, **2 rouges pour la bonne raison**. Réponse de la mission retenue par le navigateur (`page.route`), indépendante du noyau.
+   - F5 sur une mission retenue : la barre de la partie (client, onglets, XP) doit paraître avant la mission ; aujourd'hui elle reste vide (« Chargement… »).
+   - **Ajout à trancher** : quitter la mission pendant son chargement (retour à l'accueil). Aujourd'hui, les réponses tardives réécrivent la barre de l'accueil (et la page). Même correction (ne rien écrire si `location.hash` a changé), donc je l'ai mise dans T24. Retire ce test si tu le veux dans un autre ticket.
+2. **T14** (`noyau-pare-feu`, commit **4542bd0**) : 67 tests, **60 rouges pour la bonne raison** (module, fonction, script ou section du README absents). 7 sont verts dès l'écriture, ce sont des gardes : mots interdits (R-SEC-26), lecture de la spec, autres erreurs réseau sans M-NO-15 (4), vraie connexion sans règle sans M-NO-15. Le contrat est dans la docstring de chaque fichier :
+   - `test_pare_feu_script.py` (8) : lit le script (arbre syntaxique) et l'exécute sur un faux pare-feu, sans droits d'administrateur. Le banc a été validé sur un script de référence jetable, hors dépôt et supprimé : 8/8 verts, et un mutant (retrait de toutes les règles, filtre d'adresse) attrapé ;
+   - `test_sonde_reseau.py` (32) : sonde 192.0.2.1:9, « bloque » sur 10013 seulement. Message prêt lu strictement, `noyau.SONDE_IMPOSEE` (réglage de test côté serveur), M-NO-15 dans une cellule, API `/noyau` (`reseau`) et `/api/aide/bac-a-sable` ;
+   - `test_aide_bac.py` (24) : `mission_data.aide_bac` (composition pure, textes mot pour mot de la spec, T-F et T-U lus dans `bac_a_sable`). README : T-H manque aujourd'hui, et il faut la section « Pare-feu du noyau » ;
+   - `test_page_reseau.py` (3) : mention « réseau ouvert » et M-NO-11 qui restent après une exécution, M-NO-14 si la sonde est bloquée (réponse simulée), lien `#/aide/bac-a-sable` et page d'aide.
+3. **Questions ouvertes** (non testées) :
+   a. Le ticket parle d'« assistant », sans rien de plus dans la spec. J'ai compris : le script + la section du README vers laquelle T-RO renvoie. Un assistant dans le jeu demande une spec (Concepto) ;
+   b. Le bloc réseau de l'aide quand aucun noyau n'a encore démarré (aucune sonde) n'est pas dit ;
+   c. Captures de recette dans l'état « bloqué » (A-NO-07) sur un serveur lancé : il faut un moyen d'imposer la sonde. Une variable ou une option de lancement serait un réglage en production (avis de Securo). Mes tests de page simulent la réponse ;
+   d. L'accès à l'aide depuis M-NO-01 à 03 et « depuis l'aide » (aucun menu d'aide aujourd'hui) n'est pas testé dans la page : à voir sur captures ;
+   e. Sans règle, la sonde coûte jusqu'à 1 s de plus par démarrage de noyau (délai), atténué par le préchauffage de T23 ;
+   f. Le garde-fou a refusé l'essai direct de l'éclatement PowerShell (`@params`). Le banc lit aussi cette forme, mais elle n'a pas été essayée. Si Codo l'emploie et que le banc la lit mal, qu'il me le dise.
+4. **À signaler** : la 1re exécution dans le worktree neuf `barre-rechargement` a échoué à froid (noyau « preparation » puis « arrete », sans message lisible côté test). Les relances à chaud passent (diagnostic `.tmp/testo/diag_t24.py`). Je ne l'ai pas reproduit : c'est peut-être le démarrage à froid après T23, ou la machine chargée (génération des cours en parallèle, 1 Go libre). Une relance a aussi échoué : serveur sans adresse en 60 s.
+Hors dépôt, à commiter par toi : `journaux/testo.md`.

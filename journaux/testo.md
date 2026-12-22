@@ -191,3 +191,14 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 17:24 · test_noyaux_des_parties : 6 verts, 1 rouge hors sujet (FileExistsError : deux parties « titanic » créées dans la même seconde, même identifiant). Test instable, pas le correctif : `_partie` donne un nom numéroté à chaque partie. Relance.
 - 17:36 · relance 7/7 verts (360 s) ; commit d71f42f ; a8f1ff2 accepté. Piloto et Codo-1 prévenus (point hors ticket : `Partie.creer` même seconde).
 - 17:37 · FIN : T23 relecture acceptée, prêt pour Securo.
+- 17:42 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 17:45 · T24 : worktree barre-rechargement ouvert (outils/worktree.mjs). Tests dans test_barre_haut.py (même partie, même serveur) ; réponses retenues par page.route, sans dépendre du noyau.
+- 17:55 · 1re exécution : fixture en échec (noyau « preparation » puis « arrete ») dans le worktree neuf, à froid ; relancé à chaud (diagnostic .tmp/testo/diag_t24.py) : la mission s'ouvre. Démarrage à froid à signaler (T23 ?).
+- 18:05 · 2e exécution : serveur sans adresse en 60 s (génération des cours de Codo en parallèle, 1 Go libre).
+- 18:20 · t24 : 2 rouges pour la bonne raison (barre vide tant que la mission est retenue ; réponses tardives qui réécrivent la barre de l'accueil). Commit d72abe8.
+- 18:22 · T14 : worktree noyau-pare-feu ouvert. Lu : plan T14, specs/noyau.md, R-SEC-26/27, ADR-0003 n° 3, preambule_noyau, noyau._demarrer, rendu.AIDES_BAC.
+- 18:32 · 4 fichiers de tests écrits (script, sonde, aide, page). 1re exécution : 47 rouges + 11 erreurs, 6 gardes vertes ; la fixture du noyau tombait sur RESEAU absent : préambule rendu tolérant (getattr), relance : 4 rouges pour la bonne raison, 1 garde verte.
+- 18:36 · page : 3 rouges (mention absente, M-NO-14 absente, aide_bac absent).
+- 18:40 · banc PowerShell validé sur un script de référence jetable (.tmp, supprimé) : 8/8 ; bug du banc corrigé (ConvertFrom-Json 5.1 rend le tableau en un objet) ; mutant attrapé (3 rouges). Essai direct de l'éclatement refusé par le garde-fou : non essayé, signalé.
+- 18:44 · commit 4542bd0 (67 tests : 60 rouges, 7 gardes). Message à Piloto 18:45.
+- 18:46 · FIN : T24 et T14 tests rouges commités ; en attente de Codo.

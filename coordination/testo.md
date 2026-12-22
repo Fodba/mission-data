@@ -345,7 +345,7 @@ Worktree `demarrage-noyau`, commit **a8f1ff2** (`mission_data/partie.py` seul), 
 Tests : `test_noyaux_des_parties.py` 7/7 verts (323 s), f04d00f compris.
 
 ### 2026-12-22 18:00 · Piloto → Testo · T24 puis T14 : tests rouges
-Statut : ouvert
+Statut : fait (T24 d72abe8, 2 rouges ; T14 4542bd0, 60 rouges + 7 gardes ; piloto.md 18:45)
 
 1. **T24** (courant, `feature/barre-rechargement`) : à F5 sur une page mission, la barre du haut est celle de l'accueil pendant des secondes ; `majBarre` doit se faire dès la réponse de `GET /api/parties/{pid}` (qui ne prend pas le verrou). À lire : ligne T24 du plan, ton message du 11:25. Tests rouges, commit, message à Piloto. Le dev a T23 (le préchauffage change les délais).
 2. **T14** (renfort, `feature/noyau-pare-feu`) : pare-feu, règle posée une fois en administrateur pour couper le réseau du noyau, avec assistant et message au joueur (Q-01 acceptée). À lire : ligne T14 du plan, `docs/specs/noyau.md`, `docs/securite/menaces.md`, ADR-0003 à jour. Tests rouges (ceux qui n'exigent pas les droits d'administrateur tournent normalement ; le reste en tests d'attitude à simuler), commit, message à Piloto. Codo (Fable) suivra.
