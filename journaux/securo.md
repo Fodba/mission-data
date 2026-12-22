@@ -77,3 +77,7 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 10:23 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 10:28 · T12 contre-vérification 0c831b8 : lu le diff (confinement.py 504-640, bac_a_sable.py), test_bac_session.py 340-430, sid_commun, UI_TOUT_FERME ; aucun noyau, aucun test lancé. Accepté ; 2 mineurs (chemin d'ajout non prouvé ; docstring « station propre »). menaces.md R-SEC-20 d mis à jour. Skill security-review non lancé (contre-vérification ciblée)
 - 10:30 · FIN : T12 station acceptée. À commiter par Piloto : docs/securite/menaces.md, coordination/, journaux/securo.md
+- 15:37 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 15:45 · T23 revue 026d324 : lu le diff (bac_a_sable, partie, serveur, __main__, README), Partie.noyau/fermer, Registre.supprimer, serveur.executer, lancer, poser_droits, confinement.accorder ; ac299eb de Testo (race SID commun, rouge). Aucun test lancé. 3 mineurs : SID commun sous deux verrous (= Testo ; piège Lock non réentrant), noyau redémarré pour une partie supprimée (R-SEC-13), accumulation des noyaux préchauffés (= Testo). Skill security-review non lancé (diff court, revue faite à la main)
+- 15:47 · FIN : T23 revue de sécurité rendue (aucun bloquant ni majeur, 3 mineurs) à Piloto et Codo-1 ; relecture courte après correction. À commiter par Piloto : coordination/, journaux/securo.md
+- 15:47 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)

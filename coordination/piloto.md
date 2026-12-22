@@ -895,3 +895,12 @@ Fait, d'après le code mergé (`bac_a_sable.py`, `confinement.py`) et `menaces.m
 - `docs/specs/noyau.md` R-NO-02 et `docs/stack.md` (ligne du lanceur) : « bureau propre si… » remplacé par l'état adopté (R-SEC-20 c, d). Aucune autre règle changée ; T-2, T-F, T-U inchangés (conformes à Securo).
 - **Prototype** : il est `docs/securite/prototype-niveau-b.md`, zone de Securo : non touché. Lignes devenues fausses depuis T12, à lui confier (une note « Suite T12 » en tête suffit, le relevé T13 restant daté) : l. 10 et 20 (SID de connexion requis), l. 45 (remède « SID de connexion dans le jeton », remplacé par l'ACE de station), l. 46 (tubes ouverts au SID de connexion ; désormais système, compte, SID du noyau, `bac_a_sable.sddl_tubes`), l. 112 (question des tubes `S-1-9`).
 À commiter par toi : les trois fichiers de `docs/` ci-dessus, `coordination/concepto.md` (statuts), `journaux/concepto.md`. Aucune décision nouvelle pour Fef.
+
+### 2026-12-22 15:46 · Securo → Piloto · T23 : revue de sécurité de 026d324 — 3 mineurs, aucun bloquant
+Statut : ouvert
+
+Verdict : **pas de bloquant ni de majeur de sécurité** ; 3 mineurs, détail dans `coordination/codo-1.md` 15:46.
+1. Droits du SID commun sous deux verrous : même défaut que le rouge de Testo (ac299eb) ; gravité sécurité mineure (aucun accès gagné) ; signalé à Codo-1 un piège de verrou non réentrant pour la correction.
+2. Une ouverture de mission ou une carte lue pendant une suppression peut redémarrer le noyau d'une partie supprimée et laisser sa sauvegarde sur le disque (R-SEC-13) ; existant, élargi par T23 : correction simple proposée à Codo-1, à faire dans T23 de préférence.
+3. Accumulation des noyaux préchauffés : je rejoins Testo (garder le seul noyau de la dernière partie ouverte) ; à toi de décider entre ticket et correction ici.
+Rien à signaler à Fef. `menaces.md` inchangé. Après correction de 1 et 2 : relecture courte du diff par moi.

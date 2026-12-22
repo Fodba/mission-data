@@ -169,3 +169,4 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 15:39 · ciblés test_demarrage_noyau : 11 verts, 1 rouge (R-SEC-25 : 2 écritures simultanées du SID commun, bonne raison) ; commit ac299eb
 - 15:40 · verdict : 1 correction bloquante (Codo-1) ; points de jugement à Piloto (cible 5 s seulement après préchauffage, mémoire, froid non remesuré) ; statut 15:23 → fait
 - 15:40 · FIN : T23 en correction chez Codo-1 (ac299eb rouge) ; relecture courte ensuite, puis Securo
+- 15:45 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
