@@ -45,17 +45,22 @@ FICHIER_SID_COMMUN = COPIE / "sid-commun.txt"
 
 SID_USERS, SID_PAQUETS, SID_TOUS, SID_SYSTEME = "S-1-5-32-545", "S-1-15-2-1", "S-1-1-0", "S-1-5-18"
 SID_LECTURE_GENERALE = SID_USERS
-"""SID restreignant de lecture générale, fixé par la mesure de l'étape 1 de T12 (rapport de T12) : Users ou, si la
-variante démarre et passe le banc, « Tous les paquets d'application » (R-SEC-25, M-32)."""
+"""SID restreignant de lecture générale (R-SEC-25, M-32) : Users. La variante « Tous les paquets d'application »
+(`SID_PAQUETS`) a été mesurée à l'étape 1 de T12 : `CreateRestrictedToken` la refuse comme SID restreignant (erreur
+87, paramètre incorrect), elle est donc impossible par ce mécanisme. Conséquence dite au joueur : le texte T-U de
+`specs/noyau.md` (lecture des fichiers rangés hors du dossier personnel)."""
 AVEC_SID_CONNEXION = True
-"""Le jeton garde le SID de connexion (sans lui, `user32` ne s'initialise pas et `import ctypes` casse, prototype)."""
+"""Le jeton garde le SID de connexion : sans lui, `user32` ne s'initialise pas et `import ctypes` casse (prototype),
+et le noyau meurt au démarrage même sur un bureau propre (mesure de T12)."""
 BUREAU_PROPRE = True
 """Station de fenêtres et bureau propres au noyau (R-SEC-20 c). Adopté sur mesure (étape 1 de T12) : sur le bureau du
 joueur, une capture d'écran faite depuis le noyau réussissait (contenu réel de l'écran) ; sur son bureau propre, le
 noyau ne voit qu'un bureau vide et n'a pas accès au presse-papiers du joueur."""
 
 INTEGRITE_FAIBLE = 0x1000
+"""Niveau d'intégrité du jeton (SECURITY_MANDATORY_LOW_RID) : niveau A, jamais sans les SID restreignants (niveau B)."""
 PRIVILEGES_PERMIS = ["SeChangeNotifyPrivilege"]
+"""Seul privilège admis dans le jeton du noyau, contrôlé par son nom sur le processus suspendu (R-SEC-17 d)."""
 
 ETAPES = ("système", "disque", "emplacement des sauvegardes", "copie de l'interpréteur", "droits", "jeton",
           "bureau", "lancement", "Job Object", "processus enfants", "contrôle")
@@ -72,9 +77,14 @@ M_NO_16 = ("Le dossier du jeu est sur un disque qui ne garde pas les droits d'ac
 EXECUTABLES = ("python.exe", "pythonw.exe", "python3.dll", f"python{sys.version_info.major}{sys.version_info.minor}.dll",
                "vcruntime140.dll", "vcruntime140_1.dll")
 """Fichiers de la racine de l'interpréteur copiés et comparés par empreinte (ceux qui existent)."""
-HORS_COPIE = {"site-packages", "test", "idlelib", "tkinter", "turtledemo", "ensurepip", "__pycache__"}
+HORS_COPIE = {"site-packages", "test", "idlelib", "tkinter", "turtledemo", "ensurepip"}
 """Dossiers de `Lib` que la copie ne prend pas : `site-packages` vient du `.venv` par le `._pth`, le reste est inutile
-au noyau."""
+au noyau. Les `__pycache__` de la base sont copiés avec leurs sources (dates gardées, donc valides) : le noyau tourne
+en `-B` sans droit d'écriture sur la copie, et sans eux il recompilait la bibliothèque standard à chaque démarrage
+(mesure de T12 : 9,5 s par démarrage)."""
+FORMAT_COPIE = "2"
+"""Version du format de la copie, écrite avec celle de Python : la changer refait la copie de `Lib/` une fois (le
+format 2 ajoute les `__pycache__`)."""
 NOM_PTH = f"python{sys.version_info.major}{sys.version_info.minor}._pth"
 FICHIER_VERSION = "version-noyau.txt"
 MODULE_NOYAU = "mission_data.noyau_worker"
@@ -181,15 +191,15 @@ def verifier_copie(dossier: Path | None = None) -> Path:
 
     Compare version, empreinte SHA-256 de chaque exécutable et DLL, et contenu du `._pth` à ce qu'ils doivent être ;
     réécrit au **même chemin** ce qui diffère (la règle de pare-feu vise ce chemin, R-SEC-27). La bibliothèque
-    standard (`Lib/`) est copiée une fois, puis à chaque changement de version de Python. Échec : étape « copie de
-    l'interpréteur »."""
+    standard (`Lib/`) est copiée une fois, puis à chaque changement de version de Python ou de `FORMAT_COPIE`.
+    Échec : étape « copie de l'interpréteur »."""
     dossier = Path(dossier) if dossier is not None else COPIE
     base = Path(PYTHON_BASE)
     with _etape("copie de l'interpréteur"):
         if not (base / "python.exe").is_file() or not (base / "Lib" / "os.py").is_file():
             raise FileNotFoundError(2, f"interpréteur de base introuvable : {base}")
         dossier.mkdir(parents=True, exist_ok=True)
-        version = sys.version
+        version = f"{sys.version}\nformat {FORMAT_COPIE}"
         fichier_version = dossier / FICHIER_VERSION
         if not fichier_version.is_file() or fichier_version.read_text("utf-8") != version:
             for nom in ("Lib", "DLLs"):
