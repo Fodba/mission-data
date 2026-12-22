@@ -102,3 +102,6 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 22:05 · commit contenu + UI + README (voir git log)
 - 22:30 · FIN : T09 prêt pour revue (lot cours vert : 25+50+12+2 ; commits b16065d 09c1c19 82230fe e68ba0e) ; messages à Testo et Piloto
 - 18:50 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 18:50 · DÉBUT T24 (ticket 19:10), worktree barre-rechargement
+- 18:55 · FIN T24 : c8ffb0d, test_barre_haut 16/16, messages envoyés
+- 18:55 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
