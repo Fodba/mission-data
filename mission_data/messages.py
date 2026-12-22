@@ -83,6 +83,14 @@ MESSAGES: dict[str, dict] = {
         "que_faire": "Pour décrire votre propre fichier, importez-le depuis l'accueil.",
         "action": "accueil",
     },
+    # Extension refusée (classeur Excel, document…) : M-ER-12 serait faux (lignes inégales, séparateur) pour ce cas.
+    "M-ER-15": {
+        "quoi": "Ce fichier n'est pas un fichier CSV.",
+        "pourquoi": "Le jeu lit les tableaux enregistrés en texte (`.csv`, `.tsv` ou `.txt`) ; un classeur Excel "
+                    "(`.xlsx`, `.xls`) ou un autre document n'en est pas un.",
+        "que_faire": "Ouvrez-le dans votre tableur, enregistrez-le en « CSV UTF-8 », puis importez ce nouveau fichier.",
+        "action": "choisir_fichier",
+    },
 }
 """Les messages M-ER de l'API, par identifiant."""
 

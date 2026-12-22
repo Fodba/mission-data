@@ -231,7 +231,7 @@ async def importer(fichier: UploadFile = File(...)):
     """Copie le fichier envoyé dans le dossier des imports, puis rend son cadrage (`analyser`) ; `chemin` du résultat
     est son identifiant, que la page renvoie ensuite à `/api/lettre` et à `/api/parties`."""
     if not fichier.filename.lower().endswith((".csv", ".txt", ".tsv")):
-        raise MSG.erreur(400, "M-ER-12", "E-LECTURE-04")
+        raise MSG.erreur(400, "M-ER-15", "E-LECTURE-04")
     IMPORTS.mkdir(parents=True, exist_ok=True)
     cible = IMPORTS / _nom_import(fichier.filename)
     with cible.open("wb") as f:

@@ -448,7 +448,14 @@ RETIREES = {("DataFrame", "append"): "pd.concat", ("DataFrame", "iteritems"): "i
             ("Series", "iteritems"): "items", ("Series", "append"): "pd.concat"}
 """Méthodes retirées des versions récentes de pandas et leur remplaçante (nom existant, pas du code corrigé)."""
 
-_OPERANDES_TEXTE = re.compile(r"can only concatenate str|unsupported operand type\(s\) for .*'str'|"
+_COLONNE_SANS_TABLEAU = {
+    "quoi": "Le tableau que vous interrogez n'a pas de colonne `{cle}`.",
+    "que_faire": "Affichez les noms exacts avec `.columns` sur ce tableau, puis recopiez le bon tel quel.",
+}
+"""Textes de « Colonne introuvable » quand aucun tableau n'est nommable (tableau local à une fonction) ; `{cle}` est
+rempli par `expliquer`."""
+
+_OPERANDES_TEXTE =re.compile(r"can only concatenate str|unsupported operand type\(s\) for .*'str'|"
                               r"ufunc '.*' did not contain a loop with signature matching types .*<U|"
                               r"must be str, not|cannot be applied to .* strings")
 
@@ -471,6 +478,10 @@ def expliquer(exc: BaseException, message: str, espace: dict, code: str = "", bi
     if isinstance(exc, KeyError) and exc.args:
         cle = exc.args[0]
         tableaux = _tableaux(espace)
+        if isinstance(cle, str) and not tableaux and bibliotheque == "pandas":
+            # Tableau local à une fonction du joueur : aucun nom de tableau connu, on n'en invente pas.
+            textes = {c: t.format(cle=_coupe(cle)) for c, t in _COLONNE_SANS_TABLEAU.items()}
+            return {**_remplir("colonne", cle=cle), **textes, **sortie, "objet": repr(cle)}
         if isinstance(cle, str) and tableaux and bibliotheque == "pandas":
             df = _tableau_concerne(cle, tableaux, code)
             return {**_remplir("colonne", df=df, cle=cle),

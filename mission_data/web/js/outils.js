@@ -63,12 +63,12 @@ const MESSAGES_CLIENT = {
     pourquoi: "Il a été retiré du jeu, ou la page a été ouverte avant un relancement.",
     que_faire: "Revenez à l'accueil pour choisir un fichier.",
   },
-  // Fichier trop gros (413, R-SEC-06) : ajout de Codo-1 à valider par Concepto, M-ER n'ayant pas de texte pour lui.
+  // Fichier trop gros (413, R-SEC-06) : texte de la spécification (M-ER-14), avec le plafond de 100 Mo.
   "M-ER-14": {
     id: "M-ER-14", action: "choisir_fichier", code: null,
     quoi: "Ce fichier est trop volumineux.",
-    pourquoi: "Le jeu limite la taille des fichiers importés pour rester fluide.",
-    que_faire: "Choisissez un fichier plus petit, ou gardez seulement les colonnes utiles.",
+    pourquoi: "Le jeu accepte les fichiers jusqu'à 100 Mo, pour rester fluide sur votre ordinateur.",
+    que_faire: "Choisissez un fichier plus petit, ou gardez seulement les lignes et les colonnes utiles.",
   },
 };
 
