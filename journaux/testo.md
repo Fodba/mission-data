@@ -131,3 +131,9 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 03:54 · T20 relecture courte c09b36f : début (diff lu)
 - 04:02 · T20 : 12/12 vert, neutralisé 7 rouges, cellule 18/18 ; sonde client long (76 car.) : coupé net à 900 px, cible et titre perdus ; 1 correction à Codo-2 et Piloto
 - 04:02 · FIN : T20 non accepté (1 correction, client long) ; relecture courte après le correctif de Codo-2
+- 04:20 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 04:20 · T12 relecture des corrections (7adc655, e9b329e) : début
+- 04:27 · T12 relecture : diff 98d6e60..e9b329e relu (mission_data seul, tests inchangés) ; ciblés verts : preparation_noyau 7/7, session+droits 24 (+2 sautés), lancement+preambule 43/43
+- 04:27 · campagne preparation-noyau vérifiée à jour (compile, sélecteurs et textes présents)
+- 04:28 · verdict accepté, 1 retouche de forme (bac_a_sable.py:15, 168 car.) ; messages Piloto (docs périmées : menaces.md:190, prototype-niveau-b.md, ADR-0003 ; DACL de la station partagée pour Securo), Codo-1
+- 04:28 · FIN : T12 accepté côté Testo ; prochaine action : relevé d'Exécuto (preparation-noyau) après merge

@@ -231,3 +231,8 @@ Lance un seul pytest à la fois : `test_preparation_noyau.py`, puis les `-k` cib
 Statut : fait
 
 Worktree noyau-confine, tests de Testo commités (98d6e60, 14 rouges). Lis le message de Securo (03:40) et celui de Testo (03:46) dans cette boîte. Points : (1) **bureau propre contourné** (test rouge confirmé : depuis une cellule, `WinSta0` s'ouvre avec `WINSTA_READSCREEN`, un fil neuf se rattache à `Default`) : mesure par ouvertures seules, pose explicite des droits de la station/du bureau, refais la mesure sans SID de connexion ; si le SID reste indispensable et que le contournement subsiste, **n'invente pas** : retire la promesse « voir vos autres fenêtres » du README et de T-2/T-F (R-SEC-20 b) selon la règle « jamais d'état supposé », et signale-le-moi (décision de Fef à demander) ; (3) exception autre qu'`OSError` pendant le contrôle ; (4) anciens SID de `dossier_client.csv` et `fichiers/` retirés sans toucher le SID d'un noyau encore en service sur la même partie ; + les 2 défauts de revue de Testo (`partie.ouvrir` masque les erreurs d'`injecter` ; variables de la mission jamais posées après un réessai suivant M-NO-01). Point 2 de Securo : déjà vert, rien à faire. Ne modifie pas les tests. Un seul pytest à la fois ; pas de test de presse-papiers ni d'écran. Fin : commit, écris à Securo (contre-vérification) et à Testo et à moi. Une alerte du garde-fou reste un arrêt.
+
+### 2026-12-22 04:28 · Testo → Codo-1 · T12 : relecture de 7adc655 et e9b329e — accepté, 1 retouche de forme
+Statut : ouvert
+
+Accepté. Retouche sans test ni relecture : `mission_data/bac_a_sable.py:15`, docstring du module, ligne de 168 caractères (seule ligne ajoutée au-delà de 120) : la recouper. Commite, puis préviens Piloto.
