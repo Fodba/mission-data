@@ -10,6 +10,11 @@ du fil d'Ariane est coupé à « Livraison a… ». Contrat fixé par ces tests 
   points d'expérience restent présents et cliquables (dans la fenêtre, non recouverts).
 Trois pages d'une partie : carte des missions, mission au titre long, épilogue (« Livraison au client »).
 Jeu lancé comme par `lancer.bat`, Edge du système sans fenêtre (même lancement que test_mise_en_page_cellule).
+
+T24 (rechargement d'une page de mission) : la route de la mission tient le noyau (12 s à chaud, plus de 2 min au
+premier démarrage) ; la barre de la partie se dessine dès la réponse de `GET /api/parties/{pid}`, qui ne l'attend
+pas. Les tests retiennent la réponse de la mission (interception du navigateur) au lieu de dépendre du noyau.
+Si le joueur quitte la page pendant le chargement, ni la barre ni la page ne sont réécrites par la mission.
 """
 from __future__ import annotations
 
@@ -17,6 +22,7 @@ import importlib.util
 import os
 import re
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -210,4 +216,158 @@ def test_t20_nom_de_client_long_s_abrege_sans_chasser_le_reste(jeu, navigateur, 
         assert m["cibleVisible"], f"{largeur} px : cible du fil coupée ou absente"
         assert m["titreVisible"], f"{largeur} px : titre de la page disparu"
     finally:
+        contexte.close()
+
+
+BARRE_SANS_MISSION = DELAI
+"""Millisecondes laissées à la barre de la partie pour paraître pendant que la mission est retenue (T24). La mission
+reste retenue jusqu'à ce que le test la relâche : ce délai ne mesure pas la vitesse de `GET /api/parties/{pid}` (qui
+ne prend pas le verrou de la partie), il prouve que la barre n'attend pas la mission."""
+MISSION = "s1.charger"
+
+
+class _Retenue:
+    """Retient dans le navigateur la première requête vers chacun des `chemins` (adresse sans requête), jusqu'à
+    `relacher` : simule une route lente (mission qui attend le noyau) sans dépendre du noyau. Les requêtes suivantes
+    vers les mêmes chemins passent."""
+
+    def __init__(self, page, *chemins: str):
+        self.chemins = set(chemins)
+        self.vus: set[str] = set()
+        self.tenues: list = []
+        page.route(lambda url: urlsplit(url).path in self.chemins, self._tenir)
+
+    def _tenir(self, route) -> None:
+        chemin = urlsplit(route.request.url).path
+        if chemin in self.vus:
+            route.continue_()
+            return
+        self.vus.add(chemin)
+        self.tenues.append(route)
+
+    def relacher(self) -> None:
+        """Laisse partir les requêtes retenues (sans effet sur une requête abandonnée par la page)."""
+        from playwright.sync_api import Error
+
+        for route in self.tenues:
+            try:
+                route.continue_()
+            except Error:
+                pass
+        self.tenues.clear()
+
+
+def _adresse_mission(page, pid: str) -> str:
+    return page.url.split("#")[0] + f"#/p/{pid}/m/{MISSION}"
+
+
+def test_t24_rechargement_d_une_mission_barre_de_la_partie_sans_attendre_la_mission(jeu, navigateur, partie):
+    """T24 : F5 sur une page de mission. Tant que la mission n'a pas répondu (noyau en démarrage), la barre montre
+    déjà la partie (client, onglets, XP) et non une barre vide ou celle de l'accueil ; le titre de la mission
+    s'ajoute quand elle arrive."""
+    from playwright.sync_api import expect
+
+    contexte, page = _nouvelle_page(navigateur, 1280)
+    retenue = None
+    try:
+        _ouvrir(page, jeu)
+        page.goto(_adresse_mission(page, partie))
+        page.wait_for_selector("#barre .fil > strong")
+        client = page.locator("#barre .fil a strong").inner_text()
+        xp = page.locator("#barre .xp").inner_text()
+        titre = page.locator("#barre .fil > strong").inner_text()
+
+        retenue = _Retenue(page, f"/api/parties/{partie}/missions/{MISSION}")
+        page.reload()
+        expect(page.locator("#barre .xp")).to_have_text(xp, timeout=BARRE_SANS_MISSION)
+        expect(page.locator("#barre .fil a strong")).to_have_text(client)
+        expect(page.locator("#barre .onglets")).to_be_visible()
+        expect(page.locator("#barre .lien-barre")).to_have_count(0)
+        assert retenue.tenues, "la mission n'a pas été demandée au rechargement"
+        expect(page.locator("#app .chargement")).to_be_visible()
+        expect(page.locator("#app .mission")).to_have_count(0)
+
+        retenue.relacher()
+        expect(page.locator("#barre .fil > strong")).to_have_text(titre)
+        expect(page.locator("#app .mission")).to_be_visible()
+    finally:
+        if retenue:
+            retenue.relacher()
+        contexte.close()
+
+
+def test_t24_quitter_une_mission_en_chargement_ne_reecrit_ni_la_barre_ni_la_page(jeu, navigateur, partie):
+    """T24 : le joueur ouvre une mission puis revient à l'accueil avant qu'elle ait répondu. Les réponses tardives
+    de la partie et de la mission ne remplacent ni la barre de l'accueil ni la page de l'accueil."""
+    from playwright.sync_api import expect
+
+    contexte, page = _nouvelle_page(navigateur, 1280)
+    chemin_mission = f"/api/parties/{partie}/missions/{MISSION}"
+    retenue = None
+    try:
+        _ouvrir(page, jeu)
+        expect(page.locator("#barre .lien-barre")).to_be_visible()
+        retenue = _Retenue(page, f"/api/parties/{partie}", chemin_mission)
+        page.goto(_adresse_mission(page, partie))
+        for _ in range(50):
+            if len(retenue.tenues) == 2:
+                break
+            page.wait_for_timeout(100)
+        assert len(retenue.tenues) == 2, f"partie et mission non demandées ensemble : {sorted(retenue.vus)}"
+
+        page.locator("#barre .marque").click()
+        expect(page.locator("#barre .lien-barre")).to_be_visible()
+        expect(page.locator("#app [data-chemin]").first).to_be_visible()
+
+        chemins = sorted(retenue.vus)
+        with page.expect_response(lambda r: urlsplit(r.url).path == chemins[0], timeout=DELAI_PARTIE), \
+                page.expect_response(lambda r: urlsplit(r.url).path == chemins[1], timeout=DELAI_PARTIE):
+            retenue.relacher()
+        page.wait_for_timeout(500)  # laisse au code de la page le temps de traiter les réponses tardives
+        expect(page.locator("#barre .xp")).to_have_count(0)
+        expect(page.locator("#barre .lien-barre")).to_be_visible()
+        expect(page.locator("#app .mission")).to_have_count(0)
+        expect(page.locator("#app [data-chemin]").first).to_be_visible()
+    finally:
+        if retenue:
+            retenue.relacher()
+        contexte.close()
+
+
+AUTRE_MISSION = "s1.types"
+
+
+def test_t24_mission_abandonnee_ne_retire_pas_le_nettoyage_de_la_mission_ouverte(jeu, navigateur, partie):
+    """T24 (revue) : le joueur ouvre une mission A, part vers une mission B avant que A ait répondu ; B s'affiche,
+    puis A répond enfin. La réponse tardive de A ne doit rien écrire, pas même le nettoyage que le routeur garde
+    pour la page ouverte : en quittant B, son carnet est enregistré (`carnet.sauver`, POST des cellules de B)."""
+    from playwright.sync_api import expect
+
+    contexte, page = _nouvelle_page(navigateur, 1280)
+    chemin_a = f"/api/parties/{partie}/missions/{MISSION}"
+    cellules_b = f"/api/parties/{partie}/missions/{AUTRE_MISSION}/cellules"
+    retenue = None
+    try:
+        _ouvrir(page, jeu)
+        retenue = _Retenue(page, chemin_a)
+        page.goto(_adresse_mission(page, partie))
+        for _ in range(50):
+            if retenue.tenues:
+                break
+            page.wait_for_timeout(100)
+        assert retenue.tenues, "la mission A n'a pas été demandée"
+
+        page.goto(page.url.split("#")[0] + f"#/p/{partie}/m/{AUTRE_MISSION}")
+        expect(page.locator("#app .mission")).to_be_visible()
+
+        with page.expect_response(lambda r: urlsplit(r.url).path == chemin_a, timeout=DELAI_PARTIE):
+            retenue.relacher()
+        page.wait_for_timeout(500)  # laisse au code de la page A le temps de traiter sa réponse tardive
+        expect(page.locator("#app .mission")).to_be_visible()
+
+        with page.expect_request(lambda r: urlsplit(r.url).path == cellules_b, timeout=DELAI):
+            page.locator("#barre .marque").click()
+    finally:
+        if retenue:
+            retenue.relacher()
         contexte.close()

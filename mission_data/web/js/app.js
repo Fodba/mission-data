@@ -11,6 +11,8 @@ import { pageIntroduction, pageFiche, pageLettre, pageLettrePartie, pageOrdre, p
 const app = document.getElementById("app");
 const barre = document.getElementById("barre");
 let nettoyage = null;
+/** Numéro de la dernière navigation lancée par le routeur (voir `router`). */
+let navigation = 0;
 
 const LOGO = `<svg width="26" height="26" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1d6b66"/>
   <path d="M8 22l5-7 4 4 7-9" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -62,6 +64,7 @@ const PAGES_PARTIE = {
 };
 
 async function router() {
+  const numero = ++navigation;
   if (nettoyage) { try { nettoyage(); } catch { /* rien */ } nettoyage = null; }
   document.querySelector(".modale-fond")?.remove();
   const h = location.hash.replace(/^#/, "") || "/";
@@ -70,17 +73,23 @@ async function router() {
   const morceaux = chemin.split("/").filter(Boolean);
   app.innerHTML = `<div class="chargement" role="status"><div class="rond"></div><span>Chargement…</span></div>`;
   window.scrollTo(0, 0);
+  let suite;
   try {
-    if (morceaux.length === 0) nettoyage = await pageAccueil(app);
-    else if (morceaux[0] === "introduction") nettoyage = await pageIntroduction(app);
-    else if (morceaux[0] === "fiche") nettoyage = await pageFiche(app, params.get("chemin"));
-    else if (morceaux[0] === "lettre") nettoyage = await pageLettre(app, params.get("chemin"));
-    else if (morceaux[0] === "cadrage") nettoyage = await pageCadrage(app, params.get("chemin"));
-    else if (morceaux[0] === "p" && morceaux.length === 2) nettoyage = await pageCampagne(app, morceaux[1]);
-    else if (morceaux[0] === "p" && morceaux[2] === "m") nettoyage = await pageMission(app, morceaux[1], morceaux[3]);
-    else if (morceaux[0] === "p" && morceaux[2] === "donnees") nettoyage = await pageDonnees(app, morceaux[1], params.get("vue"));
-    else if (morceaux[0] === "p" && PAGES_PARTIE[morceaux[2]]) nettoyage = await PAGES_PARTIE[morceaux[2]](morceaux[1]);
+    if (morceaux.length === 0) suite = await pageAccueil(app);
+    else if (morceaux[0] === "introduction") suite = await pageIntroduction(app);
+    else if (morceaux[0] === "fiche") suite = await pageFiche(app, params.get("chemin"));
+    else if (morceaux[0] === "lettre") suite = await pageLettre(app, params.get("chemin"));
+    else if (morceaux[0] === "cadrage") suite = await pageCadrage(app, params.get("chemin"));
+    else if (morceaux[0] === "p" && morceaux.length === 2) suite = await pageCampagne(app, morceaux[1]);
+    else if (morceaux[0] === "p" && morceaux[2] === "m") suite = await pageMission(app, morceaux[1], morceaux[3]);
+    else if (morceaux[0] === "p" && morceaux[2] === "donnees") suite = await pageDonnees(app, morceaux[1], params.get("vue"));
+    else if (morceaux[0] === "p" && PAGES_PARTIE[morceaux[2]]) suite = await PAGES_PARTIE[morceaux[2]](morceaux[1]);
     else location.hash = "#/";
+    // Seule la dernière navigation adopte son nettoyage : celui d'une page abandonnée (rendu tardif, ou
+    // `undefined` d'une mission quittée avant l'arrivée de ses données) ne doit pas effacer celui de la page
+    // ouverte entre-temps ; il est appelé aussitôt, pour retirer ce que cette page a pu poser (T24).
+    if (numero === navigation) nettoyage = suite;
+    else if (typeof suite === "function") { try { suite(); } catch { /* rien */ } }
   } catch (e) {
     if (e instanceof SessionExpiree) { app.innerHTML = ""; return; }  // l'écran « relancer le jeu » est affiché
     app.innerHTML = `<div class="page"><div class="carte" style="padding:24px"><h2>Impossible d'afficher cette page</h2>
