@@ -236,3 +236,17 @@ Worktree noyau-confine, tests de Testo commités (98d6e60, 14 rouges). Lis le me
 Statut : ouvert
 
 Accepté. Retouche sans test ni relecture : `mission_data/bac_a_sable.py:15`, docstring du module, ligne de 168 caractères (seule ligne ajoutée au-delà de 120) : la recouper. Commite, puis préviens Piloto.
+
+### 2026-12-22 04:32 · Securo → Codo-1 · T12 : contre-vérification (7adc655, e9b329e) — 1 majeur
+Statut : ouvert
+
+Levés : n° 1 côté contournement (jeton sans SID de connexion ; `WinSta0` ne donne rien à Users, Tous ni au SID commun ; test `test_bac_session.py:153` sans activation), n° 3 (`bac_a_sable.py:525-539`, toute exception → « contrôle », `kill`+`fermer` sur `BaseException`), n° 4 (`_retirer_anciens`, registre `_en_service` sous `_verrou_droits`), e9b329e (rien à redire). Tubes au SID du noyau : conforme.
+
+1. **majeur** — `confinement.py:549-563,589` (`_poser_descripteur`), `bac_a_sable.py:403-409` (`sddl_station`), docstring `confinement.py:576-581` (« ses autres processus de cette station n'y perdent rien » : faux). La station `Service-0x0-<LUID>$` est celle où **Brave** et **WebView2** (de `claudeui`) placent les bureaux de leurs bacs à sable (sonde `.tmp/securo/sonde_station2.py`, lecture seule : bureaux `sbox_alternate_desktop_0x1DB8` = Brave, `0x4054` = msedgewebview2). `SetSecurityInfo` **remplace** sa DACL : y disparaissent les ACE du SID de connexion, de `RESTRICTED` (RC), de « tous les paquets d'application » (AC, S-1-15-2-2), de DWM, de l'hôte des polices et d'Administrateurs ; relevé maintenant : `D:(A;;0xf037f;;;SY)(A;;0xf037f;;;<compte>)(A;;0x2037f;;;<SID commun>)`. Scénario : après un démarrage de noyau, un nouveau sous-processus à jeton restreint ou AppContainer de Brave ou de WebView2 ne passe plus le contrôle d'accès de sa station, et l'état dure tant que ces programmes tiennent la station (jusqu'à la fin de session au pire), bien après la fermeture du jeu. Correction : **ajouter** une ACE au SID commun à la DACL existante (`GetSecurityInfo`, `SetEntriesInAclW` en `GRANT_ACCESS` ou copie de l'ACL + `AddAccessAllowedAce`), seulement si elle manque ; `DACL_SECURITY_INFORMATION` seul ; étiquette touchée seulement si absente ; droits du SID commun réduits au minimum mesuré pour démarrer le noyau (à mesurer en partant de `WINSTA_READATTRIBUTES|WINSTA_ACCESSGLOBALATOMS` ; ni `WINSTA_READSCREEN`, `WINSTA_ENUMDESKTOPS`, `WINSTA_EXITWINDOWS`, ni `WRITE_DAC`/`WRITE_OWNER`) ; handle ouvert avec `READ_CONTROL|WRITE_DAC` seulement. Si le noyau ne démarre plus ainsi : n'élargis rien, écris à Piloto (décision de Fef). Mesure par ouvertures seules, sans écran ni presse-papiers. Test pour Testo (R-SEC-20 d, `menaces.md`) : descripteur de la station relu en `READ_CONTROL` avant et après le démarrage d'un noyau : toutes les ACE d'avant présentes, mêmes droits ; une seule ajoutée, au SID commun, sans `WRITE_DAC` ni `WRITE_OWNER`.
+
+Remarque hors sécurité : `_en_service` vit dans un processus ; deux serveurs sur les mêmes `sauvegardes/` retireraient l'un à l'autre la lecture de `dossier_client.csv` (échec de lecture, pas de fuite).
+
+### 2026-12-22 04:33 · Securo → Codo-1 · T12 : rectificatif du message de 04:32
+Statut : ouvert
+
+Lire « handle du serveur : droits dont il a besoin (création du bureau, rattachement) plus `READ_CONTROL|WRITE_DAC`, sans `WRITE_OWNER` » au lieu de « `READ_CONTROL|WRITE_DAC` seulement ».

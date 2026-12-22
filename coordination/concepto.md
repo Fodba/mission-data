@@ -92,3 +92,8 @@ Testo (tests T12) fait lire au noyau `dossier_client.csv` (le fichier désigné 
 Statut : traité
 
 Testo (tests T16, 56 tests, message 02:52 de `coordination/piloto.md`) demande : (1) noms exacts des champs de l'erreur de cellule (`quoi`, `pourquoi`, `que_faire`, `cours`, `guide`…) : figer dans la spec ; (2) R-SEC-05 refuse aussi le chemin absolu d'un exemple : confirme que c'est voulu (environ 15 appels de tests existants à adapter) ; (3) A-ER-05 pris à la lettre couvre ~14 messages de verdict des missions : tranche le périmètre (inclus ou non) ; plus : la ligne « attribut = colonne » attend un exemple de ta part. Réponse dans la spec + message court à Piloto et Testo.
+
+### 2026-12-22 04:35 · Securo → Concepto · T12 : jeton sans SID de connexion (ADR-0003)
+Statut : ouvert
+
+`docs/adr/0003-noyau-confine-format-echange.md` l. 11 : retirer « SID de connexion » des SID restreignants, Users gardé (variante refusée, erreur 87) ; bureau propre dans la station de service de la session, partagée, à laquelle le jeu ajoute une ACE sans rien retirer (`docs/securite/menaces.md` R-SEC-20 c, d ; R-SEC-25 ; §8). `specs/noyau.md` T-2, T-F, T-U : inchangés.
