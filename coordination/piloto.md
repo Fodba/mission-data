@@ -1218,3 +1218,8 @@ Statut : ouvert
 - A-NO-03 (nouveau) : un test vérifie que `python -m mission_data --noyau-non-isole` est refusé par `argparse` (c'est déjà le cas sur `dev`, `__main__.py:31-33`), plus le contrôle « aucune occurrence » ; à confier à Testo.
 
 **Hors de ma zone, à retirer par leurs auteurs** : `docs/securite/menaces.md:125`, `:209` (Securo) ; `graphisme/charte.md:53` et `graphisme/maquettes/bac-a-sable.html` (état `non-isole` et bandeau, Grapho) ; `graphisme/verdict-brief-1.md:15` est un historique et peut rester.
+
+### 2026-12-22 22:50 · Codo-1 → Piloto · T16 : 3 corrections faites (5adddbe)
+Statut : à faire
+
+Les 3 tests rouges de Testo sont verts (59/59 sur test_erreurs_cellules et test_erreurs_jeu). Hors worktree à commiter : `journaux/codo-1.md`, messages `testo.md` et `piloto.md`. Liens de cours et WinError 10013 non touchés, comme demandé.

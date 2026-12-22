@@ -210,3 +210,9 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 20:37 · T09 : sorties régénérées (categorie, evaluer, temps), textes alignés ; lancement test_cours_contenu
 - 20:53 · T09 : test_cours_contenu + test_cours_api 76/76 verts ; commit fait
 - 20:54 · FIN : T24 (cb13f9f) et T09 (36ce274) corrigés, ciblés verts, messages Testo/Piloto ; T16 attend la revue de Testo
+- 21:18 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:19 · DÉBUT : T16 3 corrections (ticket 22:20) lu
+- 21:24 · 3 corrections écrites (erreurs.py colonne sans tableau, M-ER-15 messages.py+serveur.py, M-ER-14 outils.js) ; tests ciblés
+- 21:34 · ciblés test_erreurs_cellules + test_erreurs_jeu : 59 verts ; commit
+- 21:36 · commit 5adddbe
+- 21:36 · FIN : 3 corrections T16 commitées (5adddbe), ciblés 59 verts, revue Testo à suivre

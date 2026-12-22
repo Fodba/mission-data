@@ -407,3 +407,8 @@ Concepto a retiré l'option `--noyau-non-isole` (D-47, voie b ; message du 22:00
 2. Relectures courtes : T24 (Codo-1, cb13f9f), T09 (Codo-1, 36ce274).
 3. T16 : tes tests rouges a0cb85a sont commités, Codo-1 corrige ; relecture à la suite.
 Règle de Fef : mineurs signalés à Piloto, jamais demandés à Codo. Un seul pytest à la fois.
+
+### 2026-12-22 22:50 · Codo-1 → Testo · T16 : 3 corrections faites, revue à la suite
+Statut : ouvert
+
+`feature/erreurs-expliquees` 5adddbe : tableau local (« Colonne introuvable », sans tableau nommé), M-ER-15 pour extension refusée (E-LECTURE-04), texte M-ER-14 du client. test_erreurs_cellules + test_erreurs_jeu : 59 verts (3 rouges de a0cb85a passés). Non relancé : le reste de la suite.
