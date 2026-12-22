@@ -41,7 +41,13 @@ _PROTO = os.fdopen(os.dup(1), "w", encoding="utf-8", newline="\n")
 os.dup2(2, 1)
 sys.stdout = io.TextIOWrapper(os.fdopen(1, "wb", closefd=False), encoding="utf-8")
 
-import matplotlib
+# Préambule du bac à sable (tubes nommés, processus refusés, journal des fichiers, joblib par fils, cache des
+# polices), avant matplotlib et avant tout code du joueur : voir `preambule_noyau`.
+from mission_data import preambule_noyau  # noqa: E402
+
+preambule_noyau.installer()
+
+import matplotlib  # noqa: E402
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -241,6 +247,8 @@ def executer(code: str) -> dict:
             "bibliotheque": pile["bibliotheque"],
             "trace": pile["trace"],
             "ligne": pile["lignes"][-1]["ligne"] if pile["lignes"] else None,
+            # ce que le bac à sable a refusé (processus, écriture, lecture) : le serveur en tire M-NO-05, 07 ou 10
+            "bac": preambule_noyau.nature_refus(exc),
         }
     finally:
         sys.stdout, sys.stderr, builtins.print = ancien_stdout, ancien_stderr, ancien_print
@@ -319,8 +327,7 @@ def traiter(requete: dict) -> dict:
 
 
 def main() -> None:
-    os.environ.setdefault("PYTHONWARNINGS", "ignore")
-    _PROTO.write(json.dumps({"pret": True}) + "\n")
+    _PROTO.write(json.dumps({"pret": True, "bureau": preambule_noyau.BUREAU}) + "\n")
     _PROTO.flush()
     sys.stdin.reconfigure(encoding="utf-8")
     for ligne in sys.stdin:

@@ -31,3 +31,5 @@ cours/
 /sessions-codex/
 # Copie de l'interpréteur réservée au noyau (R-SEC-27)
 /noyau-python/
+# Cache des polices de matplotlib construit par le serveur pour les noyaux (R-NO-14)
+/noyau-polices/

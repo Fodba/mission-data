@@ -25,8 +25,8 @@ from .competences import COMPETENCES, DOMAINES
 from .contexte import Contexte
 from .missions import PAR_ID, TOUTES
 from .missions.base import CHAPITRES
-from .noyau import Noyau, ObjetNonTransmis
-from .session import nouveau_noyau, preparer_mission
+from .noyau import ErreurNoyau, Noyau, ObjetNonTransmis
+from .session import creer_noyau, preparer_mission
 
 RACINE = Path(__file__).resolve().parent.parent
 SAUVEGARDES = Path(os.environ.get("MISSION_DATA_SAUVEGARDES", RACINE / "sauvegardes"))
@@ -98,8 +98,12 @@ class Partie:
 
     @property
     def noyau(self) -> Noyau:
-        if self._noyau is None or not self._noyau.vivant:
-            self._noyau = nouveau_noyau(self.ctx)
+        """Noyau de la partie, démarré si besoin. Le même objet sert d'un redémarrage à l'autre : il garde son SID,
+        donc ses droits (R-SEC-25). Un bac à sable impossible à mettre en place lève `EchecBacASable` (M-NO-01)."""
+        if self._noyau is None:
+            self._noyau = creer_noyau(self.ctx)
+        if not self._noyau.vivant:
+            self._noyau.demarrer()
         return self._noyau
 
     # -- récit (EF-18) ---------------------------------------------------------
@@ -157,9 +161,9 @@ class Partie:
                                                               "competences": competences})
 
     def redemarrer_noyau(self) -> None:
+        """Repart d'un noyau vierge (variables perdues), même SID ; droits rétablis au démarrage."""
         if self._noyau:
             self._noyau.arreter()
-        self._noyau = None
         _ = self.noyau
 
     def fermer(self) -> None:
@@ -200,7 +204,12 @@ class Partie:
         fournies = []
         if m.disponible(ctx) is None:
             with self.verrou:
-                fournies = preparer_mission(m, ctx, self.noyau)
+                try:
+                    fournies = preparer_mission(m, ctx, self.noyau)
+                except ErreurNoyau:
+                    # Noyau impossible à démarrer (bac à sable, M-NO-01) : la mission s'ouvre quand même ; la
+                    # première cellule exécutée affiche le message et « Réessayer » relance le démarrage.
+                    fournies = []
         self.sauver()
         d = m.description(ctx, self.resultats())
         d.update({"fournies": fournies, "suivi": self._suivi_public(mid),

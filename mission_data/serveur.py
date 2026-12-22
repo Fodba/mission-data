@@ -26,6 +26,7 @@ from .competences import COMPETENCES, DOMAINES, chemin_cours
 from .missions import PAR_ID
 from .missions import prechauffer
 from .missions.base import CHAPITRES
+from .noyau import ErreurNoyau, Noyau
 from .partie import COUT_ESSAI, COUT_INDICE, PLANCHER, POINTS_BASE, SAUVEGARDES, Partie, Registre
 from .securite import Garde, MiddlewareGarde
 
@@ -310,7 +311,11 @@ def executer(pid: str, req: Execution):
     if req.mission and req.cellules is not None:
         p.enregistrer_cellules(req.mission, req.cellules)
     with p.verrou:
-        res = p.noyau.executer(req.code)
+        try:
+            noyau = p.noyau
+        except ErreurNoyau as exc:  # bac à sable impossible (M-NO-01) : une réponse de cellule, pas une erreur 500
+            return Noyau.reponse_echec(str(exc), redemarre=False)
+        res = noyau.executer(req.code)
     return res
 
 

@@ -16,13 +16,22 @@ def preambule(ctx: Contexte) -> str:
         "pd.set_option('display.max_columns', 40)",
         "pd.set_option('display.width', 160)",
         f"CHEMIN = {str(ctx.chemin_client)!r}",
+        "from pathlib import Path",
+        f"FICHIERS = Path({str(ctx.dossier / 'fichiers')!r})",
     ])
 
 
+def creer_noyau(ctx: Contexte) -> Noyau:
+    """Noyau de la partie, pas encore démarré : il écrit dans `travail/`, lit `dossier_client.csv` (`CHEMIN`) et
+    `fichiers/` (`FICHIERS`, créé ici s'il manque), rien d'autre de la partie (R-NO-05, R-NO-07, R-NO-16)."""
+    fichiers = ctx.dossier / "fichiers"
+    fichiers.mkdir(parents=True, exist_ok=True)
+    return Noyau(preambule(ctx), dossier_travail=ctx.dossier / "travail", lectures=(ctx.chemin_client, fichiers))
+
+
 def nouveau_noyau(ctx: Contexte) -> Noyau:
-    travail = ctx.dossier / "travail"
-    travail.mkdir(parents=True, exist_ok=True)
-    n = Noyau(preambule(ctx), dossier_travail=travail)
+    """Noyau de la partie, démarré (le banc et les outils s'en servent sans objet `Partie`)."""
+    n = creer_noyau(ctx)
     n.demarrer()
     return n
 
