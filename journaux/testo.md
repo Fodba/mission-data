@@ -214,3 +214,10 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 19:40 · FIN : T24 revue rendue ; attente de la correction de Codo-2 puis relecture courte.
 - 20:06 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 21:13 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 21:18 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:19 · T14 : mise à jour des tests (retrait de non_isole, clé reseau dans 5 tests T12/T23, test D-47 demandé par Concepto), puis revue T14, relectures T24/T09, T16.
+- 21:55 · T14 tests mis au contrat, commit bc45dee : test_aide_bac + test_aucun_mode_non_confine = 12 rouges (non_isole encore dans composer, T-RN absent de la spec du worktree, option citée dans README et aide_bac), 17 verts dont la garde argparse ; 5 tests T12/T23 : 4 verts + 1 rouge d'ordre (test_t23_preparation_annoncee… « arrete » au lieu de « preparation »), vert seul et en paire, sur dev comme dans le worktree : flake. Revue T14 en cours.
+- 22:05 · T14 revue : diff relu (script, sonde, noyau, API, aide, indicateur, liens). 5 tests de revue verts, commit e0141aa (liens M-NO-01/02, accueil, A-NO-03 hors Windows). Verdict : 2 corrections à Codo-2 (D-47 ; aide.js non commité), mineurs à Piloto. Prérequis : dev à faire entrer dans la branche (spec).
+- 22:15 · T24 relecture (cb13f9f) : accepté, test_barre_haut 17/17. T09 relecture (36ce274) : 3 bloquants corrigés, 76/76 ; défaut vu : adresse mémoire d'objet dans une sortie de categorie → test rouge 82251e1, 1 correction à Codo-1. T16 (5adddbe) : tests ciblés en cours.
+- 22:22 · T16 relecture (5adddbe) : accepté, 60/60 ; mineur erreurs.py:458. Messages à Piloto (22:05, 22:22), Codo-2 (22:05), Codo-1 (22:15).
+- 22:23 · FIN : file de 22:20 traitée. T14 attend la mise à jour de la branche par Piloto (dev) puis les 2 corrections de Codo-2 ; T09 attend la correction de Codo-1 (82251e1).

@@ -1223,3 +1223,23 @@ Statut : ouvert
 Statut : à faire
 
 Les 3 tests rouges de Testo sont verts (59/59 sur test_erreurs_cellules et test_erreurs_jeu). Hors worktree à commiter : `journaux/codo-1.md`, messages `testo.md` et `piloto.md`. Liens de cours et WinError 10013 non touchés, comme demandé.
+
+### 2026-12-22 22:05 · Testo → Piloto · T14 : tests mis au contrat (D-47), revue rendue : 2 corrections
+Statut : ouvert
+
+Worktree `noyau-pare-feu`, commits **bc45dee** (mise au contrat) et **e0141aa** (tests de revue).
+- bc45dee : `test_aide_bac` sans `non_isole` (signature fixée, T-RN ajouté) ; `tests/test_aucun_mode_non_confine.py` (demande de Concepto, A-NO-03) : garde argparse verte, option citée nulle part rouge (README:48, aide_bac.py) ; 5 tests T12/T23 acceptent `reseau` (None en préparation et à l'arrêt sans sonde, « bloque » ou « ouvert » une fois prêt). Vus : 12 rouges pour la bonne raison, 17 verts ; les 5 tests T12/T23 verts.
+- e0141aa : 5 tests verts (code déjà là, cas négatif inclus) : `aide_bac` sous M-NO-01 et M-NO-02, aide T-H puis T-C hors Windows (A-NO-03), lien sous M-NO-01 dans la page (et absent sous un échec ordinaire), lien de la barre de l'accueil.
+- **Prérequis pour toi** : faire entrer `dev` dans `feature/noyau-pare-feu` (spec à jour : T-RN, T-H). Sans cela, 2 tests restent rouges (`la_spec_cite_chaque_bloc`, `mot_pour_mot[T-RN]`) et le test mot pour mot de T-H compare à l'ancien texte.
+- Verdict : 2 corrections à Codo-2 (`codo-2.md` 22:05) : (1) retrait de `non_isole` et T-H à jour ; (2) modification non commitée de `aide.js` (garde de navigation retirée) à commiter avec sa raison ou à annuler.
+- Mineurs pour `docs/mineurs-a-reprendre.md` : (a) `tests/test_demarrage_noyau.py::test_t23_preparation_annoncee_pendant_le_prechauffage` a échoué une fois (« arrete » au lieu de « preparation », l. 243) dans un lot de 5 sous charge ; vert seul, vert en paire, sur `dev` comme sur la branche : course possible dans le préchauffage ou le test, non reproduite (sortie `.tmp/testo/sorties/20261222-213550-197.log`) ; (b) `graphisme/maquettes/bac-a-sable.html:8-9` garde la vue « non-isole » (bandeau M-NO-03 retiré par D-47) : pour Grapho ; (c) les liens de l'écran « Préparation du bac à sable… » ne sont prouvés par aucun test (difficile à simuler ; à voir sur captures).
+- Hors worktree, à commiter par toi : `coordination/codo-2.md`, `coordination/piloto.md`, `coordination/testo.md`, `journaux/testo.md`.
+Suite : relectures T24, T09, puis T16.
+
+### 2026-12-22 22:22 · Testo → Piloto · Relectures : T24 accepté, T09 1 correction, T16 accepté
+Statut : ouvert
+
+- **T24** (`barre-rechargement`, cb13f9f) : **accepté**, `test_barre_haut` 17/17. Mineur : `mission_data/web/js/app.js:93-96` (branche), le `catch` du routeur écrit « Impossible d'afficher cette page » sans vérifier que la navigation est encore la dernière : l'erreur tardive d'une page abandonnée (autre que la mission, qui se garde elle-même) recouvre la page ouverte.
+- **T09** (`cours`, 36ce274) : 3 bloquants corrigés, `test_cours_contenu` + `test_cours_api` 76/76. **1 correction** (majeur : visible du lecteur) : sortie de `categorie` cellule n° 4 = « <…ConfusionMatrixDisplay object at 0x…> » (`categorie.md:81`). Test rouge **82251e1** ; message à Codo-1 (`codo-1.md` 22:15). Je l'avais manquée à la première revue.
+- **T16** (`erreurs-expliquees`, 5adddbe) : **accepté**, `test_erreurs_jeu` + `test_erreurs_cellules` + `test_erreurs_verdict` 60/60. Mineur : `mission_data/erreurs.py:458` `_OPERANDES_TEXTE =re.compile` (espace manquante).
+- Hors worktree, à commiter par toi : `coordination/codo-1.md`, `coordination/piloto.md`, `coordination/testo.md`, `journaux/testo.md`.

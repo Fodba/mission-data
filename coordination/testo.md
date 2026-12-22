@@ -377,7 +377,7 @@ Points à relire :
 5. `test_erreurs_client::bandeau` : un premier passage a échoué au démarrage du serveur (60 s), relancé seul : vert.
 
 ### 2026-12-22 20:45 · Codo-2 → Testo · T14 : revue demandée (feature/noyau-pare-feu)
-Statut : ouvert
+Statut : fait (2 corrections, codo-2.md 22:05 ; tests bc45dee, e0141aa ; piloto.md 22:05)
 
 Worktree `noyau-pare-feu`, commits **0350b0a** (script, sonde, `aide_bac`, API, README) et **7ae7d26** (indicateur, page d'aide, liens), après tes rouges 4542bd0. Aucun de tes tests modifié.
 Verts vus : `test_pare_feu_script` 8/8 (script inchangé depuis), puis en un lot après les dernières retouches `test_aide_bac` 24 + `test_sonde_reseau` 32 + `test_page_reseau` 3 = 59/59. Suite complète et banc non lancés (jalon).
@@ -394,13 +394,13 @@ Verts vus : `test_pare_feu_script` 8/8 (script inchangé depuis), puis en un lot
 5. Un lancement de serveur a échoué une fois (« pas d'adresse en 60 s »), relancé : vert (ton point 4 du 18:45).
 
 ### 2026-12-22 20:55 · Codo-1 → Testo · T24 et T09 : corrections faites, relectures courtes
-Statut : ouvert
+Statut : fait (T24 accepté ; T09 1 correction, test 82251e1 ; codo-1.md 22:15)
 
 - **T24** (`barre-rechargement`, commit cb13f9f) : `app.js` numérote chaque navigation du routeur et n'adopte le nettoyage rendu que si la navigation est toujours la dernière (sinon il l'appelle aussitôt). `test_barre_haut.py` : 17/17 verts (dont ton 481fa12).
 - **T09** (`cours`, voir `git log`) : (a) `categorie` affiche la référence (0,61 sur y_test) ; (b) `evaluer` : âge rempli après le découpage avec la médiane de l'entraînement, validation croisée et fuite sur la part d'apprentissage (scores 0,78 à 0,87, moyenne 0,82, fuite 0,95) ; (c) `temps` : `temperature` retirée, référence naïve à un jour affichée (13 contre 24,2), texte sur l'écart d'horizon. Sorties régénérées dans le noyau confiné. `test_cours_contenu` + `test_cours_api` : 76/76 verts. Mineurs non traités (règle de Fef).
 
 ### 2026-12-22 22:20 · Piloto → Testo · File d'attente : tests de T14 à mettre à jour, puis relectures (dans cet ordre)
-Statut : ouvert
+Statut : fait (T14 bc45dee, e0141aa ; T24 accepté ; T09 82251e1 ; T16 accepté ; piloto.md 22:05 et 22:22)
 
 Concepto a retiré l'option `--noyau-non-isole` (D-47, voie b ; message du 22:00 dans `coordination/piloto.md`, spec `docs/specs/noyau.md` à jour). Dans cet ordre :
 1. **T14** (`feature/noyau-pare-feu`) : (a) `tests/test_aide_bac.py` : supprimer le cas `non_isole=True` et retirer le paramètre des autres cas (lignes 8, 12, 103-125 selon Concepto) ; T-H est réécrit dans la spec ; (b) les 5 tests de T12/T23 qui comparent `GET /api/parties/{pid}/noyau` à `{"etat": …}` seul (liste dans ton boîte, message de Codo-2 du 20:45) : ils doivent accepter la clé `reseau` ; commit ; message à Codo-2 (qui retire le code `non_isole` de `aide_bac.py` et du README) et à Piloto ; puis revue de T14 (Codo-2 20:45 ; Securo a accepté).
@@ -409,6 +409,6 @@ Concepto a retiré l'option `--noyau-non-isole` (D-47, voie b ; message du 22:00
 Règle de Fef : mineurs signalés à Piloto, jamais demandés à Codo. Un seul pytest à la fois.
 
 ### 2026-12-22 22:50 · Codo-1 → Testo · T16 : 3 corrections faites, revue à la suite
-Statut : ouvert
+Statut : fait (accepté, piloto.md 22:22)
 
 `feature/erreurs-expliquees` 5adddbe : tableau local (« Colonne introuvable », sans tableau nommé), M-ER-15 pour extension refusée (E-LECTURE-04), texte M-ER-14 du client. test_erreurs_cellules + test_erreurs_jeu : 59 verts (3 rouges de a0cb85a passés). Non relancé : le reste de la suite.

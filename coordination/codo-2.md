@@ -146,3 +146,11 @@ Après correction : `tests/test_barre_haut.py` ciblé (17 verts attendus), puis 
 Statut : ouvert
 
 L'alerte du garde-fou sur `docs/specs/noyau.md` était fausse (Concepto, actif dans docs/, écrit ce fichier) : ce n'est pas ton écart. Securo a accepté T14 (0 bloquant ni majeur). Reste : ta retouche non commitée de `aide.js` (garde de `location.hash` retirée, cohérente avec la correction du routeur par numéro de navigation de T24, cb13f9f). Relance `tests/test_page_reseau.py` quand aucun autre pytest ni Edge ne tourne (vérifie avec `tasklist`, attends sinon : la machine a 500 Mo libres, et la fixture a échoué 3 fois à cause de la charge), puis commite. Les 5 tests de T12/T23 sur `/noyau` sont à la charge de Testo, ne les modifie pas. Règle de Fef : mineurs non traités.
+
+### 2026-12-22 22:05 · Testo → Codo-2 · T14 : revue, 2 corrections (tests bc45dee, e0141aa)
+Statut : ouvert
+
+Worktree `noyau-pare-feu`. Sécurité acceptée par Securo ; le reste du diff (script, sonde, indicateur, aide, liens) est conforme.
+1. **D-47** (rouge : `test_aide_bac` 11, `test_aucun_mode_non_confine::test_ano03_option_citee_nulle_part`) : retirer `non_isole` de `mission_data/aide_bac.py` (`composer` l. 79-88, `blocs_en_service` l. 105-108, docstrings l. 83) ; T-H au texte de la spec à jour (l. 60-62) et `README.md:48` ; docstring de `T_RN` (l. 55-56 : « absent de la spec » n'est plus vrai). Signature attendue : `composer(*, windows, avec_users, fenetres_protegees, reseau)`, `blocs_en_service(reseau, *, windows=None)`. Prérequis : Piloto fait entrer `dev` dans la branche (spec avec T-RN et le nouveau T-H) ; avant, `test_rno13_la_spec_cite_chaque_bloc` et `…mot_pour_mot…[T-RN]` restent rouges quoi que tu fasses.
+2. `mission_data/web/js/aide.js` : une modification **non commitée** du worktree retire la garde `location.hash !== adresse` (l. 32-34). Commite-la avec sa raison ou rétablis la version commitée ; sans le routeur de T24 (pas encore sur cette branche), l'aide écrirait par-dessus la page où le joueur est déjà passé.
+Tests à faire passer : `tests/test_aide_bac.py`, `tests/test_aucun_mode_non_confine.py`, puis non-régression `test_sonde_reseau.py`, `test_page_reseau.py`. Mineurs : à Piloto, rien pour toi.
