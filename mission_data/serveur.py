@@ -316,7 +316,7 @@ def executer(pid: str, req: Execution):
         p.enregistrer_cellules(req.mission, req.cellules)
     with p.verrou:
         try:
-            noyau = p.noyau
+            noyau = p.noyau_pour_cellule(req.mission)
         except ErreurNoyau as exc:  # bac à sable impossible (M-NO-01) : une réponse de cellule, pas une erreur 500
             return Noyau.reponse_echec(str(exc), redemarre=False)
         res = noyau.executer(req.code)

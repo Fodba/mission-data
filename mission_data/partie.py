@@ -109,6 +109,18 @@ class Partie:
             self._noyau.demarrer()
         return self._noyau
 
+    def noyau_pour_cellule(self, mid: str | None) -> Noyau:
+        """Noyau qui va exécuter une cellule de la mission `mid` (appelant : sous `verrou`).
+
+        S'il n'était pas en marche (mission ouverte sur un M-NO-01 puis « Réessayez », ou processus arrêté depuis),
+        il démarre ici, vierge : les variables fournies par la mission sont alors posées avant la cellule, comme à
+        l'ouverture et après « Redémarrer ». Un échec du démarrage lève `ErreurNoyau` (M-NO-01)."""
+        en_marche = self._noyau is not None and self._noyau.vivant
+        noyau = self.noyau
+        if not en_marche and mid in PAR_ID:
+            preparer_mission(PAR_ID[mid], self.ctx, noyau)
+        return noyau
+
     def etat_noyau(self) -> str:
         """État du noyau pour la page (`Noyau.etat`), sans le démarrer ni prendre `verrou` : la requête qui le
         démarre tient ce verrou pendant toute la préparation. « arrete » tant qu'aucun noyau n'a été créé."""
@@ -216,11 +228,15 @@ class Partie:
         if jouable:
             with self.verrou:
                 try:
-                    fournies = preparer_mission(m, ctx, self.noyau)
+                    noyau = self.noyau
                 except ErreurNoyau:
-                    # Noyau impossible à démarrer (bac à sable, M-NO-01) : la mission s'ouvre quand même ; la
-                    # première cellule exécutée affiche le message et « Réessayer » relance le démarrage.
-                    fournies = []
+                    # Seul l'échec du démarrage (bac à sable, M-NO-01) est absorbé : la mission s'ouvre quand même, la
+                    # première cellule affiche le message, et le démarrage qu'elle relance pose les variables
+                    # fournies (`noyau_pour_cellule`). Une erreur pendant la pose elle-même remonte : une mission
+                    # ouverte sans ses variables, sans rien dire, finirait en NameError incompréhensible.
+                    noyau = None
+                if noyau is not None:
+                    fournies = preparer_mission(m, ctx, noyau)
         self.sauver()
         d = m.description(ctx, self.resultats())
         d.update({"fournies": fournies, "suivi": self._suivi_public(mid),
