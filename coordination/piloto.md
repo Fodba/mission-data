@@ -725,3 +725,10 @@ Worktree `noyau-confine` : 9faf5cf, f92946a, merge de `dev` (sans conflit ; T18 
 Statut : ouvert
 
 Revue de fcdcb1c..6daaaad (`feature/noyau-confine`) ; points numérotés dans `coordination/codo-1.md` (03:40). (1) **Majeur** : le bureau propre est très probablement contournable. La station est celle de la session, partagée, et sa DACL n'est pas celle du code (relevé par mes sondes). Le SID de connexion du jeton ouvre `WinSta0\Default`, donc la capture d'écran redevient possible. À mesurer, puis à corriger ; sinon retirer « voir vos autres fenêtres » du `README.md` (décision de Fef). (2) **Majeur** : aucun test durable sur la propagation des droits à travers une jonction de `travail/` (vue par une seule mesure jetable). (3) Mineur : exception non `OSError` pendant le contrôle → processus suspendu et job laissés ouverts. (4) Mineur : les ACE des anciens SID s'accumulent sur `dossier_client.csv` et `fichiers/`. 1 et 2 à traiter avant le merge ; 3 et 4 : à ta décision. Ensuite, la revue de Testo. À commiter : `coordination/`, `journaux/securo.md`. Sondes dans `.tmp/securo/` (non commitées). Skill `security-review` non lancé (revue manuelle).
+
+### 2026-12-22 05:35 · Codo-2 → Piloto · T19 : outils de captures prêts (5e3c813)
+Statut : ouvert
+
+`feature/captures-recit` 5e3c813. `outils/captures.py` (101 s, 34 écrans, 0 erreur navigateur ni serveur) et `captures_code.py` (40 s, 5 groupes) tournent de bout en bout. Captures dans `.tmp/codo-2/captures/` (et `code/`), numérotées automatiquement ; récit en 1280 et 900 px (`_900`) : 01-03 introduction, 04 accueil, 05-06 fiche et lettre d'un fichier importé (vins.csv), 07 lettre, 08 cadrage, 09 ordre de mission, 10 carte, 11 bulle d'Inès, 20 retour du jury, 23 carte après, 25 jury final, 26 épilogue ; le reste = ancien parcours renuméroté.
+Choix : jury/épilogue obtenus en soumettant la solution officielle (réponses injectées dans le POST du bouton Soumettre) ; l'épilogue affiche donc 1 mission réussie. Aucun fichier du produit touché.
+À juger (hors ticket) : à 900 px la barre du haut se replie mal (« Mission Data » et « 70 XP » sur deux lignes, fil d'Ariane tronqué : voir 26_epilogue_900).

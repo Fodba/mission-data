@@ -69,3 +69,8 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 03:04 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 03:50 · T18 retouches : `calculer` retiré de `resume`, docstrings refaites ; test_accueil_rapide 5 verts ; commit fait.
 - 03:50 · FIN : T18 retouches terminées.
+- 03:27 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 04:55 · DÉBUT T19 (ticket Piloto 04:50)
+- 05:15 · captures.py réécrit (Captures numérotées, intro, accueil, fiche, lettre, cadrage, ordre, bulle, jury, épilogue) ; captures_code.py adapté ; à lancer
+- 05:30 · captures.py de bout en bout OK (34 écrans, 1280 et 900 pour le récit) ; lancement captures_code
+- 05:36 · FIN T19 : commit 5e3c813, message à Piloto
