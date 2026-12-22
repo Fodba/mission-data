@@ -11,4 +11,6 @@ Consigne de Fef : pendant le développement, seuls les défauts `bloquant` et `m
 
 | M-T14 | T14 | Testo, relecture finale | `mission_data/web/js/aide.js:32-33` | Le routeur de T24 protège le nettoyage, pas l affichage : si le joueur quitte l aide avant la réponse de `/api/aide/bac-a-sable`, elle s affiche par-dessus l écran d arrivée (rare, sans perte de données) ; démarrage du serveur à froid 71 s pour une fixture de 60 s (tests de page échouent sous charge) | Remettre la garde `location.hash !== adresse` après l await ; fixture à 120 s | Retarder la route de l aide, naviguer ailleurs, l écran d arrivée reste | noté |
 
+| M-T16 | T16 | Securo, revue de sécurité de 5adddbe (00:26) | voir le message | 2 mineurs de sécurité de T16 et 2 remarques sur le plan, détail dans `coordination/piloto.md` (message de Securo du 2026-12-23 00:26) | selon le message | selon le message | noté |
+
 Statuts : `noté` (à trier avant la recette), `repris : Txx` (ticket de reprise), `reporté : <phase ou version>`, `corrigé`.

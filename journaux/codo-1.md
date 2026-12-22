@@ -224,3 +224,13 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 23:36 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 23:37 · DÉBUT : ticket T09 4 majeurs (23:37) lu ; lecture message Concepto 23:33
 - 23:43 · M1-M4 : 7 cours édités (preparer, categorie, ensembles, nombre, raconter, conclure, simplifier) ; régénération des sorties
+- 00:02 · M1-M4 : sorties régénérées (7), textes alignés ; lancement test_cours_contenu + test_cours_api
+- 00:09 · test_cours_contenu + test_cours_api 77/77 verts ; commit deb7be5 (M1-M4)
+- 00:09 · FIN : T09 M1-M4 commités (deb7be5), 77 verts ; en attente relecture Concepto
+- 00:18 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 00:19 · DÉBUT : ticket T09 M4 (00:19) lu ; lecture message Concepto 00:16
+- 00:20 · simplifier.md : smoker_yes retiré des entrées de t-SNE ; régénération de sorties/simplifier.json
+- 00:27 · nouvelle figure : fumeurs plus en paquet (traînées au bord des paquets région×sexe, vérifié par DBSCAN .tmp/codo/m4.py) ; texte :56 adapté ; lancement test_cours_contenu + test_cours_api
+- 00:29 · test_cours_contenu + test_cours_api 77/77 verts ; commit
+- 00:30 · commit f4e0d0f ; messages Concepto et Piloto déposés
+- 00:30 · FIN : T09 M4 corrigé (f4e0d0f), 77 verts ; en attente relecture Concepto

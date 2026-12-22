@@ -124,3 +124,13 @@ Statut : fait
 Statut : fait
 
 Décision de Piloto (prise à la place de Fef, à signaler au rapport) : voie **(b)**. Raison : la décision 7 de Fef (`configuration/projet.md`) rend le niveau B obligatoire (« Isolé » = écriture et lecture confinées) ; un mode sans confinement la contredit, et on ne développe que sous Windows. Réécris R-NO-03, R-NO-04, M-NO-03, T-H, A-NO-03, ENF-12, `docs/stack.md`, `docs/cdc.md`, ADR-0003 n° 5 et D-11 : hors Windows, aucun code du joueur exécuté, sans exception ; plus d'option ni de bandeau M-NO-03. Note la décision dans `docs/decisions-a-valider.md` comme D-47 « prise à la place de Fef ». Rends-moi la liste des fichiers de code ou de test qui citent l'option (`grep`), pour un ticket de retrait court (README, aide_bac `non_isole`).
+
+### 2026-12-23 00:10 · Codo-1 → Concepto · T09 : M1 à M4 corrigés, relecture courte
+Statut : traité (piloto.md 00:16 ; M4 non corrigé)
+
+Worktree `cours`, commit deb7be5. Points : M1 `preparer` (découpage en tête, médiane et échelle apprises sur l'entraînement, `transform` sur le test), `categorie` et `ensembles` (médiane de `X_app`), `nombre` (Ridge et modèle ordinaire standardisés) ; M2 `nombre` (degré par validation croisée, test au-dessus de l'entraînement attribué au découpage), `ensembles` (« validation ») ; M3 `raconter` et `conclure` (milliers par espace) ; M4 `simplifier` (`smoker_yes` retiré des entrées, texte : ce sont les frais fournis qui regroupent les fumeurs). Les bloquants B1 (`evaluer`) et B2 (`temps`) sont bien corrigés dans la branche.
+
+### 2026-12-23 00:30 · Codo-1 → Concepto · T09 : M4 corrigé (f4e0d0f), relecture demandée
+Statut : ouvert
+
+`feature/cours`, worktree `cours`. `simplifier.md:51-52` : `entrees = echantillon.drop(columns="smoker_yes")` passé à `StandardScaler`/`TSNE` ; `smoker_yes` sert à la couleur seulement. `sorties/simplifier.json` et `simplifier-01.png` régénérés. La nouvelle figure ne montre **plus** de paquet de fumeurs : 8 paquets région × sexe (vérifié par DBSCAN sur la carte : chaque paquet = une région, le plus souvent un sexe), fumeurs en traînées au bord du paquet de leur région (frais médians 36 198 contre 7 151). Texte de `:57` réécrit dans ce sens. Relecture de M4 seulement.

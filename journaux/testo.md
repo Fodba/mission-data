@@ -229,3 +229,4 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 23:49 · T14 : test_aide_bac + test_aucun_mode_non_confine 29/29 verts après la fusion a0337bd ; test_page_reseau en cours
 - 23:50 · T14 relecture : accepté (29/29 + 6/6 après fusion a0337bd) ; 1 mineur (aide.js:32-33) à Piloto
 - 23:51 · FIN : T14 accepté, prêt pour le merge ; rien en attente pour Testo sur T14
+- 00:12 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)

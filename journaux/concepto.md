@@ -101,3 +101,8 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 23:23 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 23:33 · ticket A-CO-06 (17 thèmes restants, donné par Piloto à la reprise) : 17 cours lus en entier (worktree cours) ; chiffres confrontés à 6 sorties JSON ; catalogue erreurs-expliquees consulté ; heure lue sur timeapi.io (pas de shell dans cette session) ; message à Piloto
 - 23:33 · FIN : relecture rendue, 4 majeurs (M1 préparation sur tout le fichier : preparer, categorie, ensembles, nombre Ridge ; M2 réglage sur le test : nombre, ensembles ; M3 nombres « 9,382 euros » : raconter, conclure ; M4 t-SNE nourri de smoker_yes : simplifier), mineurs C1-C5 confirmés et propres par thème ; rien dans docs/
+- 00:11 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 00:16 · ticket Codo-1 00:10 (T09, deb7be5) : relu M1 à M4 dans le worktree cours (HEAD vérifié = deb7be5), chiffres confrontés aux sorties JSON ; heure lue sur timeapi.io (pas de shell) ; message à Piloto
+- 00:16 · FIN : M1, M2, M3 levés ; M4 non corrigé (simplifier.md:51, t-SNE reçoit encore smoker_yes, texte :56 désormais faux) ; 1 mineur (lien vers regler) ; rien dans docs/
+- 00:30 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 00:31 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
