@@ -6,6 +6,7 @@ l'adresse à secret que le serveur affiche au lancement (R-SEC-02), comme le nav
 """
 from __future__ import annotations
 
+import json
 import os
 import queue
 import re
@@ -127,6 +128,69 @@ def signaler_erreurs_serveur(serveur: ServeurLance) -> None:
         print("ERREURS SERVEUR :\n", err)
 
 
+LARGEURS = (1280, 900)
+"""Largeurs (px) des captures des écrans du récit : bureau, et fenêtre étroite (la mise en page doit tenir)."""
+
+HAUTEUR = 800
+
+
+class Captures:
+    """Prend les captures d'un parcours, numérotées dans l'ordre où elles sont prises (`01_nom.png`, `02_nom.png`…).
+
+    La numérotation automatique évite de renuméroter à la main quand on insère un écran dans le parcours. Une
+    capture à plusieurs largeurs donne `NN_nom.png` pour la première et `NN_nom_<largeur>.png` pour les autres.
+    """
+
+    def __init__(self, page, sortie: Path) -> None:
+        self.page = page
+        self.sortie = sortie
+        self.numero = 0
+
+    def __call__(self, nom: str, largeurs: tuple[int, ...] = LARGEURS[:1], plein: bool = False) -> None:
+        """Photographie la page ; pour chaque largeur de `largeurs`, redimensionne la fenêtre puis la rétablit."""
+        self.numero += 1
+        initiale = self.page.viewport_size
+        for k, largeur in enumerate(largeurs):
+            self.page.set_viewport_size({"width": largeur, "height": HAUTEUR})
+            self.page.wait_for_timeout(400)
+            suffixe = "" if k == 0 else f"_{largeur}"
+            self.page.screenshot(path=str(self.sortie / f"{self.numero:02d}_{nom}{suffixe}.png"), full_page=plein)
+            print("capture", f"{self.numero:02d}_{nom}{suffixe}", flush=True)
+        self.page.set_viewport_size(initiale)
+
+
+def passer_introduction(page) -> None:
+    """Passe l'introduction du premier lancement et attend l'accueil (R-SC-05)."""
+    page.wait_for_selector(".intro")
+    page.click("[data-passer]")
+    page.wait_for_selector(".accueil")
+
+
+def ouvrir_dossier(page, organisation: str, capture=None, cible: str | None = None) -> None:
+    """De l'accueil à la carte : dossier de `organisation`, lettre, cadrage, ordre de mission, « Commencer ».
+
+    `capture`, s'il est donné, photographie la lettre, le cadrage et l'ordre de mission ; `cible` choisit une colonne
+    autre que celle que le jeu suggère. La partie est créée par le clic sur « Établir l'ordre de mission » : on
+    attend donc l'ordre de mission, pas seulement le clic, avant de continuer.
+    """
+    page.click(f".dossier-carte:has-text('{organisation}')")
+    page.wait_for_selector("[data-cadrage]")
+    if capture:
+        capture("lettre_client", LARGEURS)
+    page.click("[data-cadrage]")
+    page.wait_for_selector(".colonne")
+    if cible:
+        page.click(f".colonne[data-col='{cible}']")
+    if capture:
+        capture("cadrage", LARGEURS)
+    page.click("#lancer")
+    page.wait_for_selector(".ordre", timeout=120000)
+    if capture:
+        capture("ordre_mission", LARGEURS)
+    page.click("[data-carte]")
+    page.wait_for_selector(".tuile", timeout=120000)
+
+
 def main() -> None:
     SORTIE.mkdir(parents=True, exist_ok=True)
     port = port_libre()
@@ -136,21 +200,17 @@ def main() -> None:
     try:
         with sync_playwright() as pw:
             nav = pw.chromium.launch(channel="msedge")
-            page = nav.new_page(viewport={"width": 1440, "height": 900})
+            page = nav.new_page(viewport={"width": LARGEURS[0], "height": HAUTEUR})
             erreurs = []
             page.on("pageerror", lambda e: erreurs.append(str(e)))
             page.on("dialog", lambda d: d.accept())
             page.on("console", lambda m: erreurs.append(m.text) if m.type == "error" else None)
-
-            def capture(nom):
-                page.wait_for_timeout(400)
-                page.screenshot(path=str(SORTIE / f"{nom}.png"), full_page=False)
-                print("capture", nom)
+            capture = Captures(page, SORTIE)
 
             try:
-                page.goto(adresse)  # ouvre la session ; la page range le jeton du fragment #session= (R-SEC-02), puis affiche l'accueil
+                page.goto(adresse)  # ouvre la session ; la page range le jeton du fragment #session= (R-SEC-02), puis affiche l'introduction (premier lancement)
                 parcours(page, url, capture)
-                capture_session_expiree(nav, url)
+                capture_session_expiree(nav, url, capture)
             except Exception:
                 page.screenshot(path=str(SORTIE / "erreur.png"))
                 print("ÉCHEC du parcours ; erreurs navigateur :", erreurs)
@@ -164,102 +224,156 @@ def main() -> None:
         signaler_erreurs_serveur(serveur)
 
 
+def parcours_introduction_et_accueil(page, capture) -> None:
+    """Premier lancement : les trois volets de l'introduction (R-SC-05), puis l'accueil en dossiers clients (R-SC-06)."""
+    page.wait_for_selector(".intro")
+    for volet in ("introduction_1", "introduction_2", "introduction_3"):
+        capture(volet, LARGEURS)
+        page.click("[data-suivant]")
+    page.wait_for_selector(".accueil")
+    capture("accueil", LARGEURS)
+
+
+def parcours_fichier_importe(page, capture) -> None:
+    """Un CSV apporté par le joueur : fiche du dossier (R-SC-07) remplie, puis la lettre construite d'après elle."""
+    page.locator("input[type=file]").set_input_files(str(RACINE / "tests" / "jeux" / "vins.csv"))
+    page.wait_for_selector("#f-client", timeout=120000)
+    capture("fiche_dossier", LARGEURS)
+    page.fill("#f-client", "Domaine des Trois Chênes")
+    page.select_option("#f-secteur", "commerce")
+    page.fill("#f-ligne", "un vin")
+    page.select_option("#f-decision", "fixer un prix")
+    page.click("button[type=submit]")
+    page.wait_for_selector("[data-cadrage]")
+    capture("lettre_fichier_importe", LARGEURS)
+    page.goto(page.url.split("#")[0] + "#/")
+    page.wait_for_selector(".accueil")
+
+
+def soumettre_soutenance(page, url: str, pid: str, mid: str) -> None:
+    """Ouvre la soutenance `mid` et la soumet à l'écran avec la solution officielle : le jury répond.
+
+    Les réponses d'une soutenance sont des choix et des nombres que seul le serveur connaît. `/solution` les donne
+    (et ramène le score à 0 : sans importance pour une capture) ; la soumission du bouton « Soumettre » est
+    interceptée pour y mettre ces réponses, ce qui évite de remplir tout le formulaire question par question.
+    """
+    page.goto(f"{url}/#/p/{pid}/m/{mid}")
+    page.wait_for_selector(".jury-bande")
+    reponses = page.evaluate("""async ([pid, mid]) => {
+        const h = { "X-Mission-Data": "1", "Content-Type": "application/json" };
+        const jeton = localStorage.getItem("mission_data_jeton");
+        if (jeton) h["X-Mission-Jeton"] = jeton;
+        const rep = await fetch(`/api/parties/${pid}/missions/${mid}/solution`, { method: "POST", headers: h, body: "{}" });
+        return (await rep.json()).solution;
+    }""", [pid, mid])
+    motif = f"**/api/parties/{pid}/missions/{mid}/soumettre"
+    page.route(motif, lambda route: route.continue_(post_data=json.dumps({"reponses": reponses})))
+    page.click("[data-a=soumettre]")
+    page.wait_for_selector(".jury-retour", timeout=60000)
+    page.unroute(motif)
+
+
 def parcours(page, url, capture):
-    if True:
-        if True:
-            page.goto(url)
-            page.wait_for_selector(".hero")
-            capture("01_accueil")
+    parcours_introduction_et_accueil(page, capture)
+    parcours_fichier_importe(page, capture)
 
-            page.click(".exemple >> text=assurance.csv")
-            page.wait_for_selector(".colonne")
-            capture("02_cadrage")
+    ouvrir_dossier(page, "Mutuelle Horizon Santé", capture)
+    capture("carte_recit", LARGEURS)
 
-            page.click("#lancer")
-            page.wait_for_selector(".tuile", timeout=120000)
-            capture("03_carte")
+    page.click(".tuile >> nth=0")
+    page.wait_for_selector(".bulle-ines")
+    capture("bulle_ines", LARGEURS)
+    page.click(".bulle-ines [data-vu]")
+    page.wait_for_selector(".cm-editor")
+    capture("mission_charger")
 
-            page.click(".tuile >> nth=0")
-            page.wait_for_selector(".cm-editor")
-            capture("04_mission_charger")
+    # mauvaise réponse
+    ed = page.locator(".cm-content").first
+    ed.click()
+    page.keyboard.press("Control+A")
+    page.keyboard.type("df_brut = pd.read_csv(CHEMIN, nrows=50)\ndf_brut.head()")
+    page.keyboard.press("Shift+Enter")
+    page.wait_for_selector(".so-df-boite", timeout=60000)
+    page.click("[data-a=soumettre]")
+    page.wait_for_selector(".verdict.ko", timeout=60000)
+    capture("mission_echec")
 
-            # mauvaise réponse
-            ed = page.locator(".cm-content").first
-            ed.click()
-            page.keyboard.press("Control+A")
-            page.keyboard.type("df_brut = pd.read_csv(CHEMIN, nrows=50)\ndf_brut.head()")
-            page.keyboard.press("Shift+Enter")
-            page.wait_for_selector(".so-df-boite", timeout=60000)
-            page.click("[data-a=soumettre]")
-            page.wait_for_selector(".verdict.ko", timeout=60000)
-            capture("05_mission_echec")
+    page.click("[data-a=indice]")
+    page.wait_for_selector(".indice")
+    ed.click()
+    page.keyboard.press("Control+A")
+    page.keyboard.type("df_brut = pd.read_csv(CHEMIN)\ndf_brut.head()")
+    page.keyboard.press("Control+Enter")
+    page.wait_for_timeout(1500)
+    page.click("[data-a=soumettre]")
+    page.wait_for_selector(".verdict.ok", timeout=60000)
+    capture("mission_reussie")
 
-            page.click("[data-a=indice]")
-            page.wait_for_selector(".indice")
-            ed.click()
-            page.keyboard.press("Control+A")
-            page.keyboard.type("df_brut = pd.read_csv(CHEMIN)\ndf_brut.head()")
-            page.keyboard.press("Control+Enter")
-            page.wait_for_timeout(1500)
-            page.click("[data-a=soumettre]")
-            page.wait_for_selector(".verdict.ok", timeout=60000)
-            capture("06_mission_reussie")
+    pid = page.url.split("/p/")[1].split("/")[0]
+    page.goto(f"{url}/#/p/{pid}/m/s1.graph_distribution")
+    page.wait_for_selector(".cm-editor")
+    page.click("[data-a=solution]")
+    page.wait_for_selector(".modale")
+    capture("solution")
+    page.click("[data-a=inserer]")
+    page.locator(".cellule").last.locator(".cm-content").click()
+    page.keyboard.press("Shift+Enter")
+    page.wait_for_selector(".sortie img", timeout=60000)
+    page.click("[data-a=vars]")
+    page.wait_for_selector(".variable")
+    capture("figure_variables")
 
-            pid = page.url.split("/p/")[1].split("/")[0]
-            page.goto(f"{url}/#/p/{pid}/m/s1.graph_distribution")
-            page.wait_for_selector(".cm-editor")
-            page.click("[data-a=solution]")
-            page.wait_for_selector(".modale")
-            capture("07_solution")
-            page.click("[data-a=inserer]")
-            page.locator(".cellule").last.locator(".cm-content").click()
-            page.keyboard.press("Shift+Enter")
-            page.wait_for_selector(".sortie img", timeout=60000)
-            page.click("[data-a=vars]")
-            page.wait_for_selector(".variable")
-            capture("08_figure_variables")
+    page.goto(f"{url}/#/p/{pid}/m/s1.constats")
+    page.wait_for_selector(".constat-ligne")
+    capture("constats")
 
-            page.goto(f"{url}/#/p/{pid}/m/s1.constats")
-            page.wait_for_selector(".constat-ligne")
-            capture("09_constats")
+    page.goto(f"{url}/#/p/{pid}/m/s2.roles")
+    page.wait_for_selector(".table-roles")
+    capture("roles")
 
-            page.goto(f"{url}/#/p/{pid}/m/s2.roles")
-            page.wait_for_selector(".table-roles")
-            capture("10_roles")
+    page.goto(f"{url}/#/p/{pid}/m/s1.soutenance")
+    page.wait_for_selector(".jury-bande")
+    capture("soutenance")
+    soumettre_soutenance(page, url, pid, "s1.soutenance")
+    capture("retour_jury", LARGEURS)
+    page.click(".modale [data-fermer] >> text=Continuer")
 
-            page.goto(f"{url}/#/p/{pid}/m/s1.soutenance")
-            page.wait_for_selector(".jury-bande")
-            capture("11_soutenance")
+    page.goto(f"{url}/#/p/{pid}/competences")
+    page.wait_for_selector(".domaine-carte")
+    capture("competences")
 
-            page.goto(f"{url}/#/p/{pid}/competences")
-            page.wait_for_selector(".domaine-carte")
-            capture("12_competences")
+    page.goto(f"{url}/#/p/{pid}/donnees?vue=brut")
+    page.wait_for_selector("table.donnees")
+    capture("donnees")
 
-            page.goto(f"{url}/#/p/{pid}/donnees?vue=brut")
-            page.wait_for_selector("table.donnees")
-            capture("13_donnees")
+    page.goto(f"{url}/#/p/{pid}")
+    page.wait_for_selector(".tuile")
+    capture("carte_apres", LARGEURS)
 
-            page.goto(f"{url}/#/p/{pid}")
-            page.wait_for_selector(".tuile")
-            capture("14_carte_apres")
+    # sans colonne de dates, le chapitre Séries temporelles explique pourquoi il est fermé
+    page.goto(f"{url}/#/p/{pid}/m/ts.serie")
+    page.wait_for_selector(".indispo-page")
+    capture("serie_indisponible")
 
-            # sans colonne de dates, le chapitre Séries temporelles explique pourquoi il est fermé
-            page.goto(f"{url}/#/p/{pid}/m/ts.serie")
-            page.wait_for_selector(".indispo-msg")
-            capture("15_serie_indisponible")
+    # soutenance finale : le jury répond, puis la lettre de livraison du client (R-SC-13)
+    soumettre_soutenance(page, url, pid, "s3.soutenance")
+    capture("retour_jury_final", LARGEURS)
+    page.click(".modale a:has-text('Lire la lettre du client')")
+    page.wait_for_selector(".epilogue")
+    capture("epilogue", LARGEURS, plein=True)
 
-            parcours_cours_009_013(page, url, capture)
+    parcours_cours_009_013(page, url, capture)
 
 
-def capture_session_expiree(nav, url: str) -> None:
+def capture_session_expiree(nav, url: str, capture) -> None:
     """C-13 : un onglet sans la session du lancement (favori, jeu redémarré) explique qu'il faut relancer le jeu."""
-    contexte = nav.new_context(viewport={"width": 1440, "height": 900})  # cookies vierges
+    contexte = nav.new_context(viewport={"width": LARGEURS[0], "height": HAUTEUR})  # cookies vierges
     page = contexte.new_page()
     page.goto(url)
     page.wait_for_selector(".session-expiree")
-    page.wait_for_timeout(400)
-    page.screenshot(path=str(SORTIE / "23_session_expiree.png"))
-    print("capture 23_session_expiree")
+    suite = Captures(page, SORTIE)
+    suite.numero = capture.numero
+    suite("session_expiree")
     contexte.close()
 
 
@@ -278,39 +392,35 @@ def executer_solution(page, mid: str, url: str, pid: str, attente: str = ".sorti
 def parcours_cours_009_013(page, url, capture):
     """Les chapitres des cours 009 à 013, sur l'exemple ventes.csv (le seul qui a une date)."""
     page.goto(url)
-    page.wait_for_selector(".hero")
-    page.click(".exemple >> text=ventes.csv")
-    page.wait_for_selector(".colonne")
-    page.click(".colonne[data-col='ventes']")
-    page.click("#lancer")
-    page.wait_for_selector(".tuile", timeout=120000)
+    page.wait_for_selector(".accueil")
+    ouvrir_dossier(page, "Fournil Saint-Martin", cible="ventes")
     page.locator(".chapitre", has_text="Non supervisé").scroll_into_view_if_needed()
     page.mouse.wheel(0, 250)
-    capture("16_carte_nouveaux_chapitres")
+    capture("carte_nouveaux_chapitres")
     pid = page.url.split("/p/")[1].split("/")[0]
 
     executer_solution(page, "ns.coude", url, pid)
-    capture("17_coude")
+    capture("coude")
 
     page.goto(f"{url}/#/p/{pid}/m/ns.segmentation")
     page.wait_for_selector("table")
-    capture("18_segmentation")
+    capture("segmentation")
 
     page.goto(f"{url}/#/p/{pid}/m/prod.psi")
     page.wait_for_selector(".cm-editor")
-    capture("19_psi")
+    capture("psi")
 
     executer_solution(page, "ts.decomposition", url, pid)
-    capture("20_decomposition")
+    capture("decomposition")
 
     page.goto(f"{url}/#/p/{pid}/m/rc.choix")
     page.wait_for_selector("table", timeout=240000)
-    capture("21_reco_choix")
+    capture("reco_choix")
 
     page.goto(f"{url}/#/p/{pid}/competences")
     page.wait_for_selector(".domaine-carte")
     page.locator(".domaine-carte", has_text="Séries temporelles").scroll_into_view_if_needed()
-    capture("22_competences_nouvelles")
+    capture("competences_nouvelles")
 
 
 if __name__ == "__main__":
