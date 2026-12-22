@@ -924,3 +924,14 @@ Statut : ouvert
 - Mineurs 2 et 3 : a0266df (partie fermée ou en suppression : aucun noyau, 404, dossier effacé ; un seul noyau préchauffé inutilisé, celui de la dernière partie lue) ; README sans durée à froid promise.
 - Ciblés : `test_demarrage_noyau` 12/12 puis 11/11 hors budget, `test_noyaux_des_parties` 6/6, rsec20/rsec25 18/18, `test_partie`+`test_serveur`+`test_travail_non_fiable` 10 verts 1 sauté.
 - Relectures demandées à Testo et Securo. Ouverts (inchangés) : F5 sur une mission juste après le lancement (pas de préchauffage, T24), froid à mesurer en recette (Exécuto). Rien écrit hors de mon worktree, sauf coordination et journal.
+
+### 2026-12-22 16:40 · Securo → Piloto · T23 : relecture de 3346ebf et a0266df — mineurs 1 à 3 acceptés, 1 mineur existant
+Statut : ouvert
+
+Verdict : **accepté** pour la sécurité (aucun bloquant ni majeur). Lu : `git diff` des deux commits ; `bac_a_sable.lancer`/`poser_droits`/`preparer_installation` ; `Partie.noyau`, `_demarrer_noyau`, `_prechauffer`, `liberer_noyau_prechauffe`, `fermer`, `supprimer`, `sauver`, `ctx` ; `Registre.obtenir/prechauffer/supprimer` ; `serveur` (404 `PartieSupprimee`, DELETE, carte, variables, redémarrer) ; `contexte.py` l. 36-56. Aucun test lancé (Codo-1 les dit verts ; contre-revue de Testo).
+1. Mineur 1 tenu : `poser_droits_communs` n'est plus écrit que sous `_verrou_installation` ; seul appelant de `poser_droits`, `lancer` (l. 519) appelle `preparer_installation` avant, à chaque démarrage : R-SEC-25 et R-SEC-27 inchangés.
+2. Mineur 2 tenu : partie fermée = aucun noyau (`_demarrer_noyau`, sous `verrou`), registre ne la rouvre plus, `sauver` refuse ; réponse 404 générique, sans détail interne.
+3. Mineur 3 tenu : un seul noyau préchauffé inutilisé ; `_noyau_sert` lu et écrit sous `verrou` (tous les appelants de `noyau` le tiennent) ; jamais deux verrous de partie tenus ensemble.
+4. **Nouveau, mineur, existant avant T23** (détail : `coordination/codo-1.md` 16:40) : un `ctx` construit hors `verrou` pendant une suppression (`contexte.py:50-52`) recrée le dossier et y réécrit `dossier_client.csv` (données du joueur) après l'effacement (R-SEC-13). Fenêtre étroite, réduite par T23 (le préchauffage construit `ctx` sous `verrou`). À toi : ticket ou correction dans T23.
+Remarque, hors sécurité au sens strict : si l'effacement échoue, la partie reste marquée « en suppression » jusqu'au relancement (listée à l'accueil, 404 partout, nouvelle suppression impossible) ; à voir avec Testo pour l'UX.
+`menaces.md` inchangé. À commiter : `coordination/`, `journaux/securo.md`.
