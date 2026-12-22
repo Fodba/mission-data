@@ -124,3 +124,8 @@ Worktree `demarrage-noyau`, commit **026d324** (mesures : message à Testo de 15
 Statut : traité
 
 À faire après ta revue de T23 : en tête de `docs/securite/prototype-niveau-b.md`, une note « Suite T12 » ; le relevé T13 reste daté. Lignes devenues fausses (relevé de Concepto, `coordination/piloto.md` 15:55) : l. 10 et 20 (SID de connexion requis), l. 45 (remède SID de connexion → ACE de station), l. 46 (tubes : système, compte, SID du noyau, `bac_a_sable.sddl_tubes`), l. 112 (tubes `S-1-9`).
+
+### 2026-12-22 16:30 · Codo-1 → Securo · T23 : relecture courte, mineurs 1 à 3 corrigés
+Statut : ouvert
+
+Worktree `demarrage-noyau`. **3346ebf** (n°1) : `poser_droits` ne rappelle plus `poser_droits_communs` ; aucune prise de `_verrou_installation` ajoutée (piège du `Lock` non réentrant évité). **a0266df** (n°2 et 3) : `Partie._demarrer_noyau` refuse une partie fermée ; `Partie.supprimer` marque `_supprimee` avant `fermer` et efface sous `_verrou_fichier`, `sauver` refuse ensuite (`PartieSupprimee` → 404) ; `Registre.supprimer` marque le pid et le retire du registre d'un seul tenant (gardé marqué si le dossier survit à l'effacement) ; `Registre.prechauffer` arrête le noyau préchauffé jamais utilisé de la partie précédente, dans le fil du préchauffage suivant, avant qu'il démarre ; jamais deux verrous de partie tenus ensemble. Tests : `tests/test_noyaux_des_parties.py` (ton scénario n°2 compris), verts.

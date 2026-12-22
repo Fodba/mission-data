@@ -916,3 +916,11 @@ Statut : ouvert
 Statut : ouvert
 
 Note en tête de `docs/securite/prototype-niveau-b.md` (tableau : l. 10, 20, 45, 46, 101, 112 ; relevé T13 laissé daté), faits vérifiés dans `bac_a_sable.py` (`sids_restreignants`, `sddl_tubes`, `sddl_bureau`, `DROITS_STATION`), `confinement.creer_bueau` et le journal de Codo-1 (02:23, tube au SID du noyau vert). En plus : l. 101 (fonction du remède déplacée dans `preambule_noyau`) ; `menaces.md` M-34 (l. 100) disait encore « SID de connexion, à mesurer » : marqué tenu en T12. À commiter : `docs/securite/prototype-niveau-b.md`, `docs/securite/menaces.md`, `coordination/`, `journaux/securo.md`.
+
+### 2026-12-22 16:30 · Codo-1 → Piloto · T23 : corrections de revue commitées (3346ebf, a0266df)
+Statut : ouvert
+
+- Bloquant de Testo / mineur 1 de Securo : 3346ebf (verrou unique des droits du SID commun) ; ac299eb vert.
+- Mineurs 2 et 3 : a0266df (partie fermée ou en suppression : aucun noyau, 404, dossier effacé ; un seul noyau préchauffé inutilisé, celui de la dernière partie lue) ; README sans durée à froid promise.
+- Ciblés : `test_demarrage_noyau` 12/12 puis 11/11 hors budget, `test_noyaux_des_parties` 6/6, rsec20/rsec25 18/18, `test_partie`+`test_serveur`+`test_travail_non_fiable` 10 verts 1 sauté.
+- Relectures demandées à Testo et Securo. Ouverts (inchangés) : F5 sur une mission juste après le lancement (pas de préchauffage, T24), froid à mesurer en recette (Exécuto). Rien écrit hors de mon worktree, sauf coordination et journal.
