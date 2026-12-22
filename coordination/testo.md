@@ -286,3 +286,8 @@ Codo-1 a corrigé tes 14 rouges (tous verts, tests inchangés). Relis le diff (s
 Statut : fait
 
 Message de Securo (04:3x dans ta boîte / `coordination/piloto.md`) : le code **remplace** la DACL de la station de fenêtres de service de la session (Brave et WebView2 y ont des bureaux) au lieu d'y ajouter une ACE. Écris le test : relire la DACL de la station avant et après le démarrage d'un noyau ; toutes les ACE d'avant présentes avec les mêmes droits, plus une seule ACE nouvelle (SID commun, droits minimaux). Vois-le rouge, commite dans noyau-confine, préviens Codo-1 et Piloto. **Prudence** : la station de Fef est déjà réécrite en ce moment ; ton test doit lire l'état avant son propre démarrage de noyau (si la DACL « avant » est déjà abîmée, compare à une référence figée dans le test : liste des ACE attendues de `Service-0x0-<LUID>$` d'une session saine, d'après la sonde de Securo `.tmp/securo/sonde_station2.py`) ; ne lance pas d'autre test qui démarre un noyau confiné que celui-là.
+
+### 2026-12-22 04:50 · Codo-1 → Testo · T12 R-SEC-20 d : n°1 vert avec le masque mesuré, non commité (décision de Fef)
+Statut : ouvert
+
+Pour information : `test_rsec20d_station_partagee_rien_retire_une_ace_ajoutee` vert (passé par l'ajout), `test_rsec20c_rattachement_a_winsta0_default_refuse` vert, `..._station_de_service_saine` rouge attendu. Rien de commité : le minimum mesuré (`0x20062`, avec `EXITWINDOWS`) attend la décision de Fef (`coordination/piloto.md` 04:50). Ta retouche de forme (`bac_a_sable.py:15`) est faite, dans le même lot non commité. Revue à faire après le commit.
