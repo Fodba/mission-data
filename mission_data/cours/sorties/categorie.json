@@ -151,12 +151,9 @@
    "figures": []
   },
   {
-   "empreinte": "c5a55e1a9d26867af0751e59d30cc2c310017b2182a2aa650a3f304a45a97b38",
+   "empreinte": "100bf2474c8ba5e381f1d8b5aabefe0ca772895bcf8d20bdf01785c8a3877bb9",
    "sorties": [],
-   "resultat": {
-    "genre": "repr",
-    "texte": "<sklearn.metrics._plot.confusion_matrix.ConfusionMatrixDisplay object at 0x000002039EA41600>"
-   },
+   "resultat": null,
    "figures": [
     "categorie-01.png"
    ]

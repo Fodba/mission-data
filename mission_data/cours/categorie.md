@@ -78,7 +78,7 @@ La [[matrice de confusion]] compte tout ce que le modèle a répondu, case par c
 ```python
 # matrice de confusion du modèle sur le test
 from sklearn.metrics import ConfusionMatrixDisplay
-ConfusionMatrixDisplay.from_predictions(y_test, predits, display_labels=["Décédé", "Survivant"], cmap="Blues")
+affichage = ConfusionMatrixDisplay.from_predictions(y_test, predits, display_labels=["Décédé", "Survivant"], cmap="Blues")
 ```
 Comment lire ce résultat : la case en haut à gauche compte les décédés bien reconnus, celle en bas à droite les survivants bien reconnus. Les deux autres cases, hors diagonale, comptent les erreurs : une vingtaine de survivants manqués, et une quinzaine de décédés annoncés survivants. La matrice dit où le modèle se trompe, ce qu'un seul pourcentage ne peut pas faire.
 
