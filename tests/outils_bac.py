@@ -107,9 +107,25 @@ def noyau(dossier_travail: Path, preambule: str = PREAMBULE_TEMOIN, lectures=(),
     return n
 
 
+def _chaines(valeur):
+    """Toutes les chaînes d'une valeur JSON (dictionnaires et listes parcourus), dans l'ordre."""
+    if isinstance(valeur, str):
+        yield valeur
+    elif isinstance(valeur, dict):
+        for v in valeur.values():
+            yield from _chaines(v)
+    elif isinstance(valeur, (list, tuple)):
+        for v in valeur:
+            yield from _chaines(v)
+
+
 def texte(res: dict) -> str:
-    """Tout ce que la page reçoit d'une cellule en erreur (message, explications), en un texte."""
-    return json.dumps(res.get("erreur"), ensure_ascii=False)
+    """Tout ce que la page reçoit d'une cellule en erreur (message, explications, aide du bac), en un texte.
+
+    Les chaînes sont mises bout à bout telles quelles, une par ligne : `json.dumps` échapperait leurs guillemets
+    droits, et un message qui en contient (M-NO-05 `backend="loky"`, M-NO-10 `"nom.csv"`) n'y serait jamais trouvé.
+    """
+    return "\n".join(_chaines(res.get("erreur")))
 
 
 def sortie(n, code: str) -> str:
