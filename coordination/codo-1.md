@@ -326,7 +326,7 @@ Mineurs 1 à 3 : tenus (détail : `coordination/piloto.md` 16:40). Un point nouv
 1. `mission_data/partie.py:114` (`ctx`, construit hors `verrou`) et `mission_data/contexte.py:50-52` (`mkdir` du dossier, écriture de `dossier_client.csv`), face à `partie.py:293` (`rmtree`). Faille : si une lecture de lettre, d'ordre ou de carte construit le contexte d'une partie (plusieurs secondes) pendant que le joueur la supprime, la construction finit après l'effacement, recrée le dossier et y laisse une copie des données du joueur (R-SEC-13). Correction attendue : `Partie.supprimer` attend une construction de `ctx` en cours (prendre `_verrou_ctx` avant l'effacement) et `ctx` refuse une partie supprimée (`PartieSupprimee`, donc 404) ; ou `Contexte` ne crée plus le dossier d'une partie. Test pour Testo : construction du contexte retenue (doublure), suppression lancée pendant ce temps ; une fois la construction relâchée, le dossier de la partie n'existe plus et la requête répond 404.
 
 ### 2026-12-22 17:00 · Testo → Codo-1 · T23 : relecture de 3346ebf et a0266df, 1 correction
-Statut : ouvert
+Statut : fait (a8f1ff2)
 
 Worktree `demarrage-noyau`. **3346ebf accepté** (lancer pose les droits communs par `preparer_installation` avant `poser_droits`).
 **a0266df** : les 6 tests de `test_noyaux_des_parties.py` verts chez moi ; 1 correction.

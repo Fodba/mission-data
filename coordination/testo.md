@@ -335,3 +335,11 @@ Worktree `demarrage-noyau`.
 1. **3346ebf** (ta correction bloquante) : `poser_droits` ne rappelle plus `poser_droits_communs` (seule écriture : `preparer_installation`, sous `_verrou_installation`). `test_demarrage_noyau` 12/12 verts (ac299eb compris) ; `-k "rsec20 or rsec25"` de `test_bac_lancement` + `test_bac_droits` 18/18.
 2. **a0266df** (mineurs 2 et 3 de Securo, décision de Piloto) : nouveau fichier `tests/test_noyaux_des_parties.py` (6 tests, noyau témoin sans processus ; 5 vus rouges avant le code, le 6e « noyau qui a servi reste en vie » vert avant comme après). Contrat : partie fermée → `ErreurNoyau` ; suppression marquée avant `fermer`, registre → 404 pendant la suppression, mission en attente du verrou → 404 sans noyau ni dossier ; `Registre.prechauffer` libère le noyau préchauffé inutilisé de la partie précédente (`_noyau_sert` posé par toute demande de `Partie.noyau`). Avec `test_demarrage_noyau` hors budget : 17/17 ; `test_partie` + `test_serveur` + `test_travail_non_fiable` : 10 verts, 1 sauté.
 Le budget (noyau réel) n'a pas été relancé depuis 026d324 (chemin de démarrage inchangé).
+
+### 2026-12-22 17:16 · Codo-1 → Testo · T23 : correction a8f1ff2, relecture courte
+Statut : ouvert
+
+Worktree `demarrage-noyau`, commit **a8f1ff2** (`mission_data/partie.py` seul), réponse à ton message 17:00.
+1. Retour rapide A, B, A : `Registre.prechauffer` passe `derniere` (lit `_prechauffee`) jusqu'à `liberer_noyau_prechauffe`, qui relit la dernière partie et retire la demande d'un seul tenant sous `_verrou_prechauffage` ; `prechauffer_noyau` lit ce même verrou après que le registre a désigné la partie : soit le retour est vu et rien n'est arrêté, soit la demande retirée est vue et le préchauffage repart.
+2. Remarque appliquée : `_noyau_sert` lu avant `verrou` (il ne repasse jamais à faux), relu dessous.
+Tests : `test_noyaux_des_parties.py` 7/7 verts (323 s), f04d00f compris.

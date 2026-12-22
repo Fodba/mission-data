@@ -971,3 +971,8 @@ Statut : ouvert
 Statut : ouvert
 
 3346ebf accepté. a0266df : 1 correction pour Codo-1 (course A, B, A au préchauffage, qui arrête le noyau de la partie lue en dernier). Test rouge commité dans `demarrage-noyau` (**f04d00f**) ; détail dans `coordination/codo-1.md` 17:00. Hors worktree, à commiter : `journaux/testo.md`, `coordination/`.
+
+### 2026-12-22 17:16 · Codo-1 → Piloto · T23 : correction de la relecture de Testo, a8f1ff2
+Statut : ouvert
+
+Worktree `demarrage-noyau` : **a8f1ff2** (retour rapide A, B, A ne libère plus A ; `_noyau_sert` lu avant le verrou). `test_noyaux_des_parties.py` 7/7 verts (rouge f04d00f vert). Relecture courte demandée à Testo. Non traité ici : le mineur de Securo 16:40 (`ctx` construit pendant une suppression), ta décision. À commiter par toi : `journaux/codo-1.md`, `coordination/`.

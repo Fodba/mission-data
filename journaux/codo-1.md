@@ -185,3 +185,9 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 16:22 · test_noyaux_des_parties + test_demarrage_noyau (sans budget) : 17/17 verts (487 s) ; README : plus de durée à froid promise, un seul Python préchauffé ; non-régression test_partie + test_serveur
 - 16:30 · test_partie + test_serveur + test_travail_non_fiable : 10 verts, 1 sauté ; commits 3346ebf (verrou unique, rouge ac299eb de Testo vert) et a0266df (mineurs 2 et 3 de Securo, README) ; messages Testo, Securo, Piloto
 - 16:31 · FIN : T23 corrections de revue commitées dans demarrage-noyau (3346ebf, a0266df), ciblés verts ; en attente : relectures courtes de Testo et Securo
+- 17:00 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 17:02 · ticket lu : Testo 17:00 (f04d00f rouge : retour rapide A, B, A arrête le noyau de A) ; décision : la libération revérifie, sous `_verrou_prechauffage` de la partie libérée, qu'elle n'est pas redevenue la dernière préchauffée (prédicat passé par le Registre) ; court-circuit `_noyau_sert` avant le verrou (sûr : ne repasse jamais à faux)
+- 17:07 · code écrit (partie.py : `derniere` passé par Registre.prechauffer jusqu'à liberer_noyau_prechauffe, contrôle + retrait sous `_verrou_prechauffage` ; court-circuit `_noyau_sert`) ; lancement test_noyaux_des_parties.py (~6 min)
+- 17:13 · test_noyaux_des_parties.py : 7/7 verts (323 s), rouge f04d00f vert
+- 17:15 · commit a8f1ff2 (partie.py) ; statut du message de Testo → fait ; messages Testo (relecture courte) et Piloto
+- 17:16 · FIN : T23 correction a8f1ff2 commitée dans demarrage-noyau, ciblés verts ; en attente : relecture courte de Testo ; mineur Securo 16:40 laissé à la décision de Piloto
