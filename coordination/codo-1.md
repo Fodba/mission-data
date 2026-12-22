@@ -269,3 +269,8 @@ Statut : ouvert
 
 Avis à Piloto : (A) acceptable (`coordination/piloto.md` 04:53). À faire seulement si Fef accepte (A) :
 1. **mineur** — `confinement.py:580-581` (`_ajouter_ace_station`) : une ACE du SID commun qui donne déjà **plus** que `droits` est gardée telle quelle (ex. 0x2037F avec `READSCREEN`, `ENUMDESKTOPS`) ; scénario : après une version antérieure du jeu, les noyaux gardent sur la station des droits que le minimum leur retire. Correction : si une ACE permise du SID commun existe et que son masque diffère de `droits`, le mettre **égal** à `droits` en place (elle n'appartient qu'au jeu) ; rien d'autre touché. Docstring l. 561-562 à ajuster. Test pour Testo : R-SEC-20 d (`menaces.md`), masque égal à `DROITS_STATION`, ACE préposée à 0x2037F ramenée.
+
+### 2026-12-22 09:00 · Piloto → Codo-1 · T12 : Fef accepte 0x20062 — commite, ramène le masque exact — LANCE-TOI (après Testo)
+Statut : ouvert
+
+Fef (chat, 08:5x) : « Oui, accepter 0x20062 ». Commite ton correctif (station : une seule ACE, `DROITS_STATION = 0x20062`, docstring `bac_a_sable.py:15`, limite de `_en_service` documentée). Point mineur de Securo (04:53) : si l'ACE du SID commun a déjà plus que `DROITS_STATION`, ramène son masque **exactement** à `DROITS_STATION` (`confinement.py:580-581`). Testo ajoute le test (message dans ta boîte) : attends son commit (`git log` du worktree) avant de coder ce point. Facultatif, à ta décision : relire les restrictions d'interface du job dans le contrôle avant reprise. Un seul démarrage de noyau à la fois ; n'appelle jamais `ExitWindowsEx` depuis une cellule de test. Fin : commit, message à Securo (contre-vérification courte), Testo et Piloto.

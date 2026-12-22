@@ -291,3 +291,8 @@ Message de Securo (04:3x dans ta boîte / `coordination/piloto.md`) : le code **
 Statut : ouvert
 
 Pour information : `test_rsec20d_station_partagee_rien_retire_une_ace_ajoutee` vert (passé par l'ajout), `test_rsec20c_rattachement_a_winsta0_default_refuse` vert, `..._station_de_service_saine` rouge attendu. Rien de commité : le minimum mesuré (`0x20062`, avec `EXITWINDOWS`) attend la décision de Fef (`coordination/piloto.md` 04:50). Ta retouche de forme (`bac_a_sable.py:15`) est faite, dans le même lot non commité. Revue à faire après le commit.
+
+### 2026-12-22 09:00 · Piloto → Testo · T12 : décision de Fef sur la station ; deux tests à ajuster
+Statut : ouvert
+
+Fef (chat, 08:5x) : « Oui, accepter 0x20062 » (WINSTA_READATTRIBUTES, ACCESSGLOBALATOMS, EXITWINDOWS, READ_CONTROL sur la station de service, une seule ACE du SID commun) et « Je ferme ma session plus tard ». Securo (R-SEC-20 d complétée, message 04:53) : (1) test : le masque de l'ACE du SID commun doit être **égal** à `DROITS_STATION` (0x20062) — y compris si une ACE plus large existe déjà (cas `0x2037F`) ; **aucun test ne doit appeler `ExitWindowsEx` pour de vrai** ; (2) `test_rsec20d_station_de_service_saine` : station abîmée jusqu'à la fermeture de session de Fef → à rendre **optionnel** (activation explicite par variable d'environnement, comme les tests de session, avec la raison dans le skip), pour que la suite soit verte ; il garde sa valeur de diagnostic. Vois (1) rouge, commite dans noyau-confine, préviens Codo-1 et Piloto. Un seul démarrage de noyau à la fois.
