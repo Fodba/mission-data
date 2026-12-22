@@ -286,9 +286,9 @@ def test_rno10_valeurs_de_la_liste_transmises_fidelement(noyau):
 # ---------------------------------------------------------------------------
 # R-SEC-22 : ligne du protocole bornée, canal non fiable
 # ---------------------------------------------------------------------------
-def test_rsec22_plafond_de_ligne_defini():
+def test_rsec22_plafond_de_ligne_defini(tmp_path):
     assert isinstance(N.TAILLE_MAX_LIGNE, int) and N.TAILLE_MAX_LIGNE > 0
-    assert Noyau(PREAMBULE).taille_max_ligne == N.TAILLE_MAX_LIGNE
+    assert Noyau(PREAMBULE, dossier_travail=tmp_path / "travail").taille_max_ligne == N.TAILLE_MAX_LIGNE
 
 
 def test_rsec22_ligne_trop_longue_noyau_redemarre_serveur_vivant_memoire_bornee(tmp_path):

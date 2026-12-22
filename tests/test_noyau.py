@@ -5,8 +5,9 @@ from mission_data.noyau import ABSENT, ErreurNoyau, Noyau
 
 
 @pytest.fixture(scope="module")
-def noyau():
-    n = Noyau("import pandas as pd\nimport numpy as np")
+def noyau(tmp_path_factory):
+    # Un noyau a toujours un dossier de travail (R-SEC-18, T12) : sans lui, il est refusé.
+    n = Noyau("import pandas as pd\nimport numpy as np", dossier_travail=tmp_path_factory.mktemp("noyau") / "travail")
     n.demarrer()
     yield n
     n.arreter()
@@ -75,8 +76,8 @@ def test_figure_capturee_et_decrite(noyau):
     assert noyau.figures()[0]["axes"][0]["titre"] == "T"
 
 
-def test_delai_depasse_redemarre_le_noyau():
-    n = Noyau("PRET = True")
+def test_delai_depasse_redemarre_le_noyau(tmp_path):
+    n = Noyau("PRET = True", dossier_travail=tmp_path / "travail")
     n.demarrer()
     try:
         n.executer("v = 5")

@@ -12,6 +12,7 @@ from pathlib import Path
 
 from mission_data.contexte import Contexte
 from mission_data.missions import PAR_ID, TOUTES
+from mission_data.noyau import RACINE
 from mission_data.session import nouveau_noyau, preparer_mission
 
 JEUX = Path(__file__).parent / "jeux"
@@ -38,7 +39,9 @@ def essayer(mission, ctx, noyau, reponse):
 
 
 def banc(jeu: str, ids: list[str] | None = None, dossier: Path | None = None) -> list[str]:
-    dossier = dossier or Path(tempfile.mkdtemp(prefix=f"banc_{jeu}_"))
+    if dossier is None:  # dans le projet : un noyau ne démarre que sur des sauvegardes du projet (R-NO-02, T12)
+        (RACINE / ".tmp" / "banc").mkdir(parents=True, exist_ok=True)
+        dossier = Path(tempfile.mkdtemp(prefix=f"banc_{jeu}_", dir=RACINE / ".tmp" / "banc"))
     ctx = Contexte(JEUX / f"{jeu}.csv", CIBLES[jeu], dossier)
     noyau = nouveau_noyau(ctx)
     echecs = []
