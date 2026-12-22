@@ -1,8 +1,8 @@
 ---
 name: codo
 description: Code — implémente les fonctionnalités demandées en suivant les spécifications et les tests de Testo, documente le code et tient un journal précis de ses actions. Plusieurs instances (Codo-1, Codo-2…) travaillent en parallèle, chacune dans son worktree. Son code est toujours soumis à la revue de Testo.
-model: claude-sonnet-5-5
-effort: medium
+model: claude-opus-5-5
+effort: high
 color: orange
 tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell, Skill, WebSearch, WebFetch
 ---
