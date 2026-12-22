@@ -12,7 +12,8 @@ Contrat fixé par ces tests (sans préjuger de la correction) :
   (les boutons restent accessibles à la souris).
 Mesure : rectangle de chaque caractère non blanc des lignes `.cm-line` (Range.getClientRects) contre
 `getBoundingClientRect` de la barre. Fenêtres de 1280 et 900 pixels de large ; une première ligne longue
-(au-delà de la largeur de la cellule) et une deuxième ligne longue après une première courte.
+(au-delà de la largeur de la cellule), une deuxième ligne longue après une première courte, et une cellule
+d'une seule ligne longue.
 
 Jeu lancé comme par `lancer.bat` (sous-processus, sauvegardes temporaires), Edge du système sans fenêtre,
 même lancement que `tests/test_parcours_recit.py`.
@@ -41,6 +42,7 @@ la ligne de l'éditeur mène chaque rangée jusqu'au bord droit de la cellule.""
 CODES = {
     "ligne1_longue": LIGNE_LONGUE + "\nprint(selection.shape)\nselection.head()",
     "ligne2_longue": "import numpy as np\n" + LIGNE_LONGUE + "\nselection.head()",
+    "ligne_unique_longue": LIGNE_LONGUE,
 }
 ETATS = ("active", "survolee", "active_et_survolee")
 """active : le joueur écrit (focus dans l'éditeur), la souris est ailleurs ; survolee : la souris est sur le
@@ -175,7 +177,7 @@ def test_retour_fef_boutons_de_cellule_ne_cachent_aucun_caractere_du_code(jeu, n
         cellule.locator(".cm-content").click()
         page.keyboard.press("Control+A")
         page.keyboard.insert_text(CODES[code])
-        expect(cellule.locator(".cm-line")).to_have_count(3)
+        expect(cellule.locator(".cm-line")).to_have_count(CODES[code].count("\n") + 1)
         if etat == "survolee":
             autre.locator(".cm-content").click()
             expect(autre).to_have_class(re.compile(r"\bactive\b"))
