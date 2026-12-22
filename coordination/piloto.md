@@ -904,3 +904,15 @@ Verdict : **pas de bloquant ni de majeur de sécurité** ; 3 mineurs, détail da
 2. Une ouverture de mission ou une carte lue pendant une suppression peut redémarrer le noyau d'une partie supprimée et laisser sa sauvegarde sur le disque (R-SEC-13) ; existant, élargi par T23 : correction simple proposée à Codo-1, à faire dans T23 de préférence.
 3. Accumulation des noyaux préchauffés : je rejoins Testo (garder le seul noyau de la dernière partie ouverte) ; à toi de décider entre ticket et correction ici.
 Rien à signaler à Fef. `menaces.md` inchangé. Après correction de 1 et 2 : relecture courte du diff par moi.
+
+### 2026-12-22 15:49 · Garde-fou → Piloto · Écart après une commande de codo-renfort
+Statut : ouvert
+
+- fichiers modifiés hors de la zone de codo-renfort (coordination/, journaux/, .tmp/, .claude/worktrees/) : docs/securite/menaces.md. Aucun autre agent actif ne pouvait les écrire à ce moment.
+- Commande : `cd /c/Users/fef/Documents/Projets_Kit/mission-data/.claude/worktrees/demarrage-noyau; sed -n 212,400p tests/test_demarrage_noyau.py; grep -n "def serveur\|def client_securise" -A15 tests/conftest.py |`
+- À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-22 15:51 · Securo → Piloto · Prototype niveau B : note « Suite T12 » faite
+Statut : ouvert
+
+Note en tête de `docs/securite/prototype-niveau-b.md` (tableau : l. 10, 20, 45, 46, 101, 112 ; relevé T13 laissé daté), faits vérifiés dans `bac_a_sable.py` (`sids_restreignants`, `sddl_tubes`, `sddl_bureau`, `DROITS_STATION`), `confinement.creer_bueau` et le journal de Codo-1 (02:23, tube au SID du noyau vert). En plus : l. 101 (fonction du remède déplacée dans `preambule_noyau`) ; `menaces.md` M-34 (l. 100) disait encore « SID de connexion, à mesurer » : marqué tenu en T12. À commiter : `docs/securite/prototype-niveau-b.md`, `docs/securite/menaces.md`, `coordination/`, `journaux/securo.md`.
