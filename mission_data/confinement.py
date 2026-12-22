@@ -325,7 +325,8 @@ def sid_utilisateur() -> str:
 
 
 def sid_connexion() -> str:
-    """SID de la session de connexion (S-1-5-5-…) : seul SID auquel le bureau est ouvert."""
+    """SID de la session de connexion (S-1-5-5-…), auquel `WinSta0` et son bureau `Default` sont ouverts : le jeton du
+    noyau ne le porte pas (`bac_a_sable.AVEC_SID_CONNEXION`)."""
     jeton = _jeton_courant(TOKEN_QUERY)
     try:
         return _groupes(_info_jeton(jeton, TokenLogonSid))[0]
@@ -502,9 +503,14 @@ def fermer_handle(handle) -> None:
 
 # -- station de fenêtres et bureau (R-SEC-20 c) -----------------------------------------------------------------------
 user32 = ctypes.WinDLL("user32", use_last_error=True)
+SE_WINDOW_OBJECT = 7
 WINSTA_TOUS_DROITS = 0x37F
+#: droits propres à la station et droits standard pour en lire et en réécrire le descripteur (READ_CONTROL, WRITE_DAC,
+#: WRITE_OWNER : l'étiquette d'intégrité se pose avec ce dernier)
+WINSTA_SERVEUR = WINSTA_TOUS_DROITS | 0x20000 | 0x40000 | 0x80000
 BUREAU_TOUS_DROITS = 0xF01FF  # droits propres au bureau (0x1FF) et droits standard (lire, changer la DACL, supprimer)
 _CreateWindowStationW = _sig(user32, "CreateWindowStationW", wt.HANDLE, wt.LPCWSTR, wt.DWORD, wt.DWORD, PV)
+_SetSecurityInfo = _sig(advapi32, "SetSecurityInfo", wt.DWORD, wt.HANDLE, ctypes.c_int, wt.DWORD, PV, PV, PV, PV)
 _CreateDesktopW = _sig(user32, "CreateDesktopW", wt.HANDLE, wt.LPCWSTR, wt.LPCWSTR, PV, wt.DWORD, wt.DWORD, PV)
 _GetProcessWindowStation = _sig(user32, "GetProcessWindowStation", wt.HANDLE)
 _SetProcessWindowStation = _sig(user32, "SetProcessWindowStation", wt.BOOL, wt.HANDLE)
@@ -517,8 +523,9 @@ _verrou_station = __import__("threading").Lock()
 
 class Bureau:
     """Station de fenêtres et bureau propres à un noyau : il n'y voit ni l'écran, ni les fenêtres, ni le
-    presse-papiers du joueur (le presse-papiers et l'écran appartiennent à la station). `nom` : « station\\bureau », à
-    donner à `lancer`. Les handles restent ouverts tant que le noyau vit ; `fermer` les libère."""
+    presse-papiers du joueur (le presse-papiers et l'écran appartiennent à la station `WinSta0`, que son jeton sans
+    SID de connexion ne peut pas rouvrir). `nom` : « station\\bureau », à donner à `lancer`. Les handles restent
+    ouverts tant que le noyau vit ; `fermer` les libère."""
 
     def __init__(self, station, bureau, nom: str):
         self._station, self._bureau, self.nom = station, bureau, nom
@@ -539,25 +546,47 @@ def _nom_objet(h) -> str:
     return tampon.value
 
 
-def creer_bureau(sddl: str) -> Bureau:
-    """Crée pour un noyau un bureau protégé par `sddl` (DACL et étiquette d'intégrité), hors de la station du joueur
-    (`WinSta0`), sans administrateur.
-
-    Mesuré (T12) : sans administrateur, une station **nommée** est refusée (accès refusé) ; la station de la session
-    de connexion (nom tiré par Windows, `CreateWindowStationW(NULL, …)`) est créée ou rouverte. Le presse-papiers et
-    l'écran du joueur appartiennent à `WinSta0\\Default` : le noyau n'y a plus accès. Chaque noyau reçoit son propre
-    bureau, nommé au hasard, que seul son SID (avec le compte et le système) peut ouvrir.
-
-    `CreateDesktopW` crée le bureau dans la station **du processus appelant** : le serveur se rattache le temps de
-    l'appel à cette station, puis revient à la sienne (sous verrou : aucun autre fil du jeu ne change de station)."""
-    sd = ctypes.c_void_p()
+def _poser_descripteur(station, sddl: str) -> None:
+    """Réécrit la DACL et l'étiquette d'intégrité de la station de fenêtres `station` d'après `sddl`."""
+    sd, dacl, sacl = ctypes.c_void_p(), ctypes.c_void_p(), ctypes.c_void_p()
+    present, defaut = wt.BOOL(), wt.BOOL()
     _verifier(_ConvertSddl(sddl, 1, ctypes.byref(sd), None), "ConvertStringSecurityDescriptor")
     try:
+        _verifier(_GetSecurityDescriptorDacl(sd, ctypes.byref(present), ctypes.byref(dacl), ctypes.byref(defaut)),
+                  "GetSecurityDescriptorDacl")
+        _verifier(_GetSecurityDescriptorSacl(sd, ctypes.byref(present), ctypes.byref(sacl), ctypes.byref(defaut)),
+                  "GetSecurityDescriptorSacl")
+        _verifier_code(_SetSecurityInfo(station, SE_WINDOW_OBJECT,
+                                        DACL_SECURITY_INFORMATION | LABEL_SECURITY_INFORMATION, None, None, dacl, sacl),
+                       "SetSecurityInfo(station)")
+    finally:
+        _LocalFree(sd)
+
+
+def creer_bureau(sddl_bureau: str, sddl_station: str) -> Bureau:
+    """Crée pour un noyau un bureau protégé par `sddl_bureau`, hors de la station du joueur (`WinSta0`), sans
+    administrateur ; la station reçoit explicitement le descripteur `sddl_station`.
+
+    Mesuré (T12) : sans administrateur, une station **nommée** est refusée (accès refusé) ; `CreateWindowStationW(NULL,
+    …)` ouvre la station de service de la session de connexion (`Service-0x0-<LUID>$`), **partagée** et déjà créée :
+    le descripteur passé à la création y est ignoré (revue de Securo), elle garde celui de Windows, qui donne tous les
+    droits au SID de connexion. Le serveur réécrit donc sa DACL et son étiquette (`SetSecurityInfo`) à chaque bureau
+    créé : sans cela, un noyau qui ne porte pas le SID de connexion ne pourrait pas s'y initialiser. Le compte du
+    joueur reste dans la DACL : ses autres processus de cette station n'y perdent rien.
+
+    Le presse-papiers et l'écran du joueur appartiennent à `WinSta0\\Default`. Chaque noyau reçoit son propre bureau,
+    nommé au hasard, que seul son SID (avec le compte et le système) peut ouvrir. `CreateDesktopW` crée le bureau dans
+    la station **du processus appelant** : le serveur se rattache le temps de l'appel à cette station, puis revient à
+    la sienne (sous verrou : aucun autre fil du jeu ne change de station)."""
+    sd = ctypes.c_void_p()
+    _verifier(_ConvertSddl(sddl_bureau, 1, ctypes.byref(sd), None), "ConvertStringSecurityDescriptor")
+    try:
         sa = SECURITY_ATTRIBUTES(ctypes.sizeof(SECURITY_ATTRIBUTES), sd, False)
-        station = _CreateWindowStationW(None, 0, WINSTA_TOUS_DROITS, ctypes.byref(sa))
+        station = _CreateWindowStationW(None, 0, WINSTA_SERVEUR, None)
         _verifier(station, "CreateWindowStation")
         nom_bureau = f"MissionData-{secrets.token_hex(8)}"
         try:
+            _poser_descripteur(station, sddl_station)
             nom_station = _nom_objet(station)
             with _verrou_station:
                 ancienne = _GetProcessWindowStation()
@@ -628,6 +657,11 @@ class ProcessusConfine:
     def handle(self):
         """Handle Windows du processus (pour `preuve`)."""
         return self._processus
+
+    @property
+    def en_service(self) -> bool:
+        """Vrai tant que le processus tourne et que ses handles ne sont pas fermés."""
+        return not self._ferme and self.poll() is None
 
     def reprendre(self) -> None:
         """Lance le fil principal, suspendu depuis la création : à n'appeler qu'après une preuve conforme."""

@@ -289,20 +289,20 @@ class Noyau:
         le contrôle et le reprend ; une étape en échec lève `EchecBacASable` (M-NO-01), sans qu'aucun code ait tourné.
         Un nouvel appel recommence tout le démarrage (« Réessayer »)."""
         with self._verrou:
-            self._en_preparation = True
+            # Valeur précédente rétablie, pas False : un démarrage imbriqué (préambule en MemoryError, redémarrage
+            # dans `executer`) ne doit pas finir la préparation de l'appel extérieur avant lui.
+            avant, self._en_preparation = self._en_preparation, True
             try:
                 self._demarrer()
             finally:
-                self._en_preparation = False
+                self._en_preparation = avant
 
     def _demarrer(self) -> None:
         """Corps de `demarrer`, sous `_verrou` (voir sa documentation)."""
         from . import bac_a_sable  # importé ici : `bac_a_sable` dérive `ErreurNoyau` de ce module
 
         self.arreter()
-        if self.plafond_memoire is None:
-            self.plafond_memoire = bac_a_sable.plafond_memoire()
-        self._proc = bac_a_sable.lancer(self)
+        self._proc = bac_a_sable.lancer(self)  # tire aussi le SID et le plafond de mémoire au premier démarrage
         self._reponses = queue.Queue()
         proc = self._proc
         plafonds = (self.taille_max_ligne, self.conteneurs_max_ligne, self.separateurs_max_ligne)

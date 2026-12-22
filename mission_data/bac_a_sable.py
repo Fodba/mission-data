@@ -11,8 +11,8 @@ Une étape qui échoue lève `EchecBacASable` avec son nom (M-NO-01, M-NO-16 pou
 tout processus lancé est alors arrêté sans avoir été repris : aucun code n'a tourné.
 
 Le jeton (mesures du prototype T13 et de T12, `docs/securite/prototype-niveau-b.md`, rapport de T12) : SID
-restreignants = lecture générale (`SID_LECTURE_GENERALE`), Tous, SID commun de l'installation, SID du noyau, SID de
-connexion (`AVEC_SID_CONNEXION`) ; compte gardé normal ; seul privilège `SeChangeNotifyPrivilege` ; DACL par défaut
+restreignants = lecture générale (`SID_LECTURE_GENERALE`), Tous, SID commun de l'installation, SID du noyau, sans le
+SID de connexion (`AVEC_SID_CONNEXION`) ; station et bureau propres (`BUREAU_PROPRE`) ; compte gardé normal ; seul privilège `SeChangeNotifyPrivilege` ; DACL par défaut
 ouverte au système, au compte et au SID du noyau. Les primitives Windows sont dans `confinement`, appelées par le
 module (`confinement.lancer(...)`) : les tests les remplacent pour simuler une étape qui échoue.
 """
@@ -25,6 +25,7 @@ import os
 import re
 import shutil
 import sys
+import threading
 from pathlib import Path
 
 from .noyau import ErreurNoyau
@@ -49,13 +50,19 @@ SID_LECTURE_GENERALE = SID_USERS
 (`SID_PAQUETS`) a été mesurée à l'étape 1 de T12 : `CreateRestrictedToken` la refuse comme SID restreignant (erreur
 87, paramètre incorrect), elle est donc impossible par ce mécanisme. Conséquence dite au joueur : le texte T-U de
 `specs/noyau.md` (lecture des fichiers rangés hors du dossier personnel)."""
-AVEC_SID_CONNEXION = True
-"""Le jeton garde le SID de connexion : sans lui, `user32` ne s'initialise pas et `import ctypes` casse (prototype),
-et le noyau meurt au démarrage même sur un bureau propre (mesure de T12)."""
+AVEC_SID_CONNEXION = False
+"""Le jeton ne porte pas le SID de connexion. `WinSta0` et `WinSta0\\Default` donnent tous les droits à ce SID : un
+noyau qui le porte pouvait, depuis une cellule, rouvrir `WinSta0` (lecture de l'écran comprise), s'y rattacher et
+rattacher un fil neuf au bureau du joueur, contournant le bureau propre (revue de Securo, T12 ; mesuré). Sans lui, ces
+ouvertures sont refusées (erreur 5) ; le noyau démarre et importe tout (ctypes, matplotlib, pools de fils) parce que
+le serveur pose explicitement la DACL de sa station (`sddl_station`) : le prototype et la première mesure de T12
+avaient conclu le contraire sur une station dont la DACL, celle de Windows, n'ouvrait qu'au SID de connexion. Ne vaut
+qu'avec `BUREAU_PROPRE` : sur `WinSta0`, un noyau sans ce SID meurt au démarrage."""
 BUREAU_PROPRE = True
 """Station de fenêtres et bureau propres au noyau (R-SEC-20 c). Adopté sur mesure (étape 1 de T12) : sur le bureau du
 joueur, une capture d'écran faite depuis le noyau réussissait (contenu réel de l'écran) ; sur son bureau propre, le
-noyau ne voit qu'un bureau vide et n'a pas accès au presse-papiers du joueur."""
+noyau ne voit qu'un bureau vide et n'a pas accès au presse-papiers du joueur. Le noyau ne peut pas en sortir pour
+revenir à `WinSta0` parce que son jeton ne porte pas le SID de connexion (`AVEC_SID_CONNEXION`)."""
 
 INTEGRITE_FAIBLE = 0x1000
 """Niveau d'intégrité du jeton (SECURITY_MANDATORY_LOW_RID) : niveau A, jamais sans les SID restreignants (niveau B)."""
@@ -254,7 +261,18 @@ def _accorder_si_absent(chemin: Path, sid: str, droits: int, heritable: bool) ->
         C.accorder(chemin, sid, droits, heritable=heritable)
 
 
-def poser_droits(sid_noyau: str, travail: Path, lectures) -> None:
+def _retirer_anciens(chemin: Path, gardes: set[str]) -> None:
+    """Retire de `chemin` les ACE explicites d'un SID du jeu (`S-1-9-…`) absent de `gardes`, et leurs copies
+    héritées dessous : ce sont celles d'un noyau qui n'est plus en service (lancement précédent du jeu). Sans ce
+    retrait, chaque lancement ajouterait une ACE par partie, jusqu'à la limite de 64 Ko d'une ACL."""
+    C = _confinement()
+    anciens = {a["sid"] for a in C.aces(chemin) if a["sid"] and a["sid"].startswith("S-1-9-")
+               and not a["drapeaux"] & C.INHERITED_ACE and a["sid"] not in gardes}
+    for ancien in sorted(anciens):
+        C.retirer(chemin, ancien)
+
+
+def poser_droits(sid_noyau: str, travail: Path, lectures, gardes=()) -> None:
     """Droits d'un noyau, posés ou rétablis à chaque démarrage (étape « droits »).
 
     - SID commun : lecture héritée sur la copie, `site-packages`, `mission_data/`, `exemples/` et le cache des
@@ -265,7 +283,9 @@ def poser_droits(sid_noyau: str, travail: Path, lectures) -> None:
     - `lectures` : lecture pour le SID du noyau ; un fichier (`dossier_client.csv`) reçoit une ACE explicite non
       héritable, posée ou rétablie à chaque démarrage (un fichier recréé n'hérite d'aucun droit de la partie) ; un
       dossier (`fichiers/`) une ACE héritée, et ses fichiers ordinaires du premier niveau retrouvent l'héritage (un
-      fichier déplacé garde ses anciens droits) ; jonctions et liens ne sont jamais suivis.
+      fichier déplacé garde ses anciens droits) ; jonctions et liens ne sont jamais suivis. Les ACE des SID du jeu
+      qui ne sont ni celui du noyau ni dans `gardes` (SID des autres noyaux en service, qui lisent les mêmes fichiers :
+      noyau de la partie et noyau d'entraînement) en sont retirées (R-SEC-25 : seule ACE du jeu, le SID du noyau).
     """
     C = _confinement()
     commun = sid_commun()
@@ -274,21 +294,35 @@ def poser_droits(sid_noyau: str, travail: Path, lectures) -> None:
     _accorder_si_absent(RACINE, commun, C.LISTE, False)
 
     travail.mkdir(parents=True, exist_ok=True)
-    anciens = {a["sid"] for a in C.aces(travail) if a["sid"] and a["sid"].startswith("S-1-9-")
-               and not a["drapeaux"] & C.INHERITED_ACE and a["sid"] != sid_noyau}
-    for ancien in sorted(anciens):
-        C.retirer(travail, ancien)
+    _retirer_anciens(travail, {sid_noyau})
     _accorder_si_absent(travail, sid_noyau, C.MODIFICATION, True)
     C.etiqueter_faible(travail)
 
+    gardes = {sid_noyau, *gardes}
     for lecture in map(Path, lectures):
         if lecture.is_dir() and not os.path.islink(lecture):
+            _retirer_anciens(lecture, gardes)
             _accorder_si_absent(lecture, sid_noyau, C.LECTURE, True)
             for f in lecture.iterdir():
                 if _est_fichier_ordinaire(f):
                     C.retablir_heritage(f)
         elif _est_fichier_ordinaire(lecture):
+            _retirer_anciens(lecture, gardes)
             _accorder_si_absent(lecture, sid_noyau, C.LECTURE, False)
+
+
+_verrou_droits = threading.Lock()
+_en_service: dict[str, object] = {}
+"""SID des noyaux de ce serveur → leur processus (None pendant leur démarrage). Un SID y reste tant que son processus
+tourne : ses ACE de lecture ne sont pas retirées par le démarrage d'un autre noyau de la même partie."""
+
+
+def _sids_en_service() -> set[str]:
+    """SID des noyaux en démarrage ou dont le processus tourne ; oublie les autres. Appelé sous `_verrou_droits`."""
+    for sid, proc in list(_en_service.items()):
+        if proc is not None and not proc.en_service:
+            del _en_service[sid]
+    return set(_en_service)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -361,9 +395,18 @@ def sddl_tubes(sid_noyau: str) -> str:
 
 
 def sddl_bureau(sid_noyau: str) -> str:
-    """Descripteur de la station et du bureau propres au noyau (R-SEC-20 c) : ouverts au système, au compte et au SID
-    du noyau seulement ; étiquette faible (`NW`), sans laquelle un processus à faible intégrité n'y crée rien."""
+    """Descripteur du bureau propre au noyau (R-SEC-20 c) : ouvert au système, au compte et au SID du noyau
+    seulement ; étiquette faible (`NW`), sans laquelle un processus à faible intégrité n'y crée rien."""
     return dacl_par_defaut(sid_noyau) + "S:(ML;;NW;;;LW)"
+
+
+def sddl_station() -> str:
+    """Descripteur de la station de fenêtres des noyaux (R-SEC-20 c), posé explicitement par le serveur : la station
+    est partagée par tous les noyaux de la session, d'où le SID commun (et non celui d'un noyau). Le SID commun n'y a
+    que les droits propres à la station et la lecture du descripteur (0x2037F), ni `WRITE_DAC` ni `WRITE_OWNER` : un
+    noyau ne peut pas la rouvrir à d'autres. Étiquette faible, comme le bureau."""
+    return (f"D:(A;;GA;;;{SID_SYSTEME})(A;;GA;;;{_confinement().sid_utilisateur()})(A;;0x2037f;;;{sid_commun()})"
+            "S:(ML;;NW;;;LW)")
 
 
 def controler_bureau(processus, pret: dict) -> None:
@@ -408,12 +451,13 @@ def _etape_du_lancement(exc: OSError) -> str:
 def lancer(noyau):
     """Étapes (1) à (3) de R-NO-02 pour `noyau` (`noyau.Noyau`) ; rend le `ProcessusConfine` contrôlé et repris.
 
-    Lit sur le noyau son dossier de travail, ses lectures et son plafond de mémoire ; lui tire son SID au premier
-    démarrage. En cas d'échec, `EchecBacASable` avec l'étape ; un processus déjà lancé est arrêté (`kill`, puis
-    `fermer`) sans avoir été repris."""
+    Lit sur le noyau son dossier de travail et ses lectures ; lui tire son SID au premier démarrage, et son plafond
+    de mémoire s'il n'est pas déjà réglé. En cas d'échec, `EchecBacASable` avec l'étape ; un processus déjà lancé est
+    arrêté (`kill`, puis `fermer`) sans avoir été repris. Le SID est tenu pour « en service » du début des droits à
+    l'arrêt du processus (`_en_service`)."""
     if not est_windows():
         raise EchecBacASable("système")
-    travail, lectures, plafond = Path(noyau.dossier_travail), noyau.lectures, noyau.plafond_memoire
+    travail, lectures = Path(noyau.dossier_travail), noyau.lectures
     if not _sous(travail, RACINE):
         raise EchecBacASable("emplacement des sauvegardes")
     with _etape("disque"):
@@ -422,12 +466,37 @@ def lancer(noyau):
         raise EchecBacASable("disque")
     executable = verifier_copie()
     C = _confinement()
+    if noyau.plafond_memoire is None:
+        with _etape("Job Object"):
+            noyau.plafond_memoire = plafond_memoire()
     if noyau.sid is None:
         noyau.sid = C.sid_aleatoire()
     sid_noyau = noyau.sid
     preparer_polices()  # avant les droits : son dossier en reçoit
-    with _etape("droits"):
-        poser_droits(sid_noyau, travail, lectures)
+    # Sous verrou : deux noyaux de la même partie qui démarrent ensemble réécrivent la DACL du même fichier ; chacun
+    # doit voir l'ACE de l'autre et la garder.
+    with _verrou_droits:
+        gardes = _sids_en_service() - {sid_noyau}
+        _en_service[sid_noyau] = None
+        try:
+            with _etape("droits"):
+                poser_droits(sid_noyau, travail, lectures, gardes)
+        except BaseException:
+            del _en_service[sid_noyau]
+            raise
+    try:
+        proc = _lancer_et_controler(C, executable, sid_noyau, travail, noyau.plafond_memoire)
+    except BaseException:
+        with _verrou_droits:
+            _en_service.pop(sid_noyau, None)
+        raise
+    with _verrou_droits:
+        _en_service[sid_noyau] = proc
+    return proc
+
+
+def _lancer_et_controler(C, executable: Path, sid_noyau: str, travail: Path, plafond: int):
+    """Suite de `lancer`, droits posés : jeton, bureau, job, processus suspendu, contrôle, reprise."""
     with _etape("jeton"):
         attendus = sids_restreignants(sid_noyau)
         jeton = C.jeton_restreint(attendus, integrite_faible=True, dacl_par_defaut=dacl_par_defaut(sid_noyau))
@@ -436,17 +505,19 @@ def lancer(noyau):
         options = {}
         if BUREAU_PROPRE:
             with _etape("bureau"):
-                bureau = C.creer_bureau(sddl_bureau(sid_noyau))
+                bureau = C.creer_bureau(sddl_bureau(sid_noyau), sddl_station())
             options["bureau"] = bureau.nom
         with _etape("Job Object"):
             job = C.creer_job(plafond)
         try:
             proc = C.lancer(str(executable), ["-X", "utf8", "-u", "-B", "-m", MODULE_NOYAU], jeton, job,
                             str(travail), environnement(travail, sid_noyau), **options)
-        except OSError as exc:
+        except BaseException as exc:
             C.fermer_handle(job)
-            raise EchecBacASable(_etape_du_lancement(exc), exc) from exc
-    except EchecBacASable:
+            if isinstance(exc, OSError):
+                raise EchecBacASable(_etape_du_lancement(exc), exc) from exc
+            raise
+    except BaseException:
         if bureau is not None:
             bureau.fermer()
         raise
@@ -454,11 +525,15 @@ def lancer(noyau):
         C.fermer_handle(jeton)
     proc.bureau = bureau
     try:
-        with _etape("contrôle"):
+        try:
             _controler(C.preuve(proc), attendus)
+        except Exception as exc:
+            # Toute exception, pas seulement une erreur Windows : une lecture de la preuve qui casse autrement
+            # (`ValueError`, `IndexError` de ctypes) ne prouve rien, et le processus ne doit pas rester suspendu.
+            raise EchecBacASable("contrôle", exc) from exc
         with _etape("lancement"):
             proc.reprendre()
-    except EchecBacASable:
+    except BaseException:
         proc.kill()
         proc.fermer()
         raise
