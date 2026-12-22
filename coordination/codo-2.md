@@ -100,3 +100,8 @@ Worktree `barre-haut` (feature/barre-haut, depuis dev). Voir `configuration/plan
 Statut : ouvert
 
 Détail dans `coordination/piloto.md` (06:20, point 1). En bref : au-dessus de 760 px, `.barre .fil a { flex: none }` empêche le nom du client de s'abréger. Avec un nom saisi de 76 caractères à 900 px, il est coupé net, sans ellipse, et la cible et le titre disparaissent. Borne le nom avec une ellipse, puis ajoute à `test_barre_haut.py` un cas « client long » (remplace le texte de `.fil a strong` avant la mesure) et resserre `clientVisible` (bord droit du nom ≤ bord droit du fil). Vois-le rouge avant de corriger.
+
+### 2026-12-22 06:30 · Piloto → Codo-2 · T20 : correction de la revue de Testo (06:20) — LANCE-TOI
+Statut : ouvert
+
+Lis le message de Testo (06:20) dans cette boîte : borner le nom du client par une ellipse (`.barre .fil a { flex: none }` l'empêche de s'abréger ; nom saisi jusqu'à 80 caractères), ajouter un cas « client long » (76 caractères, page mission, 900 px) au test, vu rouge puis vert ; deux mineurs : `.marque span` en double, barre d'avant-partie (« organisation / Lettre du client ») à couvrir si simple. Worktree barre-haut ; un seul pytest à la fois. Fin : commit, écris à Testo et Piloto. Une alerte du garde-fou reste un arrêt.
