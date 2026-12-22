@@ -7,6 +7,8 @@ from .noyau import Noyau
 
 
 def preambule(ctx: Contexte) -> str:
+    """Code exécuté au démarrage du noyau de la partie : imports usuels, affichage de pandas, `CHEMIN` (le fichier
+    du client, seul fichier de la partie lisible par le noyau) et `FICHIERS` (fichiers ajoutés par le joueur)."""
     return "\n".join([
         "import warnings",
         "warnings.filterwarnings('ignore', category=FutureWarning)",

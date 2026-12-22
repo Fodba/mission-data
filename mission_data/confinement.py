@@ -80,28 +80,34 @@ RESUME_ECHEC = 0xFFFFFFFF
 
 # -- structures -------------------------------------------------------------------------------------------------------
 class TRUSTEE_W(ctypes.Structure):
+    """Bénéficiaire d'une ACE (ici toujours un SID), pour `SetEntriesInAclW`."""
     _fields_ = [("pMultipleTrustee", ctypes.c_void_p), ("MultipleTrusteeOperation", ctypes.c_int),
                 ("TrusteeForm", ctypes.c_int), ("TrusteeType", ctypes.c_int), ("ptstrName", ctypes.c_void_p)]
 
 
 class EXPLICIT_ACCESS_W(ctypes.Structure):
+    """ACE à ajouter à une DACL : droits, mode (accorder), héritage et bénéficiaire."""
     _fields_ = [("grfAccessPermissions", wt.DWORD), ("grfAccessMode", ctypes.c_int),
                 ("grfInheritance", wt.DWORD), ("Trustee", TRUSTEE_W)]
 
 
 class SID_AND_ATTRIBUTES(ctypes.Structure):
+    """Un SID et ses attributs : SID restreignants du jeton, étiquette d'intégrité."""
     _fields_ = [("Sid", ctypes.c_void_p), ("Attributes", wt.DWORD)]
 
 
 class LUID(ctypes.Structure):
+    """Identifiant local d'un privilège (`LookupPrivilegeNameW` le rend lisible)."""
     _fields_ = [("LowPart", wt.DWORD), ("HighPart", wt.LONG)]
 
 
 class LUID_AND_ATTRIBUTES(ctypes.Structure):
+    """Un privilège du jeton et ses attributs, lu par `GetTokenInformation(TokenPrivileges)`."""
     _fields_ = [("Luid", LUID), ("Attributes", wt.DWORD)]
 
 
 class ACL_ENTETE(ctypes.Structure):
+    """En-tête d'une ACL : révision, taille et nombre d'ACE, pour parcourir les ACE une à une."""
     _fields_ = [("AclRevision", ctypes.c_ubyte), ("Sbz1", ctypes.c_ubyte), ("AclSize", wt.WORD),
                 ("AceCount", wt.WORD), ("Sbz2", wt.WORD)]
 
@@ -113,10 +119,12 @@ class ACE_PERMISE(ctypes.Structure):
 
 
 class SECURITY_ATTRIBUTES(ctypes.Structure):
+    """Descripteur de sécurité et héritage d'un handle (tubes, bureau du noyau)."""
     _fields_ = [("nLength", wt.DWORD), ("lpSecurityDescriptor", ctypes.c_void_p), ("bInheritHandle", wt.BOOL)]
 
 
 class STARTUPINFOW(ctypes.Structure):
+    """Paramètres de démarrage du noyau : bureau, handles standard."""
     _fields_ = [("cb", wt.DWORD), ("lpReserved", wt.LPWSTR), ("lpDesktop", wt.LPWSTR), ("lpTitle", wt.LPWSTR),
                 ("dwX", wt.DWORD), ("dwY", wt.DWORD), ("dwXSize", wt.DWORD), ("dwYSize", wt.DWORD),
                 ("dwXCountChars", wt.DWORD), ("dwYCountChars", wt.DWORD), ("dwFillAttribute", wt.DWORD),
@@ -126,18 +134,22 @@ class STARTUPINFOW(ctypes.Structure):
 
 
 class STARTUPINFOEXW(ctypes.Structure):
+    """`STARTUPINFOW` suivie de la liste d'attributs (politique sans processus enfant, handles hérités)."""
     _fields_ = [("StartupInfo", STARTUPINFOW), ("lpAttributeList", ctypes.c_void_p)]
 
 
 class PROCESS_INFORMATION(ctypes.Structure):
+    """Handles et identifiants du processus et du fil créés (le fil reste suspendu jusqu'au contrôle)."""
     _fields_ = [("hProcess", wt.HANDLE), ("hThread", wt.HANDLE), ("dwProcessId", wt.DWORD), ("dwThreadId", wt.DWORD)]
 
 
 class IO_COUNTERS(ctypes.Structure):
+    """Compteurs d'entrées-sorties du job (lus avec ses limites, sans usage propre ici)."""
     _fields_ = [(n, ctypes.c_ulonglong) for n in ("R", "W", "O", "RT", "WT", "OT")]
 
 
 class JOBOBJECT_BASIC_LIMIT_INFORMATION(ctypes.Structure):
+    """Limites de base du job : nombre de processus, arrêt à la fermeture du handle."""
     _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64),
                 ("LimitFlags", wt.DWORD), ("MinimumWorkingSetSize", ctypes.c_size_t),
                 ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wt.DWORD),
@@ -145,6 +157,7 @@ class JOBOBJECT_BASIC_LIMIT_INFORMATION(ctypes.Structure):
 
 
 class JOBOBJECT_EXTENDED_LIMIT_INFORMATION(ctypes.Structure):
+    """Limites étendues du job : limites de base et plafond de mémoire."""
     _fields_ = [("BasicLimitInformation", JOBOBJECT_BASIC_LIMIT_INFORMATION), ("IoInfo", IO_COUNTERS),
                 ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t),
                 ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t)]
