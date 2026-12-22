@@ -157,3 +157,10 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 10:44 · ciblés : bac_lancement+droits+preparation 56/56 ; noyau, partie, serveur, securite_api, accueil_rapide, mission_indisponible 98/98
 - 10:45 · verdict accepté ; messages Piloto, Codo-1 ; statuts 10:00, 10:22, 04:50 → fait
 - 10:45 · FIN : T12 accepté côté Testo ; test_barre_haut à lancer sur dev après le merge
+- 11:09 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 11:09 · ticket 11:15 (tests de page à froid après T12) : début
+- 11:12 · mesure (.tmp/testo/mesure_ouverture.py, installation préparée) : 1re mission d'un serveur 11,8 s et 13,0 s (écran préparation à 0,5 s), mission suivante 1,5 s ; barre pendant la préparation = barre de la page précédente (accueil dans les tests)
+- 11:15 · worktree tests-froid ouvert ; tests/attente_noyau.py (attente de « pret » sur GET /noyau, borne 300 s) ; fixtures partie de test_barre_haut et test_mise_en_page_cellule ; test_preparation_noyau (fin de préparation)
+- 11:23 · worktree (froid : copie neuve) : barre_haut 14/14 (setup 140 s, noyau ≈ 130 s), cellule 18/18 (setup 56 s), preparation_noyau 7/7 ; commit 6dfa29b
+- 11:25 · message Piloto (mesures, défaut mineur barre sur rechargement, attente adaptée) ; statut 11:15 → fait
+- 11:25 · FIN : tests de page à froid adaptés (6dfa29b, feature/tests-froid, à merger) ; défaut mineur de barre laissé à la décision de Piloto
