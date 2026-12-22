@@ -39,8 +39,9 @@ from sklearn.preprocessing import StandardScaler
 modele = make_pipeline(StandardScaler(), LogisticRegression()).fit(X_app, y_app)
 print(modele.predict_proba(X_test)[:3].round(2))
 print(round(modele.score(X_test, y_test), 3))
+print(round((y_test == 0).mean(), 2))  # référence : répondre toujours « non »
 ```
-Comment lire ce résultat : chaque ligne donne deux probabilités, celle de non-survie puis celle de survie, qui se complètent à un. La part de bonnes réponses sur le test avoisine 0,80, très au-dessus de la référence de 0,62 obtenue en répondant toujours « non ».
+Comment lire ce résultat : chaque ligne donne deux probabilités, celle de non-survie puis celle de survie, qui se complètent à un. La première valeur affichée après les probabilités est la part de bonnes réponses sur le test, qui avoisine 0,80 ; la dernière est la référence, 0,61, obtenue en répondant toujours « non » : le modèle est très au-dessus.
 
 ### Le piège
 Prendre une probabilité pour une certitude. Un passager à 0,55 est classé parmi les survivants, mais ce n'est guère plus qu'un tirage à pile ou face.

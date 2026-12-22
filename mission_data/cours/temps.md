@@ -131,17 +131,20 @@ On peut aussi utiliser un modèle ordinaire de régression, à condition de tran
 
 ### En pratique
 ```python
-# colonnes décalées : ventes de la veille et d'il y a 7 jours, promotion, température
+# colonnes décalées : ventes de la veille et d'il y a 7 jours, promotion prévue
 from sklearn.linear_model import LinearRegression
 d = pd.read_csv("ventes.csv", parse_dates=["date"]).set_index("date")
 d["hier"], d["il_y_a_7_jours"] = d["ventes"].shift(1), d["ventes"].shift(7)
 d = d.dropna()
-colonnes = ["hier", "il_y_a_7_jours", "promo", "temperature"]
+colonnes = ["hier", "il_y_a_7_jours", "promo"]
 d_app, d_test = d[:"2025-09-30"], d["2025-10-01":]
 regression = LinearRegression().fit(d_app[colonnes], d_app["ventes"])
 print(round(mean_absolute_error(d_test["ventes"], regression.predict(d_test[colonnes])), 1))
+
+# référence à un jour : répéter les ventes de la veille
+print(round(mean_absolute_error(d_test["ventes"], d_test["hier"]), 1))
 ```
-Comment lire ce résultat : l'erreur moyenne tombe nettement plus bas que celle des modèles précédents, car la promotion et la température sont des informations que ces modèles n'ont pas. Cette méthode suppose que ces colonnes soient connues le jour de la prévision.
+Comment lire ce résultat : l'erreur moyenne est de 13 ventes par jour, contre 24,2 pour la prévision naïve à un jour, qui répète les ventes de la veille : le gain est réel, et il vient surtout des ventes d'il y a sept jours et de la promotion prévue. Attention, cette régression prévoit un jour à la fois d'après les ventes réelles de la veille, alors que les modèles précédents prévoyaient 92 jours d'un coup : on ne compare donc pas son erreur à la leur, seulement à la référence à un jour. Elle suppose aussi que la promotion soit connue le jour de la prévision.
 
 ### Le piège
 Utiliser une colonne qu'on ne connaîtra pas au moment de prévoir, comme la température réelle du jour au lieu de la météo annoncée. La [[fuite de données]] est ici discrète.

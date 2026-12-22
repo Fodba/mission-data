@@ -2,7 +2,7 @@
  "cours": "evaluer",
  "cellules": [
   {
-   "empreinte": "aec34e4f915de0b33aa5063a353e4efa19d9d5ecfcc0634107af304ca6ed4e9a",
+   "empreinte": "75cf20103e5204a49167df4f24aa87e9c66a390ac00e6f773cbb9e47192eea68",
    "sorties": [
     {
      "type": "objet",
@@ -122,7 +122,7 @@
    "figures": []
   },
   {
-   "empreinte": "3fa3819ca04ebc7d4579a7722bba2adf4cda074c833ad150e2aefff7dda87e20",
+   "empreinte": "501365d95f5a575ba46e2334a241046f1c2e47854fe2fd4930d1efa7977d16a4",
    "sorties": [
     {
      "type": "objet",
@@ -136,32 +136,32 @@
       "elements": [
        {
         "genre": "nombre",
-        "texte": "0.816",
-        "exact": "0.816",
+        "texte": "0.797",
+        "exact": "0.797",
         "type": "float"
        },
        {
         "genre": "nombre",
-        "texte": "0.815",
-        "exact": "0.815",
+        "texte": "0.874",
+        "exact": "0.874",
         "type": "float"
        },
        {
         "genre": "nombre",
-        "texte": "0.815",
-        "exact": "0.815",
+        "texte": "0.824",
+        "exact": "0.824",
         "type": "float"
        },
        {
         "genre": "nombre",
-        "texte": "0.787",
-        "exact": "0.787",
+        "texte": "0.775",
+        "exact": "0.775",
         "type": "float"
        },
        {
         "genre": "nombre",
-        "texte": "0.82",
-        "exact": "0.82",
+        "texte": "0.831",
+        "exact": "0.831",
         "type": "float"
        }
       ]
@@ -169,14 +169,14 @@
     },
     {
      "type": "texte",
-     "contenu": "0.81 0.012\n"
+     "contenu": "0.82 0.034\n"
     }
    ],
    "resultat": null,
    "figures": []
   },
   {
-   "empreinte": "a383172f67191c244c1154b2ad79d67086b2ced1e0c53e40b62e2e089651d4a3",
+   "empreinte": "7300502b5fe10a6a1070ebefa3071a21fa0f3ca12859c8de2c6a6aa48619e749",
    "sorties": [
     {
      "type": "ligne",

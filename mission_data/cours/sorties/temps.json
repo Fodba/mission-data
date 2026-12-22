@@ -245,15 +245,26 @@
    "figures": []
   },
   {
-   "empreinte": "9ee26b3cdbe452172c214475d3b2310334db32eaada06e9b7219968e2fea6186",
+   "empreinte": "c5030a2ef179a263522e78b7a82cc3b052b12f58b282a7d18f93e8ef02917c06",
    "sorties": [
     {
      "type": "ligne",
      "segments": [
       {
        "genre": "nombre",
-       "texte": "14.70",
-       "exact": "14.7",
+       "texte": "13",
+       "exact": "13.0",
+       "type": "float"
+      }
+     ]
+    },
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "24.20",
+       "exact": "24.2",
        "type": "float"
       }
      ]
@@ -277,32 +288,32 @@
       "elements": [
        {
         "genre": "nombre",
-        "texte": "12.60",
-        "exact": "12.6",
+        "texte": "13.20",
+        "exact": "13.2",
         "type": "float"
        },
        {
         "genre": "nombre",
-        "texte": "13.90",
-        "exact": "13.9",
+        "texte": "14.50",
+        "exact": "14.5",
         "type": "float"
        },
        {
         "genre": "nombre",
-        "texte": "12.50",
-        "exact": "12.5",
+        "texte": "12.20",
+        "exact": "12.2",
         "type": "float"
        },
        {
         "genre": "nombre",
-        "texte": "13.40",
-        "exact": "13.4",
+        "texte": "13.80",
+        "exact": "13.8",
         "type": "float"
        },
        {
         "genre": "nombre",
-        "texte": "13.40",
-        "exact": "13.4",
+        "texte": "12.90",
+        "exact": "12.9",
         "type": "float"
        }
       ]

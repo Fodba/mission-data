@@ -8,7 +8,7 @@
    "figures": []
   },
   {
-   "empreinte": "4a6195b37735838ec685c35947d588866dd1669eabdc6c8e60ac8c13e908abcd",
+   "empreinte": "86cbe3208e095cf43f48d9ae5422d8a4ce7a538833dd1d5a340cfcac0fcf735a",
    "sorties": [
     {
      "type": "objet",
@@ -104,6 +104,17 @@
        "type": "float"
       }
      ]
+    },
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.61",
+       "exact": "0.61",
+       "type": "float64"
+      }
+     ]
     }
    ],
    "resultat": null,
@@ -144,7 +155,7 @@
    "sorties": [],
    "resultat": {
     "genre": "repr",
-    "texte": "<sklearn.metrics._plot.confusion_matrix.ConfusionMatrixDisplay object at 0x000002E3F1E115A0>"
+    "texte": "<sklearn.metrics._plot.confusion_matrix.ConfusionMatrixDisplay object at 0x000002039EA41600>"
    },
    "figures": [
     "categorie-01.png"
