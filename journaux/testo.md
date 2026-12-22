@@ -230,3 +230,5 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 23:50 · T14 relecture : accepté (29/29 + 6/6 après fusion a0337bd) ; 1 mineur (aide.js:32-33) à Piloto
 - 23:51 · FIN : T14 accepté, prêt pour le merge ; rien en attente pour Testo sur T14
 - 00:12 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 00:35 · Ticket 00:12 : lints des cours (.tmp/testo/lints/test_cours_lints.py, 41 tests) : deb7be5 40 verts + 1 rouge M4 (simplifier:53, non corrigé), 8be56f6 7 rouges attendus, B1 trouvé sur e68ba0e ; relevé des causes .tmp/testo/causes-de-reprise.md (32 lignes, comptes vérifiés par grep) ; message à Piloto 00:35
+- 00:35 · FIN : ticket 00:12 fait ; fichiers à placer par Piloto dans tests/ (après merge T09) et docs/

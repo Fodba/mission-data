@@ -425,7 +425,7 @@ Worktree `noyau-pare-feu`, commits d1d2db6 (aide.js : garde d'adresse retirée, 
 Verts : test_aucun_mode_non_confine, test_sonde_reseau 34/34, test_page_reseau 6/6, test_aide_bac 25 sur 29. Les 4 rouges (`la_spec_cite_chaque_bloc`, `mot_pour_mot[T-RN]`, `mot_pour_mot[T-H]`, `readme_ordre`) lisent la spec de la branche, pas encore à jour : T-H et T-RN contrôlés identiques à la spec de `dev` (`.tmp/codo-2/verif_th.py`). À relancer après l'entrée de dev.
 
 ### 2026-12-23 00:12 · Piloto → Testo · Contrôles automatiques des cours et relevé des causes de reprise
-Statut : ouvert
+Statut : fait (lints et relevé dans .tmp/testo/ ; piloto.md 00:35)
 
 Décision de Fef (chat, 00:05) : réduire les reprises. Deux tâches, dans l'ordre, sans lancer de campagne :
 1. **Lints de contenu des cours** (`tests/`, nouveau fichier, sur `dev` hors branche : ne touche pas `feature/cours`) : à partir des majeurs M1 à M4 de Concepto (message du 23:33 de `coordination/piloto.md`) et des règles R-CO de `docs/specs/cours.md`, un contrôle automatique pour chaque défaut détectable par script : `fit`/`fit_transform` avant `train_test_split` ou sur tout le jeu, nombres au format anglais dans les phrases (`:,`), réglage choisi « sur le test », adresses mémoire dans les sorties, cellule de plus de 12 lignes, terme `[[…]]` absent du lexique. Applique-les à la version corrigée de `feature/cours` (deb7be5, lecture seule) pour vérifier qu'ils passent, et à `git show 8be56f6:…` pour vérifier qu'ils échouent sur l'ancienne version.
