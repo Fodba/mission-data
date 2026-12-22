@@ -88,6 +88,34 @@ DELAI_DEMARRAGE = 120
 """Secondes laissées au noyau pour se déclarer prêt : sous le jeton restreint, le premier import des bibliothèques
 (pandas, scikit-learn, matplotlib) prend plusieurs secondes sur une machine chargée."""
 
+RESEAU_BLOQUE, RESEAU_OUVERT = "bloque", "ouvert"
+"""États du réseau d'un noyau, mesurés par sa sonde (R-NO-15) : « connexions directes bloquées » (la règle de
+pare-feu du noyau est en service) ou « réseau ouvert »."""
+
+SONDE_IMPOSEE: str | None = None
+"""Réglage de test : `RESEAU_BLOQUE` ou `RESEAU_OUVERT` remplace le résultat de la sonde au démarrage d'un noyau,
+pour prouver l'état « bloqué » sans règle de pare-feu (`specs/noyau.md`, interfaces de test). None en service : rien
+ne l'écrit hors des tests, ni option de lancement, ni variable d'environnement, ni route de l'API, sans quoi le jeu
+pourrait promettre un blocage que personne n'a mesuré. Lu à chaque démarrage."""
+
+_DERNIERE_SONDE: str | None = None
+"""État du réseau au dernier démarrage de noyau du serveur, toutes parties confondues (`derniere_sonde`)."""
+
+
+def lire_reseau(pret: dict) -> str:
+    """État du réseau annoncé par le message « prêt » du noyau : `RESEAU_BLOQUE` pour la seule valeur exacte
+    « bloque », `RESEAU_OUVERT` sinon (clé absente, autre texte, autre type). Le message vient d'un processus qui
+    exécute du code quelconque : abîmé ou forgé, il ne fait jamais promettre un blocage (R-SEC-27 (3))."""
+    valeur = pret.get("reseau")
+    return RESEAU_BLOQUE if type(valeur) is str and valeur == RESEAU_BLOQUE else RESEAU_OUVERT
+
+
+def derniere_sonde() -> str | None:
+    """État du réseau mesuré au dernier démarrage de noyau du serveur, None avant le premier. C'est l'état que
+    compose l'aide « Ce que le bac à sable protège » (R-NO-13) : la règle de pare-feu vise le programme du noyau,
+    le même pour toutes les parties."""
+    return _DERNIERE_SONDE
+
 
 def m_no_04(plafond: int) -> str:
     """M-NO-04 avec le plafond en service, en Go à virgule décimale (2 Go → « 2 », 300 Mo → « 0,29 »)."""
@@ -268,6 +296,9 @@ class Noyau:
         self.dossier_travail = Path(dossier_travail)
         self.lectures = tuple(Path(p) for p in lectures)
         self.sid: str | None = None
+        # État du réseau mesuré par la sonde du dernier démarrage (`RESEAU_BLOQUE`, `RESEAU_OUVERT`) ; None avant le
+        # premier démarrage et pendant un démarrage. Lu sans verrou par la route d'état, comme `_en_preparation`.
+        self.reseau: str | None = None
         self.plafond_memoire: int | None = None
         self.taille_max_ligne = TAILLE_MAX_LIGNE
         self.conteneurs_max_ligne = CONTENEURS_MAX_LIGNE
@@ -299,9 +330,11 @@ class Noyau:
 
     def _demarrer(self) -> None:
         """Corps de `demarrer`, sous `_verrou` (voir sa documentation)."""
+        global _DERNIERE_SONDE
         from . import bac_a_sable  # importé ici : `bac_a_sable` dérive `ErreurNoyau` de ce module
 
         self.arreter()
+        self.reseau = None  # l'état de l'ancien processus ne dit rien du nouveau : inconnu jusqu'à sa sonde
         self._proc = bac_a_sable.lancer(self)  # tire aussi le SID et le plafond de mémoire au premier démarrage
         self._reponses = queue.Queue()
         proc = self._proc
@@ -320,6 +353,11 @@ class Noyau:
         except bac_a_sable.EchecBacASable:
             self.arreter()
             raise
+        # Sonde réseau du noyau (R-NO-02 (4)) : faite dans le noyau avant ce message, elle n'empêche jamais le
+        # démarrage. Retenue une fois le noyau contrôlé, avant le préambule de la partie.
+        imposee = SONDE_IMPOSEE
+        self.reseau = imposee if imposee in (RESEAU_BLOQUE, RESEAU_OUVERT) else lire_reseau(pret)
+        _DERNIERE_SONDE = self.reseau
         if self.preambule:
             res = self.executer(self.preambule, delai=120)
             if not res["ok"]:

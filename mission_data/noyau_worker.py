@@ -247,7 +247,8 @@ def executer(code: str) -> dict:
             "bibliotheque": pile["bibliotheque"],
             "trace": pile["trace"],
             "ligne": pile["lignes"][-1]["ligne"] if pile["lignes"] else None,
-            # ce que le bac à sable a refusé (processus, écriture, lecture) : le serveur en tire M-NO-05, 07 ou 10
+            # ce que le bac à sable a refusé (processus, réseau, écriture, lecture) : le serveur en tire M-NO-05, 15,
+            # 07 ou 10
             "bac": preambule_noyau.nature_refus(exc),
         }
     finally:
@@ -327,7 +328,10 @@ def traiter(requete: dict) -> dict:
 
 
 def main() -> None:
-    _PROTO.write(json.dumps({"pret": True, "bureau": preambule_noyau.BUREAU}) + "\n")
+    # Message « prêt » : le bureau du noyau (contrôlé par le serveur, R-SEC-17) et l'état du réseau mesuré par la
+    # sonde (R-SEC-27 (3)), conclue ici, avant toute requête donc avant tout code.
+    _PROTO.write(json.dumps({"pret": True, "bureau": preambule_noyau.BUREAU,
+                             "reseau": preambule_noyau.conclure_sonde()}) + "\n")
     _PROTO.flush()
     sys.stdin.reconfigure(encoding="utf-8")
     for ligne in sys.stdin:
