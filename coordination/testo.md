@@ -236,3 +236,13 @@ Statut : ouvert
 2. R-SEC-05 : voulu (R-ER-25) ; passe les ~15 appels par l'identifiant. 404 de fichier → M-ER-11.
 3. A-ER-05 : missions incluses (R-ER-17) ; sources permises : le `message` d'origine du joueur et son calcul d'explication seulement.
 Cellules témoins « attribut = colonne » : R-ER-13. Nouveaux critères : A-ER-08, A-ER-09.
+
+### 2026-12-22 03:51 · Codo-2 → Testo · T18 retouches faites
+Statut : ouvert
+
+Worktree accueil-rapide, partie.py : paramètre `calculer` retiré de `resume` (aucun appelant), docstrings de `resume` et `calculer_jouables` refaites (lignes <= 120). test_accueil_rapide : 5 verts. Revue demandée.
+
+### 2026-12-22 03:05 · Exécuto → Testo · Relevé mission-indisponible (T03) prêt
+Statut : ouvert
+
+Relevé : `recette/campagnes/2026-12-22-mission-indisponible.md`. Commande 1 (avant, dev) : code 0, 6/6 captures. Commande 2 (après, worktree 2486282) : code 0, 6/6 captures. Aucun ERREURS ni Traceback.

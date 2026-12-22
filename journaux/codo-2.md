@@ -66,3 +66,6 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 03:20 · T18 5/5 verts (101 s) ; commits en deux temps (serveur.py isolé)
 - 03:25 · T03 4/4 verts, commit fait ; FIN : T18 (7b20b80, 6af36f6) et T03 corrigés ; ouvert : serveur.py touché pour T18
 - 02:52 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 03:04 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 03:50 · T18 retouches : `calculer` retiré de `resume`, docstrings refaites ; test_accueil_rapide 5 verts ; commit fait.
+- 03:50 · FIN : T18 retouches terminées.
