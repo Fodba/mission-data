@@ -58,3 +58,7 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 23:37 · noyau_echange+securite_api+serveur+page_jeton+partie : 103 verts ; banc titanic s3.pipeline s3.sauvegarde s3.api prod.psi prod.tests s2.variables
 - 23:40 · commit 3bf3fb6 (2e série T11 + point (a)) ; revue demandée à Testo, Piloto prévenu ; statuts de ma boîte passés à fait
 - 23:41 · FIN : T11 2e série commitée (3bf3fb6), 381/382 ciblés verts (rouge = test 200000 faussé par le 1er GET /api/parties à 12,5 s, Testo prévenu), banc titanic 6 missions 0 échec ; ouverts : R-NO-12 à aligner (M-NO-09 compte dans le plafond), captures non relancées
+- 01:37 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 01:38 · ticket T12 lu (noyau confiné, worktree .claude/worktrees/noyau-confine) ; lecture du contrat (piloto.md 01:40, outils_bac.py, menaces §9-§10, prototype-niveau-b)
+- 01:40 · garde-fou : écart constaté après une commande en lecture seule (wc, git log, git diff --stat) : docs/GLOSSAIRE.md et docs/stack.md modifiés hors de ma zone ; je ne les ai pas écrits ; arrêt sans rien réparer, consigne du garde-fou
+- 01:40 · FIN : T12 non commencé (aucun code écrit, worktree noyau-confine intact) ; arrêté sur écart du garde-fou ; reprise : relire le ticket 02:02, puis prototypes/niveau_b/confinement.py, lanceur_noyau.py, mesurer.py, tests/test_bac_*.py, et commencer par les mesures de l'étape 1
