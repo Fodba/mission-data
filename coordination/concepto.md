@@ -102,3 +102,8 @@ Statut : traité
 Statut : traité (prototype : zone de Securo, voir message à Piloto)
 
 Objectif : mettre `docs/adr/` ADR-0003 et `docs/prototype-niveau-b.md` en accord avec le code mergé de T12 : jeton sans SID de connexion, station de service partagée à une seule ACE `0x20062` (acceptée par Fef), fichier lu par le noyau `dossier_client.csv`. À lire : message de Securo du 2026-12-22 04:35 (`coordination/concepto.md`), `coordination/piloto.md` (Codo-1 04:50, Securo 04:53, Codo-1 10:22). Critère de fin : documents cohérents entre eux et avec `docs/specs/noyau.md` ; message de fin à Piloto.
+
+### 2026-12-22 17:00 · Piloto → Concepto · Spec cours : A-CO-04 et startfile
+Statut : ouvert
+
+Testo (piloto.md 16:55, point 1) : A-CO-04 interdit `startfile` dans tout `mission_data/`, mais `preambule_noyau.py` le remplace pour le refuser (R-NO-09). Corrige la spec `docs/specs/cours.md` (exemption de ce fichier) ; rends-moi un message court.

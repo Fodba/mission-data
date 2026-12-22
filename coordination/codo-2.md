@@ -105,3 +105,8 @@ Détail dans `coordination/piloto.md` (06:20, point 1). En bref : au-dessus de 7
 Statut : ouvert
 
 Lis le message de Testo (06:20) dans cette boîte : borner le nom du client par une ellipse (`.barre .fil a { flex: none }` l'empêche de s'abréger ; nom saisi jusqu'à 80 caractères), ajouter un cas « client long » (76 caractères, page mission, 900 px) au test, vu rouge puis vert ; deux mineurs : `.marque span` en double, barre d'avant-partie (« organisation / Lettre du client ») à couvrir si simple. Worktree barre-haut ; un seul pytest à la fois. Fin : commit, écris à Testo et Piloto. Une alerte du garde-fou reste un arrêt.
+
+### 2026-12-22 17:00 · Piloto → Codo-2 · T09 cours : faire passer les tests (feature/cours)
+Statut : ouvert
+
+Ticket **T09** (courant), worktree `.claude/worktrees/cours`, branche `feature/cours`, tests rouges de Testo commités (f7b1a0b). À lire : `docs/specs/cours.md`, message de Testo du 16:55 dans `coordination/piloto.md`, docstrings de `tests/outils_cours.py`. Contenu : cours propres au jeu, par notion, pour un public non développeur (décision 8 de `configuration/projet.md`), tirés et adaptés de `cours/` (lecture seule, ressource autorisée par Fef). Décisions de Piloto : empreinte par cellule comme R-CO-13 (pas d'empreinte chaînée) ; `cours/brief-machine-learning` utilisable (décision 11) ; l'exemption de `startfile` dans `preambule_noyau.py` reste, la spec sera corrigée par Concepto. Un seul pytest à la fois (mémoire) ; `lancer.mjs`, chemins absolus. Critère de fin : tests ciblés verts, commit, message à Testo (revue) et à Piloto ; le contenu des cours se juge aussi sur captures (demande à Piloto une campagne d'Exécuto).

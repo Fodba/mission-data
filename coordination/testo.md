@@ -324,7 +324,7 @@ Worktree `demarrage-noyau`, commit **026d324**. Contrat et preuve dans `tests/te
 Securo relira après toi (ticket sensible).
 
 ### 2026-12-22 16:30 · Piloto → Testo · T09 cours : tests rouges d'abord (feature/cours)
-Statut : pris
+Statut : fait
 
 Ticket **T09** (courant) : cours dans le jeu, worktree `.claude/worktrees/cours`, branche `feature/cours` (depuis dev). À lire : `docs/specs/cours.md`, ligne T09 du plan, décision 8 de `configuration/projet.md` (notebook propre du jeu, public non développeur). Écris les tests (API et page) d'après la spec, vois-les échouer, commite, puis message à Piloto avec le commit. Évite `serveur.py` autant que la spec le permet (T23, T16 le touchent) ; un seul pytest à la fois (mémoire) ; T23 est en cours de correction dans `demarrage-noyau`.
 
