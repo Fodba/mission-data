@@ -101,3 +101,8 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 02:08 · T03 : test_mission_indisponible.py, 3/3 rouges pour la bonne raison (cellule vide et carnet visibles sur ts.serie et ts.choix, statut en_cours) ; raison déjà visible ; commit 40b2803 (mission-indisponible)
 - 02:10 · messages piloto.md (dont le point API à confirmer) et codo-2.md
 - 02:10 · FIN : T18 et T03 tests rouges commités ; prochaine action : revues de T18 puis T03 après Codo-2
+- 02:22 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 02:24 · revue T18 (dfbeb39) : ciblés 7/7 verts (accueil_rapide 3, partie 4) ; mesure : 1re carte après création 8,5 s (dev) / 10,2 s (branche), dont 7,4 s de calcul des jouables
+- 02:30 · T18 : 2 tests ajoutés, rouges pour la bonne raison (1re carte 13,8 s > 2 s ; `etat['_jouables']` écrit pendant une sauvegarde) ; commit c120098
+- 02:29 · revue T03 (876dd3d) : 3/3 verts ; test ajouté (raison en phrase), rouge (minuscule initiale) ; commit 8746102
+- 02:32 · campagne T03 : recette/scripts/captures_mission_indisponible.py (syntaxe vérifiée), message à Exécuto

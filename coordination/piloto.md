@@ -630,3 +630,10 @@ Statut : ouvert
 - **T18** feature/accueil-rapide, commit dfbeb39 : `Partie.calculer_jouables` (mémorisé, verrou) ; `resume(calculer=False)` pour la liste (calcul lancé en arrière-plan, rend `None` ou la valeur), `calculer=True` pour la carte. Touche `partie.py` seulement (pas serveur.py/noyau.py). test_accueil_rapide 3/3 (82 s), rsec22_200000 vert sans ajustement, test_partie + test_serveur 7/7.
 - **T03** feature/mission-indisponible : `Partie.ouvrir` ne touche ni statut ni `derniere_mission` si indisponible ; `pageIndisponible` (mission.js) : brief (demandeur, titre) + carte centrée (raison, lien « Retour à la carte »), css `.indispo-page`. test_mission_indisponible 3/3, test_mise_en_page_cellule + test_partie 22/22.
 - Ouvert : rendu de T03 à juger sur capture (Grapho, C-03), non capturé par moi ; `.indispo-msg` supprimé (plus utilisé).
+
+### 2026-12-22 02:31 · Garde-fou → Piloto · Écart après une commande de codo-renfort
+Statut : ouvert
+
+- fichiers modifiés hors de la zone de codo-renfort (coordination/, journaux/, .tmp/, .claude/worktrees/) : recette/scripts/captures_mission_indisponible.py. Aucun autre agent actif ne pouvait les écrire à ce moment.
+- Commande : `echo "- 02:32 · variante sans Users : CreateRestrictedToken refuse S-1-15-2-1 comme SID restreignant (erreur 87, paramètre incorrect) → variante impossible par ce mécanisme, SID_LECTURE_GENERALE = Use`
+- À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
