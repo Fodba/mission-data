@@ -54,3 +54,4 @@ Décisions de Fef (chat, 2026-12-21) :
 10. Plafond d'import de 100 Mo (R-SEC-06) : validé par Fef (chat, 2026-12-21, « ok pour les imports »).
 11. Ressources de cours (chat, 2026-12-21) : tout le dossier `cours/` peut servir de ressource (y compris `cours/brief-machine-learning`, accord explicite de Fef pour cette règle 10 de CLAUDE.md, limité à `cours/` ; rien en dehors du workspace). `Capture.JPG` à la racine : ignoré.
 12. Décisions D-15 à D-34 : toutes validées par Fef (chat, 2026-12-21 21:45). Règle : une décision est soit prise à sa place, soit en attente et bloquante ; pas d'entre-deux.
+13. D-47 (chat, 2026-12-22) : option `--noyau-non-isole` retirée, confirmée par Fef (« On verra pour la version Linux plus tard »). Le jeu est Windows seulement pour l'instant ; une version Linux (confinement propre à la plateforme) sera étudiée plus tard, hors périmètre de ce run.

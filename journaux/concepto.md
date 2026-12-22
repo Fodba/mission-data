@@ -86,3 +86,15 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 16:43 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 17:05 · ticket 17:00 (A-CO-04) : Grep startfile (docs, mission_data) ; A-CO-04 (cours.md) et CA-05 (cdc.md) exemptent `preambule_noyau.py` (remplacement par un refus, R-NO-09) ; message à Piloto
 - 17:05 · FIN : correction rendue ; à commiter par Piloto (docs/specs/cours.md, docs/cdc.md) ; Testo et Codo-2 à prévenir
+- 19:18 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 20:15 · ticket 19:55 (A-CO-06) : relu nettoyer, evaluer, temps (worktree cours) ; chiffres confrontés aux sorties JSON ; ventes.json (temperature relevée) et erreurs-expliquees consultés ; message à Piloto
+- 20:15 · FIN : relecture rendue, 2 bloquants (B1 evaluer médiane avant découpage, B2 temps fuite température et horizon inéquitable), mineurs C1-C5 probablement systématiques ; rien dans docs/
+- 20:44 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:25 · ticket 21:10 (T14) : lu noyau.md (textes T-*), aide_bac.py (worktree noyau-pare-feu), __main__.py, bac_a_sable.py (est_windows, demarrer), plan.md, messages.py et outils.js (worktree erreurs-expliquees), erreurs-expliquees.md (messages)
+- 21:30 · écrit noyau.md (T-RN, Composition), erreurs-expliquees.md (M-ER-12 à 15, R-ER-23) ; message à Piloto
+- 21:30 · FIN : T-RN porté ; R-NO-03/04 sans ticket (option et bandeau absents du code, décision (a) ticket ou (b) retrait à Piloto/Fef) ; M-ER-12/13 acceptés, M-ER-14 retouché, M-ER-15 créé (extension refusée, serveur.py:234 à corriger dans T16)
+- 20:58 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 20:58 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 21:50 · ticket 21:45 (retrait de `--noyau-non-isole`, voie b) : Grep de l'option dans docs, code et worktrees ; décision 7 de Fef vérifiée dans configuration/projet.md
+- 22:00 · écrit noyau.md (R-NO-03, 04, 13, M-NO-03 retiré, T-H, composition, A-NO-03), cdc.md (§2, ENF-12), stack.md, ADR-0003 n° 5, C-14, D-11 barrée, D-47 ; message à Piloto
+- 22:00 · FIN : retrait documenté ; D-47 (prise à la place de Fef, modifie D-11 validée) ; liste du ticket de retrait (worktree noyau-pare-feu) et restes hors zone (menaces.md, charte, maquette) transmis à Piloto

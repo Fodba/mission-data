@@ -440,9 +440,27 @@ async function attendreAvecPreparation(app, pid, promesse) {
   try { return await promesse; } finally { fini = true; }
 }
 
+/**
+ * Page d'une mission. La partie (client, XP : `GET /api/parties/{pid}`, qui ne prend pas le verrou) et la mission
+ * (qui attend le noyau, parfois longtemps) sont demandées ensemble, mais la barre du haut paraît dès que la partie
+ * répond, sans attendre la mission : au rechargement, le joueur voit tout de suite où il est (T24). Le titre de la
+ * mission s'ajoute à son arrivée. Si le joueur est parti ailleurs entre-temps (le fragment d'adresse a changé),
+ * les réponses tardives n'écrivent ni la barre ni la page de la nouvelle destination.
+ */
 export async function pageMission(app, pid, mid) {
-  const [carte, d] = await attendreAvecPreparation(app, pid,
-    Promise.all([api(`/api/parties/${pid}`), api(`/api/parties/${pid}/missions/${mid}`)]));
+  const page = location.hash;
+  const quitte = () => location.hash !== page;
+  const promesseCarte = api(`/api/parties/${pid}`);
+  promesseCarte.then((c) => { if (!quitte()) majBarre({ partie: c.partie, xp: c.partie.xp }); }, () => {});
+  const promesseMission = api(`/api/parties/${pid}/missions/${mid}`);
+  let carte, d;
+  try {
+    [carte, d] = await attendreAvecPreparation(app, pid, Promise.all([promesseCarte, promesseMission]));
+  } catch (e) {
+    if (quitte()) return;  // l'erreur d'une page abandonnée ne doit pas recouvrir la page où se trouve le joueur
+    throw e;
+  }
+  if (quitte()) return;
   const partie = carte.partie;
   majBarre({ partie, titre: d.titre, xp: partie.xp });
   const toutes = carte.chapitres.flatMap((ch) => ch.missions);

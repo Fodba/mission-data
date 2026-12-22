@@ -191,3 +191,28 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 17:13 · test_noyaux_des_parties.py : 7/7 verts (323 s), rouge f04d00f vert
 - 17:15 · commit a8f1ff2 (partie.py) ; statut du message de Testo → fait ; messages Testo (relecture courte) et Piloto
 - 17:16 · FIN : T23 correction a8f1ff2 commitée dans demarrage-noyau, ciblés verts ; en attente : relecture courte de Testo ; mineur Securo 16:40 laissé à la décision de Piloto
+- 17:42 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 18:05 · DÉBUT : ticket T16 (erreurs expliquées) lu ; worktree erreurs-expliquees
+- 18:15 · lecture spec + tests rouges + code existant (rendu, serveur, noyau, missions) faite ; plan : erreurs.py (catalogue), messages.py (M-ER), identifiants de fichiers, verdicts erreur, JS
+- 18:55 · écrits : erreurs.py (catalogue), messages.py, rendu (reprendre_erreur, erreur_complete, avertissements), noyau_worker/noyau (ErreurJoueur, reponse_echec), donnees.ErreurLecture, serveur (identifiants, M-ER) ; reste : partie.soumettre (M-ER-01/02, noter_execution), verdicts missions, JS, tests existants à passer aux identifiants
+- 19:25 · test_erreurs_jeu 21/21 verts (R-SEC-05, M-ER, A-ER-04, A-ER-05) ; lancement test_erreurs_cellules
+- 19:50 · JS (outils, sorties, guide, mission, app, accueil, cadrage, recit, editeur) + CSS écrits ; reste : tests existants passés aux identifiants, relances ciblées, README, commit
+- 20:20 · cellules 30/30, jeu 21/21, verdict (nouveau, mon test) + rendu + serveur + securite_api 106/106 verts ; lancement test_erreurs_client (Edge)
+- 20:55 · captures jugées (erreur colonne, avertissements ×12, erreur inconnue, message du jeu, guide) : rendu conforme à la maquette ; barre du haut rafraîchie sur page d'erreur ; relances finales A (erreurs_*), B (canal/échange), C (bac)
+- 21:30 · non-régression : cellules/jeu/verdict 52, rendu+serveur+sécurité_api 106, client 5/5 (bandeau relancé seul : échec de démarrage serveur au premier passage), accueil+récit 48, canal_noyau 62+ verts (un test de durée rsec22 et un F isolé non reproduits au 2e passage : charge machine), echange 18+ ; commit
+- 21:40 · commit 76b60b7 ; messages Testo et Piloto déposés
+- 21:40 · FIN : T16 codé et commité (76b60b7), revue demandée à Testo ; reste suite complète au jalon, revue Securo, merge avec T09 (serveur.py)
+- 20:08 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 20:09 · DÉBUT : reprise lots T24 puis T09 (bloquants), puis T16 selon revue ; tickets 20:10 et 21:50 lus
+- 20:11 · T24 : routeur numéroté (app.js), lancement test_barre_haut
+- 20:18 · T24 : test_barre_haut 17/17 verts ; commit fait (voir git log barre-rechargement)
+- 20:22 · T09 : textes categorie/evaluer/temps modifiés (B1, B2, a), régénération des sorties
+- 20:37 · T09 : sorties régénérées (categorie, evaluer, temps), textes alignés ; lancement test_cours_contenu
+- 20:53 · T09 : test_cours_contenu + test_cours_api 76/76 verts ; commit fait
+- 20:54 · FIN : T24 (cb13f9f) et T09 (36ce274) corrigés, ciblés verts, messages Testo/Piloto ; T16 attend la revue de Testo
+- 21:18 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:19 · DÉBUT : T16 3 corrections (ticket 22:20) lu
+- 21:24 · 3 corrections écrites (erreurs.py colonne sans tableau, M-ER-15 messages.py+serveur.py, M-ER-14 outils.js) ; tests ciblés
+- 21:34 · ciblés test_erreurs_cellules + test_erreurs_jeu : 59 verts ; commit
+- 21:36 · commit 5adddbe
+- 21:36 · FIN : 3 corrections T16 commitées (5adddbe), ciblés 59 verts, revue Testo à suivre

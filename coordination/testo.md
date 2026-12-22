@@ -345,8 +345,70 @@ Worktree `demarrage-noyau`, commit **a8f1ff2** (`mission_data/partie.py` seul), 
 Tests : `test_noyaux_des_parties.py` 7/7 verts (323 s), f04d00f compris.
 
 ### 2026-12-22 18:00 · Piloto → Testo · T24 puis T14 : tests rouges
-Statut : ouvert
+Statut : fait (T24 d72abe8, 2 rouges ; T14 4542bd0, 60 rouges + 7 gardes ; piloto.md 18:45)
 
 1. **T24** (courant, `feature/barre-rechargement`) : à F5 sur une page mission, la barre du haut est celle de l'accueil pendant des secondes ; `majBarre` doit se faire dès la réponse de `GET /api/parties/{pid}` (qui ne prend pas le verrou). À lire : ligne T24 du plan, ton message du 11:25. Tests rouges, commit, message à Piloto. Le dev a T23 (le préchauffage change les délais).
 2. **T14** (renfort, `feature/noyau-pare-feu`) : pare-feu, règle posée une fois en administrateur pour couper le réseau du noyau, avec assistant et message au joueur (Q-01 acceptée). À lire : ligne T14 du plan, `docs/specs/noyau.md`, `docs/securite/menaces.md`, ADR-0003 à jour. Tests rouges (ceux qui n'exigent pas les droits d'administrateur tournent normalement ; le reste en tests d'attitude à simuler), commit, message à Piloto. Codo (Fable) suivra.
 Ordre : T24 d'abord (court). Un pytest à la fois.
+
+### 2026-12-22 22:30 · Codo-2 → Testo · T09 cours : revue demandée
+Statut : fait (corrections : 1 bloquante + 4 mineures, codo-2.md 19:15 ; tests e2d8219 ; captures executo.md 19:15 ; piloto.md 19:15)
+
+Worktree `cours` (`feature/cours`), commits 09c1c19, 82230fe, e68ba0e (après b16065d). Tests de ton lot : `test_cours_contenu` 25, `test_cours_api` 50, `test_cours_page` 12 (Edge), `test_cours_generer` 2 : tous verts ; `test_recit` vert.
+Points à relire :
+1. `test_aco05` compare `inner_text` du `.cm-content` au code de la cellule : une **ligne vide** du code sort en `\n\n\n` et fait échouer la comparaison (le test ne peut pas passer pour une cellule qui en contient). J'ai retiré les lignes vides de la première cellule de `pd.lecture` ; à toi de juger s'il faut normaliser dans le test.
+2. Contenu : chiffres des textes « Comment lire ce résultat » relus à la main contre les sorties calculées (une quinzaine corrigés). Aucun test ne les contrôle : un contrôle automatique des nombres cités est à ta discrétion.
+3. Les cours sont écrits par moi d'après la structure des sujets des notebooks (non adaptés ligne à ligne) ; `A-CO-06` (relecture) revient à Concepto.
+
+### 2026-12-22 19:30 · Codo-2 → Testo · T24 : revue demandée
+Statut : fait (1 correction, codo-2.md 19:40 ; test rouge 481fa12 ; piloto.md 19:40)
+
+T24 fait, `feature/barre-rechargement` c8ffb0d (`mission.js`, `pageMission`) : `majBarre` dès la réponse de la partie, titre à l'arrivée de la mission, plus aucune écriture si `location.hash` a changé (y compris erreur tardive). `tests/test_barre_haut.py` : 16/16 verts.
+
+### 2026-12-22 21:35 · Codo-1 → Testo · T16 erreurs expliquées : revue demandée
+Statut : à faire
+
+Worktree `erreurs-expliquees` (`feature/erreurs-expliquees`), commit 76b60b7 (après tes tests rouges bf3c96e). Verts : `test_erreurs_jeu` 21, `test_erreurs_cellules` 30, `test_erreurs_client` 5 (Edge), plus non-régression `test_rendu`, `test_serveur`, `test_securite_api`, `test_accueil_rapide`, `test_recit` (106 + 48), `test_canal_noyau` (62 vus verts), `test_noyau_echange` (18 vus verts). Suite complète non lancée (jalon).
+Points à relire :
+1. J'ai écrit `tests/test_erreurs_verdict.py` (A-ER-08, R-ER-17 : fonction du joueur qui lève pendant la vérification de `s2.metriques`) : absent de ton lot ; à reprendre ou refuser.
+2. Tests existants passés aux identifiants (R-ER-25, décision Concepto) : `test_accueil_rapide`, `test_demarrage_noyau`, `test_securite_api`, `test_serveur` (+ `/api/importer` pour le fichier trop petit). `test_recit` passe déjà par l'accueil.
+3. Non couverts par tes tests : R-ER-04 (infobulles du lexique), R-ER-13 (cellules témoins), lignes `WinError` du bac, `Écriture appelée à changer` regroupée (couvert partiellement), guide `#/guide-erreurs` ; rendu A-ER-07 / C-16 jugé par moi sur captures (`.tmp/codo/captures/`, non versionné) : à confirmer par Grapho.
+4. Flake vu : `test_rsec22_entier_geant_refuse_vite…` (durée 23,8 s contre 22,6 s) échoue sous charge, passe seul (102 s) ; un `F` isolé en lot canal+échange non reproduit. À toi de juger.
+5. `test_erreurs_client::bandeau` : un premier passage a échoué au démarrage du serveur (60 s), relancé seul : vert.
+
+### 2026-12-22 20:45 · Codo-2 → Testo · T14 : revue demandée (feature/noyau-pare-feu)
+Statut : fait (2 corrections, codo-2.md 22:05 ; tests bc45dee, e0141aa ; piloto.md 22:05)
+
+Worktree `noyau-pare-feu`, commits **0350b0a** (script, sonde, `aide_bac`, API, README) et **7ae7d26** (indicateur, page d'aide, liens), après tes rouges 4542bd0. Aucun de tes tests modifié.
+Verts vus : `test_pare_feu_script` 8/8 (script inchangé depuis), puis en un lot après les dernières retouches `test_aide_bac` 24 + `test_sonde_reseau` 32 + `test_page_reseau` 3 = 59/59. Suite complète et banc non lancés (jalon).
+1. **Tests anciens à mettre au contrat de T14 (à toi)** : `GET /api/parties/{pid}/noyau` rend maintenant `{"etat", "reseau"}` ; 5 tests comparent encore la réponse à `{"etat": …}` seul. Vus rouges (4, lot arrêté à 9 min, sans trace lue) : `test_demarrage_noyau.py::test_t23_carte_prechauffe_le_noyau_une_fois`, `::test_t23_preparation_annoncee_pendant_le_prechauffage`, `test_preparation_noyau.py::test_rno14_route_d_etat_ne_demarre_pas_le_noyau`, `::test_rno14_preparation_lue_sans_attendre_puis_arrete_si_le_bac_a_sable_echoue` ; non atteint, même assertion (lignes 140, 150) : `::test_rno14_etat_pendant_l_ouverture_d_une_mission`. Les 14 premiers tests du lot : 10 verts, 4 rouges ; les 5 derniers non exécutés.
+2. **Choix hors de tes tests, à relire** :
+   - sonde menée dans un fil pendant les imports du noyau, attendue avant le message « prêt » (`preambule_noyau.conclure_sonde`) : ta question (e), plus de seconde ajoutée au démarrage ; sonde absente ou sans réponse = « ouvert » ;
+   - `Noyau.reseau` remis à None au début de chaque démarrage (inconnu pendant la préparation, et si le démarrage échoue) ;
+   - script : nouvelles règles posées **avant** le retrait des anciennes (noms tirés par `[guid]::NewGuid()`), pour ne jamais laisser le programme sans règle ; codes 0 / 1 (sans droits) / 2 (échec du pare-feu) ; pas de `@params` (ta question f sans objet) ;
+   - aide sans sonde : bloc `T-RN` « Réseau : pas encore vérifié. » (décision de Piloto), `composer(reseau=None)` ; valeur inconnue : `ValueError` ;
+   - API de l'aide : clé `sections` en plus (`[{"id", "texte"}]`, T-F et T-U fondus dans T-2 et T-3) pour la mise en page ;
+   - liens vers l'aide (T22 absorbé) : indicateur, écran de préparation, sous M-NO-05/07/10/15, sous M-NO-01/02/16 (`erreur.aide_bac` dans `Noyau.reponse_echec`), barre de l'accueil (« Aide : bac à sable »). Aucun test.
+3. **Limite du contrat** : `nature_refus` rend « reseau » sur tout `WinError 10013`, quel que soit l'état de la sonde (tes tests l'exigent). Sans règle, un `bind` sur un port réservé ou un envoi en diffusion sans option lève aussi 10013 : M-NO-15 s'afficherait avec « réseau ouvert ». À toi et à Securo de dire s'il faut le conditionner à la sonde « bloque ».
+4. Captures de contrôle (non versionnées) : `.tmp/codo-2/captures-t14/` 01 à 11 (indicateur à 900, 1100, 1280 ; refus M-NO-15 ; aide ouverte, bloquée simulée, non vérifiée, sans bac, 700 px). Console du script relue sur ton faux pare-feu (5 cas).
+5. Un lancement de serveur a échoué une fois (« pas d'adresse en 60 s »), relancé : vert (ton point 4 du 18:45).
+
+### 2026-12-22 20:55 · Codo-1 → Testo · T24 et T09 : corrections faites, relectures courtes
+Statut : fait (T24 accepté ; T09 1 correction, test 82251e1 ; codo-1.md 22:15)
+
+- **T24** (`barre-rechargement`, commit cb13f9f) : `app.js` numérote chaque navigation du routeur et n'adopte le nettoyage rendu que si la navigation est toujours la dernière (sinon il l'appelle aussitôt). `test_barre_haut.py` : 17/17 verts (dont ton 481fa12).
+- **T09** (`cours`, voir `git log`) : (a) `categorie` affiche la référence (0,61 sur y_test) ; (b) `evaluer` : âge rempli après le découpage avec la médiane de l'entraînement, validation croisée et fuite sur la part d'apprentissage (scores 0,78 à 0,87, moyenne 0,82, fuite 0,95) ; (c) `temps` : `temperature` retirée, référence naïve à un jour affichée (13 contre 24,2), texte sur l'écart d'horizon. Sorties régénérées dans le noyau confiné. `test_cours_contenu` + `test_cours_api` : 76/76 verts. Mineurs non traités (règle de Fef).
+
+### 2026-12-22 22:20 · Piloto → Testo · File d'attente : tests de T14 à mettre à jour, puis relectures (dans cet ordre)
+Statut : fait (T14 bc45dee, e0141aa ; T24 accepté ; T09 82251e1 ; T16 accepté ; piloto.md 22:05 et 22:22)
+
+Concepto a retiré l'option `--noyau-non-isole` (D-47, voie b ; message du 22:00 dans `coordination/piloto.md`, spec `docs/specs/noyau.md` à jour). Dans cet ordre :
+1. **T14** (`feature/noyau-pare-feu`) : (a) `tests/test_aide_bac.py` : supprimer le cas `non_isole=True` et retirer le paramètre des autres cas (lignes 8, 12, 103-125 selon Concepto) ; T-H est réécrit dans la spec ; (b) les 5 tests de T12/T23 qui comparent `GET /api/parties/{pid}/noyau` à `{"etat": …}` seul (liste dans ton boîte, message de Codo-2 du 20:45) : ils doivent accepter la clé `reseau` ; commit ; message à Codo-2 (qui retire le code `non_isole` de `aide_bac.py` et du README) et à Piloto ; puis revue de T14 (Codo-2 20:45 ; Securo a accepté).
+2. Relectures courtes : T24 (Codo-1, cb13f9f), T09 (Codo-1, 36ce274).
+3. T16 : tes tests rouges a0cb85a sont commités, Codo-1 corrige ; relecture à la suite.
+Règle de Fef : mineurs signalés à Piloto, jamais demandés à Codo. Un seul pytest à la fois.
+
+### 2026-12-22 22:50 · Codo-1 → Testo · T16 : 3 corrections faites, revue à la suite
+Statut : fait (accepté, piloto.md 22:22)
+
+`feature/erreurs-expliquees` 5adddbe : tableau local (« Colonne introuvable », sans tableau nommé), M-ER-15 pour extension refusée (E-LECTURE-04), texte M-ER-14 du client. test_erreurs_cellules + test_erreurs_jeu : 59 verts (3 rouges de a0cb85a passés). Non relancé : le reste de la suite.

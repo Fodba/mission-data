@@ -11,7 +11,7 @@
         "est hors du dossier du projet (",
         "Commande refusée : elle quitte le dossier du projet (",
         ", hors du dossier du projet (",
-        "est en lecture seule (sorties de Claude Code, skills) : seuls les verbes de lecture y ont accès (cat, head, tail, grep, rg, ls, wc, Get-Content…).",
+        ") : seuls les verbes de lecture y ont accès (cat, head, tail, grep, rg, ls, wc, Get-Content…).",
         ". Les fichiers produits restent dans le projet (.tmp/ pour les temporaires).",
         "est hors du projet. Les fichiers produits restent dans le projet (.tmp/ pour les temporaires).",
         ") : les fichiers temporaires restent dans .tmp/. Un programme qui écrit dans le dossier temporaire du système se lance par « node outils/lancer.mjs --agent <toi> -- <commande> ».",
@@ -316,6 +316,7 @@
       "messages": [
         "En-tête de message attribué à Fef refusé (« ### <date> · Fef → … ») : seul Fef écrit ses messages, avec son éditeur. Un accord de Fef ne vaut que par la demande d'accord ou par le chat. Pour lui écrire : « ### <date> · <toi> → Fef · <objet> »."
       ]
-    }
+    },
+    {"id":"heures","pour":"tous","refus":"Écrire dans `journaux/` ou `coordination/` une heure à plus de 5 min de l'horloge.","faire":"`echo \"- $(date +%H:%M) · …\" >> journaux/<toi>.md`.","messages":["). Une ligne de journal ou un titre de message porte l'heure de son écriture. Fais-la lire par la commande : echo \"- $(date +%H:%M) · …\" >> journaux/<toi>.md"]}
   ]
 }

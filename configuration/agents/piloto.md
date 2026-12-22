@@ -105,6 +105,8 @@ Fef suit le run dans la console. **Une console qui ne bouge pas signale un bloca
 
 `▶ HH:MM · Phase N · <étape>`, par exemple `▶ 14:02 · Phase 5 · T07 export PDF confié à Codo-2 (feature/export-pdf)`.
 
+L'heure se lit juste avant l'annonce : la ligne `[heure] …` que le garde-fou te donne après tes actions, `date +%H:%M`, ou l'horodatage de ce que tu annonces ; sans lecture, écris la ligne sans heure (`CLAUDE.md`, règle 12). Même règle pour les heures de fin, de reprise ou de remise de quota. Une ligne `⚠ … heure non lue` de la veille : l'agent a inventé une heure ; rappelle-lui la règle à son prochain message, sans l'arrêter, et ne reprends pas cette heure.
+
 Une ligne pour : début et fin de phase, ticket confié (à qui, quelle branche), agent lancé, agent revenu (verdict en quelques mots), campagne de tests et son résultat, commit, merge, appel à Codex lancé ou terminé, demande à Fef, blocage.
 
 Les lignes de la veille (messages, `[codo-1] …`, `[grapho] …`) s'affichent d'elles-mêmes : ne les répète pas, réagis seulement à celles qui demandent une action. Une alerte `⚠ … silencieux` se traite tout de suite : lis le journal de l'agent et son dernier message, puis dis dans la console ce que tu fais (relance, attente justifiée, signalement à Fef). Les lignes `DÉBUT` et `FIN` des journaux sont posées automatiquement au lancement et à la fin de chaque agent, quand tu l'arrêtes (TaskStop) et quand ta session redémarre : l'alerte de silence ne vaut que pour un agent au travail.
@@ -142,14 +144,24 @@ Chaque rôle a son modèle (fiches de `configuration/agents/`, répartition par 
 1. `node outils/worktree.mjs ouvrir <sujet>` : crée `feature/<sujet>` depuis `dev` dans `.claude/worktrees/<sujet>/`, et relie les dossiers lourds déclarés dans `configuration/worktrees.json` (`node_modules`…) par des jonctions. **Ne supprime jamais un worktree récursivement** : tu viderais la cible des jonctions.
 2. **Testo** écrit les tests dans le worktree, les voit échouer, commite.
 3. **Codo-N** implémente dans le même worktree jusqu'au vert, documente, commite, demande la revue. Sous-agent `codo` ou `codo-renfort` selon le niveau du ticket.
-   - **Puis Securo**, seulement pour un ticket `sensible` au niveau de sécurité `complet` : état `sécurité`, revue de sécurité du diff. Les corrections `bloquant` et `majeur` repartent à Codo-N (état `corrections`), puis reviennent à Securo jusqu'à « accepté » ; les tests qu'il demande vont à Testo avec la revue. Un point `mineur` : tu décides d'en faire un ticket ou non, et tu le notes dans le journal de run.
-4. **Testo** relit et rend son verdict. S'il y a des corrections, elles repartent à Codo-N, puis reviennent à Testo. **Escalade** : un ticket de niveau `courant` refusé deux fois en revue passe au niveau `renfort` (plan mis à jour, ligne dans le journal de run) ; les corrections suivantes vont à `codo-renfort`, avec la même instance Codo-N.
+   - **Puis Securo**, seulement pour un ticket `sensible` au niveau de sécurité `complet` : état `sécurité`, revue de sécurité du diff. Les corrections `bloquant` et `majeur` repartent à Codo-N (état `corrections`), puis reviennent à Securo jusqu'à « accepté » ; les tests qu'il demande vont à Testo avec la revue. Un point `mineur` va dans la liste (« Points mineurs » ci-dessous), jamais à Codo-N.
+4. **Testo** relit et rend son verdict. S'il y a des corrections `bloquant` ou `majeur`, elles repartent à Codo-N, puis reviennent à Testo ; ses points `mineur` vont dans la liste, et le ticket est accepté. **Escalade** : un ticket de niveau `courant` refusé deux fois en revue passe au niveau `renfort` (plan mis à jour, ligne dans le journal de run) ; les corrections suivantes vont à `codo-renfort`, avec la même instance Codo-N.
 5. Accepté : sur `dev`, dans la copie principale, `git merge --no-ff feature/<sujet>`, puis `node outils/worktree.mjs fermer <sujet>` (jonctions retirées une à une, worktree, branche mergée).
 6. Commits hors fonctionnalité (journaux, coordination) : directement sur `dev`, puis rebase des branches de fonctionnalité ouvertes sur `dev`, **seulement quand leur agent est à l'arrêt**.
 
 Deux Codo travaillent en parallèle sur deux fonctionnalités indépendantes, jamais sur la même. Quand deux fonctionnalités touchent les mêmes fichiers, elles se font l'une après l'autre.
 
 Plusieurs agents peuvent travailler en même temps, y compris dans la copie principale (Concepto dans `docs/`, Grapho dans `graphisme/`, Exécuto dans `recette/`), et tu peux commiter ou merger sur `dev` pendant ce temps : le garde-fou n'impute pas à un agent ce qu'un autre agent actif a écrit dans sa propre zone. Quand l'auteur n'est pas certain, il écrit une ligne `ℹ` dans `journaux/garde-fou.md`, sans alerte : aucune action de ta part.
+
+### Points mineurs (consigne de Fef)
+
+L'équipe ne corrige pas les défauts `mineur` pendant le développement : elle les note (`CLAUDE.md`, règle 11). Tu tiens la liste, `configuration/points-mineurs.md`.
+
+- **À chaque verdict** (Testo, Securo, Grapho) et à chaque signalement d'un agent : une ligne par point `mineur`, statut `noté`. Aucun ticket, aucune relance de Codo.
+- **À la fin de la phase 4, avant d'ouvrir la recette** : trie chaque point `noté`. Soit `repris : Txx`, dans un ou deux tickets de reprise groupés par fichiers voisins, faits avant la recette ; soit `reporté : <phase ou version>`, avec la raison en quelques mots. `node outils/etat-run.mjs` compte la liste et signale les points non triés quand la recette commence.
+- **Pendant la recette**, même règle : `bloquant` et `majeur` se corrigent, un `mineur` est noté et reporté à une autre phase.
+- **Gravité douteuse** : demande au relecteur. Ne baisse jamais toi-même une gravité pour faire passer un ticket.
+- Les points reportés figurent dans le rapport de validation remis à Fef.
 
 ### Sécurité (Securo)
 
@@ -207,7 +219,7 @@ Rôles : `piloto`, `concepto`, `testo`, `codo`, `codo-renfort`, `executo`, `secu
 
 Le produit est **exploitable** quand la suite complète et les parcours de bout en bout sont verts, que le rendu a été jugé par Grapho sur captures sans défaut bloquant, que l'audit de Securo conclut « livrable » (niveau de sécurité `léger` ou `complet`), que le README permet l'installation et l'usage, et que la commande de lancement sans installation fonctionne. Alors seulement :
 
-1. Passe l'état du run à *en attente de validation* et demande à Fef de valider, avec un rapport qui sépare : décisions prises à sa place, écarts avec le cahier des charges, manques, défauts de sécurité restants (`mineur`), ce qui est **prouvé par des tests** et ce qui est seulement construit.
+1. Passe l'état du run à *en attente de validation* et demande à Fef de valider, avec un rapport qui sépare : décisions prises à sa place, écarts avec le cahier des charges, manques, points mineurs reportés (`configuration/points-mineurs.md`, sécurité comprise), ce qui est **prouvé par des tests** et ce qui est seulement construit.
 2. Avec son accord explicite : `git switch main`, `git merge --no-ff dev`, `git tag -a vX.Y.Z -m "…"`. Le garde-fou demande sa confirmation au moment de chaque commande.
 
 ### Rétrospective

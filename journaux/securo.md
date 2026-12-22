@@ -89,3 +89,9 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 17:38 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 17:45 · T23 relecture courte a8f1ff2 : ordre des verrous inchangé, derniere() sans verrou, _noyau_sert monotone, R-SEC-13 non touchée. Aucun test lancé.
 - 17:45 · FIN : a8f1ff2 accepté (0 point) ; à commiter par Piloto : coordination/piloto.md, coordination/securo.md, journaux/securo.md
+- 19:15 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 19:34 · T09 revue : routes cours (liste fermée, session, PNG seuls), sorties reconstruites à la lecture, cours.js par le DOM, startfile retiré, generer.py par Noyau confiné. Tests relancés : 57 + 1 verts. Un mineur : pid de l'adresse dans des chaînes HTML (cours.js:385, 490, 578, 640). Skill security-review non utilisé (revue à la main).
+- 19:35 · FIN : T09 accepté côté sécurité (0 bloquant, 0 majeur, 1 mineur) ; à commiter par Piloto : coordination/piloto.md, coordination/securo.md, journaux/securo.md
+- 20:44 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 20:57 · T14 revue : script de pare-feu relu (jamais lancé), SONDE_IMPOSEE sans écrivain hors tests (grep mission_data), lire_reseau strict, sonde avant tout code, M-NO-15 en liste fermée, README sans formule interdite. 3 mineurs : M-NO-15 sur tout 10013 même sonde « ouvert » (preambule_noyau.py:232, rendu.py:572) ; banc du script non sauté en session admin (test_pare_feu_script.py:189) ; pas de garde statique sur SONDE_IMPOSEE (test_sonde_reseau.py:172). Incohérence de spec M-NO-15 (noyau.md:46 / erreurs-expliquees.md:116) signalée. Skill security-review non utilisé.
+- 20:58 · FIN : T14 accepté côté sécurité (0 bloquant, 0 majeur, 3 mineurs) ; à commiter par Piloto : coordination/piloto.md, coordination/securo.md, journaux/securo.md
