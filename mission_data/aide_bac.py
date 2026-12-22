@@ -52,14 +52,14 @@ T_RO = ("**Réseau : ouvert.** La règle de pare-feu du noyau n'est pas en servi
 T_RN = ("**Réseau : pas encore vérifié.** Le jeu mesure l'état du réseau à chaque démarrage du noyau, et aucun noyau "
         "n'a encore démarré depuis le lancement du jeu. Ouvrez une mission, puis revenez à cette page. D'ici là, "
         "considérez que le code peut se connecter à Internet.")
-"""Bloc du réseau quand aucune sonde n'a encore eu lieu (décision de Piloto, T14 ; absent de la spec, qui ne dit pas
-ce cas). Il ne paraît que dans la page : le `README.md` décrit les deux états mesurés."""
+"""Bloc du réseau quand aucune sonde n'a encore eu lieu depuis le lancement du jeu (décision de Piloto, T14, reprise
+par la spec). Il ne paraît que dans la page : le `README.md` décrit les deux états mesurés."""
 
 T_C = ("Exécutez seulement du code que vous comprenez ou dont vous connaissez l'origine : le bac à sable limite les "
        "dégâts possibles, il ne les rend pas impossibles.")
-T_H = ("**Sans bac à sable.** Le bac à sable n'existe que sous Windows. Ailleurs, le jeu n'exécute aucun code, sauf "
-       "s'il est lancé avec l'option `--noyau-non-isole` : le code a alors les mêmes droits que vous sur cet "
-       "ordinateur, et un bandeau le rappelle en haut de chaque écran.")
+T_H = ("**Sans bac à sable.** Le bac à sable n'existe que sous Windows. Sur un autre système, le jeu n'exécute aucun "
+       "code, sans exception : vous pouvez parcourir les missions, les cours et vos parties, mais pas exécuter de "
+       "cellule.")
 
 LIGNE_PARE_FEU = "Selon le pare-feu du noyau :"
 """Dans le `README.md`, annonce les deux états du réseau (T-RB puis T-RO), qu'un texte imprimé ne peut pas choisir."""
@@ -76,16 +76,15 @@ def _confinement(avec_users: bool, fenetres_protegees: bool) -> list[str]:
     return ["T-1", "T-2", *(["T-F"] if fenetres_protegees else []), "T-3", *(["T-U"] if avec_users else [])]
 
 
-def composer(*, windows: bool, non_isole: bool, avec_users: bool, fenetres_protegees: bool,
-             reseau: str | None) -> list[str]:
+def composer(*, windows: bool, avec_users: bool, fenetres_protegees: bool, reseau: str | None) -> list[str]:
     """Identifiants des blocs de la page d'aide, dans l'ordre (fonction pure, composition de la spec).
 
-    Noyau confiné (Windows, sans l'option `--noyau-non-isole`) : T-1, T-2 (+ T-F si `fenetres_protegees`), T-3
-    (+ T-U si `avec_users`), le bloc du réseau, T-C. Sinon : T-H, T-C. `reseau` est l'état de la dernière sonde :
+    Windows (noyau confiné) : T-1, T-2 (+ T-F si `fenetres_protegees`), T-3 (+ T-U si `avec_users`), le bloc du
+    réseau, T-C. Autre système, où aucun code ne s'exécute (D-47) : T-H, T-C. `reseau` est l'état de la dernière sonde :
     « bloque » (T-RB), « ouvert » (T-RO) ou None, aucune sonde encore (T-RN) ; jamais T-RB et T-RO ensemble. Toute
     autre valeur est une faute de l'appelant (`ValueError`) : la page ne devine pas un état.
     """
-    if not windows or non_isole:
+    if not windows:
         return ["T-H", "T-C"]
     if reseau not in _BLOCS_RESEAU:
         raise ValueError(f"état de la sonde réseau inconnu : {reseau!r}")
@@ -102,10 +101,10 @@ def _fenetres_protegees() -> bool:
     return bool(bac_a_sable.BUREAU_PROPRE)
 
 
-def blocs_en_service(reseau: str | None, *, windows: bool | None = None, non_isole: bool = False) -> list[str]:
+def blocs_en_service(reseau: str | None, *, windows: bool | None = None) -> list[str]:
     """Blocs de la page pour l'installation telle qu'elle est : `composer` avec les conditions de T-F et de T-U lues
     dans `bac_a_sable` au moment de l'appel. `windows=None` : le système réel (`bac_a_sable.est_windows()`)."""
-    return composer(windows=bac_a_sable.est_windows() if windows is None else windows, non_isole=non_isole,
+    return composer(windows=bac_a_sable.est_windows() if windows is None else windows,
                     avec_users=_avec_users(), fenetres_protegees=_fenetres_protegees(), reseau=reseau)
 
 

@@ -45,7 +45,7 @@ Selon le pare-feu du noyau :
 
 Exécutez seulement du code que vous comprenez ou dont vous connaissez l'origine : le bac à sable limite les dégâts possibles, il ne les rend pas impossibles.
 
-**Sans bac à sable.** Le bac à sable n'existe que sous Windows. Ailleurs, le jeu n'exécute aucun code, sauf s'il est lancé avec l'option `--noyau-non-isole` : le code a alors les mêmes droits que vous sur cet ordinateur, et un bandeau le rappelle en haut de chaque écran.
+**Sans bac à sable.** Le bac à sable n'existe que sous Windows. Sur un autre système, le jeu n'exécute aucun code, sans exception : vous pouvez parcourir les missions, les cours et vos parties, mais pas exécuter de cellule.
 
 ## Pare-feu du noyau
 
