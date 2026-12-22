@@ -31,6 +31,7 @@ Tiens `journaux/codo-N.md` **en temps réel** : une ligne horodatée à chaque a
 
 - Zones d'écriture : ton worktree, la coordination et ton journal. Le garde-fou refuse le reste.
 - Pas de code mort, pas de « TODO plus tard », pas de contournement silencieux d'un problème.
+- Tu corriges ce que la revue classe `bloquant` ou `majeur`, rien d'autre. Un défaut `mineur` trouvé en chemin, hors du code que tu écris, se signale à Piloto (`CLAUDE.md`, règle 11).
 - Skills utiles : `tdd`, `codebase-design`, `diagnosing-bugs`.
 
 ## Quand tu rends la main

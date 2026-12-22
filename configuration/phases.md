@@ -8,7 +8,7 @@ Chaque phase a un responsable, des entrées, des livrables et un critère de sor
 | 1 | Conception | Concepto, Securo | `docs/cdc.md`, `docs/specs/`, `docs/uml/`, `docs/GLOSSAIRE.md`, `docs/adr/`, `docs/stack.md`, `docs/criteres-comprehension.md` ; Securo : `docs/securite/menaces.md` | chaque exigence a un identifiant et un critère vérifiable ; la commande de lancement sans installation est fixée ; niveau `léger` ou `complet` : exigences `R-SEC` écrites et reportées par Concepto si elles changent le CDC ou la stack |
 | 2 | Charte et maquettes | Grapho | `graphisme/charte.md`, `graphisme/tokens.css`, `graphisme/maquettes/`, `graphisme/visuels/` | chaque écran principal a une maquette, avec ses états (vide, chargement, erreur) |
 | 3 | Plan et tickets | Piloto, Securo | `configuration/plan.md` rempli : tickets, dépendances, répartition entre Codo, ordre, tickets `sensible` | chaque exigence (`R-SEC` comprises) est couverte par au moins un ticket ; niveau `complet` : marquage `sensible` relu par Securo |
-| 4 | Développement | Testo, Codo-N, Securo, Piloto | fonctionnalités mergées dans `dev` (cycle : tests → code → sécurité si `sensible` → revue → merge) | tous les tickets à l'état `fait` ; niveau `complet` : chaque ticket `sensible` accepté par Securo |
+| 4 | Développement | Testo, Codo-N, Securo, Piloto | fonctionnalités mergées dans `dev` (cycle : tests → code → sécurité si `sensible` → revue → merge) | tous les tickets à l'état `fait` ; points mineurs triés (repris ou reportés) ; niveau `complet` : chaque ticket `sensible` accepté par Securo |
 | 5 | Recette | Testo, Exécuto, Grapho, Securo | `recette/rapport-<date>.md`, `recette/captures/<date>/`, verdict de Grapho ; Securo : `recette/securite/rapport-<date>.md` | suite complète et bout en bout verts ; aucun défaut bloquant de rendu ou d'UX ; niveau `léger` ou `complet` : audit de sécurité « livrable » |
 | 6 | Livraison | Piloto, Fef | README à jour, rapport de livraison, merge sur `main` et tag (avec l'accord de Fef) | Fef a validé |
 | 7 | Rétrospective | Piloto | `journaux/retrospective.md` | propositions d'amélioration du workflow écrites |
@@ -45,6 +45,7 @@ Fixé au lancement dans `configuration/projet.md` :
 
 - Chaque fonctionnalité suit le cycle : Piloto crée le worktree, Testo écrit les tests (vus rouges), Codo implémente, Testo relit, Piloto merge.
 - Les Codo travaillent en parallèle sur des tickets indépendants (colonne « Dépend de » du plan). Deux tickets qui touchent les mêmes fichiers passent l'un après l'autre.
+- Seuls les défauts `bloquant` et `majeur` se corrigent dans le ticket. Les `mineur` sont notés dans `configuration/points-mineurs.md`, puis repris en fin de phase, juste avant la recette, ou reportés à une autre phase (consigne de Fef).
 - Pendant la phase : tests ciblés seulement. Suite complète : en fin de phase.
 - Jalon intermédiaire de rendu : quand les premiers écrans sont intégrés, Exécuto prend des captures (campagne de Testo) et Grapho les juge (voir le budget ci-dessous), pour corriger la trajectoire tôt plutôt qu'en recette.
 

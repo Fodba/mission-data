@@ -16,7 +16,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { lireZones, zonesDe } from './garde-commun.mjs';
+import { lecturesExternes, lireZones, zonesDe } from './garde-commun.mjs';
 
 const FOND_PAR_DEFAUT = ['executo', 'grapho', 'grapho-releve']; // même défaut que garde.mjs
 
@@ -45,7 +45,8 @@ export function fiche(racine, type) {
       'En attendant : aucun accès hors du projet, écriture seulement dans tes zones (CLAUDE.md, règle 1), jamais de tests et de commit dans la même commande.\n'
     );
   }
-  const fondPermis = (zones.arriere_plan_autorise || FOND_PAR_DEFAUT).includes(type);
+  const externes = lecturesExternes(racine, zones);
+  const fondPermis =(zones.arriere_plan_autorise || FOND_PAR_DEFAUT).includes(type);
   const regles = (table.regles || []).filter((r) => concerne(r, type, principal, fondPermis));
 
   const ecrit = principal
@@ -57,6 +58,9 @@ export function fiche(racine, type) {
     "Le garde-fou examine chaque appel d'outil avant l'action, puis contrôle après chaque commande shell ce qui a réellement changé. Suis cette fiche pour ne pas le lever pour rien.",
     '',
     `- Tu écris dans : ${ecrit}. Tu lis tout le projet. Hors du projet, en lecture seule : les sorties de Claude Code de cette session (tâches de fond, sorties longues) et les skills.`,
+    ...(externes.length
+      ? [`- Dossiers voisins ouverts par Fef en lecture seule (demande explicite, qui lève pour eux la règle « Projets voisins ») : ${externes.map((d) => `\`${d}\``).join(', ')}. Lis-les par Read, Grep, Glob ou les verbes de lecture du shell ; n'y écris pas, n'y va pas par cd.`]
+      : []),
     "- Un refus n'est pas une panne : applique « Fais plutôt » une fois ; si ça ne suffit pas, écris à Piloto. Ne cherche jamais à contourner.",
     principal
       ? "- Tes écritures par Write ou Edit sont annoncées au garde-fou avant l'action : mettre à jour le plan ou les journaux pendant la commande d'un agent ne lui est pas imputé. Une alerte du garde-fou (veille ou boîte) se traite selon tes consignes : agent suspendu, Fef prévenu, rien de réparé."

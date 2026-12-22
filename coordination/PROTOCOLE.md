@@ -22,6 +22,7 @@ Fini quand : les tests de Testo passent, la revue est demandée.
 ```
 
 - La ligne de titre suit exactement ce format : `### AAAA-MM-JJ HH:MM · Expéditeur → Destinataire · Objet`. C'est elle que la veille détecte pour réveiller Piloto. Pour écrire à tous : `→ Tous`.
+- La date et l'heure du titre se lisent (`date '+%Y-%m-%d %H:%M'`) juste avant d'écrire ; la veille signale un titre daté dans le futur.
 - `Statut :` vaut `ouvert`, `pris`, `fait` ou `bloqué`. Seul le destinataire le modifie.
 - Un message ne se réécrit pas : une suite ou une correction est un nouveau message.
 - Corps court. On désigne les fichiers au lieu de les recopier.
@@ -37,7 +38,7 @@ Chaque agent qui travaille tient `journaux/<agent>.md` en temps réel :
 - 14:32 · FIN : T07 prêt pour revue
 ```
 
-- Une ligne par action significative, au format `- HH:MM · action`. La veille fait remonter chaque ligne dans la console : c'est ce qui montre que le travail avance.
+- Une ligne par action significative, au format `- HH:MM · action`. La veille fait remonter chaque ligne dans la console : c'est ce qui montre que le travail avance. L'heure se lit, elle ne se suppose pas : `echo "- $(date +%H:%M) · action" >> journaux/<agent>.md`.
 - La dernière ligne d'une tâche commence par `FIN :` et dit où en est le travail (`FIN : T07 prêt pour revue`). Tant qu'elle manque, un journal immobile depuis 15 minutes déclenche une alerte de silence.
 - Les marques automatiques (hook `journal-agents.mjs`) : à chaque lancement ou reprise d'un agent, une ligne `DÉBUT` réarme l'alerte de silence ; quand l'agent rend la main sans avoir écrit son `FIN`, une ligne `FIN` l'arrête. Écris quand même ton propre `FIN :` : c'est lui qui dit ce qui est fait.
 - Après une coupure de session, l'agent relancé reprend depuis son journal.

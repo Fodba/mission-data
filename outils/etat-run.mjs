@@ -148,6 +148,19 @@ function main() {
       `${compte((t) => etatDe(t) === 'bloqué')} bloqué`,
   );
 
+  // Points mineurs (consigne de Fef, 2026-12-22) : notés pendant le développement, triés avant la recette.
+  const fichierMineurs = path.join(racine, 'configuration', 'points-mineurs.md');
+  if (fs.existsSync(fichierMineurs)) {
+    const statuts = tableau(fs.readFileSync(fichierMineurs, 'utf8'), 'Points').filter((x) => x['#']).map((x) => (x.Statut || '').toLowerCase());
+    const n = (mot) => statuts.filter((s) => s.startsWith(mot)).length;
+    const [reportes, repris, corriges] = [n('reporté'), n('repris'), n('corrigé')];
+    const aTrier = statuts.length - reportes - repris - corriges;
+    if (statuts.length) ecrire(`Points mineurs : ${aTrier} à trier, ${reportes} reporté${reportes > 1 ? 's' : ''}, ${repris} repris, ${corriges} corrigé${corriges > 1 ? 's' : ''} (configuration/points-mineurs.md).`);
+    if (aTrier && Number(enCoursPhase?.Phase) >= 5) {
+      alerte(`${pluriel(aTrier, 'point mineur pas encore trié', 'points mineurs pas encore triés')} alors que la recette a commencé : reprends-les dans un ticket ou reporte-les (consignes de Piloto, « Points mineurs »).`);
+    }
+  }
+
   const wts = worktrees(racine);
   const wtDe = (branche) => wts.find((w) => w.branche === branche);
 
