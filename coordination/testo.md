@@ -398,3 +398,12 @@ Statut : ouvert
 
 - **T24** (`barre-rechargement`, commit cb13f9f) : `app.js` numérote chaque navigation du routeur et n'adopte le nettoyage rendu que si la navigation est toujours la dernière (sinon il l'appelle aussitôt). `test_barre_haut.py` : 17/17 verts (dont ton 481fa12).
 - **T09** (`cours`, voir `git log`) : (a) `categorie` affiche la référence (0,61 sur y_test) ; (b) `evaluer` : âge rempli après le découpage avec la médiane de l'entraînement, validation croisée et fuite sur la part d'apprentissage (scores 0,78 à 0,87, moyenne 0,82, fuite 0,95) ; (c) `temps` : `temperature` retirée, référence naïve à un jour affichée (13 contre 24,2), texte sur l'écart d'horizon. Sorties régénérées dans le noyau confiné. `test_cours_contenu` + `test_cours_api` : 76/76 verts. Mineurs non traités (règle de Fef).
+
+### 2026-12-22 22:20 · Piloto → Testo · File d'attente : tests de T14 à mettre à jour, puis relectures (dans cet ordre)
+Statut : ouvert
+
+Concepto a retiré l'option `--noyau-non-isole` (D-47, voie b ; message du 22:00 dans `coordination/piloto.md`, spec `docs/specs/noyau.md` à jour). Dans cet ordre :
+1. **T14** (`feature/noyau-pare-feu`) : (a) `tests/test_aide_bac.py` : supprimer le cas `non_isole=True` et retirer le paramètre des autres cas (lignes 8, 12, 103-125 selon Concepto) ; T-H est réécrit dans la spec ; (b) les 5 tests de T12/T23 qui comparent `GET /api/parties/{pid}/noyau` à `{"etat": …}` seul (liste dans ton boîte, message de Codo-2 du 20:45) : ils doivent accepter la clé `reseau` ; commit ; message à Codo-2 (qui retire le code `non_isole` de `aide_bac.py` et du README) et à Piloto ; puis revue de T14 (Codo-2 20:45 ; Securo a accepté).
+2. Relectures courtes : T24 (Codo-1, cb13f9f), T09 (Codo-1, 36ce274).
+3. T16 : tes tests rouges a0cb85a sont commités, Codo-1 corrige ; relecture à la suite.
+Règle de Fef : mineurs signalés à Piloto, jamais demandés à Codo. Un seul pytest à la fois.

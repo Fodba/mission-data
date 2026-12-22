@@ -95,3 +95,6 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 21:30 · FIN : T-RN porté ; R-NO-03/04 sans ticket (option et bandeau absents du code, décision (a) ticket ou (b) retrait à Piloto/Fef) ; M-ER-12/13 acceptés, M-ER-14 retouché, M-ER-15 créé (extension refusée, serveur.py:234 à corriger dans T16)
 - 20:58 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 20:58 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 21:50 · ticket 21:45 (retrait de `--noyau-non-isole`, voie b) : Grep de l'option dans docs, code et worktrees ; décision 7 de Fef vérifiée dans configuration/projet.md
+- 22:00 · écrit noyau.md (R-NO-03, 04, 13, M-NO-03 retiré, T-H, composition, A-NO-03), cdc.md (§2, ENF-12), stack.md, ADR-0003 n° 5, C-14, D-11 barrée, D-47 ; message à Piloto
+- 22:00 · FIN : retrait documenté ; D-47 (prise à la place de Fef, modifie D-11 validée) ; liste du ticket de retrait (worktree noyau-pare-feu) et restes hors zone (menaces.md, charte, maquette) transmis à Piloto

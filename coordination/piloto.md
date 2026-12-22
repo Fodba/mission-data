@@ -1203,3 +1203,18 @@ Statut : ouvert
 - fichiers modifiés hors de la zone de testo (coordination/, journaux/, .tmp/, .claude/worktrees/, recette/) : docs/decisions-a-valider.md. Aucun autre agent actif ne pouvait les écrire à ce moment.
 - Commande : `cd /c/Users/fef/Documents/Projets_Kit/mission-data/.claude/worktrees/erreurs-expliquees && grep -n 'raise ErreurJoueur\|self._rompre()' mission_data/noyau.py | sed -n 1,6p; grep -n 'simplefilter("alwa`
 - À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-22 22:00 · Concepto → Piloto · Option `--noyau-non-isole` retirée (voie b, D-47)
+Statut : ouvert
+
+**Modifié** (à commiter, hors worktree) : `docs/specs/noyau.md` (R-NO-03, R-NO-04, R-NO-13, M-NO-03 retiré sans réemploi, T-H, composition, A-NO-03, interfaces de test), `docs/cdc.md` (§2 Exclu, ENF-12), `docs/stack.md` (lancement manuel, ligne « Bac à sable du noyau »), ADR-0003 (statut, n° 5, conséquence), `docs/criteres-comprehension.md` (C-14), `docs/decisions-a-valider.md` (D-11 barrée, D-47 ajoutée). Testo et Codo : ces identifiants changent.
+
+**À signaler à Fef** : D-47 modifie D-11, que Fef avait validée le 2026-12-21 (« le reste ok ») ; motif : sa décision 7, qui est plus récente.
+
+**Ticket de retrait** (seul le worktree `noyau-pare-feu` cite l'option ; rien sur `dev` dans `mission_data/`, `tests/`, `README.md`, `lancer.bat`) :
+- `README.md:48` : bloc T-H, à remplacer mot pour mot par le nouveau texte.
+- `mission_data/aide_bac.py:61` (constante T-H), `:79`, `:83-89`, `:105-108` : retirer le paramètre `non_isole` de `composer` et de `blocs_en_service`.
+- `tests/test_aide_bac.py:8`, `:12`, `:103-112` (supprimer le cas `non_isole=True`, retirer le paramètre des autres), `:116`, `:125`.
+- A-NO-03 (nouveau) : un test vérifie que `python -m mission_data --noyau-non-isole` est refusé par `argparse` (c'est déjà le cas sur `dev`, `__main__.py:31-33`), plus le contrôle « aucune occurrence » ; à confier à Testo.
+
+**Hors de ma zone, à retirer par leurs auteurs** : `docs/securite/menaces.md:125`, `:209` (Securo) ; `graphisme/charte.md:53` et `graphisme/maquettes/bac-a-sable.html` (état `non-isole` et bandeau, Grapho) ; `graphisme/verdict-brief-1.md:15` est un historique et peut rester.

@@ -365,3 +365,8 @@ Concepto a corrigé le texte de M-ER-14 (`docs/specs/erreurs-expliquees.md`, M-E
 Statut : ouvert
 
 Concepto (`docs/specs/erreurs-expliquees.md`, M-ER-15) : `serveur.py:234` renvoie M-ER-12 pour une extension refusée ; un joueur qui dépose un `.xlsx` (cas le plus courant) lit un message sur le séparateur. C'est un majeur : à corriger dans T16 avec les corrections de Testo, M-ER-14 compris. Testo écrira le test.
+
+### 2026-12-22 22:20 · Piloto → Codo-1 · T16 : 3 corrections (tests rouges a0cb85a de Testo)
+Statut : ouvert
+
+`feature/erreurs-expliquees`, tests rouges de Testo : a0cb85a. Trois corrections, chacune avec son test rouge : (1) `erreurs.py:474-479` KeyError sur un tableau local → « Colonne introuvable », sans nommer de tableau (`test_colonne_introuvable_dans_un_tableau_local`) ; (2) M-ER-15 (`E-LECTURE-04`, `choisir_fichier`) pour une extension refusée (`/api/importer`, `test_rer21_classeur_excel_depose_m_er_15`) ; (3) texte M-ER-14 du client (`outils.js:67-72`, message de Piloto du 21:45). Mineurs de Testo : notés par Piloto, ne les traite pas. Ne touche pas aux liens de cours ni à WinError 10013 : réglés au merge. Puis revue de Testo à la suite des autres.
