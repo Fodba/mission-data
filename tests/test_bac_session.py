@@ -401,6 +401,51 @@ def test_rsec20d_station_partagee_rien_retire_une_ace_ajoutee(tmp_path, masque_c
             f"R-SEC-20 (d) : étiquette de {nom} changée : {etiquette_avant} → {etiquette_apres}")
 
 
+def test_rsec20d_ace_du_sid_commun_absente_ajoutee_en_dernier(tmp_path):
+    """R-SEC-20 (d), mineur 1 de Securo rendu bloquant par Piloto (T12, 10:00) : chemin de chaque nouvelle session
+    Windows, où la station de service n'a pas encore d'ACE du SID commun. Le test retire d'abord l'ACE du SID commun
+    (après avoir posé l'ACE témoin d'un SID que nul ne porte, comme le test précédent), démarre un noyau, puis vérifie :
+    une seule ACE du SID commun, permise, sans héritage, de masque égal à `DROITS_STATION`, **en dernière position** ;
+    toutes les autres ACE (témoin compris) intactes, dans le même ordre ; étiquette inchangée. À la fin, il retire le
+    témoin et rend au SID commun les ACE qu'il avait trouvées (mêmes masques). Un seul noyau, jetable ; aucun appel à
+    `ExitWindowsEx`."""
+    if not bac().BUREAU_PROPRE:
+        pytest.skip("R-SEC-20 (c) non adopté : le jeu ne touche pas la station de service")
+    u, _, _ = _api()
+    station, nom = _station_de_service(READ_CONTROL | WRITE_DAC)
+    temoin, commun = confinement().sid_aleatoire(), bac().sid_commun()
+    try:
+        trouvees = [ace[2] for ace in _descripteur(station)[0] if ace[0] == 0x0 and ace[3] == commun]
+        _ajouter_temoin(station, temoin)
+        try:
+            _retirer_temoin(station, commun)
+            avant, etiquette_avant = _descripteur(station)
+            assert (0x0, 0x0, DROIT_TEMOIN, temoin) in avant, f"ACE témoin non posée : test sans valeur ({avant})"
+            assert not [ace for ace in avant if ace[3] == commun], (
+                f"ACE du SID commun non retirée : test sans valeur ({avant})")
+            k = noyau(tmp_path / "travail", preambule="")
+            k.arreter()
+            apres, etiquette_apres = _descripteur(station)
+        finally:
+            _retirer_temoin(station, temoin)
+            _retirer_temoin(station, commun)
+            for masque in trouvees:
+                _ajouter_temoin(station, commun, masque)
+    finally:
+        u.CloseWindowStation(station)
+
+    attendu = bac().DROITS_STATION
+    assert [ace for ace in apres if ace[3] != commun] == avant, (
+        f"R-SEC-20 (d) : ACE des autres SID changées sur {nom} (retrait, ajout, ordre ou droits) : {avant} → {apres}")
+    assert [ace for ace in apres if ace[3] == commun] == [(0x0, 0x0, attendu, commun)], (
+        f"R-SEC-20 (d) : ACE du SID commun sur {nom} après démarrage, une seule attendue, permise, sans héritage, de "
+        f"masque DROITS_STATION {attendu:#x} : {[ace for ace in apres if ace[3] == commun]}")
+    assert apres[-1][3] == commun, f"R-SEC-20 (d) : l'ACE du SID commun n'est pas ajoutée à la fin de {nom} : {apres}"
+    if etiquette_avant:
+        assert etiquette_apres == etiquette_avant, (
+            f"R-SEC-20 (d) : étiquette de {nom} changée : {etiquette_avant} → {etiquette_apres}")
+
+
 STATION_SAINE = pytest.mark.skipif(
     os.environ.get("MISSION_DATA_TESTS_STATION_SAINE") != "1",
     reason="diagnostic : la station de service de la session de Fef a été réécrite par une version antérieure du jeu "
