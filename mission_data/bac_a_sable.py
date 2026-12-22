@@ -12,7 +12,7 @@ tout processus lancé est alors arrêté sans avoir été repris : aucun code n'
 
 Le jeton (mesures du prototype T13 et de T12, `docs/securite/prototype-niveau-b.md`, rapport de T12) : SID
 restreignants = lecture générale (`SID_LECTURE_GENERALE`), Tous, SID commun de l'installation, SID du noyau, sans le
-SID de connexion (`AVEC_SID_CONNEXION`) ; station et bureau propres (`BUREAU_PROPRE`) ; compte gardé normal ; seul
+SID de connexion (`AVEC_SID_CONNEXION`) ; bureau propre (`BUREAU_PROPRE`), station partagée ; compte gardé normal ; seul
 privilège `SeChangeNotifyPrivilege` ; DACL par défaut ouverte au système, au compte et au SID du noyau. Les
 primitives Windows sont dans `confinement`, appelées par le module (`confinement.lancer(...)`) : les tests les
 remplacent pour simuler une étape qui échoue.
