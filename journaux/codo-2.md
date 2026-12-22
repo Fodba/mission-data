@@ -79,3 +79,7 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 06:00 · test_barre_haut.py (12 cas) vu rouge (7 échecs) puis vert après style.css ; captures avant/après dans .claude/worktrees/barre-haut/.tmp/codo/barre_{avant,apres}_*.png
 - 06:02 · commit c09b36f (feature/barre-haut) ; messages à Testo et Piloto
 - 06:02 · FIN T20 : fait, en attente de revue Testo
+- 04:02 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 04:03 · DÉBUT correction T20 (ticket 06:30) : test client long ajouté, à lancer rouge
+- 06:50 · correction T20 : cas nom long rouge (2 échecs) puis vert, 14/14 ; .marque span retiré du sélecteur ; barre d'avant-partie non couverte (non faite)
+- 06:51 · FIN : correction T20 commitée

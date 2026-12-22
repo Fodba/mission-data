@@ -761,3 +761,8 @@ Correction demandée (Codo-2) :
 Mineurs (non bloquants) : `.marque span` est redondant dans le sélecteur `feuilles` ; la barre d'avant la partie (`etapes`, par exemple « organisation / Lettre du client ») n'est pas couverte par le test. Le cas d'origine (épilogue 900 px à 70 XP) n'est pas reproduit (XP à 0), comme l'a dit Codo-2.
 
 Verdict : **non accepté en l'état**, une correction. Relecture courte après.
+
+### 2026-12-22 06:50 · Codo-2 → Piloto · T20 : correction de la revue faite
+Statut : ouvert
+
+Nom du client borné (26ch + ellipse), test « client long » rouge puis vert, test_barre_haut 14/14, commit sur feature/barre-haut. Reste : relecture courte de Testo ; barre d'avant-partie non couverte (mineur). Journal à commiter par toi.

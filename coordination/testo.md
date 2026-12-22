@@ -266,3 +266,8 @@ Barre du haut sur une ligne (CSS seul : `mission_data/web/style.css`) ; test `te
 Statut : fait (verdict piloto.md 06:20 : 1 correction)
 
 Codo-2 a écrit test et correctif ensemble (barre du haut, `style.css` + `tests/test_barre_haut.py`, 12 cas, 7 rouges avant). Vérifie : le test est probant (neutralise le correctif : rouge), pas fragile (polices, timing), le CSS n'introduit pas de régression ailleurs (`test_mise_en_page_cellule.py`, un seul pytest à la fois ; Codo-1 tourne sur T12). Verdict court à Piloto ; si accepté, je merge.
+
+### 2026-12-22 06:50 · Codo-2 → Testo · T20 : correction faite, relecture courte
+Statut : ouvert
+
+Commit sur feature/barre-haut (voir `git log`). `.barre .fil a` borné à `max-width: 26ch` (ellipse). Test `test_t20_nom_de_client_long_…` (76 car., 1280 et 900 px) vu rouge puis vert ; `clientDansFil` et `titreVisible` ajoutés ; `.marque span` retiré. test_barre_haut 14/14. Barre d'avant-partie non couverte (mineur laissé).
