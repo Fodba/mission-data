@@ -290,7 +290,9 @@ def poser_droits_communs() -> None:
 def poser_droits(sid_noyau: str, travail: Path, lectures, gardes=()) -> None:
     """Droits d'un noyau, posés ou rétablis à chaque démarrage (étape « droits »).
 
-    - SID commun : `poser_droits_communs` (déjà fait par `preparer_installation`, revérifié ici en quelques ms).
+    - SID commun : rien ici. `lancer` vient de les poser par `preparer_installation`, sous `_verrou_installation`,
+      seul verrou sous lequel ils s'écrivent : les rappeler ici, sous `_verrou_droits`, laisserait deux noyaux qui
+      démarrent ensemble réécrire la même DACL en même temps (R-SEC-25).
     - Dossier de travail : modification héritée pour le seul SID du noyau, étiquette faible héritée ; les ACE d'un
       SID du jeu laissées par un noyau précédent de ce dossier (autre lancement du jeu) sont retirées.
     - `lectures` : lecture pour le SID du noyau ; un fichier (`dossier_client.csv`) reçoit une ACE explicite non
@@ -301,8 +303,6 @@ def poser_droits(sid_noyau: str, travail: Path, lectures, gardes=()) -> None:
       noyau de la partie et noyau d'entraînement) en sont retirées (R-SEC-25 : seule ACE du jeu, le SID du noyau).
     """
     C = _confinement()
-    poser_droits_communs()
-
     travail.mkdir(parents=True, exist_ok=True)
     _retirer_anciens(travail, {sid_noyau})
     _accorder_si_absent(travail, sid_noyau, C.MODIFICATION, True)
