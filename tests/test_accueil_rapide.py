@@ -109,14 +109,26 @@ def test_t18_premiere_carte_apres_creation_sous_la_borne(client, serveur):
     """T18 (revue Testo) : après « Créer la partie », le cadrage mène à la page d'ordre de mission, qui lit la carte
     (`GET /api/parties/{pid}`, `pageOrdre` de `recit.js`) : c'est le vrai premier écran du joueur sur une partie
     neuve. Mesuré sur dfbeb39 : ~8 à 10 s, tout entier dans le calcul des missions jouables (`resume(calculer=True)`),
-    que la page d'ordre n'affiche même pas. La carte répond sous la borne ; `jouables` y vaut `None` ou la référence.
+    que la page d'ordre n'affiche même pas. `jouables` y vaut `None` ou la référence.
+
+    La carte coûte par elle-même 0,7 à 2,7 s sur une machine chargée (mesuré sur dev, cartes suivantes, à la relecture
+    de 6af36f6) : la borne porte donc sur le **surcoût** de la première carte par rapport aux deux suivantes (la plus
+    lente des deux, pour ne pas compter un pic de charge comme un défaut), et non sur sa durée absolue.
     """
     pid = creer(client)
-    duree, r = chrono(client, f"/api/parties/{pid}")
-    assert r.status_code == 200, r.text[:300]
-    jouables = r.json()["partie"]["jouables"]
-    assert duree < BORNE, f"T18 : première carte d'une partie neuve en {duree:.1f} s (borne {BORNE} s)"
+    surcout, premiere, suivantes, jouables = surcout_premiere_carte(client, pid)
+    assert surcout < BORNE, (f"T18 : première carte d'une partie neuve en {premiere:.1f} s, cartes suivantes {suivantes} s "
+                             f"(surcoût {surcout:.1f} s, borne {BORNE} s)")
     assert jouables is None or jouables == reference(serveur, pid), f"T18 : jouables faux sur la carte : {jouables}"
+
+
+def surcout_premiere_carte(client, pid: str):
+    """Surcoût (s) de la première carte d'une partie sur la plus lente des deux suivantes ; rend aussi les durées
+    mesurées et la valeur `jouables` de la première carte."""
+    premiere, r = chrono(client, f"/api/parties/{pid}")
+    assert r.status_code == 200, r.text[:300]
+    suivantes = [round(chrono(client, f"/api/parties/{pid}")[0], 2) for _ in range(2)]
+    return premiere - max(suivantes), premiere, suivantes, r.json()["partie"]["jouables"]
 
 
 def test_t18_calcul_en_arriere_plan_n_ecrit_pas_l_etat_pendant_une_sauvegarde(serveur):
