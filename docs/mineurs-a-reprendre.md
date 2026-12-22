@@ -20,3 +20,7 @@ Règle de Fef (chat, 2026-12-22) : lors des revues, les points **mineurs** sont 
 | T20 (Testo) | Barre d'avant-partie non couverte par le test | `tests/test_barre_haut.py` | plan T20 |
 | T12 (Securo) | Deux mineurs de contre-vérification de 0c831b8 | voir coordination/codo-1.md 10:30 | piloto.md |
 | T09 (Securo) | `pid` de l'adresse placé tel quel dans des chaînes HTML (R-SEC-09) : même défaut que `app.js:25` et `mission.js:559-560` ; à corriger partout (décoder/contrôler `pid` à la source, `app.js:91`) | `cours.js:385, 490, 578, 640` | piloto.md 19:35 |
+| T14 (Securo) | Tout `WinError 10013` donne M-NO-15 même si la sonde du noyau a mesuré « ouvert » ou si le 10013 vient d'un `bind` sur un port exclu (R-SEC-26) : ne garder la nature « reseau » que si `Noyau.reseau == RESEAU_BLOQUE` | `preambule_noyau.py:232`, `rendu.py:572` | piloto.md 20:58 |
+| T14 (Securo) | En session administrateur, le banc `lancer` du script de pare-feu tourne quand même : sauter les essais si `_est_administrateur()` | `tests/test_pare_feu_script.py:189-196` | idem |
+| T14 (Securo) | Aucun test ne garde que `SONDE_IMPOSEE` n'est écrit que par les tests : recherche dans `mission_data/**/*.py` | `tests/test_sonde_reseau.py:172` | idem |
+| T14 (Securo) | M-NO-15 a deux textes (`noyau.md:46` et `erreurs-expliquees.md:116`) : à unifier (Concepto) | docs/specs | idem |

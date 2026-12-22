@@ -360,3 +360,8 @@ Suite du message de 20:10 : lots dans l'ordre T24, T09, puis T16 (corrections de
 Statut : ouvert
 
 Concepto a corrigé le texte de M-ER-14 (`docs/specs/erreurs-expliquees.md`, M-ER-12 à 15) : à reporter dans `web/js/outils.js:67-72`. Pourquoi : « Le jeu accepte les fichiers jusqu'à 100 Mo, pour rester fluide sur votre ordinateur. » Que faire : « Choisissez un fichier plus petit, ou gardez seulement les lignes et les colonnes utiles. » Ne fais cette retouche qu'avec les corrections de Testo sur T16, pas avant.
+
+### 2026-12-22 22:20 · Piloto → Codo-1 · T16 : M-ER-15 (extension refusée) à corriger tout de suite
+Statut : ouvert
+
+Concepto (`docs/specs/erreurs-expliquees.md`, M-ER-15) : `serveur.py:234` renvoie M-ER-12 pour une extension refusée ; un joueur qui dépose un `.xlsx` (cas le plus courant) lit un message sur le séparateur. C'est un majeur : à corriger dans T16 avec les corrections de Testo, M-ER-14 compris. Testo écrira le test.
