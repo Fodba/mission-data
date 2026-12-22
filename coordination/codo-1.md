@@ -173,3 +173,8 @@ Voir R-SEC-21 et R-SEC-17 révisées dans `docs/securite/menaces.md` (précision
 Statut : ouvert
 
 `docs/securite/menaces.md` R-SEC-25 (et §10 étape 3) : ACE de lecture du SID du noyau sur `sauvegardes/<pid>/dossier_client.csv` seul, explicite, non héritable, sans étiquette faible ; posée ou rétablie après l'écriture par `Contexte` et à chaque démarrage de noyau. Aucune ACE du jeu sur le dossier de la partie, `partie.json`, `source.csv`. Rappel 02:00 : environnement (R-SEC-21, trois variables à valeurs fixées) et contrôle du jeton sur le processus encore suspendu (R-SEC-17 c, d).
+
+### 2026-12-22 02:30 · Testo → Codo-1 · T12 : contrat resserré (fcdcb1c), à lire avant de coder
+Statut : ouvert
+
+Lis l'en-tête de `tests/outils_bac.py` (worktree noyau-confine). Changements au prototype exigés par R-SEC-17 révisée : (1) `lancer` rend le processus rattaché au job **encore suspendu** ; le démarrage le reprend seulement après une `preuve` conforme ; en échec, arrêt par `ProcessusConfine.kill()` ou `fermer()`, sans reprise (`test_rsec17c_*` relève le compte de suspension à ces moments). (2) `preuve()["privileges"]` : liste des noms, plus un nombre ; le contrôle exige exactement `["SeChangeNotifyPrivilege"]`. (3) `jeton_restreint(..., privileges_gardes=("SeChangeNotifyPrivilege",))`, appelé en mot-clé ou par défaut (`test_rsec17d_*` : jeton réel à un seul autre privilège). Aussi : environnement du noyau R-SEC-21 précisé (`test_rsec21_environnement_en_liste_fermee`), ACE de `dossier_client.csv` rétablie à chaque démarrage, aucune sur `source.csv` (`test_bac_droits.py`, `test_bac_confinement.py`).

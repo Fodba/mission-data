@@ -92,3 +92,6 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 01:35 · lot 2 commité (eb66c85) : préambule, session, confinement, travail non fiable ; 57 rouges pour la bonne raison, 2 verts d'emblée, 3 sautés ; test_noyau inchangé vert (10/10) ; garde --basetemp vérifiée
 - 01:40 · T17 accepté ; T12 : 116 tests (110 rouges, 3 verts, 3 sautés), contrat et mesures pour Codo-1 dans piloto.md
 - 01:41 · FIN : T12 tests rouges commités (ed953ea, eb66c85), T17 accepté ; prochaine action : revue de T12 quand Codo-1 aura fini (après Securo)
+- 01:41 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 02:30 · T12 resserré (Piloto 02:20 + Securo 02:20) : R-SEC-21 liste exacte et témoins serveur ; R-SEC-17 (c) 2 tests, (d) 1 test, (b) +1 cas ; R-SEC-25 source.csv, ACE dossier_client.csv, fichier recréé ; aides fenetres (fils, compte de suspension) validées sur processus réel ; 9 tests changés ou ajoutés, vus rouges pour la bonne raison ; commit fcdcb1c
+- 02:30 · FIN : T12 tests resserrés commités (fcdcb1c), Piloto et Codo-1 prévenus ; prochaine action : revue de T12 après Codo-1 et Securo
