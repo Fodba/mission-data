@@ -62,6 +62,24 @@ def configurer(port: int, secret: str) -> None:
     garde.configurer(port, secret)
 
 
+PRECHAUFFAGE_NOYAU = False
+"""Vrai au lancement réel (`preparer_lancement`) : créer une partie ou lire sa carte démarre son noyau en
+arrière-plan (`Partie.prechauffer_noyau`). Faux par défaut : les tests et les outils qui chargent ce module ne
+démarrent un noyau que lorsqu'ils l'utilisent (chaque noyau pèse plusieurs centaines de Mo)."""
+
+
+def preparer_lancement() -> None:
+    """Lancement réel du jeu (`python -m mission_data`), appelé avant de servir ; rend la main aussitôt (T23).
+
+    Prépare en arrière-plan l'installation du bac à sable (`bac_a_sable.preparer_au_lancement`), puis active le
+    préchauffage des noyaux."""
+    global PRECHAUFFAGE_NOYAU
+    from . import bac_a_sable
+
+    threading.Thread(target=bac_a_sable.preparer_au_lancement, name="preparation-installation", daemon=True).start()
+    PRECHAUFFAGE_NOYAU = True
+
+
 def _partie(pid: str) -> Partie:
     try:
         p = registre.obtenir(pid)
@@ -233,6 +251,8 @@ def creer_partie(req: Creation):
     except Exception as exc:
         raise HTTPException(400, f"Impossible de créer la partie : {exc}") from None
     registre.ajouter(p)
+    if PRECHAUFFAGE_NOYAU:  # avant le calcul ci-dessous, qui dure : le noyau se prépare pendant ce temps (T23)
+        p.prechauffer_noyau()
     # Les missions jouables se calculent ici, pendant « Préparation du dossier… » (cadrage.js) : le coût (recherche de
     # variables de `s2.variables`, ~9 s sur une partie neuve) est payé une fois, au lieu de bloquer la première carte,
     # que la page d'ordre lit aussitôt et dont `disponible` repose sur ce même calcul.
@@ -255,8 +275,12 @@ def supprimer_partie(pid: str):
 
 @app.get("/api/parties/{pid}")
 def carte(pid: str):
-    """Carte de la partie : chapitres, missions et récit (dossier, lettre, ordre, jury, épilogue)."""
-    return _partie(pid).carte()
+    """Carte de la partie : chapitres, missions et récit (dossier, lettre, ordre, jury, épilogue). Lue par chaque
+    écran de la partie : elle préchauffe son noyau (`PRECHAUFFAGE_NOYAU`), le joueur s'apprêtant à jouer."""
+    p = _partie(pid)
+    if PRECHAUFFAGE_NOYAU:
+        p.prechauffer_noyau()
+    return p.carte()
 
 
 @app.put("/api/parties/{pid}/fiche")

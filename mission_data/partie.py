@@ -59,6 +59,10 @@ class Partie:
         self._jouables: int | None = None  # missions jouables, calculé une fois (`calculer_jouables`)
         self._verrou_jouables = threading.Lock()
         self._calcul_lance = False  # le calcul en arrière-plan de l'accueil est déjà parti
+        self._prechauffage_lance = False  # le noyau a déjà été préchauffé (`prechauffer_noyau`) : une fois par partie
+        self._verrou_prechauffage = threading.Lock()
+        # Posé par `fermer` (partie supprimée, serveur arrêté) : un préchauffage encore en attente ne démarre plus rien.
+        self._fermee = False
 
     # -- création et chargement --------------------------------------------
     @classmethod
@@ -120,6 +124,32 @@ class Partie:
         if not en_marche and mid in PAR_ID:
             preparer_mission(PAR_ID[mid], self.ctx, noyau)
         return noyau
+
+    def prechauffer_noyau(self) -> None:
+        """Démarre le noyau de la partie en arrière-plan, une fois par partie ouverte (T23).
+
+        Le démarrage d'un noyau est fait à 95 % des imports de numpy, pandas et matplotlib (mesures de T23) ; payé
+        pendant que le joueur lit la lettre, l'ordre ou la carte, il ne s'ajoute plus à l'ouverture de sa première
+        mission. Le fil tient `verrou`, comme une ouverture de mission : celle qui arrive pendant le préchauffage
+        l'attend, l'indicateur affiche « Préparation du bac à sable… » (R-NO-14), puis elle trouve le noyau prêt. Un
+        échec du bac à sable (M-NO-01) n'est pas affiché ici : l'ouverture de la mission redémarre le noyau et le dit
+        (« Réessayez »)."""
+        with self._verrou_prechauffage:
+            if self._prechauffage_lance or self._fermee:
+                return
+            self._prechauffage_lance = True
+        threading.Thread(target=self._prechauffer, name=f"prechauffage-{self.id}", daemon=True).start()
+
+    def _prechauffer(self) -> None:
+        """Corps du fil de `prechauffer_noyau`. `_fermee` est relu sous `verrou`, que `fermer` prend aussi : une
+        partie fermée pendant que ce fil attendait le verrou ne démarre aucun noyau."""
+        with self.verrou:
+            if self._fermee or (self._noyau is not None and self._noyau.vivant):
+                return
+            try:
+                _ = self.noyau
+            except ErreurNoyau:
+                pass  # M-NO-01 : redit par l'ouverture de la mission, qui relance le démarrage (docstring ci-dessus)
 
     def etat_noyau(self) -> str:
         """État du noyau pour la page (`Noyau.etat`), sans le démarrer ni prendre `verrou` : la requête qui le
@@ -188,8 +218,12 @@ class Partie:
         _ = self.noyau
 
     def fermer(self) -> None:
-        if self._noyau:
-            self._noyau.arreter()
+        """Arrête le noyau de la partie (suppression, arrêt du serveur) et annule un préchauffage qui n'a pas encore
+        démarré. Sous `verrou` : un démarrage en cours (préchauffage, ouverture) se termine d'abord, puis est arrêté."""
+        self._fermee = True
+        with self.verrou:
+            if self._noyau:
+                self._noyau.arreter()
 
     def sauver(self) -> None:
         """Écrit l'état de façon atomique ; plusieurs requêtes peuvent sauver en même temps."""

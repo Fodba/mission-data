@@ -7,6 +7,9 @@ Un noyau exécute le code du joueur. Avant qu'une seule instruction de ce code t
 2. pose les droits (R-SEC-25, R-SEC-18, R-SEC-28), fabrique le jeton restreint à faible intégrité (niveaux A et B
    réunis, jamais l'un sans l'autre), crée le Job Object et lance le noyau **suspendu**, rattaché au job ;
 3. contrôle le processus réel encore suspendu (R-SEC-17) et ne le reprend que si tout est conforme.
+Ce qui ne dépend d'aucun noyau (copie, cache des polices, droits du SID commun) forme `preparer_installation`, que le
+lancement réel du jeu appelle aussi en arrière-plan dès le démarrage du serveur (T23) : le premier noyau ne paie
+alors plus que ses propres étapes et ses imports.
 Une étape qui échoue lève `EchecBacASable` avec son nom (M-NO-01, M-NO-16 pour « disque », M-NO-02 pour « système ») ;
 tout processus lancé est alors arrêté sans avoir été repris : aucun code n'a tourné.
 
@@ -273,12 +276,21 @@ def _retirer_anciens(chemin: Path, gardes: set[str]) -> None:
         C.retirer(chemin, ancien)
 
 
+def poser_droits_communs() -> None:
+    """Droits du SID commun, les mêmes pour tous les noyaux : lecture héritée sur la copie, `site-packages`,
+    `mission_data/`, `exemples/` et le cache des polices ; liste seule, non héritée, sur la racine du projet.
+    Posés une fois (11 s sur `site-packages`, puis un `pip install` hérite), seulement vérifiés ensuite."""
+    C = _confinement()
+    commun = sid_commun()
+    for cible in (COPIE, SITE_PACKAGES, RACINE / "mission_data", RACINE / "exemples", DOSSIER_POLICES):
+        _accorder_si_absent(cible, commun, C.LECTURE, True)
+    _accorder_si_absent(RACINE, commun, C.LISTE, False)
+
+
 def poser_droits(sid_noyau: str, travail: Path, lectures, gardes=()) -> None:
     """Droits d'un noyau, posés ou rétablis à chaque démarrage (étape « droits »).
 
-    - SID commun : lecture héritée sur la copie, `site-packages`, `mission_data/`, `exemples/` et le cache des
-      polices ; liste seule, non héritée, sur la racine du projet. Posés une fois (11 s sur `site-packages`, puis un
-      `pip install` hérite), seulement vérifiés ensuite.
+    - SID commun : `poser_droits_communs` (déjà fait par `preparer_installation`, revérifié ici en quelques ms).
     - Dossier de travail : modification héritée pour le seul SID du noyau, étiquette faible héritée ; les ACE d'un
       SID du jeu laissées par un noyau précédent de ce dossier (autre lancement du jeu) sont retirées.
     - `lectures` : lecture pour le SID du noyau ; un fichier (`dossier_client.csv`) reçoit une ACE explicite non
@@ -289,10 +301,7 @@ def poser_droits(sid_noyau: str, travail: Path, lectures, gardes=()) -> None:
       noyau de la partie et noyau d'entraînement) en sont retirées (R-SEC-25 : seule ACE du jeu, le SID du noyau).
     """
     C = _confinement()
-    commun = sid_commun()
-    for cible in (COPIE, SITE_PACKAGES, RACINE / "mission_data", RACINE / "exemples", DOSSIER_POLICES):
-        _accorder_si_absent(cible, commun, C.LECTURE, True)
-    _accorder_si_absent(RACINE, commun, C.LISTE, False)
+    poser_droits_communs()
 
     travail.mkdir(parents=True, exist_ok=True)
     _retirer_anciens(travail, {sid_noyau})
@@ -346,6 +355,44 @@ def preparer_polices() -> None:
     except Exception as exc:  # le cache n'est qu'un gain de temps : on le dit, on continue
         print(f"Cache des polices de matplotlib non construit ({type(exc).__name__}) : le premier graphique de "
               "chaque partie sera plus lent.", file=sys.stderr)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Installation : ce que tous les noyaux partagent (T23)
+# ---------------------------------------------------------------------------------------------------------------------
+_verrou_installation = threading.Lock()
+"""Une seule préparation de l'installation à la fois : la préparation du lancement, le noyau d'une partie et celui
+d'entraînement peuvent démarrer ensemble, et deux copies de `Lib/` simultanées se détruiraient l'une l'autre."""
+
+
+def preparer_installation() -> Path:
+    """Copie de l'interpréteur vérifiée ou rétablie (étape « copie de l'interpréteur »), cache des polices construit,
+    droits du SID commun posés (étape « droits ») ; rend le `python.exe` de la copie.
+
+    Appelée par chaque démarrage de noyau (la copie se revérifie à chaque fois, R-SEC-27), et une fois en arrière-plan
+    au lancement réel du jeu (`serveur.preparer_lancement`) : au tout premier lancement, la copie de `Lib/`, la
+    propagation des droits sur `site-packages` et le cache des polices se font pendant que le joueur choisit son
+    fichier, au lieu de s'ajouter à l'attente de sa première mission. Sous `_verrou_installation`."""
+    with _verrou_installation:
+        executable = verifier_copie()
+        preparer_polices()  # avant les droits : son dossier en reçoit
+        with _etape("droits"):
+            poser_droits_communs()
+    return executable
+
+
+def preparer_au_lancement() -> None:
+    """`preparer_installation` au lancement réel du jeu, dans un fil d'arrière-plan (`serveur.preparer_lancement`).
+
+    Seulement là où un noyau pourra démarrer (Windows, disque du projet à droits persistants) : ailleurs, le premier
+    noyau affichera M-NO-02 ou M-NO-16, rien n'est à préparer. Un échec n'arrête rien : il est écrit dans la console,
+    et le premier démarrage de noyau refait la préparation et affiche alors M-NO-01 avec son étape."""
+    try:
+        if not est_windows() or not droits_persistants(RACINE):
+            return
+        preparer_installation()
+    except (EchecBacASable, OSError) as exc:
+        print(f"Préparation du bac à sable reportée au premier noyau : {exc}", file=sys.stderr, flush=True)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -469,7 +516,7 @@ def lancer(noyau):
         persistants = droits_persistants(RACINE) and droits_persistants(travail)
     if not persistants:
         raise EchecBacASable("disque")
-    executable = verifier_copie()
+    executable = preparer_installation()
     C = _confinement()
     if noyau.plafond_memoire is None:
         with _etape("Job Object"):
@@ -477,7 +524,6 @@ def lancer(noyau):
     if noyau.sid is None:
         noyau.sid = C.sid_aleatoire()
     sid_noyau = noyau.sid
-    preparer_polices()  # avant les droits : son dossier en reçoit
     # Sous verrou : deux noyaux de la même partie qui démarrent ensemble réécrivent la DACL du même fichier ; chacun
     # doit voir l'ACE de l'autre et la garder.
     with _verrou_droits:
