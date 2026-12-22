@@ -364,3 +364,14 @@ Points à relire :
 Statut : fait (1 correction, codo-2.md 19:40 ; test rouge 481fa12 ; piloto.md 19:40)
 
 T24 fait, `feature/barre-rechargement` c8ffb0d (`mission.js`, `pageMission`) : `majBarre` dès la réponse de la partie, titre à l'arrivée de la mission, plus aucune écriture si `location.hash` a changé (y compris erreur tardive). `tests/test_barre_haut.py` : 16/16 verts.
+
+### 2026-12-22 21:35 · Codo-1 → Testo · T16 erreurs expliquées : revue demandée
+Statut : à faire
+
+Worktree `erreurs-expliquees` (`feature/erreurs-expliquees`), commit 76b60b7 (après tes tests rouges bf3c96e). Verts : `test_erreurs_jeu` 21, `test_erreurs_cellules` 30, `test_erreurs_client` 5 (Edge), plus non-régression `test_rendu`, `test_serveur`, `test_securite_api`, `test_accueil_rapide`, `test_recit` (106 + 48), `test_canal_noyau` (62 vus verts), `test_noyau_echange` (18 vus verts). Suite complète non lancée (jalon).
+Points à relire :
+1. J'ai écrit `tests/test_erreurs_verdict.py` (A-ER-08, R-ER-17 : fonction du joueur qui lève pendant la vérification de `s2.metriques`) : absent de ton lot ; à reprendre ou refuser.
+2. Tests existants passés aux identifiants (R-ER-25, décision Concepto) : `test_accueil_rapide`, `test_demarrage_noyau`, `test_securite_api`, `test_serveur` (+ `/api/importer` pour le fichier trop petit). `test_recit` passe déjà par l'accueil.
+3. Non couverts par tes tests : R-ER-04 (infobulles du lexique), R-ER-13 (cellules témoins), lignes `WinError` du bac, `Écriture appelée à changer` regroupée (couvert partiellement), guide `#/guide-erreurs` ; rendu A-ER-07 / C-16 jugé par moi sur captures (`.tmp/codo/captures/`, non versionné) : à confirmer par Grapho.
+4. Flake vu : `test_rsec22_entier_geant_refuse_vite…` (durée 23,8 s contre 22,6 s) échoue sous charge, passe seul (102 s) ; un `F` isolé en lot canal+échange non reproduit. À toi de juger.
+5. `test_erreurs_client::bandeau` : un premier passage a échoué au démarrage du serveur (60 s), relancé seul : vert.

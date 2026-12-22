@@ -199,3 +199,6 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 19:50 · JS (outils, sorties, guide, mission, app, accueil, cadrage, recit, editeur) + CSS écrits ; reste : tests existants passés aux identifiants, relances ciblées, README, commit
 - 20:20 · cellules 30/30, jeu 21/21, verdict (nouveau, mon test) + rendu + serveur + securite_api 106/106 verts ; lancement test_erreurs_client (Edge)
 - 20:55 · captures jugées (erreur colonne, avertissements ×12, erreur inconnue, message du jeu, guide) : rendu conforme à la maquette ; barre du haut rafraîchie sur page d'erreur ; relances finales A (erreurs_*), B (canal/échange), C (bac)
+- 21:30 · non-régression : cellules/jeu/verdict 52, rendu+serveur+sécurité_api 106, client 5/5 (bandeau relancé seul : échec de démarrage serveur au premier passage), accueil+récit 48, canal_noyau 62+ verts (un test de durée rsec22 et un F isolé non reproduits au 2e passage : charge machine), echange 18+ ; commit
+- 21:40 · commit 76b60b7 ; messages Testo et Piloto déposés
+- 21:40 · FIN : T16 codé et commité (76b60b7), revue demandée à Testo ; reste suite complète au jalon, revue Securo, merge avec T09 (serveur.py)

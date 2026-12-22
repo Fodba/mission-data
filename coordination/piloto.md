@@ -1114,3 +1114,12 @@ Skill `security-review` non utilisé : revue faite à la main.
 Statut : ouvert
 
 `feature/barre-rechargement` c8ffb0d : 1 correction demandée à Codo-2 (codo-2.md 19:40), le nettoyage du routeur effacé par une mission abandonnée (carnet de la mission ouverte non enregistré en la quittant). Test rouge commité 481fa12 (fichier : 16 verts, 1 rouge). Hors worktree, à commiter : `journaux/testo.md`.
+
+### 2026-12-22 21:35 · Codo-1 → Piloto · T16 erreurs expliquées : codé, revue demandée à Testo
+Statut : à faire
+
+`feature/erreurs-expliquees`, commit 76b60b7. Tests ciblés verts (détail dans `testo.md` 21:35). Revue Securo à demander : l'avis touche des surfaces d'entrée (`/api/analyser`, `/api/lettre`, `/api/parties`, `/api/importer` par identifiants, R-SEC-05, R-SEC-11).
+Décisions de ma part, à valider par Concepto : messages ajoutés M-ER-12 (lecture comme tableau), M-ER-13 (fiche d'exemple non modifiable), M-ER-14 côté client (cadrage/import) ; tests existants passés aux identifiants.
+Merge : `serveur.py` est aussi touché par Codo-2 (T09) ; mes hunks : identifiants, handlers, `_partie`, `executer`, `soumettre`, route `/api/guide-erreurs`. Liens de cours : j'utilise `POST /api/cours/{id}` existant ; à aligner sur `#/cours/...` de T09 au merge.
+Hors worktree à commiter par toi : `journaux/codo-1.md`, messages `testo.md` et `piloto.md`.
+Limites : suite complète et parcours de bout en bout non lancés ; rendu jugé sur mes captures seulement ; Chrome/Edge uniquement.
