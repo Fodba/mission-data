@@ -319,3 +319,64 @@ def creer_jonction(lien, cible) -> None:
     """Crée la jonction `lien` → `cible` (dossier), comme pourrait le faire un noyau dans son dossier de travail."""
     import _winapi
     _winapi.CreateJunction(str(cible), str(lien))
+
+
+# -- fils d'un processus (R-SEC-17 c : contrôle sur le processus encore suspendu) ------------------------------------
+class _THREADENTRY32(ctypes.Structure):
+    _fields_ = [("dwSize", wt.DWORD), ("cntUsage", wt.DWORD), ("th32ThreadID", wt.DWORD),
+                ("th32OwnerProcessID", wt.DWORD), ("tpBasePri", wt.LONG), ("tpDeltaPri", wt.LONG), ("dwFlags", wt.DWORD)]
+
+
+_CreateToolhelp32Snapshot = _sig(_kernel32, "CreateToolhelp32Snapshot", wt.HANDLE, wt.DWORD, wt.DWORD)
+_Thread32First = _sig(_kernel32, "Thread32First", wt.BOOL, wt.HANDLE, ctypes.POINTER(_THREADENTRY32))
+_Thread32Next = _sig(_kernel32, "Thread32Next", wt.BOOL, wt.HANDLE, ctypes.POINTER(_THREADENTRY32))
+_OpenThread = _sig(_kernel32, "OpenThread", wt.HANDLE, wt.DWORD, wt.BOOL, wt.DWORD)
+_SuspendThread = _sig(_kernel32, "SuspendThread", wt.DWORD, wt.HANDLE)
+_ResumeThread = _sig(_kernel32, "ResumeThread", wt.DWORD, wt.HANDLE)
+TH32CS_SNAPTHREAD, THREAD_SUSPEND_RESUME = 0x4, 0x2
+
+
+def fils(pid: int) -> list[int]:
+    """Identifiants des fils du processus `pid`, dans l'ordre de l'instantané (le premier : le fil principal)."""
+    instantane = _CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0)
+    if instantane in (None, ctypes.c_void_p(-1).value):
+        raise _erreur("CreateToolhelp32Snapshot")
+    try:
+        entree = _THREADENTRY32(ctypes.sizeof(_THREADENTRY32))
+        trouves, encore = [], _Thread32First(instantane, ctypes.byref(entree))
+        while encore:
+            if entree.th32OwnerProcessID == pid:
+                trouves.append(entree.th32ThreadID)
+            encore = _Thread32Next(instantane, ctypes.byref(entree))
+        return trouves
+    finally:
+        _CloseHandle(instantane)
+
+
+def ouvrir_fil_principal(pid: int):
+    """Handle (suspension, reprise, attente) sur le fil principal du processus `pid` ; à fermer par `fermer`."""
+    tids = fils(pid)
+    if not tids:
+        raise _erreur(f"aucun fil pour le processus {pid}", 0)
+    h = _OpenThread(THREAD_SUSPEND_RESUME | SYNCHRONIZE, False, tids[0])
+    if not h:
+        raise _erreur(f"OpenThread({tids[0]})")
+    return h
+
+
+def compte_suspension(fil) -> int | None:
+    """Compte de suspension du fil (0 : il tourne), ou None s'il est déjà fini. Lu par une suspension aussitôt
+    annulée (`SuspendThread` rend le compte d'avant) : sans effet sur le fil."""
+    if _WaitForSingleObject(fil, 0) == 0:
+        return None
+    avant = _SuspendThread(fil)
+    if avant == 0xFFFFFFFF:
+        raise _erreur("SuspendThread")
+    if _ResumeThread(fil) == 0xFFFFFFFF:
+        raise _erreur("ResumeThread")
+    return avant
+
+
+def fermer(handle) -> None:
+    """Ferme un handle ouvert par ce module."""
+    _CloseHandle(handle)

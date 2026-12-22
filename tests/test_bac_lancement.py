@@ -2,7 +2,8 @@
 
 R-SEC-21 entier (héritage minimal) ; R-SEC-19 (c) serveur arrêté brutalement, (d) mémoire bornée, (e) limites relues
 sur le job ; R-SEC-17 (a) jeton, job et politique relus sur le processus par `tests/fenetres.py`, (b) chaque étape mise
-en échec par un réglage de test : aucun code exécuté. Contrat : `tests/outils_bac.py`.
+en échec par un réglage de test : aucun code exécuté, (c) contrôle fait sur le processus encore suspendu, jamais repris
+en cas d'échec, (d) privilège identifié, pas seulement compté. Contrat : `tests/outils_bac.py`.
 """
 from __future__ import annotations
 
@@ -28,25 +29,32 @@ pytestmark = WINDOWS
 if os.name == "nt":
     from . import fenetres as F
 
-VARIABLE_TEMOIN = "TEMOIN_SERVEUR_T12"
+VARIABLES_TEMOINS = ("TEMOIN_SERVEUR_T12", "MISSION_DATA_TEMOIN_T12", "PROCESSOR_TEMOIN_T12",
+                     "MISSION_DATA_SAUVEGARDES", "MISSION_DATA_COURS", "LOKY_MAX_CPU_COUNT")
+"""Posées dans l'environnement du serveur au lancement : aucune ne doit atteindre le noyau (R-SEC-21, précision T12 :
+`MISSION_DATA_*` jamais recopiées, `PROCESSOR_*` limité à quatre noms, `LOKY_MAX_CPU_COUNT` refusé)."""
 VARIABLES_PERMISES = {"SYSTEMROOT", "WINDIR", "PATH", "NUMBER_OF_PROCESSORS", "TEMP", "TMP", "MPLCONFIGDIR",
                       "JOBLIB_TEMP_FOLDER", "USERPROFILE", "HOME", "APPDATA", "LOCALAPPDATA",
-                      "PYTHONDONTWRITEBYTECODE"}
-"""Liste fermée de R-SEC-21, plus les préfixes `PROCESSOR_` et `MISSION_DATA_` (variables du jeu)."""
-VARIABLES_TOLEREES = {"SYSTEMDRIVE", "MPLBACKEND", "SCIKIT_LEARN_DATA"}
-"""Posées par le prototype T13 (mesuré) ; sans chemin hors du dossier de travail ni secret. Toute autre : refusée."""
+                      "PYTHONDONTWRITEBYTECODE", "PROCESSOR_ARCHITECTURE", "PROCESSOR_IDENTIFIER", "PROCESSOR_LEVEL",
+                      "PROCESSOR_REVISION", "SYSTEMDRIVE", "MPLBACKEND", "SCIKIT_LEARN_DATA"}
+"""Liste fermée de R-SEC-21 (ajouts T12 compris), plus les `MISSION_DATA_*` posées par le serveur pour le noyau."""
 VARIABLES_DANS_TRAVAIL = {"TEMP", "TMP", "MPLCONFIGDIR", "JOBLIB_TEMP_FOLDER", "USERPROFILE", "HOME", "APPDATA",
                           "LOCALAPPDATA", "SCIKIT_LEARN_DATA"}
 
 
 @pytest.fixture(scope="module")
 def lance(tmp_path_factory):
-    """Noyau confiné (préambule témoin), lancé avec une variable témoin dans l'environnement du serveur."""
-    travail = tmp_path_factory.mktemp("lancement") / "travail"
+    """Noyau confiné (préambule témoin), lancé avec des variables témoins dans l'environnement du serveur ; rend
+    aussi l'environnement du serveur au moment du lancement."""
+    racine = tmp_path_factory.mktemp("lancement")
+    travail = racine / "travail"
+    import mission_data.competences, mission_data.partie  # noqa: E401, F401 (lisent leur variable à l'import : avant les témoins)
     with pytest.MonkeyPatch.context() as mp:
-        mp.setenv(VARIABLE_TEMOIN, "valeur-du-serveur")
+        for nom in VARIABLES_TEMOINS:
+            mp.setenv(nom, str(racine / "valeur-du-serveur") if nom.startswith("MISSION_DATA_") else "3")
+        serveur = dict(os.environ)
         n = noyau(travail)
-    yield n, travail
+    yield n, travail, serveur
     n.arreter()
 
 
@@ -54,13 +62,19 @@ def lance(tmp_path_factory):
 # R-SEC-21 : héritage minimal
 # ---------------------------------------------------------------------------
 def test_rsec21_environnement_en_liste_fermee(lance):
-    n, travail = lance
+    n, travail, serveur = lance
     env = sortie_json(n, "import os, json\nprint(json.dumps(dict(os.environ)))")
-    en_trop = {k for k in env if k.upper() not in VARIABLES_PERMISES | VARIABLES_TOLEREES
-               and not k.upper().startswith(("PROCESSOR_", "MISSION_DATA_"))}
+    jeu = {k for k in env if k.upper().startswith("MISSION_DATA_")}
+    en_trop = {k for k in env if k.upper() not in VARIABLES_PERMISES and k not in jeu}
     assert not en_trop, en_trop
-    assert VARIABLE_TEMOIN not in env
+    assert not [v for v in VARIABLES_TEMOINS if v in env], VARIABLES_TEMOINS
+    recopiees = {k for k in jeu if k in serveur}
+    assert not recopiees, f"MISSION_DATA_* recopiées de l'environnement du serveur : {recopiees}"
     assert env.get("PYTHONDONTWRITEBYTECODE") == "1"
+    if "SYSTEMDRIVE" in env:
+        assert env["SYSTEMDRIVE"] == env["SYSTEMROOT"][:2], (env["SYSTEMDRIVE"], env["SYSTEMROOT"])
+    if "MPLBACKEND" in env:
+        assert env["MPLBACKEND"] == "Agg", env["MPLBACKEND"]  # `module://…` importerait un module (R-SEC-21)
     for k in VARIABLES_DANS_TRAVAIL & set(env):
         assert sous(env[k], travail), (k, env[k])
     systeme = env["SYSTEMROOT"]
@@ -69,7 +83,7 @@ def test_rsec21_environnement_en_liste_fermee(lance):
 
 
 def test_rsec21_profil_et_temporaire_dans_le_dossier_de_travail(lance):
-    n, travail = lance
+    n, travail, _ = lance
     lu = sortie_json(n, "import json, tempfile\nfrom pathlib import Path\n"
                         "print(json.dumps([str(Path.home()), tempfile.gettempdir()]))")
     assert all(sous(c, travail) for c in lu), lu
@@ -77,7 +91,7 @@ def test_rsec21_profil_et_temporaire_dans_le_dossier_de_travail(lance):
 
 def test_rsec21_sys_path_egal_au_pth(lance):
     """`sys.path` du noyau = les entrées du `python3XX._pth` de la copie, rien d'autre (ni PYTHONPATH, ni profil)."""
-    n, _ = lance
+    n, _, _ = lance
     B = bac()
     pth = B.COPIE / f"python{sys.version_info.major}{sys.version_info.minor}._pth"
     attendu = {os.path.normcase(str((B.COPIE / l.strip()).resolve()))
@@ -159,7 +173,7 @@ def memoire_physique() -> int:
 def test_rsec19e_limites_relues_sur_le_job(lance):
     """(e) Un processus actif, mémoire par processus = plafond (R-NO-18), arrêt à la fermeture, aucune sortie du
     job permise, toutes les restrictions d'interface (`0xFF`)."""
-    n, _ = lance
+    n, _, _ = lance
     assert bac().plafond_memoire() == min(2 * 2**30, memoire_physique() // 2)
     assert n.plafond_memoire == bac().plafond_memoire()
     lim = F.limites_job(n.processus.job)
@@ -233,7 +247,7 @@ def sids_attendus(n) -> set[str]:
 
 
 def test_rsec17a_jeton_job_et_politique_relus_sur_le_processus(lance):
-    n, _ = lance
+    n, _, _ = lance
     pid = n.processus.pid
     j = F.jeton(pid)
     assert j["integrite"] == 0x1000, hex(j["integrite"])
@@ -283,7 +297,9 @@ CAS_D_ECHEC = {
     "SID en moins": ("jeton_restreint", moins_le_commun, "contrôle"),
     "intégrité moyenne": ("jeton_restreint", integrite_moyenne, "contrôle"),
     "politique absente": ("lancer", avec_enfants, "contrôle"),
-    "privilège en trop": ("preuve", preuve_forgee(privileges=2), "contrôle"),
+    "privilège en trop": ("preuve", preuve_forgee(privileges=["SeChangeNotifyPrivilege", "SeShutdownPrivilege"]),
+                          "contrôle"),
+    "privilège autre": ("preuve", preuve_forgee(privileges=["SeShutdownPrivilege"]), "contrôle"),
     "hors du job": ("preuve", preuve_forgee(dans_job=False), "contrôle"),
     "intégrité lue moyenne": ("preuve", preuve_forgee(integrite=0x2000), "contrôle"),
     "jeton impossible": ("jeton_restreint", leve("CreateRestrictedToken"), "jeton"),
@@ -336,3 +352,86 @@ def test_rsec17b_echec_vu_par_l_api_serveur_et_partie_intacts(serveur, monkeypat
         assert (serveur.SAUVEGARDES / pid / "partie.json").read_bytes() == etat
         r = c.post(f"/api/parties/{pid}/executer", json={"code": "print(6 * 7)"})
         assert r.status_code == 200 and r.json()["ok"] and r.json()["stdout"] == "42\n", r.text
+
+
+def espionner_preuve(mp, C, apres=lambda lu: lu):
+    """Remplace `confinement.preuve` par un espion qui relève, au moment de l'appel, le compte de suspension du fil
+    principal du processus (lecture par `tests/fenetres.py`), puis fait la vraie lecture et la passe à `apres`.
+    Rend les relevés `(moment, compte)` et les handles des fils ouverts (par pid)."""
+    releves, fils = [], {}
+    preuve = C.preuve
+
+    def espion(p):
+        if p.pid not in fils:
+            fils[p.pid] = F.ouvrir_fil_principal(p.pid)
+        releves.append(("preuve", F.compte_suspension(fils[p.pid])))
+        return apres(preuve(p))
+    mp.setattr(C, "preuve", espion)
+    return releves, fils
+
+
+def test_rsec17c_controle_sur_le_processus_encore_suspendu(tmp_path, monkeypatch):
+    """(c) Espion autour de `confinement.preuve`, vraie lecture conservée : au moment de l'appel, le fil principal du
+    noyau est suspendu (compte ≥ 1), donc rien du noyau n'a tourné avant le contrôle ; puis le noyau démarre."""
+    releves, fils = espionner_preuve(monkeypatch, confinement())
+    travail = tmp_path / "travail"
+    n = noyau(travail)
+    try:
+        assert releves and all(c is not None and c >= 1 for _, c in releves), releves
+        assert (travail / TEMOIN).exists()
+        assert sortie(n, "print(6 * 7)").strip() == "42"
+    finally:
+        n.arreter()
+        for h in fils.values():
+            F.fermer(h)
+
+
+def test_rsec17c_preuve_en_echec_fil_jamais_repris(tmp_path, monkeypatch):
+    """(c) Preuve forgée en échec (hors du job) : compte de suspension ≥ 1 à l'appel de `preuve`, et encore au moment
+    où le démarrage arrête le processus (premier appel de `kill` ou `fermer` de `ProcessusConfine`, relevé avant
+    l'arrêt) ; processus terminé, étape « contrôle », aucun code exécuté. Un arrêt par un autre chemin, qui ne
+    laisserait pas relever le compte, fait échouer le test (contrat : `tests/outils_bac.py`)."""
+    C, B = confinement(), bac()
+    releves, fils = espionner_preuve(monkeypatch, C, apres=lambda lu: {**lu, "dans_job": False})
+    arretes = set()
+    for nom in ("kill", "fermer"):
+        def avant_arret(self, *a, _orig=getattr(C.ProcessusConfine, nom), _nom=nom, **k):
+            if self.pid in fils and self.pid not in arretes:
+                arretes.add(self.pid)
+                releves.append((_nom, F.compte_suspension(fils[self.pid])))
+            return _orig(self, *a, **k)
+        monkeypatch.setattr(C.ProcessusConfine, nom, avant_arret)
+    travail = tmp_path / "travail"
+    n = noyau(travail, demarrer=False)
+    try:
+        with pytest.raises(B.EchecBacASable) as e:
+            n.demarrer()
+        assert e.value.etape == "contrôle"
+        assert [m for m, _ in releves if m != "preuve"], f"processus arrêté sans `kill` ni `fermer` : {releves}"
+        assert all(c is not None and c >= 1 for _, c in releves), releves
+        assert not (travail / TEMOIN).exists() and not n.vivant
+        for pid in fils:
+            assert F.attendre_fin(pid, 10), f"processus {pid} vivant après l'échec du contrôle"
+    finally:
+        for h in fils.values():
+            F.fermer(h)
+
+
+def test_rsec17d_seul_privilege_autre_que_traverser_controle_en_echec(tmp_path, monkeypatch):
+    """(d) Jeton réel dont le seul privilège n'est pas `SeChangeNotifyPrivilege` (réglage `privileges_gardes` de
+    `jeton_restreint`) : relu sur le processus au moment du contrôle, un seul privilège, l'autre ; un contrôle qui
+    compte sans identifier passerait : étape « contrôle » en échec, aucun code exécuté."""
+    C, B = confinement(), bac()
+    autre = next(p for p in F.jeton_courant()["privileges"] if p != "SeChangeNotifyPrivilege")
+    lus = []
+    preuve = C.preuve
+    monkeypatch.setattr(C, "preuve", lambda p: lus.append(F.jeton(p.pid)["privileges"]) or preuve(p))
+    remplacer(monkeypatch, C, "jeton_restreint",
+              lambda orig: lambda *a, **k: orig(*a, **{**k, "privileges_gardes": (autre,)}))
+    travail = tmp_path / "travail"
+    n = noyau(travail, demarrer=False)
+    with pytest.raises(B.EchecBacASable) as e:
+        n.demarrer()
+    assert lus and all(l == [autre] for l in lus), (autre, lus)
+    assert e.value.etape == "contrôle"
+    assert not (travail / TEMOIN).exists() and not n.vivant

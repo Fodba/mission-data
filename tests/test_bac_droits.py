@@ -14,7 +14,7 @@ import re
 
 import pytest
 
-from .outils_bac import RACINE, WINDOWS, bac, noyau, partie
+from .outils_bac import RACINE, WINDOWS, bac, noyau, partie, sortie
 
 pytestmark = WINDOWS
 
@@ -106,11 +106,49 @@ def test_rsec25_sid_du_noyau_propre_a_chaque_noyau(jeu):
     assert len({commun, sid, sid_e}) == 3
 
 
+def ace_de_lecture_du_fichier_client(chemin, sid) -> None:
+    """`dossier_client.csv` (R-SEC-25, précision T12) : pour `sid`, une seule ACE, explicite, de lecture seule, non
+    héritable (ni OI ni CI), sans étiquette faible."""
+    aces = F.aces_de(chemin, sid)
+    assert len(aces) == 1 and not aces[0]["drapeaux"] & (F.HERITEE | OI_CI) and lecture_seule(aces[0]), aces
+    assert not [x for x in F.aces(chemin, etiquette=True) if x["sid"] == ETIQUETTE_FAIBLE]
+
+
 def test_rsec25_noyau_lit_le_fichier_de_la_partie(jeu):
-    """Le fichier lu par le joueur (`CHEMIN`) : lecture seule, explicite, pour le SID du noyau."""
-    a, sid = jeu["a"], jeu["noyau"].sid
-    aces = explicites(a.ctx.chemin_client, sid)
-    assert len(aces) == 1 and lecture_seule(aces[0]), aces
+    """Le fichier lu par le joueur (`CHEMIN` = `dossier_client.csv`) : une ACE de lecture explicite, non héritable,
+    par noyau qui le lit (partie, entraînement), aucune autre ACE du jeu ; aucune sur `source.csv` ni sur le dossier
+    de la partie (test précédent)."""
+    a = jeu["a"]
+    sid, sid_e = jeu["noyau"].sid, jeu["entrainement"].sid
+    assert a.ctx.chemin_client.name == "dossier_client.csv"
+    for s in (sid, sid_e):
+        ace_de_lecture_du_fichier_client(a.ctx.chemin_client, s)
+    assert F.sids_jeu(a.ctx.chemin_client) == {sid, sid_e}, F.aces(a.ctx.chemin_client)
+
+
+def test_rsec25_fichier_client_efface_puis_partie_rechargee(tmp_path, monkeypatch):
+    """`dossier_client.csv` effacé, puis partie rechargée (nouvel objet `Partie` sur le même dossier, comme au
+    relancement du jeu) : le fichier recréé prend les droits hérités de la partie, qui n'en donnent aucun ; le serveur
+    rétablit l'ACE au démarrage du noyau. Lisible depuis une cellule ; seule ACE du jeu : le SID du noyau, en lecture."""
+    from mission_data.partie import Partie
+    sauvegardes = tmp_path / "sauvegardes"
+    sauvegardes.mkdir()
+    p = partie(sauvegardes, "partie effacée", monkeypatch)
+    p.noyau
+    chemin = p.ctx.chemin_client
+    p.fermer()
+    chemin.unlink()
+    rechargee = Partie(p.dossier)
+    try:
+        n = rechargee.noyau
+        assert rechargee.ctx.chemin_client == chemin and chemin.exists()
+        lu = sortie(n, f"with open({str(chemin)!r}, 'rb') as f:\n    print(len(f.read()) > 0)")
+        assert lu.strip() == "True", lu
+        assert F.sids_jeu(chemin) == {n.sid}, F.aces(chemin)
+        ace_de_lecture_du_fichier_client(chemin, n.sid)
+        assert not F.sids_jeu(p.dossier / "source.csv") and not F.sids_jeu(p.dossier), F.aces(p.dossier)
+    finally:
+        rechargee.fermer()
 
 
 def test_rsec28_fichiers_lecture_seule_sans_etiquette_faible(jeu):

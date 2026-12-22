@@ -4,12 +4,18 @@ Contrat fixé par ces tests pour le code (Codo, T12). Ce qui n'est pas écrit ic
 
 `mission_data.confinement` : les primitives Windows du prototype T13 (`prototypes/niveau_b/confinement.py`), mêmes
 noms et mêmes signatures : `sid_aleatoire`, `sid_utilisateur`, `sid_connexion`, `accorder`, `retirer`,
-`etiqueter_faible`, `jeton_restreint(sids, integrite_faible=…, dacl_par_defaut=…)`, `creer_job(memoire, processus=1)`,
-`lancer(executable, arguments, jeton, job, cwd, env, sans_enfant=…)` → `ProcessusConfine` (`pid`, `handle`, `job`),
-`preuve(processus)` → dict du prototype (`integrite`, `sids_restreignants`, `privileges` (nombre), `dans_job`,
-`sans_enfant`). Le démarrage les appelle **par le module** (`confinement.lancer(...)`), `integrite_faible`,
-`dacl_par_defaut` et `sans_enfant` **en mots-clés** (ou par défaut) : les tests les remplacent pour simuler une étape
-qui échoue ou un jeton faux (réglage de test, jamais une désactivation).
+`etiqueter_faible`, `jeton_restreint(sids, integrite_faible=…, dacl_par_defaut=…, privileges_gardes=…)`,
+`creer_job(memoire, processus=1)`, `lancer(executable, arguments, jeton, job, cwd, env, sans_enfant=…)` →
+`ProcessusConfine` (`pid`, `handle`, `job`, `kill()`, `fermer()`), `preuve(processus)` → dict du prototype
+(`integrite`, `sids_restreignants`, `privileges`, `dans_job`, `sans_enfant`). Le démarrage les appelle **par le
+module** (`confinement.lancer(...)`), `integrite_faible`, `dacl_par_defaut`, `privileges_gardes` et `sans_enfant` **en
+mots-clés** (ou par défaut) : les tests les remplacent pour simuler une étape qui échoue ou un jeton faux (réglage de
+test, jamais une désactivation). Écarts au prototype exigés par R-SEC-17 (précision T12) :
+- `privileges_gardes` (défaut `("SeChangeNotifyPrivilege",)`) : noms des seuls privilèges que garde le jeton (réglage
+  de test : un jeton réel dont le seul privilège est un autre) ;
+- `preuve(...)["privileges"]` : **liste des noms** des privilèges du jeton lu sur le processus (pas un nombre) ;
+- `lancer` rend le processus rattaché au job et **encore suspendu** ; le démarrage ne le reprend qu'après une
+  `preuve` conforme ; en échec, il l'arrête par `kill()` ou `fermer()` de `ProcessusConfine`, sans l'avoir repris.
 
 `mission_data.bac_a_sable` :
 - `ETAPES` : les noms d'étape de R-NO-02 ; `EchecBacASable(ErreurNoyau)` porte `.etape` ; son texte est M-NO-01 avec
@@ -29,7 +35,14 @@ fichiers et dossiers que le SID du noyau lit (la partie : `CHEMIN` et `fichiers/
 (`ProcessusConfine`), `plafond_memoire` (octets, réglable avant `demarrer`, lu à chaque démarrage). Une étape en
 échec : `demarrer()` lève `EchecBacASable`, aucun code exécuté (préambule compris), `vivant` faux, tout processus
 lancé arrêté ; un nouvel appel recommence le démarrage (« Réessayer »). Le contrôle de R-SEC-17 se fait sur le
-processus réel avant tout code (le plus sûr : encore suspendu), étape « contrôle ».
+processus réel encore suspendu (exigé), avant tout code, étape « contrôle ».
+
+Environnement du noyau (R-SEC-21) : liste fermée ; `PROCESSOR_*` limité à quatre noms ; `SYSTEMDRIVE` =
+`SYSTEMROOT[:2]`, `MPLBACKEND` = `Agg`, `SCIKIT_LEARN_DATA` dans le dossier de travail ; `MISSION_DATA_*` : seulement
+celles que le serveur pose pour le noyau, jamais recopiées de son environnement ; `LOKY_MAX_CPU_COUNT` absent.
+Droits de la partie (R-SEC-25, précision T12) : sur `dossier_client.csv`, pour chaque noyau qui le lit et pour lui
+seul, une ACE de lecture de son SID, explicite, non héritable, posée ou rétablie à chaque démarrage de noyau (fichier
+recréé compris) ; `source.csv` et le dossier de la partie : aucune ACE du jeu.
 """
 from __future__ import annotations
 

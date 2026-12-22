@@ -143,6 +143,7 @@ def lectures_refusees(jeu) -> dict:
     b = jeu["b"]
     journal = next(p for p in (RACINE / "journaux").iterdir() if p.is_file())
     return {
+        "son propre source.csv": jeu["a"].dossier / "source.csv",  # précision T12 : la copie intacte, serveur seul
         "partie.json": jeu["a"].dossier / "partie.json",
         "README.md de la racine": RACINE / "README.md",
         "fichier client d'une autre partie": b.ctx.chemin_client,
@@ -153,7 +154,8 @@ def lectures_refusees(jeu) -> dict:
     }
 
 
-@pytest.mark.parametrize("cible", ["partie.json", "README.md de la racine", "fichier client d'une autre partie",
+@pytest.mark.parametrize("cible", ["son propre source.csv", "partie.json", "README.md de la racine",
+                                   "fichier client d'une autre partie",
                                    "source.csv d'une autre partie", "_imports/", "journaux/", "témoin de .tmp/"])
 def test_rsec25_lecture_hors_de_la_partie_refusee_m_no_10(jeu, cible):
     """R-SEC-25, R-NO-17, A-NO-10 : lecture refusée, erreur Python suivie de M-NO-10."""
