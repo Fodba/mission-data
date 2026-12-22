@@ -327,7 +327,7 @@ class Partie:
                 chapitres.append({"id": cid, "nom": nom, "sous_titre": sous_titre, "missions": missions,
                                   "recit": R.recit(cid, dossier), "bulle": R.bulle(cid, dossier),
                                   "bulle_vue": cid in vues, "jury": self.jury(cid)})
-        return {"partie": self.resume(calculer=True), "chapitres": chapitres, "competences": self.maitrise(),
+        return {"partie": self.resume(), "chapitres": chapitres, "competences": self.maitrise(),
                 "dossier": R.public(dossier), "fiche": self.fiche(), "lettre": self.lettre(), "ordre": self.ordre(),
                 "semaine": R.semaine(self.etat["missions"]), "epilogue": self.epilogue(),
                 "tache": {"cible": ctx.cible, "type": ctx.tache.type, "description": ctx.tache.description,
@@ -346,16 +346,18 @@ class Partie:
             if self._jouables is None:
                 ctx = self.ctx
                 self._jouables = sum(1 for m in TOUTES if m.disponible(ctx) is None)
-                if self.etat.get("_jouables") != self._jouables:
-                    self.etat["_jouables"] = self._jouables
+                # L'état s'écrit sous le verrou de sauvegarde : `sauver` sérialise `etat` sous ce verrou, et ajouter
+                # la clé pendant `json.dumps` ferait échouer la sauvegarde (dictionnaire modifié pendant le parcours).
+                with self._verrou_fichier:
+                    if self.etat.get("_jouables") != self._jouables:
+                        self.etat["_jouables"] = self._jouables
             return self._jouables
 
     def resume(self, calculer: bool = False) -> dict:
         """Résumé de la partie pour l'accueil et la barre : avancement, XP, client, question, semaine.
 
-        `jouables` : valeur déjà calculée si elle existe. Sinon, `calculer=True` (la carte, qui affiche « faites /
-        jouables ») la calcule sur place ; `calculer=False` (la liste de l'accueil, appelée à chaque affichage)
-        ne bloque jamais : elle lance le calcul en arrière-plan et rend la dernière valeur sauvegardée, ou `None`
+        `jouables` : valeur déjà calculée si elle existe. Sinon, `calculer=True` la calcule sur place ; `calculer=False`
+        (la liste de l'accueil et la carte, appelées à chaque affichage) ne bloque jamais : elle lance le calcul en arrière-plan et rend la dernière valeur sauvegardée, ou `None`
         (l'accueil affiche alors « n missions » sans total) ; la valeur est juste dès l'appel suivant.
         """
         jouables = self.etat.get("_jouables")
@@ -366,6 +368,8 @@ class Partie:
         elif self._jouables is not None:
             jouables = self._jouables
         elif self._ctx is not None and not self._calcul_lance:
+            # `_calcul_lance` est lu puis posé hors verrou : deux appels simultanés peuvent lancer deux fils, sans
+            # effet faux (le second attend `_verrou_jouables` puis rend la valeur mémorisée).
             self._calcul_lance = True
             threading.Thread(target=self.calculer_jouables, daemon=True).start()
         return {"id": self.id, "nom": self.etat["nom"], "fichier": self.etat["fichier"], "cible": self.etat["cible"],
