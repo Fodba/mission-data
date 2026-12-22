@@ -117,3 +117,5 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 20:44 · FIN : T14 prêt pour revue (0350b0a, 7ae7d26 ; lot de Testo 67/67 vu vert : script 8, aide 24, sonde 32, page 3). Ouverts : 5 tests anciens de /noyau à mettre au contrat (Testo), T-RN à la spec (Concepto), revue Securo, essai manuel de Fef sous la règle réelle ; reprise éventuelle = corrections de revue dans .claude/worktrees/noyau-pare-feu
 - 20:47 · reprise courte : garde de hash retirée d'aide.js (elle effacerait le nettoyage d'une autre page, défaut relevé par Testo sur T24 ; à régler dans le routeur, T24) ; relance de test_page_reseau avant commit
 - 21:05 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 21:07 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:09 · FIN : l'agent a rendu la main (marque posée par le garde-fou)

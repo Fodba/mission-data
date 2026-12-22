@@ -1189,3 +1189,10 @@ Statut : ouvert
 - fichiers modifiés hors de la zone de codo-renfort (coordination/, journaux/, .tmp/, .claude/worktrees/) : docs/specs/noyau.md. Aucun autre agent actif ne pouvait les écrire à ce moment.
 - Commande : `cd /c/Users/fef/Documents/Projets_Kit/mission-data/.claude/worktrees/noyau-pare-feu && grep -n "^import\|^from" mission_data/bac_a_sable.py mission_data/confinement.py mission_data/session.py | cut -c`
 - À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-22 21:08 · Garde-fou → Piloto · Écart après une commande de codo
+Statut : ouvert
+
+- fichiers modifiés hors de la zone de codo (coordination/, journaux/, .tmp/, .claude/worktrees/) : docs/stack.md. Aucun autre agent actif ne pouvait les écrire à ce moment.
+- Commande : `git -C .claude/worktrees/noyau-pare-feu status --short && git -C .claude/worktrees/noyau-pare-feu log --oneline -5 && git -C .claude/worktrees/noyau-pare-feu diff --stat && tail -5 journaux/codo-2.md`
+- À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
