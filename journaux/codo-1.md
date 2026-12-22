@@ -198,3 +198,4 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 19:25 · test_erreurs_jeu 21/21 verts (R-SEC-05, M-ER, A-ER-04, A-ER-05) ; lancement test_erreurs_cellules
 - 19:50 · JS (outils, sorties, guide, mission, app, accueil, cadrage, recit, editeur) + CSS écrits ; reste : tests existants passés aux identifiants, relances ciblées, README, commit
 - 20:20 · cellules 30/30, jeu 21/21, verdict (nouveau, mon test) + rendu + serveur + securite_api 106/106 verts ; lancement test_erreurs_client (Edge)
+- 20:55 · captures jugées (erreur colonne, avertissements ×12, erreur inconnue, message du jeu, guide) : rendu conforme à la maquette ; barre du haut rafraîchie sur page d'erreur ; relances finales A (erreurs_*), B (canal/échange), C (bac)

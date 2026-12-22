@@ -86,3 +86,4 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 16:43 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 17:05 · ticket 17:00 (A-CO-04) : Grep startfile (docs, mission_data) ; A-CO-04 (cours.md) et CA-05 (cdc.md) exemptent `preambule_noyau.py` (remplacement par un refus, R-NO-09) ; message à Piloto
 - 17:05 · FIN : correction rendue ; à commiter par Piloto (docs/specs/cours.md, docs/cdc.md) ; Testo et Codo-2 à prévenir
+- 19:18 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)

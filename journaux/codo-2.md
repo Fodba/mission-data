@@ -105,3 +105,6 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 18:50 · DÉBUT T24 (ticket 19:10), worktree barre-rechargement
 - 18:55 · FIN T24 : c8ffb0d, test_barre_haut 16/16, messages envoyés
 - 18:55 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 18:57 · DÉBUT T14 (ticket 19:35), worktree noyau-pare-feu, tests rouges 4542bd0 ; lecture du ticket, du message de Testo 18:45
+- 19:10 · T14 : lu spec noyau, R-SEC-26/27, ADR-0003, 4 fichiers de tests, maquette bac-a-sable ; rouges vus (test_aide_bac 23 rouges, test_pare_feu_script 1 rouge + 7 erreurs, script absent). pytest : `node outils/lancer.mjs --agent codo-2 --dans .claude/worktrees/noyau-pare-feu -- <projet>/.venv/Scripts/python.exe -m pytest … --basetemp .tmp/codo-2/pytest`
+- 19:12 · Plan : (1) aide_bac.py + README ; (2) script ps1 ; (3) sonde (preambule, worker, noyau, rendu) ; (4) API ; (5) page (indicateur, aide.js) ; captures de contrôle
