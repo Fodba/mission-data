@@ -1,0 +1,35 @@
+{
+ "cours": "raconter",
+ "cellules": [
+  {
+   "empreinte": "7e56260d2f431587ac349f1caf4d16ec45a6b54b99cf1c660186ad65537ca650",
+   "sorties": [],
+   "resultat": null,
+   "figures": [
+    "raconter-01.png"
+   ]
+  },
+  {
+   "empreinte": "b4ff94beb280f62bb653573db6b08a211c6af59b110dbbb4c2d30530a7df05a6",
+   "sorties": [
+    {
+     "type": "texte",
+     "contenu": "20 % des assurés sont fumeurs, 49 % des frais\n"
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "4d8c02b377577df7d9dd336c82c4ded54e7b63f41af4c40c455512b37f72a854",
+   "sorties": [
+    {
+     "type": "texte",
+     "contenu": "La moitié des assurés coûte moins de 9 382 euros par an.\nMais quelques contrats très chers font monter la moyenne à 13 270 euros.\n"
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  }
+ ]
+}

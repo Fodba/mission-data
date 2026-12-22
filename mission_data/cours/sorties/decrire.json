@@ -1,0 +1,84 @@
+{
+ "cours": "decrire",
+ "cellules": [
+  {
+   "empreinte": "9af70e801e591750bd1856a72d07124b413cf63288993a2a0be600a447de384f",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "13 270",
+       "exact": "13270",
+       "type": "int"
+      },
+      {
+       "genre": "nombre",
+       "texte": "9 382",
+       "exact": "9382",
+       "type": "int"
+      },
+      {
+       "genre": "nombre",
+       "texte": "12 110",
+       "exact": "12110",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "1.52",
+       "exact": "1.52",
+       "type": "float64"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "c451a81a20d1c8648afb2ae736c83491e4f0bbe1fcdbce5207de96fa7f511750",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "34 489",
+       "exact": "34489",
+       "type": "int"
+      },
+      {
+       "genre": "nombre",
+       "texte": "139",
+       "exact": "139",
+       "type": "int"
+      },
+      {
+       "genre": "nombre",
+       "texte": "34 618",
+       "exact": "34618",
+       "type": "int"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "b629c751618119f63891c05723d78a8f9d80ff9f64c47bba2ae702fc54284688",
+   "sorties": [],
+   "resultat": null,
+   "figures": [
+    "decrire-01.png"
+   ]
+  }
+ ]
+}

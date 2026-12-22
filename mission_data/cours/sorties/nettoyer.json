@@ -1,0 +1,300 @@
+{
+ "cours": "nettoyer",
+ "cellules": [
+  {
+   "empreinte": "79b0b07aa47e39028d1bb075eb020752d70af0bfe8b21d5a2023946833985ad0",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "tableau",
+      "sorte": "Series",
+      "nom": null,
+      "dtype": "int64",
+      "forme": [
+       3
+      ],
+      "grille": {
+       "classe": "serie",
+       "index": "",
+       "colonnes": null,
+       "lignes": [
+        {
+         "entete": "Age",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "177",
+           "exact": "177",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "Cabin",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "687",
+           "exact": "687",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "Embarked",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "2",
+           "exact": "2",
+           "zero": false
+          }
+         ]
+        }
+       ]
+      },
+      "coupe": 0
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "244929190f9e80f618e00ae8140ad242d1b0851319369fb3944ca778ce3b906a",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0",
+       "exact": "0",
+       "type": "int64"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "36a0e06367731188e5964365b471a9355fb58ff090c845f0813c6c4c8e95268c",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "1",
+       "exact": "1",
+       "type": "int64"
+      }
+     ]
+    },
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "liste",
+      "type": "tuple",
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "1 338",
+        "exact": "1338",
+        "type": "int"
+       },
+       {
+        "genre": "nombre",
+        "texte": "7",
+        "exact": "7",
+        "type": "int"
+       }
+      ]
+     }
+    },
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "liste",
+      "type": "tuple",
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "1 337",
+        "exact": "1337",
+        "type": "int"
+       },
+       {
+        "genre": "nombre",
+        "texte": "7",
+        "exact": "7",
+        "type": "int"
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "c9deda57719ddc459ebe5c793503414006cf960e0870d67faf07ce3adb7b7efa",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "liste",
+      "type": "list",
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "12",
+        "exact": "12.0",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "7.50",
+        "exact": "7.5",
+        "type": "float"
+       },
+       {
+        "genre": "nan",
+        "texte": "NaN"
+       },
+       {
+        "genre": "nombre",
+        "texte": "30",
+        "exact": "30.0",
+        "type": "float"
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "7cdacad783ebd8c2c467a98dae190f9906987ca98dd772ceb39d0d8c53cf814a",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "liste",
+      "type": "list",
+      "elements": [
+       {
+        "genre": "chaine",
+        "texte": "C"
+       },
+       {
+        "genre": "chaine",
+        "texte": "Q"
+       },
+       {
+        "genre": "chaine",
+        "texte": "S"
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "1720ecb599b8e7157c37e5bf2bf20858bc2a097b4a2cc6c7ba72f71373aa3e0a",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "dict",
+      "lignes": [
+       {
+        "cle": "paris",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "2",
+         "exact": "2",
+         "type": "int"
+        }
+       },
+       {
+        "cle": "lyon",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "2",
+         "exact": "2",
+         "type": "int"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "d3bcf9be7785d59e93890de91f0befc836e1dc0f9350f82e18937d20fec19e56",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "dict",
+      "lignes": [
+       {
+        "cle": "Mr",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "517",
+         "exact": "517",
+         "type": "int"
+        }
+       },
+       {
+        "cle": "Miss",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "182",
+         "exact": "182",
+         "type": "int"
+        }
+       },
+       {
+        "cle": "Mrs",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "125",
+         "exact": "125",
+         "type": "int"
+        }
+       },
+       {
+        "cle": "Master",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "40",
+         "exact": "40",
+         "type": "int"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  }
+ ]
+}

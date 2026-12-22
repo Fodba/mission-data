@@ -6,7 +6,6 @@ Le serveur ne sert rien tant que `configurer` n'a pas été appelé : `__main__.
 from __future__ import annotations
 
 import mimetypes
-import os
 import shutil
 import threading
 import warnings
@@ -20,10 +19,11 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import aide_bac
+from . import cours as C
 from . import donnees as D
 from . import preferences as PREF
 from . import recit as R
-from .competences import COMPETENCES, DOMAINES, chemin_cours
+from .competences import COMPETENCES, DOMAINES
 from .missions import PAR_ID
 from .missions import prechauffer
 from .missions.base import CHAPITRES
@@ -442,17 +442,50 @@ def competences():
             "competences": list(COMPETENCES.values())}
 
 
-@app.post("/api/cours/{cid}")
-def ouvrir_cours(cid: str):
-    chemin = chemin_cours(cid)
+@app.get("/api/cours")
+def bibliotheque_des_cours():
+    """Les 6 étapes et les 20 thèmes de la bibliothèque (R-CO-22)."""
+    return C.bibliotheque()
+
+
+@app.get("/api/lexique")
+def lexique_des_cours():
+    """Lexique du joueur, pour les infobulles et la recherche (R-CO-07)."""
+    try:
+        return C.lexique()
+    except C.CoursIndisponible:
+        raise HTTPException(503, C.M_CO_01) from None
+
+
+@app.get("/api/cours/{cid}")
+def lire_un_cours(cid: str):
+    """Un cours en lecture seule : texte, sorties pré-calculées, « Dans le jeu ». L'identifiant doit être un thème
+    de la liste avant tout accès au disque (R-CO-31, M-CO-02) ; un fichier illisible donne M-CO-01 (R-CO-24)."""
+    if C.theme(cid) is None:
+        raise HTTPException(404, C.M_CO_02)
+    try:
+        return C.cours(cid)
+    except C.CoursIndisponible:
+        raise HTTPException(503, C.M_CO_01) from None
+
+
+def _image_de_cours(chemin: Path | None) -> FileResponse:
+    """Réponse PNG pour une image de cours, 404 si elle n'existe pas ou n'a pas une forme admise."""
     if chemin is None:
-        raise HTTPException(404, "Notebook introuvable sur ce poste.")
-    if os.name == "nt":
-        os.startfile(chemin)  # noqa: S606  ouvre le notebook avec l'application par défaut
-    else:
-        import subprocess
-        subprocess.Popen(["xdg-open" if os.name == "posix" else "open", str(chemin)])
-    return {"ok": True, "chemin": str(chemin)}
+        raise HTTPException(404, "Introuvable.")
+    return FileResponse(chemin, media_type="image/png")
+
+
+@app.get("/static/cours/figures/{nom}")
+def figure_de_cours(nom: str):
+    """Schéma d'un cours (R-CO-14) ; déclarée avant le montage `/static` pour passer le contrôle du nom."""
+    return _image_de_cours(C.chemin_image("figures", nom))
+
+
+@app.get("/static/cours/sorties/{cid}/{nom}")
+def figure_de_sortie(cid: str, nom: str):
+    """Figure pré-calculée d'un cours (R-CO-13)."""
+    return _image_de_cours(C.chemin_image("sorties", nom, cid))
 
 
 # ---------------------------------------------------------------------------

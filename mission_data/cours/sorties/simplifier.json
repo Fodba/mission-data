@@ -1,0 +1,75 @@
+{
+ "cours": "simplifier",
+ "cellules": [
+  {
+   "empreinte": "8272daac74aeefb2606c60a54612bce88e92f9918c51e511214a9bfceda21825",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "array",
+      "dtype": "float64",
+      "forme": [
+       2
+      ],
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "0.22",
+        "exact": "0.22",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "0.16",
+        "exact": "0.16",
+        "type": "float"
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "aaa9077b3a12db21aea588e266ccd372284c8e54b484a60ae8214f5d7f0e7777",
+   "sorties": [],
+   "resultat": null,
+   "figures": [
+    "simplifier-01.png"
+   ]
+  },
+  {
+   "empreinte": "b1b5cdd11a3f7b90d8ce22856c77dae9fb0b93a7421e3a7012e555700dbe73ae",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "67",
+       "exact": "67",
+       "type": "int64"
+      },
+      {
+       "genre": "nombre",
+       "texte": "40 068",
+       "exact": "40068",
+       "type": "int"
+      },
+      {
+       "genre": "nombre",
+       "texte": "11 858",
+       "exact": "11858",
+       "type": "int"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  }
+ ]
+}

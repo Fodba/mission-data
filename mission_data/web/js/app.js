@@ -7,6 +7,7 @@ import { pageCampagne } from "./campagne.js";
 import { pageMission } from "./mission.js";
 import { pageCompetences } from "./competences.js";
 import { pageDonnees } from "./donnees.js";
+import { pageBibliotheque, pageCours, pageLexique, fermerPanneauCours } from "./cours.js";
 import { pageIntroduction, pageFiche, pageLettre, pageLettrePartie, pageOrdre, pageEpilogue } from "./recit.js";
 
 const app = document.getElementById("app");
@@ -24,7 +25,7 @@ const LOGO = `<svg width="26" height="26" viewBox="0 0 32 32"><rect width="32" h
  * « Revoir l'introduction » (D-40) et celui de l'aide du bac à sable, qui se retrouve ainsi hors d'une mission
  * (R-NO-13, C-14).
  */
-export function majBarre({ partie = null, onglet = null, titre = null, xp = null, etapes = null, accueil = false } = {}) {
+export function majBarre({ partie = null, onglet = null, titre = null, xp = null, etapes = null, accueil = false, cours = false } = {}) {
   let fil = "";
   let onglets = "";
   if (partie) {
@@ -32,12 +33,14 @@ export function majBarre({ partie = null, onglet = null, titre = null, xp = null
       <span class="muet">cible <code>${esc(partie.cible)}</code></span>`;
     if (titre) fil += `<span class="sep">/</span><strong>${esc(titre)}</strong>`;
     const o = (id, lib, lien) => `<a href="${lien}" class="${onglet === id ? "actif" : ""}">${lib}</a>`;
-    onglets = `<nav class="onglets">${o("carte", "Missions", `#/p/${partie.id}`)}${o("donnees", "Données", `#/p/${partie.id}/donnees`)}${o("competences", "Compétences", `#/p/${partie.id}/competences`)}</nav>`;
+    onglets = `<nav class="onglets">${o("carte", "Missions", `#/p/${partie.id}`)}${o("donnees", "Données", `#/p/${partie.id}/donnees`)}${o("competences", "Compétences", `#/p/${partie.id}/competences`)}${o("cours", "Cours", `#/p/${partie.id}/cours`)}</nav>`;
   } else if (etapes) {
     fil = etapes.map((e) => `<span class="sep">/</span><strong>${esc(e)}</strong>`).join("");
   }
-  const liens = accueil ? `<a class="lien-barre" href="#/introduction">Revoir l'introduction</a>
-    <a class="lien-barre" href="${ADRESSE_AIDE_BAC}">Aide : bac à sable</a>` : "";
+  // Les cours sont lisibles avec ou sans partie (R-CO-23) : hors partie, le lien est dans la barre.
+  const liens = (accueil ? `<a class="lien-barre" href="#/introduction">Revoir l'introduction</a>
+    <a class="lien-barre" href="${ADRESSE_AIDE_BAC}">Aide : bac à sable</a>` : "")
+    + (partie ? "" : `<a class="lien-barre${cours ? " actif" : ""}" href="#/cours">Cours</a>`);
   barre.innerHTML = `<a class="marque" href="#/">${LOGO}<span>Mission Data</span></a>
     <div class="fil">${fil}</div><div class="espace"></div>${onglets}${liens}
     ${xp !== null ? `<div class="xp" title="Points d'expérience">★ ${xp} XP</div>` : ""}`;
@@ -66,10 +69,18 @@ const PAGES_PARTIE = {
   competences: (pid) => pageCompetences(app, pid),
 };
 
+/** Routes des cours (avec ou sans partie) : bibliothèque, lexique, lecture d'un cours à une ancre. */
+function routeCours(reste, params, pid) {
+  if (reste.length === 0) return pageBibliotheque(app, pid);
+  if (reste[0] === "lexique") return pageLexique(app, pid, params.get("terme"));
+  return pageCours(app, decodeURIComponent(reste[0]), reste[1] ? decodeURIComponent(reste[1]) : null, pid);
+}
+
 async function router() {
   const numero = ++navigation;
   if (nettoyage) { try { nettoyage(); } catch { /* rien */ } nettoyage = null; }
   document.querySelector(".modale-fond")?.remove();
+  fermerPanneauCours();
   const h = location.hash.replace(/^#/, "") || "/";
   const [chemin, requete] = h.split("?");
   const params = new URLSearchParams(requete || "");
@@ -84,6 +95,8 @@ async function router() {
     else if (morceaux[0] === "lettre") suite = await pageLettre(app, params.get("chemin"));
     else if (morceaux[0] === "cadrage") suite = await pageCadrage(app, params.get("chemin"));
     else if (morceaux[0] === "aide" && morceaux[1] === "bac-a-sable" && morceaux.length === 2) suite = await pageAideBac(app);
+    else if (morceaux[0] === "cours") suite = await routeCours(morceaux.slice(1), params, null);
+    else if (morceaux[0] === "p" && morceaux[2] === "cours") suite = await routeCours(morceaux.slice(3), params, morceaux[1]);
     else if (morceaux[0] === "p" && morceaux.length === 2) suite = await pageCampagne(app, morceaux[1]);
     else if (morceaux[0] === "p" && morceaux[2] === "m") suite = await pageMission(app, morceaux[1], morceaux[3]);
     else if (morceaux[0] === "p" && morceaux[2] === "donnees") suite = await pageDonnees(app, morceaux[1], params.get("vue"));

@@ -1,0 +1,372 @@
+{
+ "cours": "groupes",
+ "cellules": [
+  {
+   "empreinte": "6c2b94fcb2698a2cfc89e3838bd9d49e59223e752c51a2455001299822f80ee2",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "dict",
+      "lignes": [
+       {
+        "cle": "0",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "572",
+         "exact": "572",
+         "type": "int"
+        }
+       },
+       {
+        "cle": "1",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "605",
+         "exact": "605",
+         "type": "int"
+        }
+       },
+       {
+        "cle": "2",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "161",
+         "exact": "161",
+         "type": "int"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "59ad8096dfa9136777cbc64d52435a25edd532d1689b42e71097df1df32d0400",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "2",
+       "exact": "2",
+       "type": "int"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0.307",
+       "exact": "0.307",
+       "type": "float"
+      }
+     ]
+    },
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "3",
+       "exact": "3",
+       "type": "int"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0.348",
+       "exact": "0.348",
+       "type": "float"
+      }
+     ]
+    },
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "4",
+       "exact": "4",
+       "type": "int"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0.339",
+       "exact": "0.339",
+       "type": "float"
+      }
+     ]
+    },
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "5",
+       "exact": "5",
+       "type": "int"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0.322",
+       "exact": "0.322",
+       "type": "float"
+      }
+     ]
+    },
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "6",
+       "exact": "6",
+       "type": "int"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0.322",
+       "exact": "0.322",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "5572eaf759d7efb83ee8b853c1507d40808e7822427fbd188b8ca607e3755f0f",
+   "sorties": [],
+   "resultat": null,
+   "figures": [
+    "groupes-01.png"
+   ]
+  },
+  {
+   "empreinte": "3e97bff832c1c4bfdf17e89504e31bb2517239528847651c4573ae3c457c9b55",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "dict",
+      "lignes": [
+       {
+        "cle": "-1",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "120",
+         "exact": "120",
+         "type": "int"
+        }
+       },
+       {
+        "cle": "0",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "143",
+         "exact": "143",
+         "type": "int"
+        }
+       },
+       {
+        "cle": "1",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "951",
+         "exact": "951",
+         "type": "int"
+        }
+       },
+       {
+        "cle": "2",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "90",
+         "exact": "90",
+         "type": "int"
+        }
+       },
+       {
+        "cle": "3",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "11",
+         "exact": "11",
+         "type": "int"
+        }
+       },
+       {
+        "cle": "4",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "8",
+         "exact": "8",
+         "type": "int"
+        }
+       },
+       {
+        "cle": "5",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "8",
+         "exact": "8",
+         "type": "int"
+        }
+       },
+       {
+        "cle": "6",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "7",
+         "exact": "7",
+         "type": "int"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "3cea904fd6f0045ecbfdef64aa49df2f2565529d9c50149d8c0d7a034d840157",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "tableau",
+      "sorte": "DataFrame",
+      "forme": [
+       3,
+       4
+      ],
+      "grille": {
+       "classe": "df",
+       "index": "groupe",
+       "colonnes": [
+        {
+         "texte": "age",
+         "dtype": "float64",
+         "num": true
+        },
+        {
+         "texte": "bmi",
+         "dtype": "float64",
+         "num": true
+        },
+        {
+         "texte": "charges",
+         "dtype": "float64",
+         "num": true
+        },
+        {
+         "texte": "effectif",
+         "dtype": "int64",
+         "num": true
+        }
+       ],
+       "lignes": [
+        {
+         "entete": "0",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "52",
+           "exact": "52.0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "31",
+           "exact": "31.0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "12 787",
+           "exact": "12787.0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "572",
+           "exact": "572",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "1",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "27",
+           "exact": "27.0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "29",
+           "exact": "29.0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "6 425",
+           "exact": "6425.0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "605",
+           "exact": "605",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "2",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "40",
+           "exact": "40.0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "35",
+           "exact": "35.0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "40 713",
+           "exact": "40713.0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "161",
+           "exact": "161",
+           "zero": false
+          }
+         ]
+        }
+       ]
+      },
+      "coupe": 0,
+      "colonnes_coupees": 0
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  }
+ ]
+}

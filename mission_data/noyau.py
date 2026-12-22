@@ -521,8 +521,12 @@ class Noyau:
             self._rompre()
 
     # -- opérations ---------------------------------------------------------
-    def executer(self, code: str, delai: float = 90) -> dict:
-        """Exécute une cellule ; rend ses sorties prêtes pour la page (voir `_preparer_execution`)."""
+    def executer(self, code: str, delai: float = 90, *, brut: bool = False) -> dict:
+        """Exécute une cellule ; rend ses sorties prêtes pour la page (voir `_preparer_execution`).
+
+        `brut` (outil de génération des cours, R-CO-13) : les sorties gardent la grille de leurs tableaux au lieu
+        du HTML construit ; tout HTML venu du noyau est retiré et les figures sont vérifiées. Le jeu relit ces
+        sorties par `rendu.reprendre_sorties`, qui reconstruit le HTML selon le schéma fermé (R-SEC-23)."""
         try:
             rep = self._requete({"op": "exec", "code": code}, delai)
             if any(type(rep.get(cle)) not in types for cle, types in _CHAMPS_EXECUTION.items()):
@@ -542,7 +546,12 @@ class Noyau:
             # redémarré : aucun noyau ne tourne.
             bac_impossible = getattr(exc, "etape", None) is not None
             return self.reponse_echec(str(exc), redemarre=not bac_impossible, aide_bac=bac_impossible)
-        return self._preparer_execution({cle: rep[cle] for cle in _CHAMPS_EXECUTION})
+        res = {cle: rep[cle] for cle in _CHAMPS_EXECUTION}
+        if brut:
+            _retirer_html(res)
+            res["figures"] = _figures_verifiees(res["figures"])
+            return res
+        return self._preparer_execution(res)
 
     @staticmethod
     def _preparer_execution(res: dict) -> dict:

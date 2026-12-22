@@ -1,0 +1,229 @@
+{
+ "cours": "categorie",
+ "cellules": [
+  {
+   "empreinte": "105373b2bba0cbf44266c2e29730b6cf3e93790053be6cdc3ce139ce10ece936",
+   "sorties": [],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "86cbe3208e095cf43f48d9ae5422d8a4ce7a538833dd1d5a340cfcac0fcf735a",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "tableau",
+      "sorte": "array",
+      "forme": [
+       3,
+       2
+      ],
+      "grille": {
+       "classe": "df",
+       "index": "",
+       "colonnes": [
+        {
+         "texte": "0",
+         "dtype": "float64",
+         "num": true
+        },
+        {
+         "texte": "1",
+         "dtype": "float64",
+         "num": true
+        }
+       ],
+       "lignes": [
+        {
+         "entete": "0",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "0.94",
+           "exact": "0.94",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "0.06",
+           "exact": "0.06",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "1",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "0.93",
+           "exact": "0.93",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "0.07",
+           "exact": "0.07",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "2",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "0.52",
+           "exact": "0.52",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "0.48",
+           "exact": "0.48",
+           "zero": false
+          }
+         ]
+        }
+       ]
+      },
+      "coupe": 0,
+      "colonnes_coupees": 0,
+      "dtype": "float64"
+     }
+    },
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.799",
+       "exact": "0.799",
+       "type": "float"
+      }
+     ]
+    },
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.61",
+       "exact": "0.61",
+       "type": "float64"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "9a87d6c2536dfa37f1a35e8d724e81484c816c45bf98b1d946c05ae2a463763a",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.77",
+       "exact": "0.77",
+       "type": "float"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0.68",
+       "exact": "0.68",
+       "type": "float"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0.72",
+       "exact": "0.72",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "100bf2474c8ba5e381f1d8b5aabefe0ca772895bcf8d20bdf01785c8a3877bb9",
+   "sorties": [],
+   "resultat": null,
+   "figures": [
+    "categorie-01.png"
+   ]
+  },
+  {
+   "empreinte": "4224d8cbc6b5a9b3567b7d03f76eb416b188afe0271d2bf334f9c48ebad09848",
+   "sorties": [
+    {
+     "type": "texte",
+     "contenu": "|--- femme <= 0.50\n|   |--- Fare <= 26.14\n|   |   |--- Age <= 13.50\n|   |   |   |--- class: 1\n|   |   |--- Age >  13.50\n|   |   |   |--- class: 0\n|   |--- Fare >  26.14\n|   |   |--- Age <= 51.50\n|   |   |   |--- class: 0\n|   |   |--- Age >  51.50\n|   |   |   |--- class: 0\n|--- femme >  0.50\n|   |--- Pclass <= 2.50\n|   |   |--- Age <= 2.50\n|   |   |   |--- class: 0\n|   |   |--- Age >  2.50\n|   |   |   |--- class: 1\n|   |--- Pclass >  2.50\n|   |   |--- Fare <= 24.81\n|   |   |   |--- class: 1\n|   |   |--- Fare >  24.81\n|   |   |   |--- class: 0\n\n"
+    },
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.81",
+       "exact": "0.81",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "adc930dbae69edacf72130770f6d8174ccba6ef4573c9ceb54cf1ea9a6c377d3",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "texte",
+       "texte": "None"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0.4",
+       "exact": "0.4",
+       "type": "float"
+      }
+     ]
+    },
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "texte",
+       "texte": "balanced"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0.67",
+       "exact": "0.67",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "911525c56d628dd0e7e0815817c58b1321ef4d92ccf33432d153247d164c53f3",
+   "sorties": [],
+   "resultat": null,
+   "figures": [
+    "categorie-02.png"
+   ]
+  }
+ ]
+}

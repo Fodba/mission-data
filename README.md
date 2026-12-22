@@ -1,6 +1,6 @@
 # Mission Data
 
-Un jeu pour s'entraîner au machine learning **sur n'importe quel fichier CSV**. Il couvre les compétences du brief *Prédiction des charges d'assurance* (3 semaines : exploration, préparation et premier modèle, pipeline et optimisation) et celles des notebooks de cours `001` à `013` du dossier `DevIA/ML` : apprentissage supervisé, non supervisé, mise en production, séries temporelles et recommandation.
+Un jeu pour s'entraîner au machine learning **sur n'importe quel fichier CSV**. Il couvre les compétences du brief *Prédiction des charges d'assurance* (3 semaines : exploration, préparation et premier modèle, pipeline et optimisation) et celles de 20 cours livrés avec le jeu (lisibles dans l'application, adaptés pour Mission Data) : apprentissage supervisé, non supervisé, mise en production, séries temporelles et recommandation.
 
 Le joueur est consultant junior dans un cabinet. Il ouvre un « dossier client » (un CSV), choisit la cible, puis mène la mission : chaque demande est calculée sur **son** fichier, il y répond en écrivant du vrai Python (pandas, NumPy, matplotlib, scikit-learn) ou en prenant une décision, et le jeu recalcule la bonne réponse pour lui expliquer l'écart.
 
@@ -81,7 +81,7 @@ powershell -ExecutionPolicy Bypass -File "C:\chemin\du\jeu\outils\pare-feu-noyau
 4. **Cadrage** : cliquez sur la colonne à prédire (pour un exemple, celle du dossier est suggérée, et le sens de chaque colonne s'affiche en infobulle). Le jeu en déduit le type de problème (régression ou classification), repère les colonnes pièges (identifiant, texte libre, date, constante, fuite) et prépare une tâche annexe de l'autre type. L'**ordre de mission** récapitule le tout avant la semaine 1.
 5. **Missions** : la carte présente le dossier et neuf chapitres, chacun avec sa phrase de récit ; Inès ouvre chaque chapitre d'une courte bulle. Lettre et ordre de mission restent relisibles depuis la carte. Dans une mission, le brief est à gauche, les cellules de code au centre (`Maj+Entrée` exécute), les variables à droite. **Soumettre** vérifie ; un indice coûte 20 points, un essai raté 10 ; la solution reste consultable mais ne rapporte rien.
 6. **Soutenances** : en fin de semaine, le jury (Inès Garnier, Nadia Dumont, data scientist senior, et le client) pose des questions construites à partir des résultats réels du fichier, puis donne son retour. Après la soutenance finale, le client écrit sa lettre de livraison.
-7. **Compétences** : la maîtrise de chaque compétence, avec un lien qui ouvre le notebook de cours correspondant.
+7. **Compétences** : la maîtrise de chaque compétence, avec un lien qui ouvre la section de cours correspondante.
 
 Le jeu travaille sur une **version abîmée** de votre fichier (doublons, trous, nombres écrits en texte, catégories mal saisies), produite avec une graine fixe : le nettoyage fait partie de la mission. Votre fichier d'origine n'est jamais modifié.
 
@@ -155,6 +155,14 @@ Les tests et le parcours utilisent un dossier de sauvegarde temporaire (`MISSION
 
 Les tests du bac à sable (`tests/test_bac_*.py`) lancent de vrais noyaux confinés. Deux d'entre eux touchent la session Windows (ils posent puis vident le presse-papiers, ouvrent une fenêtre témoin) : ils ne tournent qu'avec `MISSION_DATA_TESTS_SESSION=1`. Le test `test_rsec20d_station_de_service_saine` vérifie que la station de service de la session Windows a gardé ses droits d'origine : une version antérieure du jeu a pu les réécrire jusqu'à la fermeture de la session, il ne tourne donc qu'avec `MISSION_DATA_TESTS_STATION_SAINE=1`, sur une session ouverte après l'installation de cette version.
 
-## Dossier des cours
+## Les cours
 
-Le bouton « Cours » ouvre le notebook avec l'application par défaut. Les notebooks sont cherchés dans `Documents/DevIA/ML` ; un autre emplacement se règle avec la variable d'environnement `MISSION_DATA_COURS`.
+Vingt cours, un par notion, sont livrés avec le jeu (`mission_data/cours/*.md`, avec leur lexique `lexique.md`, leurs schémas `figures/` et leurs résultats pré-calculés `sorties/`). Le lien « Cours » de la barre ouvre la bibliothèque (six étapes, recherche, lexique) ; depuis une mission, « Cours » ouvre la section utile dans un panneau à côté du carnet, sans quitter la mission. Les cellules de code se copient, et se rangent dans le carnet de la mission (« Copier dans mon carnet »). Le jeu n'exécute rien à la lecture d'un cours : tout est lu dans des fichiers.
+
+Outils de fabrication (à relancer après toute modification d'un cours) :
+
+```bash
+.venv\Scripts\python -X utf8 outils/cours/marquer.py            # marque les termes du lexique ([[terme]]) dans les cours
+.venv\Scripts\python -X utf8 outils/cours/generer.py [id ...]   # exécute les cellules dans un noyau confiné et écrit sorties/
+.venv\Scripts\python -X utf8 outils/cours/figures.py            # redessine les schémas de figures/
+```
