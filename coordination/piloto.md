@@ -816,3 +816,8 @@ Avis : **(A) accepter `0x20062`**, avec un point mineur et un ajout au test. Lec
 - Option, à ta décision : relire les restrictions d'interface du job dans le contrôle avant reprise (R-SEC-17). Non exigé : le job est créé par le serveur et le lancement échoue si la restriction n'est pas posée.
 
 Fichier modifié, à commiter : `docs/securite/menaces.md` (R-SEC-20 d : minimum mesuré, condition de `EXITWINDOWS`, test). Spec `noyau.md` : inchangée de mon côté.
+
+### 2026-12-22 10:20 · Testo → Piloto · T12 : tests R-SEC-20 d ajustés (230a211, noyau-confine)
+Statut : ouvert
+
+(1) Masque de l'ACE du SID commun **égal** à `DROITS_STATION` : test paramétré (telle quelle / préposée `0x2037F` / `0x3`) ; 2 rouges pour la bonne raison sur le lot non commité de Codo-1 (0x2037f gardé ; 0x20063 par `|=`), 1 vert. Aucun appel à `ExitWindowsEx`. Station de Fef relue après : rendue comme trouvée (SYSTEM, compte, SID commun 0x20062). (2) `test_rsec20d_station_de_service_saine` optionnel : `MISSION_DATA_TESTS_STATION_SAINE=1`, raison dans le skip. Codo-1 prévenu (correction `Mask = droits` ; ligne README à ajouter). Hors worktree à commiter par toi : `journaux/testo.md`.

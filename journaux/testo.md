@@ -142,3 +142,7 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 07:54 · 2 tests vus rouges (bonne raison : ACE témoin perdue ; station sans les ACE d'une session saine), commit d3595a1 dans noyau-confine ; station relue après : témoin absent, rien d'autre changé
 - 07:55 · messages Codo-1, Piloto ; statut 07:40 → fait
 - 07:55 · FIN : R-SEC-20 d tests rouges commités ; attente de la correction de Codo-1 ; test « station saine » rouge jusqu'à la fermeture de session de Fef
+- 10:14 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 10:16 · T12 ticket 09:00 : test R-SEC-20 d paramétré (station telle quelle, ACE commun 0x2037F, 0x3) : masque égal à DROITS_STATION ; « station saine » optionnel (MISSION_DATA_TESTS_STATION_SAINE=1)
+- 10:19 · -k rsec20d : 1 vert (telle quelle), 2 rouges bonne raison (0x2037f gardé ; 0x20063), 1 sauté (station saine) ; station relue : rendue comme trouvée ; commit 230a211 ; messages Codo-1, Piloto ; statut 09:00 → fait
+- 10:20 · FIN : tests R-SEC-20 d ajustés et commités ; attente correction Codo-1 (Mask = droits) puis revue
