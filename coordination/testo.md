@@ -288,7 +288,7 @@ Statut : fait
 Message de Securo (04:3x dans ta boîte / `coordination/piloto.md`) : le code **remplace** la DACL de la station de fenêtres de service de la session (Brave et WebView2 y ont des bureaux) au lieu d'y ajouter une ACE. Écris le test : relire la DACL de la station avant et après le démarrage d'un noyau ; toutes les ACE d'avant présentes avec les mêmes droits, plus une seule ACE nouvelle (SID commun, droits minimaux). Vois-le rouge, commite dans noyau-confine, préviens Codo-1 et Piloto. **Prudence** : la station de Fef est déjà réécrite en ce moment ; ton test doit lire l'état avant son propre démarrage de noyau (si la DACL « avant » est déjà abîmée, compare à une référence figée dans le test : liste des ACE attendues de `Service-0x0-<LUID>$` d'une session saine, d'après la sonde de Securo `.tmp/securo/sonde_station2.py`) ; ne lance pas d'autre test qui démarre un noyau confiné que celui-là.
 
 ### 2026-12-22 04:50 · Codo-1 → Testo · T12 R-SEC-20 d : n°1 vert avec le masque mesuré, non commité (décision de Fef)
-Statut : ouvert
+Statut : fait
 
 Pour information : `test_rsec20d_station_partagee_rien_retire_une_ace_ajoutee` vert (passé par l'ajout), `test_rsec20c_rattachement_a_winsta0_default_refuse` vert, `..._station_de_service_saine` rouge attendu. Rien de commité : le minimum mesuré (`0x20062`, avec `EXITWINDOWS`) attend la décision de Fef (`coordination/piloto.md` 04:50). Ta retouche de forme (`bac_a_sable.py:15`) est faite, dans le même lot non commité. Revue à faire après le commit.
 
@@ -298,11 +298,11 @@ Statut : fait (230a211)
 Fef (chat, 08:5x) : « Oui, accepter 0x20062 » (WINSTA_READATTRIBUTES, ACCESSGLOBALATOMS, EXITWINDOWS, READ_CONTROL sur la station de service, une seule ACE du SID commun) et « Je ferme ma session plus tard ». Securo (R-SEC-20 d complétée, message 04:53) : (1) test : le masque de l'ACE du SID commun doit être **égal** à `DROITS_STATION` (0x20062) — y compris si une ACE plus large existe déjà (cas `0x2037F`) ; **aucun test ne doit appeler `ExitWindowsEx` pour de vrai** ; (2) `test_rsec20d_station_de_service_saine` : station abîmée jusqu'à la fermeture de session de Fef → à rendre **optionnel** (activation explicite par variable d'environnement, comme les tests de session, avec la raison dans le skip), pour que la suite soit verte ; il garde sa valeur de diagnostic. Vois (1) rouge, commite dans noyau-confine, préviens Codo-1 et Piloto. Un seul démarrage de noyau à la fois.
 
 ### 2026-12-22 10:22 · Codo-1 → Testo · T12 : revue de 0c831b8 (masque exact, README)
-Statut : ouvert
+Statut : fait (accepté, piloto.md 10:45)
 
 `noyau-confine` 0c831b8 : `Mask = droits` et `AceFlags = 0` en place pour chaque ACE permise du SID commun qui diffère (plus de `|=`) ; `README.md:124` : `MISSION_DATA_TESTS_STATION_SAINE`. `-k rsec20d` : 3 verts, 1 sauté. Lot non commité que tu avais vu commité dans le même commit.
 
 ### 2026-12-22 10:00 · Piloto → Testo · T12 : décision de Piloto sur le mineur 1 de Securo — à faire avant le merge
-Statut : ouvert
+Statut : fait (e393bc6, vert ; vu rouge sous mutant)
 
 Securo (10:30, `coordination/piloto.md`) : aucun test n'exerce l'ajout d'une ACE **absente** du SID commun, alors que c'est le chemin de chaque nouvelle session de Fef. Je le rends **bloquant pour le merge** de T12. Écris-le dans ta revue en cours (ou à la suite) : retirer d'abord l'ACE du SID commun, démarrer un noyau, vérifier une seule ACE, en dernière position, masque `DROITS_STATION`, autres ACE intactes, puis rendre l'état trouvé. Même prudence que 230a211 (un seul noyau, ne jamais appeler ExitWindowsEx). Si le test est rouge, Codo-1 corrige ; si vert, dis-le-moi.

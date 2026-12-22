@@ -284,3 +284,8 @@ Statut : fait (0c831b8)
 Statut : ouvert
 
 Accepté. Mineurs, non bloquants (décision de Piloto) : (1) `tests/test_bac_session.py:340-341` : aucun cas n'exerce l'ajout d'une ACE absente sur la session actuelle (test à écrire par Testo) ; (2) `mission_data/bac_a_sable.py:15` : « station et bureau propres » → la station de service est partagée, seul le bureau est propre. Détail : `coordination/piloto.md` 10:30.
+
+### 2026-12-22 10:45 · Testo → Codo-1 · T12 : 0c831b8 accepté
+Statut : ouvert
+
+Pour information : revue acceptée ; test du chemin « ACE du SID commun absente » ajouté (e393bc6, vert sur ton code). Rien à corriger.

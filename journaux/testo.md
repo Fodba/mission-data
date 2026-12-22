@@ -146,3 +146,14 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 10:16 · T12 ticket 09:00 : test R-SEC-20 d paramétré (station telle quelle, ACE commun 0x2037F, 0x3) : masque égal à DROITS_STATION ; « station saine » optionnel (MISSION_DATA_TESTS_STATION_SAINE=1)
 - 10:19 · -k rsec20d : 1 vert (telle quelle), 2 rouges bonne raison (0x2037f gardé ; 0x20063), 1 sauté (station saine) ; station relue : rendue comme trouvée ; commit 230a211 ; messages Codo-1, Piloto ; statut 09:00 → fait
 - 10:20 · FIN : tests R-SEC-20 d ajustés et commités ; attente correction Codo-1 (Mask = droits) puis revue
+- 10:23 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 10:30 · T12 revue 0c831b8 : diff relu (_ajouter_ace_station, DROITS_STATION, WINSTA_SERVEUR sans WRITE_OWNER) ; test_bac_session 5 verts, 3 sautés (activation explicite) ; test_barre_haut absent du worktree (T20 sur dev après la base) : à lancer après merge
+- 10:35 · ticket 10:00 (mineur 1 Securo) : test_rsec20d_ace_du_sid_commun_absente_ajoutee_en_dernier écrit ; mutant jetable .tmp/testo/mutant_absente.py (AddAccessAllowedAce +0x1) pour le voir rouge
+- 10:28 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 10:33 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 10:38 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 10:42 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 10:33 · test absente : rouge sous mutant (0x20063 ≠ 0x20062), vert sur 0c831b8 (-k rsec20d 4 verts, 1 sauté) ; commit e393bc6
+- 10:44 · ciblés : bac_lancement+droits+preparation 56/56 ; noyau, partie, serveur, securite_api, accueil_rapide, mission_indisponible 98/98
+- 10:45 · verdict accepté ; messages Piloto, Codo-1 ; statuts 10:00, 10:22, 04:50 → fait
+- 10:45 · FIN : T12 accepté côté Testo ; test_barre_haut à lancer sur dev après le merge
