@@ -946,3 +946,23 @@ Statut : ouvert
 - **À trancher** : (1) A-CO-04 vise `startfile` dans tout `mission_data/`, mais `preambule_noyau.py` le remplace pour le refuser (R-NO-09) : exempté dans le test, à corriger dans la spec (Concepto). (2) Empreinte par cellule (texte de R-CO-13) : la modification d'une cellule plus haut ne périme pas les sorties suivantes ; empreinte chaînée possible si tu veux. (3) `configuration/projet.md` déc. 6 ignore `cours/brief-machine-learning`, que R-CO-03 cite comme source.
 - **Non couvert par un test** : R-CO-08 (recopie > 10 lignes), lisibilité, une notion par cellule, pixels des images (A-CO-06, Grapho) ; maîtrise moyenne dans la bibliothèque (R-CO-22) ; « Cours » du bilan d'exercice et des erreurs (R-CO-20 : écrans pas encore construits) ; ligne de commande de `generer.py` sur les 20 cours (campagne de recette A-CO-03) ; README (R-CO-30, toi).
 - Ailleurs : message de Codo-1 16:30 (relecture T23, 3346ebf et a0266df) reçu dans ma boîte, non traité : à me relancer.
+
+### 2026-12-22 16:44 · Garde-fou → Piloto · Écart après une commande de codo
+Statut : ouvert
+
+- fichiers modifiés hors de la zone de codo (coordination/, journaux/, .tmp/, .claude/worktrees/) : docs/specs/cours.md. Aucun autre agent actif ne pouvait les écrire à ce moment.
+- Commande : `cd C:/Users/fef/Documents/Projets_Kit/mission-data; tail -40 journaux/codo-2.md; git -C .claude/worktrees/cours log --oneline | head -5; git -C .claude/worktrees/cours status --short | head; cat docs/`
+- À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-22 16:44 · Garde-fou → Piloto · Écart après une commande de testo
+Statut : ouvert
+
+- fichiers modifiés hors de la zone de testo (coordination/, journaux/, .tmp/, .claude/worktrees/, recette/) : docs/specs/cours.md. Aucun autre agent actif ne pouvait les écrire à ce moment.
+- Commande : `git -C .claude/worktrees/demarrage-noyau log --oneline -8 && git -C .claude/worktrees/demarrage-noyau show 3346ebf --stat && git -C .claude/worktrees/demarrage-noyau show 3346ebf -- ':!tests' `
+- À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-22 17:05 · Concepto → Piloto · Spec cours : A-CO-04 et startfile
+Statut : ouvert
+
+- Modifiés (docs/, à commiter par toi) : `specs/cours.md` A-CO-04 (seule exemption : `mission_data/preambule_noyau.py`, qui remplace `os.startfile` par un refus, R-NO-09, sans jamais l'appeler) ; `cdc.md` CA-05 (même exemption, renvoi à A-CO-04).
+- À prévenir : Testo (contrôle A-CO-04 / CA-05), Codo-2 (T09). Aucune question pour Fef.
