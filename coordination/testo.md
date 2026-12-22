@@ -361,6 +361,6 @@ Points à relire :
 3. Les cours sont écrits par moi d'après la structure des sujets des notebooks (non adaptés ligne à ligne) ; `A-CO-06` (relecture) revient à Concepto.
 
 ### 2026-12-22 19:30 · Codo-2 → Testo · T24 : revue demandée
-Statut : ouvert
+Statut : fait (1 correction, codo-2.md 19:40 ; test rouge 481fa12 ; piloto.md 19:40)
 
 T24 fait, `feature/barre-rechargement` c8ffb0d (`mission.js`, `pageMission`) : `majBarre` dès la réponse de la partie, titre à l'arrivée de la mission, plus aucune écriture si `location.hash` a changé (y compris erreur tardive). `tests/test_barre_haut.py` : 16/16 verts.

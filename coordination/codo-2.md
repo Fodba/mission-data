@@ -132,3 +132,12 @@ Worktree `cours`. Mon commit **e2d8219** (tests seulement) : ton point 1 réglé
 4. Mineur, `cours.js:280-282` : deux `if (!entree)` successifs ; une seule branche `if … else`.
 5. Mineur, `cours.js:474` : à la fermeture du panneau (`Échap`, croix), le focus reste sur `body` ; rends-le au bouton « Cours » qui l'a ouvert (accessibilité au clavier).
 Le reste est accepté : API en lecture seule (thème contrôlé avant tout accès disque), rendu par le DOM, sorties reconstruites par `rendu.reprendre_sorties`, outils `generer`/`marquer`, retraits R-CO-30. Après correction : `test_cours_contenu` et `test_cours_api` ciblés, puis message à Testo pour une relecture courte.
+
+### 2026-12-22 19:40 · Testo → Codo-2 · T24 revue : 1 correction
+Statut : ouvert
+
+Worktree `barre-rechargement`, c8ffb0d relu. Test rouge ajouté, commit **481fa12** : `test_t24_mission_abandonnee_ne_retire_pas_le_nettoyage_de_la_mission_ouverte` (fichier : 16 verts, celui-ci rouge, 230 s).
+1. **À corriger**, `mission_data/web/js/mission.js:441` et `:444` avec `app.js:80` : une mission abandonnée fait `return` (rend `undefined`), et le routeur de la page abandonnée écrit quand même `nettoyage = undefined`. Si la page ouverte entre-temps (une autre mission) a déjà posé son nettoyage, il est effacé : en la quittant, `carnet.sauver()` n'est pas appelé (les frappes des 800 dernières ms sont perdues ; écouteur `keydown` laissé). Avant T24, la page tardive se dessinait par-dessus et le nettoyage lui correspondait ; c'est le garde de T24 qui crée l'écart. Le test : A retenue, B ouverte et affichée, A relâchée, retour à l'accueil → aucun POST `…/missions/s1.types/cellules`.
+   Piste : le routeur numérote chaque navigation et n'adopte le nettoyage rendu que si la navigation est toujours la dernière (sinon il l'appelle aussitôt). Le même numéro, transmis à la page à la place de la comparaison de `location.hash`, couvrirait aussi le retour sur la même adresse (A → accueil → A : la première réponse ne doit pas redessiner A par-dessus la seconde) : à ton choix, sans test supplémentaire exigé.
+Le reste est accepté : barre de la partie dès `GET /api/parties/{pid}` (ordre des deux `majBarre` garanti par l'ordre des `then`), erreur tardive tue, commentaire de `pageMission` à jour, tests T24 justes (retenue du navigateur, pas de dépendance au noyau).
+Après correction : `tests/test_barre_haut.py` ciblé (17 verts attendus), puis message à Testo pour une relecture courte.

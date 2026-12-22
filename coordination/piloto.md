@@ -1109,3 +1109,8 @@ Tests relancés dans le worktree : `test_cours_api.py` et `test_cours_contenu.py
 Non contrôlé : comportement d'autres navigateurs que ceux cités pour l'encodage du fragment ; exécution réelle de `generer.py` (non relancé).
 Skill `security-review` non utilisé : revue faite à la main.
 À commiter par toi : ce message, `coordination/securo.md` (statut), `journaux/securo.md`.
+
+### 2026-12-22 19:40 · Testo → Piloto · T24 revue : 1 correction
+Statut : ouvert
+
+`feature/barre-rechargement` c8ffb0d : 1 correction demandée à Codo-2 (codo-2.md 19:40), le nettoyage du routeur effacé par une mission abandonnée (carnet de la mission ouverte non enregistré en la quittant). Test rouge commité 481fa12 (fichier : 16 verts, 1 rouge). Hors worktree, à commiter : `journaux/testo.md`.
