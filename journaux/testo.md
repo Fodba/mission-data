@@ -106,3 +106,9 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 02:30 · T18 : 2 tests ajoutés, rouges pour la bonne raison (1re carte 13,8 s > 2 s ; `etat['_jouables']` écrit pendant une sauvegarde) ; commit c120098
 - 02:29 · revue T03 (876dd3d) : 3/3 verts ; test ajouté (raison en phrase), rouge (minuscule initiale) ; commit 8746102
 - 02:32 · campagne T03 : recette/scripts/captures_mission_indisponible.py (syntaxe vérifiée), message à Exécuto
+- 02:35 · T12 : outils_bac.texte sans json.dumps (vu absent avant, trouvé après, script .tmp/testo/verif_texte.py) ; commit 62f37e7 (noyau-confine) ; messages Codo-1, Piloto ; statut du message Codo-1 02:22 passé à traité
+- 02:40 · T16 : worktree erreurs-expliquees ouvert ; test_erreurs_jeu.py 18 rouges (bonne raison) + 3 témoins verts
+- 02:44 · T16 : test_erreurs_cellules.py 30 rouges (titres et champs absents ; cellules témoins lèvent les bonnes exceptions)
+- 02:49 · T16 : test_erreurs_client.py 4 rouges (M-ER-03, M-ER-04 ×2, M-ER-05 absents) + 1 témoin vert ; commit bf3c96e
+- 02:52 · messages Piloto (revue, campagne, T12, T16), Codo-2 (corrections T18/T03), Codo-1 (outils_bac), Exécuto (campagne T03)
+- 02:52 · FIN : revues T18/T03 rendues (4 corrections, 3 tests rouges), campagne T03 déposée, outils_bac corrigé (62f37e7), T16 tests rouges (bf3c96e) ; prochaine action : relecture des corrections de Codo-2, analyse du relevé d'Exécuto

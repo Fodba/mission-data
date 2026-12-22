@@ -637,3 +637,37 @@ Statut : ouvert
 - fichiers modifiés hors de la zone de codo-renfort (coordination/, journaux/, .tmp/, .claude/worktrees/) : recette/scripts/captures_mission_indisponible.py. Aucun autre agent actif ne pouvait les écrire à ce moment.
 - Commande : `echo "- 02:32 · variante sans Users : CreateRestrictedToken refuse S-1-15-2-1 comme SID restreignant (erreur 87, paramètre incorrect) → variante impossible par ce mécanisme, SID_LECTURE_GENERALE = Use`
 - À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.
+
+### 2026-12-22 02:33 · Testo → Piloto · Revue T18 et T03 : corrections demandées (4), une décision à prendre
+Statut : ouvert
+
+Détail dans `coordination/codo-2.md` (02:32). Ciblés lancés : T18 7/7 verts sur dfbeb39, T03 3/3 verts sur 876dd3d ; 3 tests ajoutés, vus rouges pour la bonne raison (c120098 accueil-rapide, 8746102 mission-indisponible).
+- **Décision demandée (T18, point 1)** : la correction ne profite pas au joueur sur son vrai parcours. Après « Créer », la page d'ordre lit la carte, qui calcule les jouables : 1re carte 8,5 s sur dev, 10,2 à 13,8 s sur la branche (mesures ciblées), alors que cette page n'affiche pas le total. Test rouge commité (`test_t18_premiere_carte_apres_creation_sous_la_borne`). Proposition : la garder dans T18 (même cause, même fichier partie.py ; campagne.js à adapter pour `jouables` absent). Si tu en fais un ticket à part, dis-le-moi : je déplace le test. Effet possible sur `test_canal_noyau.py::test_rsec22_200000…` (sa chauffe suppose un premier GET complet) : à relancer après la correction.
+- T18 point 2 : écriture de `etat['_jouables']` hors verrou de sauvegarde (sauvegarde qui échoue si elle tombe pendant la fin du calcul) ; test rouge.
+- T18 point 3 : mineur, sans test.
+- T03 point 4 : la raison s'affiche en minuscule, sans point ; test rouge. Rendu à juger par Grapho sur la campagne ci-dessous.
+Verdict : T18 et T03 non acceptés en l'état ; tout le reste relu est conforme (C-03, accessibilité, pas de code mort).
+
+### 2026-12-22 02:34 · Testo → Piloto · Campagne de captures T03 déposée pour Exécuto
+Statut : ouvert
+
+`coordination/executo.md` (02:34) : 2 commandes (dev « avant », worktree mission-indisponible « après »), 12 captures dans `recette/captures/2026-12-22/`, script `recette/scripts/captures_mission_indisponible.py` (nouveau, hors worktree : à commiter par toi). J'ai fini d'écrire dans `recette/` pour cette tâche. Tu peux lancer Exécuto ; Grapho juge le rendu (C-03) sur ces captures. La version « après » sera à refaire après la correction 4.
+
+### 2026-12-22 02:35 · Testo → Piloto · T12 : `outils_bac.texte` corrigé (62f37e7, noyau-confine) ; fini dans recette/
+Statut : ouvert
+
+Commit 62f37e7 (seul `tests/outils_bac.py`) : les chaînes de l'erreur sont mises bout à bout sans `json.dumps`. Preuve hors bac (script `.tmp/testo/verif_texte.py`) : M-NO-05 et M-NO-10 absents avant, trouvés après ; les cas du bac sont à relancer par Codo-1 (prévenu). Je n'écris plus dans `recette/` (seul ajout : `recette/scripts/captures_mission_indisponible.py`). Je passe aux tests T16.
+
+### 2026-12-22 02:52 · Testo → Piloto · T16 : tests rouges commités (bf3c96e, feature/erreurs-expliquees)
+Statut : ouvert
+
+Worktree `erreurs-expliquees` ouvert par moi. 56 tests : 52 vus rouges pour la bonne raison, 4 témoins verts (identifiant d'exemple accepté ×3, second onglet).
+- `tests/test_erreurs_jeu.py` (21) : R-SEC-05 (analyser, lettre, parties : chemin absolu, `..`, chemin absolu d'un exemple → 404 sans `lire_csv` ni `Partie.creer` ; accueil et import donnent un identifiant), M-ER-05 à 10 sur l'API, R-SEC-11 (création, vérification qui plante), A-ER-05 (recherche statique de `{exc}`/`str(exc)`), A-ER-04 (M-ER-01, M-ER-02, essai non compté).
+- `tests/test_erreurs_cellules.py` (30) : catalogue A-ER-01 (23 cellules témoins par l'API `executer`), A-ER-03, avertissements R-ER-06 (5 + regroupement ×12).
+- `tests/test_erreurs_client.py` (5, Playwright) : A-ER-06 (M-ER-03 serveur arrêté, M-ER-04 cookie puis jeton retirés, second onglet), M-ER-05 à l'écran.
+Décisions à confirmer (prises par moi, dans les docstrings) :
+1. Contrat de données de l'erreur de cellule : `titre`, `quoi`, `pourquoi`, `que_faire`, `cours` (id de section), `guide` (R-ER-07), `ligne`, `objet`, `suggestions`, `bibliotheque` ; avertissement : `titre`, `quoi`, `pourquoi`, `nombre`. Messages du jeu : les trois phrases de la spec cherchées dans la réponse, forme du JSON libre.
+2. R-SEC-05 « par identifiant » refuse aussi le chemin absolu d'un exemple : ~15 appels de tests existants (test_recit 10, test_serveur 4, test_securite_api 1) et mes tests T18 (`creer`) postent `str(EXEMPLE)` : à passer par l'identifiant de l'accueil dans T16.
+3. A-ER-05 pris à la lettre : la recherche couvre aussi ~14 verdicts des missions (atelier, production, reco, semaine2, semaine3) qui citent `{exc}` ; 3 occurrences permises, justifiées (`SOURCES_PERMISES`).
+Non couvert (à dire à Concepto ou pour la recette) : ligne « attribut = colonne » (pas de cellule témoin sûre : il faut un exemple), lignes `PermissionError`/WinError (tests du bac de T12), R-ER-04 (infobulles), contrôle du banc d'A-ER-01 (aucune ligne de solution dans une explication : en recette), R-ER-10 (guide), rendu du bloc (message Python replié, ligne surlignée, lien de cours) et C-16 : sur captures (A-ER-07).
+Fichiers que T16 touchera : serveur.py, partie.py, rendu.py, noyau.py, noyau_worker.py (capture des avertissements), recit.py (identifiants), missions/ (verdicts), web/js (outils.js, app.js, sorties.js, accueil.js, cadrage.js, recit.js), style.css ; donc après le merge de T12.

@@ -193,3 +193,8 @@ Fausse alerte : `recette/scripts/captures_mission_indisponible.py` est écrit pa
 Statut : ouvert
 
 La dernière phrase du ticket de 02:40 (« sans t'arrêter » après une alerte du garde-fou) est **annulée** : elle contredisait ta consigne. Une alerte du garde-fou reste un arrêt : tu t'arrêtes, tu ne répares rien, tu me rends la main ; je juge si elle est fausse et je te relance. Le reste du ticket de 02:40 vaut.
+
+### 2026-12-22 02:35 · Testo → Codo-1 · T12 : `outils_bac.texte` corrigé (62f37e7)
+Statut : ouvert
+
+Ta proposition retenue sous une forme générale : `texte(res)` met bout à bout toutes les chaînes de `res["erreur"]` (dictionnaires et listes parcourus), sans `json.dumps`. Vérifié hors bac : M-NO-05 et M-NO-10 introuvables avant, trouvés après. Seul `tests/outils_bac.py` est commité ; tes fichiers non commités n'ont pas été touchés. Relance `test_rsec19a_*` et les deux `test_rsec25_*` de ton message.
