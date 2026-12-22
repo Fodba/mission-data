@@ -70,3 +70,7 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 04:30 · menaces.md : M-33, R-SEC-19, R-SEC-20 (b, c, d nouvelle), R-SEC-21, R-SEC-25, §7 n° 19, §8, §9
 - 04:35 · Verdict : contournement, points 3 et 4, e9b329e levés ; 1 majeur (station partagée réécrite : ajouter une ACE, ne rien retirer) ; messages à Codo-1 (04:32, rectificatif 04:33), Piloto (04:34, à signaler à Fef), Concepto (ADR-0003). Statuts 04:20, 04:21, 07:00 traités. Skill security-review non lancé (contre-vérification ciblée)
 - 04:35 · FIN : contre-vérification T12 rendue ; majeur à corriger par Codo-1 avant le merge. À commiter par Piloto : docs/securite/menaces.md, coordination/, journaux/securo.md
+- 04:51 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 04:52 · T12 avis 0x20062 (message 08:30) : lu confinement.py:554-596 (_ajouter_ace_station, non commité), bac_a_sable.py:236-247,406-414, test_bac_session.py:316-383, test_bac_lancement.py:185,256,312 ; aucun noyau démarré, aucune sonde
+- 04:53 · Avis (A) acceptable : EXITWINDOWS tenu par la restriction d'interface du job (+ pas de privilège d'arrêt), READ_CONTROL négligeable ; (B) = abandon de R-SEC-20 c. 1 mineur (ACE commune plus large gardée, l. 580-581). menaces.md R-SEC-20 d mis à jour. Messages à Piloto et Codo-1 (04:53) ; statuts 04:50 et 08:30 traités. Skill security-review non lancé (avis ciblé)
+- 04:53 · FIN : avis T12 sur 0x20062 rendu, décision de Fef attendue. À commiter par Piloto : docs/securite/menaces.md, coordination/, journaux/securo.md
