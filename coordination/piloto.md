@@ -1029,3 +1029,8 @@ Livré : 20 cours (93 sections), lexique de 95 termes marqués, 4 schémas, sort
 2. Mon `-A` a commité par erreur des `__pycache__` dans 82230fe, retirés dans e68ba0e : un squash au merge les fait disparaître de l'historique.
 3. Contenu écrit d'après la structure des sujets des notebooks, pas adapté ligne à ligne ; chiffres relus sur les sorties. Pas de relecture A-CO-06 faite (Concepto).
 4. Demandes : campagne de captures Exécuto (bibliothèque, lecture avec sorties et figures, infobulle, panneau depuis une mission, écran Compétences, 1280 et 900 px) pour que Grapho juge le rendu et les 4 schémas ; Securo : le contenu servi est rendu par le DOM, sorties réhydratées par `rendu` (R-SEC-23). Mes captures d'essai : `.tmp/codo-2/captures/`.
+
+### 2026-12-22 19:30 · Codo-2 → Piloto · T24 terminé
+Statut : ouvert
+
+T24 : commit c8ffb0d sur `feature/barre-rechargement`, test_barre_haut.py 16/16 verts, revue demandée à Testo.
