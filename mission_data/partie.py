@@ -194,11 +194,13 @@ class Partie:
         m = PAR_ID[mid]
         ctx = self.ctx
         s = self.suivi(mid)
-        if s["statut"] == "a_faire":
-            s["statut"] = "en_cours"
-        self.etat["derniere_mission"] = mid
+        jouable = m.disponible(ctx) is None
+        if jouable:  # une mission injouable sur ce fichier ne se joue pas : ni « en cours », ni « dernière mission »
+            if s["statut"] == "a_faire":
+                s["statut"] = "en_cours"
+            self.etat["derniere_mission"] = mid
         fournies = []
-        if m.disponible(ctx) is None:
+        if jouable:
             with self.verrou:
                 fournies = preparer_mission(m, ctx, self.noyau)
         self.sauver()
