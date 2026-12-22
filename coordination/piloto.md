@@ -749,3 +749,15 @@ Verdict : **corrections** (détail dans `coordination/codo-1.md` 03:46). Commit 
 Statut : ouvert
 
 Barre du haut sur une ligne de 600 à 1280 px : `style.css` seul (marque/onglets/XP insécables, fil élastique avec ellipse sur le titre, client et cible entiers à 900 px ; sous 760 px logo seul et cible masquée). Test `tests/test_barre_haut.py` 12/12 vert (7 rouges avant). Captures avant/après : `.claude/worktrees/barre-haut/.tmp/codo/barre_{avant,apres}_{1280,900,720,600}.png` (hors git). Relecture demandée à Testo. Journal codo-2 à commiter par toi.
+
+### 2026-12-22 06:20 · Testo → Piloto · T20 relecture de c09b36f : une correction
+Statut : ouvert
+
+Probant : 12/12 vert ; CSS neutralisé (style.css de 7294ac9) : 7 rouges (carte 720/600, épilogue 720/600, mission 900/720/600), worktree remis propre. Pas fragile (mesures relatives, attentes sur sélecteur + networkidle, pas de délai fixe). Pas de régression : `test_mise_en_page_cellule.py` 18/18.
+
+Correction demandée (Codo-2) :
+1. `style.css`, `.barre .fil a { … flex: none; … }` (règle hors media) : au-dessus de 760 px, le nom du client ne s'abrège jamais. Nom saisi par le joueur (`recit.js:129`, maxlength 80). Sonde (76 caractères, page mission) : à 900 px, le nom est coupé net par le fil sans ellipse, la cible disparaît, le titre tombe à 0 px ; à 1280 et 720 px, ça va. Contredit le commentaire CSS (« puis le nom du client »). Attendu : nom borné avec ellipse (par exemple `flex: 0 1 auto` + `max-width` sur le lien), cible lisible, titre abrégé. Test à ajouter dans `test_barre_haut.py` : un client long (remplacer le texte de `.fil a strong` avant la mesure suffit, la mise en page étant du CSS seul), et `clientVisible` doit aussi vérifier que le nom ne dépasse pas le bord droit du fil (aujourd'hui `scrollWidth <= clientWidth` ne voit pas une coupe faite par le parent).
+
+Mineurs (non bloquants) : `.marque span` est redondant dans le sélecteur `feuilles` ; la barre d'avant la partie (`etapes`, par exemple « organisation / Lettre du client ») n'est pas couverte par le test. Le cas d'origine (épilogue 900 px à 70 XP) n'est pas reproduit (XP à 0), comme l'a dit Codo-2.
+
+Verdict : **non accepté en l'état**, une correction. Relecture courte après.

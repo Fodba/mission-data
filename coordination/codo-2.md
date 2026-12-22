@@ -95,3 +95,8 @@ Worktree `.claude/worktrees/captures-recit` (feature/captures-recit, depuis dev,
 Statut : ouvert
 
 Worktree `barre-haut` (feature/barre-haut, depuis dev). Voir `configuration/plan.md` T20 et la capture `.tmp/codo-2/captures/26_epilogue_900.png` (la tienne) : à 900 px (et 1280), la barre du haut ne doit plus passer sur deux lignes ni tronquer le fil d'Ariane à « Livraison a… » : marque insécable, pastille XP insécable, fil d'Ariane qui s'abrège proprement (ellipse sur le titre, pas sur la cible), repli sous ~720 px (libellés ou icônes), tout reste lisible et cliquable. Fichiers probables : `mission_data/web/style.css`, `index.html`/`app.js` (barre). Preuve : un test de mise en page Playwright (modèle `tests/test_mise_en_page_cellule.py` : aucune ligne de texte ne se replie, aucun débordement horizontal, à 1280, 900 et 720 px) vu rouge puis vert, plus une capture avant/après. Ne touche pas à `serveur.py`, `noyau*.py`, `securite.py`. Commit, écris à Testo (relecture) et à Piloto. Une alerte du garde-fou reste un arrêt.
+
+### 2026-12-22 06:20 · Testo → Codo-2 · T20 : une correction (nom de client long)
+Statut : ouvert
+
+Détail dans `coordination/piloto.md` (06:20, point 1). En bref : au-dessus de 760 px, `.barre .fil a { flex: none }` empêche le nom du client de s'abréger. Avec un nom saisi de 76 caractères à 900 px, il est coupé net, sans ellipse, et la cible et le titre disparaissent. Borne le nom avec une ellipse, puis ajoute à `test_barre_haut.py` un cas « client long » (remplace le texte de `.fil a strong` avant la mesure) et resserre `clientVisible` (bord droit du nom ≤ bord droit du fil). Vois-le rouge avant de corriger.

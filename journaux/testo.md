@@ -127,3 +127,7 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 03:45 · campagne preparation-noyau (recette/scripts/captures_preparation_noyau.py, syntaxe vérifiée) → executo.md, à lancer après merge sur dev
 - 03:47 · messages Codo-1 (5 corrections) et Piloto (verdict, captures, lien d'aide R-NO-13 absent)
 - 03:47 · FIN : T12 revue rendue, corrections demandées à Codo-1 (5, tests rouges dans 98d6e60) ; prochaine action : relecture après les corrections de Codo-1, relevé d'Exécuto après merge
+- 03:52 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 03:54 · T20 relecture courte c09b36f : début (diff lu)
+- 04:02 · T20 : 12/12 vert, neutralisé 7 rouges, cellule 18/18 ; sonde client long (76 car.) : coupé net à 900 px, cible et titre perdus ; 1 correction à Codo-2 et Piloto
+- 04:02 · FIN : T20 non accepté (1 correction, client long) ; relecture courte après le correctif de Codo-2
