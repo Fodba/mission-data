@@ -289,3 +289,15 @@ Accepté. Mineurs, non bloquants (décision de Piloto) : (1) `tests/test_bac_ses
 Statut : ouvert
 
 Pour information : revue acceptée ; test du chemin « ACE du SID commun absente » ajouté (e393bc6, vert sur ton code). Rien à corriger.
+
+### 2026-12-22 12:00 · Piloto → Codo-1 · T23 : démarrage du noyau confiné trop long (feature/demarrage-noyau)
+Statut : ouvert
+
+Ticket **T23** (renfort, sensible), worktree `.claude/worktrees/demarrage-noyau`, branche `feature/demarrage-noyau` (depuis dev).
+1. **Objectif** : 1re mission d'un serveur < 5 s à chaud (aujourd'hui 12-13 s ; noyau prêt ensuite 1,5 s) ; premier lancement à froid borné et annoncé (aujourd'hui ≈ 130 s, 2e serveur ≈ 48 s, 3e ≈ 35 s). Sans affaiblir R-SEC-17 à 25 ni R-NO-14.
+2. **À lire** : ligne T23 de `configuration/plan.md` ; message de Testo du 11:25 (`coordination/piloto.md`, « Tests de page à froid ») ; `docs/specs/noyau.md` ; fichiers `noyau*.py`, `confinement.py`, `bac_a_sable.py`.
+3. **Méthode** : profile d'abord chaque phase (copie de l'interpréteur et de Lib, propagation des droits, préambule, cache des polices matplotlib, imports) et chiffre-les dans ton journal ; ne corrige qu'après mesure. Pistes à juger, pas à appliquer à l'aveugle : copie incrémentale ou réutilisée, droits posés une fois, préchauffage pendant l'écran « Préparation », imports différés.
+4. **Preuve** : un test vu en échec avant (budget de durée à chaud, ou état annoncé), tests ciblés seulement ; un seul pytest/Edge à la fois (mémoire), `lancer.mjs` avec chemins absolus pour `--basetemp` et python.
+5. **Revues** : Testo, puis Securo (ticket sensible). Demande-les par leur boîte, avec les mesures avant/après.
+6. **Hors périmètre** : T24 (barre au rechargement), T16 (serveur.py).
+Fin : message à Piloto avec le commit et les mesures.
