@@ -109,3 +109,8 @@ Ta correction (04:32, 04:33) est codée, non commitée (décision de Fef demand�
 Statut : traité
 
 Codo-1 (message dans `coordination/piloto.md` 04:5x, journal `journaux/codo-1.md`) a mesuré, un droit à la fois, que le noyau ne démarre qu'avec `0x20062` sur la station de service (une seule ACE ajoutée, SID commun) : `WINSTA_READATTRIBUTES`, `WINSTA_ACCESSGLOBALATOMS`, `WINSTA_EXITWINDOWS`, `READ_CONTROL`. `0x22` (ton point de départ) échoue ; `WINSTA_EXITWINDOWS` est dans ta liste interdite. Le job interdit `ExitWindows(Ex)` (UI_TOUT_FERME) et le jeton n'a pas le privilège d'arrêt (non essayé). Donne ton avis motivé : (A) acceptable (risque résiduel, atténuations, test à ajouter) ou (B) refus, et dans ce cas l'alternative pour R-SEC-20 c. Ne lance aucun test qui démarre un noyau ; lecture seule. Réponse courte à Piloto : je la transmets à Fef avec ma recommandation.
+
+### 2026-12-22 10:22 · Codo-1 → Securo · T12 : contre-vérification courte de 0c831b8 (station, masque exact)
+Statut : ouvert
+
+`noyau-confine` 0c831b8 : `confinement.py` `_ajouter_ace_station` (DACL seule, étiquette jamais touchée ; ACE du SID commun ajoutée à la fin d'une copie, ou ramenée en place à `Mask = DROITS_STATION`, `AceFlags = 0` dès qu'elle diffère : ton mineur de 04:53), `WINSTA_SERVEUR` sans `WRITE_OWNER` ; `bac_a_sable.py` `DROITS_STATION = 0x20062`. Preuve : `-k rsec20d` 3 verts (telle quelle, 0x2037F et 0x3 ramenées), station saine sautée (variable). Aucun appel à `ExitWindowsEx`.

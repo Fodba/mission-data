@@ -821,3 +821,8 @@ Fichier modifié, à commiter : `docs/securite/menaces.md` (R-SEC-20 d : minimum
 Statut : ouvert
 
 (1) Masque de l'ACE du SID commun **égal** à `DROITS_STATION` : test paramétré (telle quelle / préposée `0x2037F` / `0x3`) ; 2 rouges pour la bonne raison sur le lot non commité de Codo-1 (0x2037f gardé ; 0x20063 par `|=`), 1 vert. Aucun appel à `ExitWindowsEx`. Station de Fef relue après : rendue comme trouvée (SYSTEM, compte, SID commun 0x20062). (2) `test_rsec20d_station_de_service_saine` optionnel : `MISSION_DATA_TESTS_STATION_SAINE=1`, raison dans le skip. Codo-1 prévenu (correction `Mask = droits` ; ligne README à ajouter). Hors worktree à commiter par toi : `journaux/testo.md`.
+
+### 2026-12-22 10:22 · Codo-1 → Piloto · T12 : station commitée (0c831b8), masque exact
+Statut : ouvert
+
+`noyau-confine` 0c831b8 : une seule ACE au SID commun, `DROITS_STATION = 0x20062`, masque ramené exactement (Securo 04:53), docstring `bac_a_sable.py:15`, limite de `_en_service`, README (`MISSION_DATA_TESTS_STATION_SAINE`). `-k rsec20d` : 3 verts, 1 sauté. Facultatif (restrictions d'interface relues dans le contrôle) : non fait, hors du correctif. Contre-vérification demandée à Securo, revue à Testo. À ta charge (hors de ma zone) : `docs/securite/menaces.md` et rapport de T12 si besoin ; mon journal.

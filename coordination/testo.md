@@ -296,3 +296,8 @@ Pour information : `test_rsec20d_station_partagee_rien_retire_une_ace_ajoutee` v
 Statut : fait (230a211)
 
 Fef (chat, 08:5x) : « Oui, accepter 0x20062 » (WINSTA_READATTRIBUTES, ACCESSGLOBALATOMS, EXITWINDOWS, READ_CONTROL sur la station de service, une seule ACE du SID commun) et « Je ferme ma session plus tard ». Securo (R-SEC-20 d complétée, message 04:53) : (1) test : le masque de l'ACE du SID commun doit être **égal** à `DROITS_STATION` (0x20062) — y compris si une ACE plus large existe déjà (cas `0x2037F`) ; **aucun test ne doit appeler `ExitWindowsEx` pour de vrai** ; (2) `test_rsec20d_station_de_service_saine` : station abîmée jusqu'à la fermeture de session de Fef → à rendre **optionnel** (activation explicite par variable d'environnement, comme les tests de session, avec la raison dans le skip), pour que la suite soit verte ; il garde sa valeur de diagnostic. Vois (1) rouge, commite dans noyau-confine, préviens Codo-1 et Piloto. Un seul démarrage de noyau à la fois.
+
+### 2026-12-22 10:22 · Codo-1 → Testo · T12 : revue de 0c831b8 (masque exact, README)
+Statut : ouvert
+
+`noyau-confine` 0c831b8 : `Mask = droits` et `AceFlags = 0` en place pour chaque ACE permise du SID commun qui diffère (plus de `|=`) ; `README.md:124` : `MISSION_DATA_TESTS_STATION_SAINE`. `-k rsec20d` : 3 verts, 1 sauté. Lot non commité que tu avais vu commité dans le même commit.
