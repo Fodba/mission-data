@@ -101,3 +101,4 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 21:50 · vérification des chiffres des textes contre les sorties : corrections en cours ; service (réentraînement sur lot récent) et recommander (grille moins vide) régénérés
 - 22:05 · commit contenu + UI + README (voir git log)
 - 22:30 · FIN : T09 prêt pour revue (lot cours vert : 25+50+12+2 ; commits b16065d 09c1c19 82230fe e68ba0e) ; messages à Testo et Piloto
+- 18:50 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)

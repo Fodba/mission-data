@@ -54,3 +54,4 @@
 - 2026-12-22 18:16 · ✋ codo · chemins-clairs : Lecture incertaine (guillemet non fermé) : le garde-fou ne peut pas savoir ce que fera la commande. Écris-la en clair (chemin en entier plutôt qu'une variable, guillemets et parenthèses fermés).
 - 2026-12-22 18:30 · ✋ testo · chemins-clairs : Lecture incertaine (arguments éclatés @h : leurs valeurs ne sont pas lues) : le garde-fou ne peut pas savoir ce que fera la commande. Écris-la en clair (chemin en entier plutôt qu'une variable, guille
 - 2026-12-22 18:30 · ✋ testo · chemins-clairs : dans le script .tmp/testo/essai_eclatement.ps1, ligne 3 : Lecture incertaine (arguments éclatés @h : leurs valeurs ne sont pas lues) : le garde-fou ne peut pas savoir ce que fera la commande. Écris-la
+- 2026-12-22 18:49 · ✋ piloto · configuration-sous-agents : Écriture refusée dans .git/info/exclude : passe par les commandes git.
