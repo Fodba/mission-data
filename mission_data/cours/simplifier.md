@@ -48,12 +48,13 @@ La méthode [[t-SNE]] construit une carte à deux dimensions où des lignes vois
 import matplotlib.pyplot as plt
 from sklearn.manifold import TSNE
 echantillon = X.sample(600, random_state=0)
-carte = TSNE(n_components=2, perplexity=30, random_state=0).fit_transform(StandardScaler().fit_transform(echantillon))
+entrees = echantillon.drop(columns="smoker_yes")  # la colonne « fumeur » ne sert qu'à colorier
+carte = TSNE(n_components=2, perplexity=30, random_state=0).fit_transform(StandardScaler().fit_transform(entrees))
 couleurs = echantillon["smoker_yes"].map({1: "tab:red", 0: "tab:blue"})
 plt.scatter(carte[:, 0], carte[:, 1], c=couleurs, s=10)
 plt.title("Carte de voisinage de 600 assurés (rouge : fumeurs)")
 ```
-Comment lire ce résultat : les fumeurs, en rouge, se rassemblent dans un paquet à part, alors que la carte n'a pas reçu la colonne « fumeur ». Elle a pourtant reçu les frais médicaux, qui sont très différents chez les fumeurs : c'est cette colonne, et non un « talent » de la méthode, qui les regroupe. Le même raisonnement vaut pour les paquets bleus, qui se distinguent par les autres colonnes fournies (région, sexe, nombre d'enfants). Les positions précises des paquets n'ont pas de signification : seule leur existence en a.
+Comment lire ce résultat : la carte n'a pas reçu la colonne « fumeur », qui ne sert qu'à colorier les points. Chaque paquet réunit des assurés d'une même région, et le plus souvent d'un même sexe : ces colonnes à deux valeurs, une fois mises à la même échelle, pèsent lourd dans les distances. Les fumeurs, en rouge, ne forment pas un paquet à eux : ils s'écartent en petites traînées au bord du paquet de leur région, éloignés par leurs frais médicaux, bien plus élevés. Une carte de voisinage montre ce que les colonnes fournies séparent le plus, pas forcément ce qui intéresse : ici la région et le sexe plutôt que le tabac. Les positions précises des paquets n'ont pas de signification : seule leur existence en a.
 
 ### Le piège
 Déduire des distances entre paquets. Deux paquets éloignés sur la carte ne sont pas forcément plus différents que deux paquets voisins.
