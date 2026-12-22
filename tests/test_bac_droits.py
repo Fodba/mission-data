@@ -151,6 +151,64 @@ def test_rsec25_fichier_client_efface_puis_partie_rechargee(tmp_path, monkeypatc
         rechargee.fermer()
 
 
+def droits_complets(chemin) -> tuple:
+    """DACL et étiquette d'intégrité de `chemin`, pour comparer avant / après."""
+    return F.aces(chemin), F.aces(chemin, etiquette=True)
+
+
+def test_rsec25_nouveau_sid_ne_propage_rien_a_travers_une_jonction_de_travail(tmp_path, monkeypatch):
+    """Revue Securo de T12, point 2 (mesure de Codo-1 de 02:27 rendue durable) : une jonction dans `travail/` vers un
+    dossier témoin, puis le jeu relancé (nouvel objet `Partie`, donc nouveau `Noyau` et nouveau SID) : le retrait de
+    l'ancien SID, l'ACE héritable du nouveau et l'étiquette faible posés sur `travail/` ne touchent ni le témoin ni
+    son fichier (DACL et étiquette inchangées). Témoin du test : l'ancien SID a bien été retiré de `travail/`."""
+    from mission_data.partie import Partie
+    sauvegardes = tmp_path / "sauvegardes"
+    sauvegardes.mkdir()
+    p = partie(sauvegardes, "jonction", monkeypatch)
+    ancien = p.noyau.sid
+    p.fermer()
+    temoin = tmp_path / "temoin"
+    temoin.mkdir()
+    (temoin / "secret.txt").write_text("secret", "utf-8")
+    avant = (droits_complets(temoin), droits_complets(temoin / "secret.txt"))
+    lien = p.dossier / "travail" / "lien"
+    F.creer_jonction(lien, temoin)
+    relancee = Partie(p.dossier)
+    try:
+        nouveau = relancee.noyau.sid
+        assert nouveau != ancien, "même SID : le test ne relance pas le retrait"
+        assert F.sids_jeu(p.dossier / "travail") == {nouveau}, F.aces(p.dossier / "travail")
+        assert (droits_complets(temoin), droits_complets(temoin / "secret.txt")) == avant, (
+            "R-SEC-25 : droits du jeu propagés à travers une jonction de travail/")
+    finally:
+        relancee.fermer()
+        os.rmdir(lien)  # retire la jonction, pas le témoin
+
+
+def test_rsec25_anciens_sid_retires_du_fichier_client_et_de_fichiers(tmp_path, monkeypatch):
+    """Revue Securo de T12, point 4 : trois lancements successifs du jeu sur la même partie (chaque fois un nouvel
+    objet `Partie`, donc un nouveau SID ; le noyau précédent arrêté) : sur `dossier_client.csv`, sur `fichiers/` et
+    sur un fichier de `fichiers/`, seule reste l'ACE du SID du noyau en service (recette de R-SEC-25 ; sinon l'ACL
+    grossit d'une ACE par lancement jusqu'à la limite de 64 Ko, et l'étape « droits » échoue)."""
+    from mission_data.partie import Partie
+    sauvegardes = tmp_path / "sauvegardes"
+    sauvegardes.mkdir()
+    p = partie(sauvegardes, "relancée", monkeypatch)
+    (p.dossier / "fichiers").mkdir(exist_ok=True)
+    (p.dossier / "fichiers" / "ajout.csv").write_text("x\n1\n", "utf-8")
+    sids = []
+    for _ in range(3):
+        q = Partie(p.dossier)
+        try:
+            sids.append(q.noyau.sid)
+        finally:
+            q.fermer()
+    assert len(set(sids)) == 3, sids
+    actuel = sids[-1]
+    for chemin in (p.ctx.chemin_client, p.dossier / "fichiers", p.dossier / "fichiers" / "ajout.csv"):
+        assert F.sids_jeu(chemin) == {actuel}, (chemin.name, sids, F.aces(chemin))
+
+
 def test_rsec28_fichiers_lecture_seule_sans_etiquette_faible(jeu):
     """`fichiers/` créé, lecture héritée pour le SID du noyau, ni écriture ni étiquette faible."""
     a, sid = jeu["a"], jeu["noyau"].sid

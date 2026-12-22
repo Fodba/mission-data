@@ -123,6 +123,50 @@ BUREAU = textwrap.dedent("""
 """)
 
 
+RATTACHEMENT = textwrap.dedent("""
+    import ctypes, ctypes.wintypes as wt, json, threading
+    u = ctypes.WinDLL("user32", use_last_error=True)
+    u.OpenWindowStationW.restype = wt.HANDLE
+    u.OpenWindowStationW.argtypes = [wt.LPCWSTR, wt.BOOL, wt.DWORD]
+    u.SetProcessWindowStation.argtypes = [wt.HANDLE]
+    u.OpenDesktopW.restype = wt.HANDLE
+    u.OpenDesktopW.argtypes = [wt.LPCWSTR, wt.DWORD, wt.BOOL, wt.DWORD]
+    u.SetThreadDesktop.argtypes = [wt.HANDLE]
+    WINSTA_READSCREEN, MAXIMUM_ALLOWED = 0x0200, 0x02000000
+    r = {}
+    r["lecture_ecran"] = bool(u.OpenWindowStationW("WinSta0", False, WINSTA_READSCREEN))
+    station = u.OpenWindowStationW("WinSta0", False, MAXIMUM_ALLOWED)
+    r["station"] = bool(station)
+    r["station_rattachee"] = bool(station) and bool(u.SetProcessWindowStation(station))
+    def fil():
+        bureau = u.OpenDesktopW("Default", 0, False, MAXIMUM_ALLOWED)
+        r["bureau"] = bool(bureau)
+        r["fil_rattache"] = bool(bureau) and bool(u.SetThreadDesktop(bureau))
+    if r["station_rattachee"]:
+        t = threading.Thread(target=fil)
+        t.start()
+        t.join()
+    print(json.dumps(r))
+""")
+
+
+def test_rsec20c_rattachement_a_winsta0_default_refuse(tmp_path):
+    """Revue Securo de T12, point 1 : depuis une cellule, par ouvertures seules (ni capture d'écran ni presse-papiers,
+    donc sans `MISSION_DATA_TESTS_SESSION`) : `OpenWindowStationW("WinSta0", WINSTA_READSCREEN)` est refusé ; à
+    défaut, après `SetProcessWindowStation(WinSta0)`, un fil neuf ne peut pas se rattacher à `Default`
+    (`OpenDesktopW` ou `SetThreadDesktop` refusé). Sinon le bureau propre (R-SEC-20 c) se contourne. Noyau jetable :
+    la cellule change sa station."""
+    if not bac().BUREAU_PROPRE:
+        pytest.skip("R-SEC-20 (c) non adopté par la mesure de l'étape 1 (voir le rapport de T12)")
+    k = noyau(tmp_path / "travail", preambule="")
+    try:
+        lu = sortie_json(k, RATTACHEMENT)
+    finally:
+        k.arreter()
+    assert not lu["lecture_ecran"] or not lu.get("fil_rattache"), (
+        f"R-SEC-20 (c) : le noyau se rattache à WinSta0\\Default (bureau propre contourné) : {lu}")
+
+
 def test_rsec20c_bureau_propre_si_adopte(n):
     """(c) : si l'étape 1 a montré une lecture de l'écran, le noyau tourne sur une station de fenêtres et un bureau
     propres, lus dans le noyau : différents de `WinSta0\\Default`."""

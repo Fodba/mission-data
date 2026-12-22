@@ -292,7 +292,19 @@ def leve(appel):
     return faux_de
 
 
+def leve_autre(type_exc):
+    """Faux qui lève une exception autre qu'`OSError` (revue Securo de T12, point 3 : `ValueError` ou `IndexError`
+    de ctypes pendant la lecture de la preuve)."""
+    def faux_de(orig):
+        def faux(*a, **k):
+            raise type_exc("preuve illisible (réglage de test)")
+        return faux
+    return faux_de
+
+
 CAS_D_ECHEC = {
+    "preuve en ValueError": ("preuve", leve_autre(ValueError), "contrôle"),
+    "preuve en IndexError": ("preuve", leve_autre(IndexError), "contrôle"),
     "SID en trop": ("jeton_restreint", plus_un_sid, "contrôle"),
     "SID en moins": ("jeton_restreint", moins_le_commun, "contrôle"),
     "intégrité moyenne": ("jeton_restreint", integrite_moyenne, "contrôle"),
@@ -350,6 +362,28 @@ def test_rsec17b_echec_vu_par_l_api_serveur_et_partie_intacts(serveur, monkeypat
             assert M_NO_01.format(etape="jeton") in r.text
             assert c.get("/api/parties").status_code == 200
         assert (serveur.SAUVEGARDES / pid / "partie.json").read_bytes() == etat
+        r = c.post(f"/api/parties/{pid}/executer", json={"code": "print(6 * 7)"})
+        assert r.status_code == 200 and r.json()["ok"] and r.json()["stdout"] == "42\n", r.text
+
+
+def test_rsec17b_exception_autre_qu_oserror_au_controle_par_l_api(serveur, monkeypatch):
+    """Revue Securo de T12, point 3 : la lecture de la preuve lève `ValueError` (pas une `OSError`) : réponse de
+    cellule avec M-NO-01 étape « contrôle », jamais une erreur 500 ; le processus lancé est terminé (job fermé),
+    pas laissé suspendu jusqu'à la fin du serveur ; puis, réglage retiré, la cellule suivante s'exécute."""
+    C = confinement()
+    lances = []
+    with client_securise(serveur) as c:
+        pid = creer_partie(c)
+        with monkeypatch.context() as mp:
+            lancer = C.lancer
+            mp.setattr(C, "lancer", lambda *a, **k: lances.append(lancer(*a, **k)) or lances[-1])
+            remplacer(mp, C, "preuve", leve_autre(ValueError))
+            r = c.post(f"/api/parties/{pid}/executer", json={"code": "x = 1"})
+            assert r.status_code < 500, r.text[:300]
+            assert M_NO_01.format(etape="contrôle") in r.text, r.text[:300]
+        assert lances, "aucun processus lancé : le test n'a pas atteint le contrôle"
+        for p in lances:
+            assert F.attendre_fin(p.pid, 10), f"processus {p.pid} laissé vivant après l'échec du contrôle"
         r = c.post(f"/api/parties/{pid}/executer", json={"code": "print(6 * 7)"})
         assert r.status_code == 200 and r.json()["ok"] and r.json()["stdout"] == "42\n", r.text
 
