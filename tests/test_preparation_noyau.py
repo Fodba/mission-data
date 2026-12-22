@@ -28,6 +28,7 @@ from pathlib import Path
 
 import pytest
 
+from .attente_noyau import attendre_noyau_pret
 from .outils_bac import JEUX, WINDOWS, bac, noyau
 
 RACINE = Path(__file__).resolve().parents[1]
@@ -38,6 +39,8 @@ EXPLICATION = "Le premier démarrage peut prendre plus de temps."
 DELAI = 15_000
 DELAI_PARTIE = 90_000
 DELAI_PREPARATION = 60_000
+"""Millisecondes laissées à l'écran « Préparation du bac à sable… » pour apparaître (la fin de la préparation, elle,
+s'attend sur l'état du noyau : `attente_noyau`)."""
 
 
 def _partie(serveur):
@@ -263,13 +266,15 @@ def test_rno14_c14_page_de_mission_affiche_la_preparation_puis_la_mission(jeu):
             expect(commencer.first).to_be_visible(timeout=DELAI_PARTIE)
             commencer.first.click()
             page.wait_for_url(re.compile(r"#/p/[^/]+$"))
+            pid = re.search(r"#/p/([^/]+)$", page.url).group(1)
             page.goto(page.url + "/m/s1.charger")
             ecran = page.locator(".chargement.preparation")
             expect(ecran).to_be_visible(timeout=DELAI_PREPARATION)
             assert ecran.get_attribute("role") == "status"
             expect(ecran).to_contain_text(TEXTE)
             expect(ecran).to_contain_text(EXPLICATION)
-            expect(page.locator(".brief h1")).to_be_visible(timeout=DELAI_PREPARATION)
+            attendre_noyau_pret(page, pid)  # au tout premier démarrage de l'installation, plus de 90 s
+            expect(page.locator(".brief h1")).to_be_visible()
             expect(ecran).to_have_count(0)
         finally:
             nav.close()
