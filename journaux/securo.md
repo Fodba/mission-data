@@ -58,3 +58,9 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 01:52 · menaces.md : B3, R-SEC-18 (recette : dossier_client.csv), R-SEC-25 (ACE explicite de lecture sur dossier_client.csv rétablie à chaque démarrage, aucun droit sur source.csv, recette), §10 étape 3 ; R-SEC-26 inchangée (Concepto citait la l. 126 = R-SEC-18)
 - 01:53 · Messages à Piloto, Codo-1, Testo ; statut 02:12 passé à traité. Skill security-review non lancé (révision de document)
 - 01:53 · FIN : T12 nom du fichier lu repris. À commiter par Piloto : docs/securite/menaces.md, coordination/, journaux/securo.md
+- 03:27 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 03:28 · T12 revue (message de Codo-1 04:30) : menaces.md R-SEC-16 à 28 et §9-10 relus ; diff dev...feature/noyau-confine (confinement.py, bac_a_sable.py, preambule_noyau.py, noyau.py, noyau_worker.py, session.py, partie.py, serveur.py, missions/base.py, atelier.py, semaine3.py, rendu.py, README, mission.js) relu
+- 03:33 · Sonde .tmp/securo/sonde_station.py : deux CreateWindowStationW(NULL) avec deux descripteurs → même station Service-0x0-1fe93$, DACL identique à WinSta0 (descripteur du code ignoré)
+- 03:35 · Sonde .tmp/securo/sonde_winsta0.py (READ_CONTROL seul, ni écran ni presse-papiers) : WinSta0 et Default ouverts en entier au SID de connexion, étiquette faible NW → bureau propre contournable (SID de connexion dans le jeton ; restriction d'interface du job : CreateDesktop/SwitchDesktop seulement)
+- 03:40 · Verdict à Codo-1 et Piloto : 2 majeurs (bureau contournable ; pas de test durable de la propagation par jonction), 2 mineurs (exception hors OSError au contrôle ; ACE des anciens SID accumulées). Statut 04:30 passé à traité. Skill security-review non lancé (revue manuelle)
+- 03:40 · FIN : revue T12 rendue ; corrections 1 et 2 attendues de Codo-1 avant le merge, puis revue de Testo. À commiter par Piloto : coordination/, journaux/securo.md
