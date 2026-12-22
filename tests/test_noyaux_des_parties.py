@@ -166,3 +166,27 @@ def test_t23_retour_a_une_partie_la_prechauffe_de_nouveau(serveur, demarrages):
             _attendre(lambda: _vivant(p), "la carte lue ne préchauffe pas le noyau de sa partie")
         _attendre(lambda: not _vivant(b), "le noyau préchauffé de B, jamais utilisé, est resté en vie")
         assert len(demarrages) == 3
+
+
+def _fils_finis(*parties):
+    """Plus aucun fil de préchauffage en vie pour ces parties."""
+    noms = {f"prechauffage-{p.id}" for p in parties}
+    return not any(f.name in noms for f in threading.enumerate())
+
+
+def test_t23_retour_rapide_garde_le_noyau_de_la_partie_lue_en_dernier(serveur, demarrages):
+    """Revue de Testo (a0266df) : A, puis B, puis A de nouveau pendant que le verrou de A est encore tenu (au jeu
+    réel, par le préchauffage de A, ~10 s ; ici par le test). La libération de A demandée par la carte de B ne
+    s'exécute qu'après : elle ne doit pas arrêter le noyau de A, redevenue la partie lue en dernier (M-18 : le seul
+    noyau préchauffé gardé est celui de la dernière carte lue)."""
+    with client_securise(serveur) as client:
+        a, b = _partie(serveur), _partie(serveur)
+        assert client.get(f"/api/parties/{a.id}").status_code == 200
+        _attendre(lambda: _vivant(a) and _fils_finis(a), "la carte de A ne préchauffe pas son noyau")
+        with a.verrou:
+            assert client.get(f"/api/parties/{b.id}").status_code == 200  # son fil attend le verrou de A
+            assert client.get(f"/api/parties/{a.id}").status_code == 200  # retour à A avant la fin de ce fil
+            _attendre(lambda: _fils_finis(a), "le fil de préchauffage de A ne finit pas")
+        _attendre(lambda: _fils_finis(a, b), "les fils de préchauffage ne finissent pas")
+        assert _vivant(a), "le noyau de A, partie lue en dernier, a été arrêté par la libération demandée avant"
+        assert not _vivant(b), "le noyau de B, partie quittée, est resté en vie"
