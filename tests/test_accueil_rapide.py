@@ -103,3 +103,46 @@ def test_t18_missions_jouables_inchangees_et_liste_toujours_rapide(client, serve
     assert carte.status_code == 200, carte.text[:300]
     assert carte.json()["partie"]["jouables"] == attendu, "T18 : la carte doit donner le nombre de référence"
     assert jouables_liste(client.get("/api/parties").json(), pid) == attendu
+
+
+def test_t18_premiere_carte_apres_creation_sous_la_borne(client, serveur):
+    """T18 (revue Testo) : après « Créer la partie », le cadrage mène à la page d'ordre de mission, qui lit la carte
+    (`GET /api/parties/{pid}`, `pageOrdre` de `recit.js`) : c'est le vrai premier écran du joueur sur une partie
+    neuve. Mesuré sur dfbeb39 : ~8 à 10 s, tout entier dans le calcul des missions jouables (`resume(calculer=True)`),
+    que la page d'ordre n'affiche même pas. La carte répond sous la borne ; `jouables` y vaut `None` ou la référence.
+    """
+    pid = creer(client)
+    duree, r = chrono(client, f"/api/parties/{pid}")
+    assert r.status_code == 200, r.text[:300]
+    jouables = r.json()["partie"]["jouables"]
+    assert duree < BORNE, f"T18 : première carte d'une partie neuve en {duree:.1f} s (borne {BORNE} s)"
+    assert jouables is None or jouables == reference(serveur, pid), f"T18 : jouables faux sur la carte : {jouables}"
+
+
+def test_t18_calcul_en_arriere_plan_n_ecrit_pas_l_etat_pendant_une_sauvegarde(serveur):
+    """T18 (revue Testo) : le calcul en arrière-plan n'ajoute pas `_jouables` à `etat` pendant qu'une sauvegarde
+    le sérialise (`sauver` tient `_verrou_fichier` le temps de `json.dumps(self.etat)`).
+
+    Sur une partie neuve, la clé `_jouables` n'existe pas encore : l'ajouter pendant `json.dumps` change la taille
+    du dictionnaire en cours de parcours (« dictionary changed size during iteration ») et la sauvegarde échoue.
+    Le fil de calcul finit à un moment quelconque, pendant que le joueur travaille et sauve : il doit attendre la
+    fin de la sauvegarde en cours. On tient ici le verrou de sauvegarde comme le ferait `sauver`.
+    """
+    import threading
+
+    p = serveur.Partie.creer(EXEMPLE, CIBLE)
+    serveur.registre.ajouter(p)
+    p.ctx  # contexte construit, comme après le préchauffage
+    assert "_jouables" not in p.etat, "partie neuve : `_jouables` ne devrait pas encore être dans l'état"
+    fil = threading.Thread(target=p.calculer_jouables, daemon=True)
+    with p._verrou_fichier:
+        fil.start()
+        fin = time.perf_counter() + 60
+        while p._jouables is None and fil.is_alive() and time.perf_counter() < fin:
+            time.sleep(0.1)
+        time.sleep(0.3)  # laisse au fil le temps d'écrire l'état s'il le fait sans attendre le verrou
+        assert "_jouables" not in p.etat, (
+            "T18 : le calcul en arrière-plan a écrit `etat['_jouables']` pendant une sauvegarde en cours")
+    fil.join(ATTENTE_CALCUL)
+    assert not fil.is_alive(), "T18 : le calcul ne se termine pas une fois la sauvegarde finie"
+    assert p.etat.get("_jouables") == p._jouables and p._jouables, "T18 : `_jouables` absent de l'état après le calcul"
