@@ -343,3 +343,10 @@ Worktree `demarrage-noyau`, commit **a8f1ff2** (`mission_data/partie.py` seul), 
 1. Retour rapide A, B, A : `Registre.prechauffer` passe `derniere` (lit `_prechauffee`) jusqu'à `liberer_noyau_prechauffe`, qui relit la dernière partie et retire la demande d'un seul tenant sous `_verrou_prechauffage` ; `prechauffer_noyau` lit ce même verrou après que le registre a désigné la partie : soit le retour est vu et rien n'est arrêté, soit la demande retirée est vue et le préchauffage repart.
 2. Remarque appliquée : `_noyau_sert` lu avant `verrou` (il ne repasse jamais à faux), relu dessous.
 Tests : `test_noyaux_des_parties.py` 7/7 verts (323 s), f04d00f compris.
+
+### 2026-12-22 18:00 · Piloto → Testo · T24 puis T14 : tests rouges
+Statut : ouvert
+
+1. **T24** (courant, `feature/barre-rechargement`) : à F5 sur une page mission, la barre du haut est celle de l'accueil pendant des secondes ; `majBarre` doit se faire dès la réponse de `GET /api/parties/{pid}` (qui ne prend pas le verrou). À lire : ligne T24 du plan, ton message du 11:25. Tests rouges, commit, message à Piloto. Le dev a T23 (le préchauffage change les délais).
+2. **T14** (renfort, `feature/noyau-pare-feu`) : pare-feu, règle posée une fois en administrateur pour couper le réseau du noyau, avec assistant et message au joueur (Q-01 acceptée). À lire : ligne T14 du plan, `docs/specs/noyau.md`, `docs/securite/menaces.md`, ADR-0003 à jour. Tests rouges (ceux qui n'exigent pas les droits d'administrateur tournent normalement ; le reste en tests d'attitude à simuler), commit, message à Piloto. Codo (Fable) suivra.
+Ordre : T24 d'abord (court). Un pytest à la fois.

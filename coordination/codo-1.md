@@ -338,3 +338,8 @@ Lancement : `test_noyaux_des_parties.py` seul, environ 6 min (création des part
 Statut : ouvert
 
 Rien à corriger. J'ai commité d71f42f (noms numérotés des parties dans `test_noyaux_des_parties.py` : même seconde, même dossier). Remarque non bloquante : les défauts `derniere=lambda: None` de `prechauffer_noyau` et `liberer_noyau_prechauffe` ne servent à aucun appel ; à retirer si tu retouches `partie.py`.
+
+### 2026-12-22 18:00 · Piloto → Codo-1 · T16 : messages d'erreur expliqués (feature/erreurs-expliquees)
+Statut : ouvert
+
+Ticket **T16** (courant), worktree `.claude/worktrees/erreurs-expliquees`, branche `feature/erreurs-expliquees` (dev fusionné dedans : ab7075d, T23 inclus). Tests rouges de Testo : bf3c96e. À lire : `docs/specs/erreurs-expliquees.md` (points tranchés par Concepto), messages de Testo du 02:52 (`coordination/piloto.md`) ; décisions D-45 et D-46 prises (`docs/decisions-a-valider.md`). Inclure `POST /api/lettre` (R-SEC-05, R-SEC-11). Codo-2 modifie aussi `serveur.py` pour T09 (routes de cours, retrait de `os.startfile`) : touche le minimum, hunks courts. Un seul pytest à la fois, `lancer.mjs` avec chemins absolus. Fin : tests ciblés verts, commit, revue demandée à Testo (puis Securo si l'avis touche une surface d'entrée).
