@@ -1,6 +1,6 @@
 # Spécification : erreurs expliquées au joueur (EF-17, T08 bis)
 
-Exigence de Fef (chat, 2026-12-21) : « Les messages d'erreur doivent aussi être expliqués au joueur. » Public : pas forcément développeur (EF-15). Existant : `rendu.expliquer_erreur`, `expliquer_syntaxe`, `pile_joueur` (`mission_data/rendu.py:375-520`), à étendre. Vocabulaire : lexique du joueur (R-CO-07). Décisions prises ici : D-20, D-21.
+Exigence de Fef (chat, 2026-12-21) : « Les messages d'erreur doivent aussi être expliqués au joueur. » Public : pas forcément développeur (EF-15). Existant : `rendu.expliquer_erreur`, `expliquer_syntaxe`, `pile_joueur` (`mission_data/rendu.py:375-520`), à étendre. Vocabulaire : lexique du joueur (R-CO-07). Décisions prises ici : D-20, D-21, D-45, D-46.
 
 ## 1. Erreurs Python du joueur
 
@@ -29,7 +29,7 @@ S'applique aux cellules d'une mission, d'un exercice, et au code copié depuis u
 | `KeyError` autre | Clé introuvable | Cette clé n'existe pas dans le dictionnaire ou l'index consulté. | afficher les clés (`.keys()`, `.index`) | T02 |
 | `NameError` (`pd`, `np`, `plt`, `sns`) | Bibliothèque non chargée | `{nom}` n'est pas défini : le noyau a redémarré ou l'import n'a pas été exécuté. | exécuter la cellule d'import | — |
 | `NameError` autre | Nom inconnu | La variable `{nom}` n'existe pas encore : la cellule qui la crée n'a pas été exécutée, ou le nom est mal écrit. | exécuter les cellules du haut ; suggestions | — |
-| `AttributeError`, attribut = colonne | Colonne écrite comme un attribut | `{nom}` est une colonne ; cette écriture ne marche pas toujours. | écrire `df["{nom}"]` | T02 |
+| `AttributeError` sur un `DataFrame`, `{nom}` proche d'une colonne (même nom à la casse, aux accents, aux espaces ou `_` près) ou colonne d'un autre tableau de l'espace (R-ER-13) | Colonne écrite comme un attribut | `{df}` n'a pas d'attribut `{nom}` ; la colonne la plus proche est `{colonne}` (ou : `{nom}` est une colonne de `{autre_df}`, pas de `{df}`). L'écriture `df.nom` ne trouve une colonne que si le nom est exactement le même. | écrire `{df}["{colonne}"]` ; afficher `{df}.columns` | T02 `pd.selection` |
 | `AttributeError` autre | Méthode inconnue | Un objet `{type}` n'a pas de méthode `{nom}` (faute de frappe, ou méthode d'un autre type d'objet, ou méthode retirée dans cette version : `DataFrame.append` → `pd.concat`). | suggestions ; `type(objet)` | — |
 | `AttributeError: 'NoneType'` | Résultat vide | La ligne précédente n'a rien renvoyé (`None`) : souvent une méthode appelée avec `inplace=True`, ou une fonction sans `return`. | retirer `inplace=True` et garder le résultat dans une variable | T04 |
 | `TypeError` texte et nombre | Calcul sur du texte | La colonne contient des nombres stockés comme du texte. | `df.dtypes` ; convertir la colonne | T04 `pd.types` |
@@ -57,12 +57,23 @@ S'applique aux cellules d'une mission, d'un exercice, et au code copié depuis u
 | Avertissement `UndefinedMetricWarning` | Mesure incalculable | Une classe n'est jamais prédite : la mesure vaut 0 par convention. | regarder la matrice de confusion | T12 `clf.confusion` |
 | Avertissement `RuntimeWarning` (division, NaN) | Calcul sans résultat | Une division par zéro ou une case vide a produit `nan` ou `inf`. | chercher les zéros et les vides | T04 |
 
+### Contrat de données (T16, questions de Testo)
+
+Champs renvoyés par le noyau puis par `rendu.reprendre_erreur` ; noms figés. Textes : texte brut, code entre accents graves (rendu en code par le client après échappement, R-ER-09). Champ sans valeur : `null` (texte) ou `[]` (liste), jamais absent.
+
+| Id | Règle |
+|---|---|
+| R-ER-11 | **Erreur de cellule** (`erreur` de la réponse d'exécution) : `type` (nom Python : `KeyError`) ; `titre` (colonne « Titre », ou « Erreur Python : {Type} », R-ER-07) ; `quoi` (Ce qui s'est passé) ; `pourquoi` (Pourquoi c'est arrivé) ; `que_faire` (Comment avancer) ; ces trois textes jamais vides ; `cours` (identifiant de section, ex. `pd.selection`, ou du thème quand le catalogue n'en donne pas, ex. `T03` ; `null` si « — ») ; `guide` (identifiant de la fiche du guide des erreurs, R-ER-10 : un par ligne du catalogue, `inconnue` pour R-ER-07 ; jamais `null`) ; `objet` (nom en cause : `'Age'`) ; `suggestions` (noms existants proches, 3 au plus) ; `ligne` (numéro dans la cellule) ; `lignes` (pile du joueur : `ligne`, `code`, `colonne` pour la syntaxe) ; `bibliotheque` (« pandas »… ou `null`) ; `message` (message d'origine en anglais) ; `trace` (lignes de la cellule seulement, R-ER-03) ; `colonnes`, `df`, `internes` : inchangés. Le champ `explication` disparaît (remplacé par `quoi`, `pourquoi`, `que_faire`). |
+| R-ER-12 | **Avertissement** (sortie `type: "avertissement"`) : `categorie`, `message`, `nombre` (≥ 1, regroupement R-ER-06), `ligne`, `technique` : inchangés ; ajoutés : `titre`, `quoi` (ce que ça veut dire), `pourquoi`, `que_faire` (faut-il s'en soucier, piste), `cours`, `guide`, mêmes règles que R-ER-11. Avertissement absent du catalogue : `titre` « Avertissement de Python : {categorie} », textes génériques (la cellule a réussi ; lire le message ; rien n'est bloqué). |
+| R-ER-13 | « Colonne écrite comme un attribut » prime sur « Méthode inconnue » : `AttributeError` sur un `DataFrame` dont le nom demandé, comparé sans casse, accents, espaces ni `_`, égale celui d'une colonne, ou qui est une colonne d'un autre `DataFrame` de l'espace. Cellules témoins : `df = pd.DataFrame({"Age": [30, 40]})` puis `df.age` → `objet` `age`, `suggestions` contient `Age` ; `ventes = pd.DataFrame({"prix": [1]})`, `df = ventes.drop(columns="prix")`, puis `df.prix` → `quoi` cite `ventes`. Sinon : « Méthode inconnue ». |
+
 ## 2. Verdicts de soumission
 
 | Id | Règle |
 |---|---|
 | R-ER-15 | Une soumission impossible à évaluer n'est pas un essai raté et ne coûte rien : `reponse` absente (M-ER-01), type non relisible (M-NO-06), erreur dans la cellule au moment de soumettre (M-ER-02). |
 | R-ER-16 | Un écart (essai raté) suit EF-08 : attendu / obtenu, puis la cause probable en mots (« votre moyenne inclut les doublons »), sans la solution. |
+| R-ER-17 | **Le code du joueur échoue pendant la vérification** (sa fonction, son modèle ou son fichier lève une exception quand la mission l'appelle ou le relit : `atelier`, `production`, `reco`, `semaine2`, `semaine3`) : le message du verdict garde la phrase de la mission **sans le texte de l'exception** (« Votre fonction `psi` lève une erreur sur `age`. ») ; le verdict porte un champ `erreur` au contrat de R-ER-11 (catalogue appliqué à l'exception ; `ligne`, `lignes` seulement si la pile atteint une cellule du joueur). Ligne de `details` : nom de l'appel + `titre` (« ✗ `ma_fonction` lève une erreur : Colonne introuvable ») ; plusieurs échecs : `erreur` décrit le premier. C'est un essai raté (compté), à la différence de R-ER-15 : la cellule s'exécute, c'est la réponse qui échoue. |
 
 ## 3. Erreurs du jeu
 
@@ -71,7 +82,9 @@ S'applique aux cellules d'une mission, d'un exercice, et au code copié depuis u
 | R-ER-20 | Tout message d'erreur du jeu a trois parties, une phrase chacune : **Ce qui s'est passé**, **Pourquoi**, **Que faire** (un bouton quand l'action est dans le jeu : « Réessayer », « Relancer le noyau », « Choisir un autre fichier »). Pas de trace, pas de chemin absolu, pas de code HTTP seul. |
 | R-ER-21 | Aucun texte d'exception n'est affiché tel quel (`serveur.py:147` « Lecture impossible : {exc} », `:182`) : l'exception est classée (encodage, séparateur, fichier vide, binaire…) et donne son message ; sinon M-ER-09. Un code court de diagnostic (`E-LECTURE-03`) peut figurer dans un repli « Détails techniques ». |
 | R-ER-22 | Placement : au plus près de l'action (sous le bouton, sous la cellule, dans le panneau) ; bandeau en haut pour un état global (serveur injoignable) ; état du réseau du noyau : mention dans l'indicateur du noyau (R-NO-15) ; page entière seulement pour la session expirée. Jamais de boîte `alert()`. |
-| R-ER-23 | Le client web traduit chaque échec d'appel : pas de réponse → M-ER-03 ; 401 (cookie de session ou jeton de page absent, périmé ou invalide, `R-SEC-02` révisée) ou 403 de session → M-ER-04 ; 404 de partie → M-ER-05 ; 413 → message d'import (R-SEC-06) ; autre → M-ER-09. |
+| R-ER-23 | Le client web traduit chaque échec d'appel : pas de réponse → M-ER-03 ; 401 (cookie de session ou jeton de page absent, périmé ou invalide, `R-SEC-02` révisée) ou 403 de session → M-ER-04 ; 404 de partie → M-ER-05 ; 404 de fichier → M-ER-11 ; 413 → message d'import (R-SEC-06) ; autre → M-ER-09. |
+| R-ER-24 | Forme d'une réponse d'erreur du jeu (API) : `{"detail": {"id": "M-ER-06", "quoi": …, "pourquoi": …, "que_faire": …, "action": …, "code": …}}` ; `action` : identifiant du bouton (`reessayer`, `relancer_noyau`, `choisir_fichier`, `accueil`) ou `null` ; `code` : code de diagnostic (R-ER-21) ou `null`. Le client affiche les trois phrases et le bouton, jamais `detail` brut. |
+| R-ER-25 | Un fichier se désigne **toujours par son identifiant** (exemple : celui que donne l'accueil ; fichier importé : celui que rend l'import) ; un chemin, **même le chemin absolu d'un exemple**, est refusé (404, aucune lecture), comme le veut `R-SEC-05`. Les tests et le client n'envoient que des identifiants. |
 
 ### Messages
 
@@ -89,6 +102,7 @@ Format : Ce qui s'est passé / Pourquoi / Que faire.
 | M-ER-08 | cible refusée | Cette colonne ne peut pas servir de cible : {raison}. / Le jeu doit pouvoir prédire une valeur qui varie et qui a un sens. / Choisissez une autre colonne ; les colonnes pièges sont signalées. |
 | M-ER-09 | erreur imprévue | Une erreur imprévue s'est produite dans le jeu. / Ce n'est pas dû à votre code. / Réessayez ; si elle revient, relancez le jeu. Votre partie est sauvegardée. |
 | M-ER-10 | partie illisible | Cette partie ne peut pas être ouverte. / Son fichier de sauvegarde est abîmé. / Vos autres parties ne sont pas touchées ; vous pouvez la supprimer depuis l'accueil. |
+| M-ER-11 | fichier introuvable (404, R-ER-25) | Ce fichier n'est plus disponible. / Il a été retiré du jeu, ou la page a été ouverte avant un relancement. / Revenez à l'accueil pour choisir un fichier. |
 
 ### « Pourquoi » des messages existants
 
@@ -115,6 +129,8 @@ Format : Ce qui s'est passé / Pourquoi / Que faire.
 | A-ER-02 | Erreur levée dans pandas ou scikit-learn : ligne du joueur désignée, aucun chemin de fichier dans le bloc (recherche de `site-packages`, `C:\`). |
 | A-ER-03 | Erreur inconnue (exception définie dans la cellule) : bloc générique R-ER-07. |
 | A-ER-04 | R-ER-15 : soumission sans `reponse`, puis avec une erreur : essais et score inchangés, M-ER-01 puis M-ER-02. |
-| A-ER-05 | R-ER-21 : recherche dans `mission_data/` : aucun `{exc}` ni `str(exc)` envoyé au client dans un message ; import d'un binaire renommé `.csv` : M-ER-06. |
+| A-ER-05 | R-ER-21, R-ER-17 : recherche dans `mission_data/`, **missions comprises** : aucun `{exc}` ni `str(exc)` envoyé au client dans un message, un verdict ou ses `details`. Seules sources permises : le champ `message` d'une erreur ou d'un avertissement du joueur (R-ER-11, R-ER-12, repli « Message de Python ») et le calcul des explications qui le lit ; chacune justifiée dans la liste des sources permises du test. Import d'un binaire renommé `.csv` : M-ER-06. |
+| A-ER-08 | R-ER-17 : une fonction du joueur qui lève `KeyError` pendant la vérification d'une mission : verdict sans texte d'exception, `erreur.titre` « Colonne introuvable », essai compté. |
+| A-ER-09 | R-ER-11, R-ER-12 : chaque erreur et chaque avertissement des cellules témoins d'A-ER-01 porte tous les champs du contrat, `quoi`, `pourquoi`, `que_faire` non vides, `guide` non nul. R-ER-24 : chaque M-ER renvoyé par l'API a la forme `detail` complète. |
 | A-ER-06 | R-ER-23 : serveur arrêté pendant un parcours : bandeau M-ER-03 ; cookie de session retiré : page M-ER-04 ; jeton de page retiré du `localStorage` (cookie gardé) : page M-ER-04 ; second onglet ouvert sur `/` : fonctionne. |
 | A-ER-07 | Critère C-16 de `docs/criteres-comprehension.md` jugé sur captures. |

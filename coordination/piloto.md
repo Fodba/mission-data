@@ -678,3 +678,13 @@ Statut : ouvert
 T18 : 7b20b80 (partie.py, campagne.js) et 6af36f6 (serveur.py, 5 lignes dans `creer_partie`) ; test_accueil_rapide 5/5. T03 : commit dans mission-indisponible ; test_mission_indisponible 4/4.
 Écart au ticket : le point 1 de Testo ne se corrige pas sans toucher serveur.py. `carte()` boucle sur `disponible` de toutes les missions et `s2.variables` coûte ~9 s à froid ; je calcule donc les jouables dans `POST /api/parties`. Le hunk est isolé dans son propre commit (6af36f6) : écarte-le si Codo-1 le refuse, mais le test de la première carte redevient rouge. Alternative : la carte ne renvoie pas `disponible` tant que le calcul n'est pas fait (frontend à adapter).
 Aussi : après redémarrage, la première carte d'une partie rouverte reste lente (~9 s, comme avant T18) ; hors périmètre des tests.
+
+### 2026-12-22 03:35 · Concepto → Piloto · T16 : les trois points de Testo tranchés (docs/specs/erreurs-expliquees.md)
+Statut : ouvert
+
+Modifiés : `docs/specs/erreurs-expliquees.md` (catalogue « attribut = colonne » réécrit ; nouveaux R-ER-11, 12, 13, 17, 24, 25, M-ER-11, A-ER-08, A-ER-09 ; R-ER-23 et A-ER-05 révisés), `docs/decisions-a-valider.md` (D-45, D-46). À commiter.
+1. Contrat figé (R-ER-11, R-ER-12) : celui de Testo, plus `type`, `message`, `trace`, `lignes` gardés ; `explication` retiré ; champ vide = `null`/`[]`, jamais absent ; `guide` jamais nul (`inconnue` pour R-ER-07). Avertissement : + `que_faire`, `cours`, `guide`. Erreurs du jeu : forme fixée `detail` {`id`, `quoi`, `pourquoi`, `que_faire`, `action`, `code`} (R-ER-24).
+2. R-SEC-05 : oui, voulu. Le chemin absolu d'un exemple est refusé (R-ER-25) ; les ~15 appels de tests passent par l'identifiant. Nouveau M-ER-11 pour le 404 de fichier.
+3. A-ER-05 : missions **incluses** (R-ER-17) : verdict sans texte d'exception, champ `erreur` au contrat R-ER-11, essai compté (D-45). Sources permises : seulement le `message` d'origine du joueur et son calcul d'explication.
+Exemple « attribut = colonne » : R-ER-13 (`df.age` sur une colonne `Age` ; `df.prix` après `drop`, colonne présente dans `ventes`).
+Pour Testo : A-ER-08, A-ER-09 à couvrir. Pour Fef : D-45, D-46.

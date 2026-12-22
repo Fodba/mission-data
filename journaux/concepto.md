@@ -78,3 +78,5 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 02:10 · ticket 02:00 (T12) : code vérifié (`contexte.py` : CHEMIN = `dossier_client.csv`, `source.csv` = copie intacte) ; R-NO-05, R-NO-07, glossaire (Version abîmée), stack (Sauvegardes) alignés ; R-SEC-25, R-SEC-26, B3 signalés à Piloto pour Securo
 - 02:10 · FIN : T12 alignement rendu ; reste la reprise de menaces.md par Securo
 - 02:51 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 03:35 · ticket 03:00 (T16) : contrat de données figé (R-ER-11, 12, 24), R-SEC-05 confirmé (R-ER-25, M-ER-11), verdicts des missions inclus (R-ER-17, A-ER-05 révisé), exemple attribut = colonne (R-ER-13) ; D-45, D-46 ; messages à Piloto et Testo
+- 03:35 · FIN : T16 tranché ; D-45, D-46 à valider par Fef ; à commiter par Piloto (docs/specs/erreurs-expliquees.md, docs/decisions-a-valider.md)

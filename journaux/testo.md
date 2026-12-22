@@ -112,3 +112,4 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 02:49 · T16 : test_erreurs_client.py 4 rouges (M-ER-03, M-ER-04 ×2, M-ER-05 absents) + 1 témoin vert ; commit bf3c96e
 - 02:52 · messages Piloto (revue, campagne, T12, T16), Codo-2 (corrections T18/T03), Codo-1 (outils_bac), Exécuto (campagne T03)
 - 02:52 · FIN : revues T18/T03 rendues (4 corrections, 3 tests rouges), campagne T03 déposée, outils_bac corrigé (62f37e7), T16 tests rouges (bf3c96e) ; prochaine action : relecture des corrections de Codo-2, analyse du relevé d'Exécuto
+- 02:52 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
