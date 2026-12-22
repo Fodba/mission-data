@@ -11,7 +11,8 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
-from .noyau import ABSENT
+from . import rendu
+from .noyau import ABSENT, ErreurJoueur, ErreurNoyau
 
 
 @dataclass
@@ -20,10 +21,12 @@ class Verdict:
     message: str = ""
     details: list[str] = field(default_factory=list)  # points vérifiés, réussis ou non
     resultat: object = None  # valeur retenue pour la suite (soutenances, journal)
+    erreur: dict | None = None  # le code du joueur a levé une erreur pendant la vérification (R-ER-17, contrat R-ER-11)
+    non_evalue: str | None = None  # identifiant M-ER d'une soumission impossible à évaluer : l'essai n'est pas compté
 
     @classmethod
-    def echec(cls, message: str, details: list[str] | None = None) -> "Verdict":
-        return cls(False, message, details or [])
+    def echec(cls, message: str, details: list[str] | None = None, erreur: dict | None = None) -> "Verdict":
+        return cls(False, message, details or [], erreur=erreur)
 
     @classmethod
     def reussite(cls, message: str = "", details: list[str] | None = None, resultat=None) -> "Verdict":
@@ -31,7 +34,29 @@ class Verdict:
 
 
 def absent(nom: str) -> Verdict:
+    """Verdict d'une variable que la mission lit et que le joueur n'a pas créée. Pour `reponse`, la soumission est
+    impossible à évaluer (M-ER-01, R-ER-15) : elle ne coûte pas d'essai."""
+    if nom == "reponse":
+        return Verdict(False, non_evalue="M-ER-01")
     return Verdict.echec(f"La variable `{nom}` n'existe pas encore. Exécutez la cellule qui la crée, puis soumettez.")
+
+
+def erreur_de(exc: BaseException) -> dict | None:
+    """Erreur au contrat de R-ER-11 d'une exception levée pendant la vérification d'une mission (R-ER-17).
+
+    Exception du code du joueur évalué dans le noyau (`ErreurJoueur`) : l'explication calculée par le noyau. Autre
+    exception du serveur (lecture d'un fichier du joueur, entraînement sur ses variables) : le catalogue lui est
+    appliqué ici, sans ligne de cellule. Un échec du noyau lui-même (délai, arrêt) n'a pas d'erreur de joueur."""
+    if isinstance(exc, ErreurJoueur):
+        return exc.erreur
+    if isinstance(exc, ErreurNoyau):
+        return None
+    return rendu.reprendre_erreur(rendu.erreur_complete(exc, {}, lambda _fichier: False))
+
+
+def titre_erreur(erreur: dict | None) -> str:
+    """Titre de l'erreur du joueur pour une ligne de `details` (« Colonne introuvable »), vide s'il n'y en a pas."""
+    return erreur["titre"] if erreur else "erreur du noyau"
 
 
 def nombre(x) -> float | None:

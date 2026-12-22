@@ -1,9 +1,9 @@
 // Écran de mission : brief à gauche, carnet de code (ou formulaire) au centre, variables à droite.
-import { api, esc, el, md, enLigne, nombre, toast, toastAction, avatar, ROLES_JURY } from "./outils.js";
+import { api, esc, el, md, enLigne, nombre, toast, toastAction, avatar, ROLES_JURY, blocJeu, jeuDe, montrerErreur, SessionExpiree } from "./outils.js";
 import { bulleInes, bulleVue, montrerJury } from "./recit.js";
 import { creerEditeur } from "./editeur.js";
 import { majBarre } from "./app.js";
-import { rendreSorties, brancherSorties, ajusterFigures, duree, nombreDonnee } from "./sorties.js";
+import { rendreSorties, rendreErreur, brancherSorties, ajusterFigures, duree, nombreDonnee } from "./sorties.js";
 
 const CELLULE_VIDE = "";
 const HAUTEUR_REPLI = 360;
@@ -68,7 +68,7 @@ class Carnet {
       executerEtSuivre: () => { this.executer(cellule); this.suivante(cellule); },
       executerEtInserer: () => { this.executer(cellule); this.ajouter("", cellule); },
       focus: () => this.activer(cellule),
-      changement: () => { this.verifierPeremption(cellule); this.sauverBientot(); },
+      changement: () => { cellule.editeur.effacerSurlignage(); this.verifierPeremption(cellule); this.sauverBientot(); },
     });
     noeud.querySelector(".outils-cellule").addEventListener("click", (e) => {
       const a = e.target.closest("[data-a]")?.dataset.a;
@@ -204,6 +204,7 @@ class Carnet {
     this.file = this.file.then(async () => {
       this.etatCellule(cellule, "en-cours");
       this.etat(true, cellule);
+      cellule.editeur.effacerSurlignage();
       cellule.sortie.innerHTML = "";
       const debut = performance.now();
       const chrono = () => { cellule.pied.innerHTML = `<span class="encours">Exécution… ${duree((performance.now() - debut) / 1000)}</span>`; };
@@ -220,6 +221,7 @@ class Carnet {
         const dureeTxt = `<span class="duree${d > 10 ? " longue" : ""}">${duree(d)}</span>`;
         if (res.erreur) {
           const l = res.erreur.ligne;
+          if (l) cellule.editeur.surlignerLigne(l);  // R-ER-02 : la ligne en cause est aussi marquée dans l'éditeur
           this.etatCellule(cellule, "en-erreur");
           cellule.pied.innerHTML = `${l ? `<button type="button" class="lien" data-ligne="${l}" title="Aller à la ligne ${l}">● Erreur ligne ${l}</button>`
             : `<span class="ko">● Erreur</span>`}${dureeTxt}`;
@@ -236,7 +238,7 @@ class Carnet {
       } catch (e) {
         cellule.num.textContent = "[!]";
         this.etatCellule(cellule, "en-erreur");
-        cellule.sortie.innerHTML = `<div class="so-erreur"><div class="titre"><span class="ico">!</span>Le serveur ne répond pas</div><p>${esc(e.message)}</p></div>`;
+        cellule.sortie.innerHTML = e instanceof SessionExpiree ? "" : blocJeu(jeuDe(e));  // R-ER-23, M-ER-03 à M-ER-09
         cellule.pied.innerHTML = `<span class="ko">● Erreur</span>`;
       } finally {
         clearInterval(minuterie);
@@ -616,7 +618,7 @@ export async function pageMission(app, pid, mid) {
           partie.xp += r.gain;
           majBarre({ partie, titre: d.titre, xp: partie.xp });
         }
-      } catch (err) { toast(err.message, 5000); }
+      } catch (err) { montrerErreur(zoneVerdict, err); }
       bouton.disabled = false;
       bouton.textContent = "Soumettre";
     }
@@ -636,10 +638,18 @@ export async function pageMission(app, pid, mid) {
       ${r.suivante && !epilogue ? `<a class="btn primaire" href="#/p/${pid}/m/${r.suivante}">Mission suivante →</a>` : ""}
       ${r.jury ? `<button type="button" class="btn" data-a="jury">Relire le retour du jury</button>` : ""}
       <a class="btn" href="#/p/${pid}">Carte des missions</a></div>` : "";
+    if (r.message_jeu) {
+      // Soumission impossible à évaluer (R-ER-15 : M-ER-01, M-ER-02, M-NO-06) : un message du jeu, pas un verdict ;
+      // l'essai n'est pas compté.
+      zoneVerdict.innerHTML = `<div class="verdict neutre">${blocJeu({ ...r.message_jeu, action: null, code: null })}</div>`;
+      zoneVerdict.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
+    }
     zoneVerdict.innerHTML = `<div class="verdict ${r.ok ? "ok" : "ko"}">
       <div class="titre">${r.ok ? "✓ Mission réussie" : "✗ Pas encore"}${r.gain ? `<span class="gain">+${r.gain} XP</span>` : ""}</div>
       ${r.message ? `<div class="md">${md(r.message)}</div>` : ""}
       ${details ? `<ul>${details}</ul>` : ""}
+      ${r.erreur ? `<div class="verdict-erreur">${rendreErreur(r.erreur)}</div>` : ""}
       ${r.bilan ? `<div class="retenir"><b>À retenir</b>${md(r.bilan)}</div>` : ""}
       ${suite}</div>`;
     (zoneVerdict.querySelector(".actions") || zoneVerdict).scrollIntoView({ behavior: "smooth", block: "nearest" });

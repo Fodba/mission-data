@@ -1,6 +1,6 @@
 // Affichage des sorties d'une cellule (charte : graphisme/charte-sorties.md).
 // Le noyau envoie des sorties typées (mission_data/rendu.py) ; ce module les met en page.
-import { esc, enLigne, nombre, toast } from "./outils.js";
+import { api, esc, enLigne, nombre, toast } from "./outils.js";
 
 const ESPACE_FIN = "\u202f";
 const MOINS = "\u2212";
@@ -152,9 +152,14 @@ function rendreLigne(item) {
 
 // Chaque champ inséré dans le HTML passe par esc(), numéros compris : le serveur reconstruit déjà les sorties selon
 // un schéma fermé (rendu.reprendre_sorties), la page ne compte pas sur lui seul (R-SEC-23).
+/** Avertissement (R-ER-06) : la cellule a réussi ; ambre, ce que ça veut dire et s'il faut s'en soucier ; les
+ * avertissements identiques sont déjà regroupés par le noyau (« ×12 »). Le message d'origine est replié. */
 function rendreAvertissement(a) {
-  return `<div class="so-avert"><span class="ico">⚠</span><div><b>Avertissement${a.ligne ? ` · ligne ${esc(a.ligne)}` : ""}</b>
-    <span class="cat">${esc(a.categorie)}</span>${a.nombre > 1 ? `<span class="nb">×${esc(a.nombre)}</span>` : ""}<div>${esc(a.message)}</div></div></div>`;
+  return `<div class="so-avert"><span class="ico">⚠</span><div><b>Avertissement — ce n'est pas une erreur</b>${a.nombre > 1 ? `<span class="nb">×${esc(a.nombre)}</span>` : ""}
+    <div class="av-titre">${esc(a.titre)}${a.ligne ? ` · ligne ${esc(a.ligne)}` : ""}</div>
+    <p><strong>Ce que cela veut dire :</strong> ${enLigne(a.quoi)} ${enLigne(a.pourquoi)}</p>
+    <p><strong>Faut-il s'en soucier ?</strong> ${enLigne(a.que_faire)}</p>${lienCours(a.cours)}
+    <details class="av-message"><summary>Message de Python</summary><pre>${esc(a.categorie)} : ${esc(a.message)}</pre></details></div></div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -171,23 +176,56 @@ function ligneFautive(ligne, objet) {
   return `<div class="ligne-fautive"><span class="no">ligne ${esc(ligne.ligne)}</span><span>${code}</span></div>`;
 }
 
+/** Section de cours d'un thème : le catalogue donne parfois un thème (`T02`), le cours s'ouvre sur une section. */
+const COURS_DU_THEME = { T02: "pd.selection", T03: "np.tableaux", T04: "pd.manquants", T05: "pd.groupby",
+  T10: "prep.decoupage", T12: "clf.logistique" };
+const libellesCours = new Map();
+let libellesDemandes = false;
+
+/** Charge une fois le libellé des sections de cours, pour « Revoir le cours : {section} » (sans lui, le lien dit
+ * seulement « Revoir le cours »). Un échec n'est pas une erreur : le lien reste utilisable. */
+function chargerLibellesCours() {
+  if (libellesDemandes) return;
+  libellesDemandes = true;
+  api("/api/competences").then((d) => d.competences.forEach((c) => libellesCours.set(c.id, c.libelle))).catch(() => {});
+}
+
+/** Lien « Revoir le cours : {section} » (R-ER-02), vide si l'erreur ne relève d'aucune notion. */
+export function lienCours(id) {
+  if (typeof id !== "string" || !id) return "";
+  const section = COURS_DU_THEME[id] || id;
+  const libelle = libellesCours.get(section);
+  return `<div class="lien-cours"><button type="button" class="lien" data-cours="${esc(section)}">Revoir le cours${libelle ? ` : ${esc(libelle)}` : ""} →</button></div>`;
+}
+
+/**
+ * Bloc d'une erreur expliquée (R-ER-01, R-ER-02, R-ER-11, maquette `erreurs.html`) : titre en langage courant, ce qui
+ * s'est passé, pourquoi, comment avancer, la ligne en cause (surlignée aussi dans l'éditeur), les noms proches, le lien
+ * de cours et celui du guide des erreurs, et le message d'origine de Python, replié. Tout est du texte échappé : le noyau
+ * ne renvoie pas de HTML (R-ER-09).
+ */
 export function rendreErreur(e) {
-  // Une erreur du noyau lui-même (redémarrage, M-NO-08, délai) n'a pas de lignes de cellule.
+  // Une erreur du noyau lui-même (redémarrage, M-NO-08, délai) n'a pas de lignes de cellule ni de message de Python.
+  const duNoyau = e.type === "Noyau";
   const lignes = Array.isArray(e.lignes) ? e.lignes.filter((l) => l && typeof l === "object") : [];
   const derniere = lignes[lignes.length - 1];
-  const titre = e.explication || e.titre !== e.type ? esc(e.titre) : `${esc(e.type)}`;
-  const objet = e.objet ? `<code>${esc(e.objet)}</code>` : "";
+  const objet = e.objet && !duNoyau ? ` · <code>${esc(String(e.objet).replace(/^'(.*)'$/, "$1"))}</code>` : "";
   const colonnes = e.colonnes?.length
     ? `<div class="etiq">Colonnes de ${e.df ? `<code>${esc(e.df)}</code>` : "la table"}</div>${puces(e.colonnes.map((c) => ({ genre: "chaine", texte: c })), true)}` : "";
   const sugg = e.suggestions?.length
     ? `<div class="suggestion">Vouliez-vous dire ${e.suggestions.map((s) => `<button type="button" class="so-puce" data-copier="${esc(s)}" title="Copier">${esc(s)}</button>`).join(" ou ")} ?</div>` : "";
-  const expl = e.explication ? `<p>${enLigne(e.explication)}</p>` : `<p>${esc(e.message)}</p>`;
-  // Aide du bac à sable (M-NO-05, 07, 10) : texte choisi par le serveur, sous l'explication de l'erreur Python.
-  const bac = typeof e.bac === "string" && e.bac ? `<p class="so-bac">${enLigne(e.bac)}</p>` : "";
+  const levee = e.bibliotheque && derniere ? `<div class="levee">Levée par <b>${esc(e.bibliotheque)}</b>, à la ligne ${esc(derniere.ligne)} de votre cellule.</div>` : "";
   const internes = e.internes ? `\n(${e.internes} étape${e.internes > 1 ? "s" : ""} interne${e.internes > 1 ? "s" : ""} de ${e.bibliotheque || "bibliothèque"} masquée${e.internes > 1 ? "s" : ""})` : "";
-  return `<div class="so-erreur"><div class="titre"><span class="ico">!</span>${titre}${objet ? ` : ${objet}` : ""}</div>
-    ${expl}${bac}<div class="bloc">${derniere ? ligneFautive(derniere, typeof e.objet === "string" ? e.objet : "") : ""}${colonnes}${sugg}</div>
-    <details><summary>Détails techniques · ${esc(e.type)}</summary><pre>${esc(`${e.type} : ${e.message}`)}\n${esc(String(e.trace || "").replace(/\n\s*\(.*masquée.*\)$/, ""))}${esc(internes)}</pre></details></div>`;
+  const python = duNoyau ? "" : `<details><summary>Message de Python</summary>
+    <p>Python écrit ses erreurs en anglais : la dernière ligne est la plus utile.</p>
+    <pre>${esc(String(e.trace || "").replace(/\n\s*\(.*masquée.*\)$/, ""))}${esc(internes)}\n${esc(`${e.type} : ${e.message}`)}</pre></details>`;
+  const guide = e.guide ? `<div class="lien-cours"><a href="#/guide-erreurs/${esc(e.guide)}">Ouvrir le guide des erreurs</a></div>` : "";
+  return `<div class="so-erreur" role="alert"><div class="titre"><span class="ico">!</span>${esc(e.titre)}${objet}</div>
+    <dl><div><dt>Ce qui s'est passé</dt><dd>${enLigne(e.quoi)}</dd></div>
+    <div><dt>Pourquoi c'est arrivé</dt><dd>${enLigne(e.pourquoi)}</dd></div>
+    <div><dt>Comment avancer</dt><dd>${enLigne(e.que_faire)}</dd></div></dl>
+    <div class="bloc">${derniere ? ligneFautive(derniere, typeof e.objet === "string" ? e.objet : "") : ""}${levee}${colonnes}${sugg}</div>
+    ${lienCours(e.cours)}${duNoyau ? "" : guide}${python}</div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -262,7 +300,14 @@ export function ajusterFigures(conteneur) {
 
 /** Comportements des sorties : copie d'un nom, zoom d'une figure (délégation, à brancher une fois). */
 export function brancherSorties(conteneur) {
+  chargerLibellesCours();
   conteneur.addEventListener("click", async (e) => {
+    const cours = e.target.closest("[data-cours]");
+    if (cours) {
+      try { await api(`/api/cours/${cours.dataset.cours}`, { corps: {} }); toast("Notebook de cours ouvert."); }
+      catch (err) { toast(err.message, 4000); }
+      return;
+    }
     const copie = e.target.closest("[data-copier]");
     if (copie) {
       try { await navigator.clipboard.writeText(copie.dataset.copier); toast(`« ${copie.dataset.copier} » copié`); }

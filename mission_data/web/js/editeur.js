@@ -48,11 +48,28 @@ export function creerEditeur(parent, texte, { executer, executerEtSuivre, execut
       ],
     }),
   });
+  let ligneMarquee = null;
   return {
     vue,
     get texte() { return vue.state.doc.toString(); },
     set texte(t) { vue.dispatch({ changes: { from: 0, to: vue.state.doc.length, insert: t } }); },
     focus() { vue.focus(); },
+    /**
+     * Surligne la ligne `n` (R-ER-02 : la ligne en cause d'une erreur). Le marquage est posé sur la ligne affichée,
+     * sans décoration d'état : il disparaît dès que la ligne est redessinée, donc à la première modification du texte.
+     */
+    surlignerLigne(n) {
+      this.effacerSurlignage();
+      const ligne = vue.state.doc.line(Math.min(Math.max(1, n), vue.state.doc.lines));
+      const { node } = vue.domAtPos(ligne.from);
+      const noeud = (node.nodeType === 1 ? node : node.parentElement)?.closest(".cm-line");
+      if (noeud) { noeud.classList.add("ligne-en-erreur"); ligneMarquee = noeud; }
+    },
+    /** Retire le surlignage de la ligne en cause. */
+    effacerSurlignage() {
+      ligneMarquee?.classList.remove("ligne-en-erreur");
+      ligneMarquee = null;
+    },
     /** Place le curseur au début d'une ligne (numérotée à partir de 1). */
     allerLigne(n) {
       const ligne = vue.state.doc.line(Math.min(Math.max(1, n), vue.state.doc.lines));

@@ -53,7 +53,8 @@ Exécutez seulement du code que vous comprenez ou dont vous connaissez l'origine
 4. **Cadrage** : cliquez sur la colonne à prédire (pour un exemple, celle du dossier est suggérée, et le sens de chaque colonne s'affiche en infobulle). Le jeu en déduit le type de problème (régression ou classification), repère les colonnes pièges (identifiant, texte libre, date, constante, fuite) et prépare une tâche annexe de l'autre type. L'**ordre de mission** récapitule le tout avant la semaine 1.
 5. **Missions** : la carte présente le dossier et neuf chapitres, chacun avec sa phrase de récit ; Inès ouvre chaque chapitre d'une courte bulle. Lettre et ordre de mission restent relisibles depuis la carte. Dans une mission, le brief est à gauche, les cellules de code au centre (`Maj+Entrée` exécute), les variables à droite. **Soumettre** vérifie ; un indice coûte 20 points, un essai raté 10 ; la solution reste consultable mais ne rapporte rien.
 6. **Soutenances** : en fin de semaine, le jury (Inès Garnier, Nadia Dumont, data scientist senior, et le client) pose des questions construites à partir des résultats réels du fichier, puis donne son retour. Après la soutenance finale, le client écrit sa lettre de livraison.
-7. **Compétences** : la maîtrise de chaque compétence, avec un lien qui ouvre le notebook de cours correspondant.
+7. **Erreurs expliquées** : une erreur Python n'est jamais affichée comme une trace brute. Sous la cellule, un bloc donne un titre en langage courant, ce qui s'est passé, pourquoi, comment avancer, la ligne en cause (surlignée dans l'éditeur), des noms proches (« Vouliez-vous dire `age` ? ») et un lien vers le cours ; le message d'origine de Python reste replié. Les avertissements (cellule réussie) ont leur bloc ambre « ce n'est pas une erreur », regroupés quand ils se répètent. Les erreurs du jeu (fichier illisible, partie introuvable, jeu injoignable, onglet d'un ancien lancement) ont trois phrases et, quand l'action est dans le jeu, un bouton. Le **Guide des erreurs** (barre de l'accueil, et lien de chaque bloc) montre chaque cas avec un exemple de code qui échoue. Une soumission impossible à évaluer (variable `reponse` absente, dernière exécution en erreur) ne coûte pas d'essai.
+8. **Compétences** : la maîtrise de chaque compétence, avec un lien qui ouvre le notebook de cours correspondant.
 
 Le jeu travaille sur une **version abîmée** de votre fichier (doublons, trous, nombres écrits en texte, catégories mal saisies), produite avec une graine fixe : le nettoyage fait partie de la mission. Votre fichier d'origine n'est jamais modifié.
 
@@ -94,6 +95,8 @@ mission_data/
   preambule_noyau.py premières instructions du noyau confiné : tubes, refus des programmes, joblib par fils, polices
   echange.py         format d'échange noyau → serveur sans pickle (liste fermée de types), vérification des PNG
   rendu.py           description des sorties (dans le noyau) et HTML des tableaux (dans le serveur)
+  erreurs.py         catalogue des erreurs et avertissements expliqués (titres, textes, cours, guide des erreurs)
+  messages.py        messages d'erreur du jeu en trois phrases (M-ER), renvoyés par l'API
   verif.py           comparaisons tolérantes et messages d'écart
   competences.py     catalogue des compétences, reliées aux notebooks
   missions/          semaine1, semaine2, semaine3, annexe, atelier, nonsup, production, temps, reco

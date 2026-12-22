@@ -253,7 +253,7 @@ def test_t23_preparation_annoncee_pendant_le_prechauffage(avec_prechauffage, lan
 def test_t23_creation_prechauffe_le_noyau(avec_prechauffage, lancements):
     serveur = avec_prechauffage
     with client_securise(serveur) as client:
-        r = client.post("/api/parties", json={"chemin": str(JEUX / "titanic.csv"), "cible": "Survived"})
+        r = client.post("/api/parties", json={"chemin": "exemple-titanic", "cible": "Survived"})  # identifiant (R-SEC-05)
         assert r.status_code == 200, r.text[:300]
         assert lancements["entre"].wait(60), "la création de la partie ne préchauffe pas son noyau"
 

@@ -33,7 +33,7 @@ ATTENTE_CALCUL = 120.0
 
 def creer(client) -> str:
     """Crée la partie par l'API, comme le cadrage (`cadrage.js`) : préchauffage lancé par le serveur."""
-    r = client.post("/api/parties", json={"chemin": str(EXEMPLE), "cible": CIBLE})
+    r = client.post("/api/parties", json={"chemin": "exemple-titanic", "cible": CIBLE})  # identifiant (R-SEC-05)
     assert r.status_code == 200, r.text[:300]
     return r.json()["id"]
 

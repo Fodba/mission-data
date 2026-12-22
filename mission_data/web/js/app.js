@@ -1,10 +1,11 @@
 // Routeur de l'application (adresses en #/…) et barre du haut.
-import { esc, SessionExpiree, CLE_JETON, jetonAccepte } from "./outils.js";
+import { esc, SessionExpiree, ErreurJeu, CLE_JETON, jetonAccepte, blocJeu, jeuDe } from "./outils.js";
 import { pageAccueil } from "./accueil.js";
 import { pageCadrage } from "./cadrage.js";
 import { pageCampagne } from "./campagne.js";
 import { pageMission } from "./mission.js";
 import { pageCompetences } from "./competences.js";
+import { pageGuideErreurs } from "./guide.js";
 import { pageDonnees } from "./donnees.js";
 import { pageIntroduction, pageFiche, pageLettre, pageLettrePartie, pageOrdre, pageEpilogue } from "./recit.js";
 
@@ -32,7 +33,7 @@ export function majBarre({ partie = null, onglet = null, titre = null, xp = null
   } else if (etapes) {
     fil = etapes.map((e) => `<span class="sep">/</span><strong>${esc(e)}</strong>`).join("");
   }
-  const liens = accueil ? `<a class="lien-barre" href="#/introduction">Revoir l'introduction</a>` : "";
+  const liens = accueil ? `<a class="lien-barre" href="#/introduction">Revoir l'introduction</a><a class="lien-barre" href="#/guide-erreurs">Guide des erreurs</a>` : "";
   barre.innerHTML = `<a class="marque" href="#/">${LOGO}<span>Mission Data</span></a>
     <div class="fil">${fil}</div><div class="espace"></div>${onglets}${liens}
     ${xp !== null ? `<div class="xp" title="Points d'expérience">★ ${xp} XP</div>` : ""}`;
@@ -76,18 +77,22 @@ async function router() {
     else if (morceaux[0] === "fiche") nettoyage = await pageFiche(app, params.get("chemin"));
     else if (morceaux[0] === "lettre") nettoyage = await pageLettre(app, params.get("chemin"));
     else if (morceaux[0] === "cadrage") nettoyage = await pageCadrage(app, params.get("chemin"));
+    else if (morceaux[0] === "guide-erreurs") nettoyage = await pageGuideErreurs(app, morceaux[1]);
     else if (morceaux[0] === "p" && morceaux.length === 2) nettoyage = await pageCampagne(app, morceaux[1]);
     else if (morceaux[0] === "p" && morceaux[2] === "m") nettoyage = await pageMission(app, morceaux[1], morceaux[3]);
     else if (morceaux[0] === "p" && morceaux[2] === "donnees") nettoyage = await pageDonnees(app, morceaux[1], params.get("vue"));
     else if (morceaux[0] === "p" && PAGES_PARTIE[morceaux[2]]) nettoyage = await PAGES_PARTIE[morceaux[2]](morceaux[1]);
     else location.hash = "#/";
   } catch (e) {
-    if (e instanceof SessionExpiree) { app.innerHTML = ""; return; }  // l'écran « relancer le jeu » est affiché
-    app.innerHTML = `<div class="page"><div class="carte" style="padding:24px"><h2>Impossible d'afficher cette page</h2>
-      <p class="muet">${esc(e.message)}</p><a class="btn" href="#/">Revenir à l'accueil</a></div></div>`;
+    if (e instanceof SessionExpiree) { app.innerHTML = ""; return; }  // la page « relancer le jeu » est affichée
+    // Jeu injoignable : le bandeau (outils.js) dit tout, la page n'a rien à ajouter (R-ER-22).
+    if (e instanceof ErreurJeu && e.jeu.id === "M-ER-03") { app.innerHTML = ""; return; }
+    majBarre();  // la barre de la page précédente (partie, mission) ne décrit plus rien
+    app.innerHTML = `<div class="page"><div class="carte page-erreur">${blocJeu(jeuDe(e))}</div></div>`;
   }
 }
 
+document.addEventListener("mission:reessayer", router);  // bouton « Réessayer » d'un message du jeu
 await recevoirJetonDeSession();
 window.addEventListener("hashchange", router);
 router();

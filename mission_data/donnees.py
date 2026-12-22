@@ -74,9 +74,33 @@ def detecter_format(chemin: Path) -> FormatCSV:
     return FormatCSV(encodage, separateur, decimal)
 
 
+class ErreurLecture(ValueError):
+    """Un fichier que le jeu ne sait pas lire comme un tableau, classé pour choisir le message (R-ER-21).
+
+    `genre` : « encodage » (caractères illisibles, classeur ou autre binaire renommé `.csv`), « vide » (aucune ligne de
+    données) ou « separateur » (lignes de longueurs différentes). Le texte de l'exception d'origine n'est pas gardé."""
+
+    def __init__(self, genre: str):
+        super().__init__(genre)
+        self.genre = genre
+
+
 def lire_csv(chemin: Path, fmt: FormatCSV | None = None) -> tuple[pd.DataFrame, FormatCSV]:
-    fmt = fmt or detecter_format(chemin)
-    df = pd.read_csv(chemin, sep=fmt.separateur, decimal=fmt.decimal, encoding=fmt.encodage)
+    """Lit un CSV en détectant son format ; lève `ErreurLecture` (classée) pour un fichier illisible.
+
+    Un octet nul dans les premiers kilo-octets désigne un binaire (classeur Excel renommé) : aucun encodage de texte
+    ne le lirait, et `cp1252` accepterait presque tout octet sans rien signifier."""
+    if b"\x00" in Path(chemin).read_bytes()[:8192]:
+        raise ErreurLecture("encodage")
+    try:
+        fmt = fmt or detecter_format(chemin)
+        df = pd.read_csv(chemin, sep=fmt.separateur, decimal=fmt.decimal, encoding=fmt.encodage)
+    except (UnicodeDecodeError, LookupError):
+        raise ErreurLecture("encodage") from None
+    except pd.errors.EmptyDataError:
+        raise ErreurLecture("vide") from None
+    except pd.errors.ParserError:
+        raise ErreurLecture("separateur") from None
     df.columns = [str(c).strip() for c in df.columns]
     df = df.loc[:, [c for c in df.columns if not c.startswith("Unnamed:") or df[c].notna().any()]]
     return df, fmt
