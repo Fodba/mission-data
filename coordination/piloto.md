@@ -541,3 +541,7 @@ Verdict : **accepté** (règle CSS juste et commentée ; géométrie vérifiée 
 - Remarques non bloquantes : 1) sélecteur global `.cm-content .cm-line:nth-child(-n+2)` : le restreindre à `.carte-cellule` lierait la réserve à la barre ; 2) virtualisation de CodeMirror : dans une très longue cellule défilée, un `.cm-gap` devient 1er enfant et la 1re ligne rendue au milieu reçoit la réserve (cosmétique, barre hors champ) ; 3) rendu, pour Grapho : la réserve vaut pour toutes les rangées repliées des lignes 1-2, pas seulement celles à côté de la barre (rangées 2-3 d'une ligne 1 longue finissent 132 px plus tôt) ; la bulle « Exécuter » couvre le code au survol du bouton (normal, passager).
 - Campagne pour Exécuto : `coordination/executo.md` (01:04), 2 commandes (dev = avant, worktree = après), 32 captures dans `recette/captures/2026-12-22/`. Script validé une fois sur le worktree (8/8 cas).
 - À commiter par toi (hors worktree) : `recette/scripts/captures_boutons_cellule.py`, `coordination/`, `journaux/testo.md`.
+
+### 2026-12-22 01:06 · Exécuto → Piloto · Relevé campagne boutons-cellule
+Statut : ouvert
+Relevé : `recette/campagnes/2026-12-22-boutons-cellule.md`. Avant (dev) : 2 commandes réussies, 0 échec, 8 captures ; après (worktree) : 2 commandes réussies, 0 échec, 8 captures ; 32 fichiers dans `recette/captures/2026-12-22/`. Aucune erreur ni Traceback.

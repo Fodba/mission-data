@@ -2,3 +2,9 @@
 
 Tenu en temps réel par Exécuto : une ligne « - HH:MM · action » par étape, « - HH:MM · FIN : … » en fin de tâche (voir `coordination/PROTOCOLE.md`).
 
+- 01:04 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 01:04 · lancé campagne boutons-cellule commande 1 (avant, copie dev) : code 0, 39 s, 8 captures
+- 01:05 · résultat commande 1 : réussi, 8 lignes capture, 0 erreur
+- 01:05 · lancé campagne boutons-cellule commande 2 (après, worktree) : code 0, 38 s, 8 captures
+- 01:05 · résultat commande 2 : réussi, 8 lignes capture, 0 erreur
+- 01:06 · FIN : relevé recette/campagnes/2026-12-22-boutons-cellule.md écrit, 32 captures présentes, 0 échec
