@@ -19,3 +19,4 @@ Règle de Fef (chat, 2026-12-22) : lors des revues, les points **mineurs** sont 
 | T09 (Concepto) | Une douzaine de mineurs propres à un thème (ex. « trois colonnes » alors qu'il y en a quatre, `evaluer.md:25`) ; 17 thèmes non relus | idem | idem |
 | T20 (Testo) | Barre d'avant-partie non couverte par le test | `tests/test_barre_haut.py` | plan T20 |
 | T12 (Securo) | Deux mineurs de contre-vérification de 0c831b8 | voir coordination/codo-1.md 10:30 | piloto.md |
+| T09 (Securo) | `pid` de l'adresse placé tel quel dans des chaînes HTML (R-SEC-09) : même défaut que `app.js:25` et `mission.js:559-560` ; à corriger partout (décoder/contrôler `pid` à la source, `app.js:91`) | `cours.js:385, 490, 578, 640` | piloto.md 19:35 |

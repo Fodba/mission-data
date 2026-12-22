@@ -1087,3 +1087,25 @@ Thèmes relus (un par niveau) : T04 `nettoyer` (Explorer), T10 `evaluer` (Modél
   - l.55 : écrire « écart à la tendance » plutôt que « à la moyenne ».
 
 Non vérifié en profondeur : R-CO-08 (pas de recopie de plus de 10 lignes) n'a été contrôlé que par un sondage, une recherche de lignes caractéristiques dans `cours/notebooksLM/012`, sans recopie trouvée. Les 17 autres thèmes n'ont pas été relus : les défauts C1 à C5 sont probablement systématiques, à chercher par Codo-2 dans tous les cours. À commiter par toi : `coordination/concepto.md`, `coordination/piloto.md`, `journaux/concepto.md`.
+
+### 2026-12-22 19:35 · Securo → Piloto · T09 cours : revue de sécurité — aucun bloquant ni majeur, 1 mineur
+Statut : ouvert
+
+Diff `dev...feature/cours` (f7b1a0b à e2d8219). Rien ne bloque le merge. Les 5 corrections demandées par Testo, `NOM_IMAGE.match` compris, ne sont pas reprises ici.
+
+1. **mineur**, `mission_data/web/js/cours.js:385, 490, 578, 640`. Le `pid`, lu tel quel dans l'adresse (`app.js:91`, `morceaux[1]`, ni décodé ni contrôlé), est placé dans des chaînes HTML passées à `el()` (`href="${prefixe(pid)}…"`). Cela enfreint R-SEC-09 (même défaut que celui déjà noté à `app.js:25` et `mission.js:559-560`). Scénario : un lien piégé vers `127.0.0.1:<port>` placerait du balisage dans la page des cours, mais aujourd'hui Edge, Chrome et Firefox encodent `"`, `<` et `>` dans le fragment, et le `#` placé en tête interdit tout `javascript:`. Le seul rempart est donc le navigateur, en l'absence de CSP (R-SEC-10 absente). Correction : construire ces liens par le DOM (`a.href = …`), comme ailleurs dans `cours.js`, ou mieux, faire contrôler par le routeur la forme du `pid` avant tout appel de page. Test pour Testo : ouvrir `#/p/<pid contenant une balise et un guillemet>/cours`, `/cours/lexique`, un cours introuvable et le panneau : aucun élément créé depuis le `pid`, le `pid` reste dans l'attribut `href`.
+
+Contrôlé, sans défaut :
+- Routes `GET /api/cours`, `/api/lexique`, `/api/cours/{id}` : derrière la session (`securite._publique` ne laisse passer que `/` et `/static/`). L'identifiant est contrôlé dans `THEMES` avant tout accès au disque (`serveur.py`, `cours.theme`). M-CO-01/M-CO-02 ne donnent aucun détail technique. Aucune de ces routes `GET` n'écrit (R-SEC-04).
+- `/static/cours/figures/{nom}` et `/static/cours/sorties/{cid}/{nom}` : `cid` contrôlé dans la liste, nom conforme à `NOM_IMAGE`, `is_file`, réponse `image/png` uniquement. `%2F` et `..` retombent sur le montage `/static` (`web/`), qui ne contient ni le Markdown ni le JSON. Noms réservés de Windows (`con.png`…) : `is_file` est faux, donc 404.
+- Fichier de sorties : le HTML est reconstruit à la lecture (`rendu.reprendre_sorties`, `completer`) et le JSON n'est jamais cru sur parole. `cours.js:239` `innerHTML` reçoit le même HTML échappé que celui de la mission (R-SEC-23). Figures filtrées par `NOM_IMAGE` côté page.
+- `cours.js` : Markdown construit par le DOM (`textContent`, propriétés). Liens limités à `#/cours/…`, images limitées à `NOM_IMAGE`, sélecteurs passés par `CSS.escape`. « Copier dans mon carnet » ajoute une cellule non exécutée.
+- R-CO-30 / R-SEC-14 a : plus de `os.startfile`, `xdg-open`, `chemin_cours`, `MISSION_DATA_COURS` ni de lecture de `~/Documents/DevIA` dans `mission_data/`. Le seul `startfile` qui reste est le refus posé dans `preambule_noyau.py`.
+- `outils/cours/generer.py` : passe par la même classe `Noyau`, donc confinée (R-SEC-17/25/27 a) ; dossier de travail sous `.tmp/cours-generation/` ; `brut=True` retire le HTML et vérifie les figures (R-SEC-22). `brut` n'est appelé nulle part dans `mission_data/`. Rien n'est écrit si une cellule échoue.
+- Sorties et figures : aucun chemin, nom de compte ni dossier de travail dans `sorties/*.json` (grep). Blocs PNG contrôlés par le test A-CO-01 (vert). Aucun secret dans les lignes ajoutées (grep des motifs de clés et de jetons).
+- `.gitignore` `/cours/` : la racine `cours/` reste hors du dépôt, et seul `mission_data/cours/` entre dans le diff.
+
+Tests relancés dans le worktree : `test_cours_api.py` et `test_cours_contenu.py -k "api or aco01 or rsec or png or interdit"` : 57 réussis ; `test_cours_page.py -k sec` (R-SEC-14 b, Edge) : 1 réussi.
+Non contrôlé : comportement d'autres navigateurs que ceux cités pour l'encodage du fragment ; exécution réelle de `generer.py` (non relancé).
+Skill `security-review` non utilisé : revue faite à la main.
+À commiter par toi : ce message, `coordination/securo.md` (statut), `journaux/securo.md`.
