@@ -27,6 +27,8 @@ from pathlib import Path
 
 import pytest
 
+from .attente_noyau import attendre_noyau_pret
+
 RACINE = Path(__file__).resolve().parents[1]
 DELAI = 15_000
 """Millisecondes laissées à un écran pour apparaître."""
@@ -133,7 +135,8 @@ def _bouton(page, debut: str):
 
 @pytest.fixture(scope="module")
 def partie(jeu, navigateur):
-    """Partie créée une fois sur un dossier d'exemple (parcours de test_parcours_recit A-SC-02) : rend son id."""
+    """Partie créée une fois sur un dossier d'exemple (parcours de test_parcours_recit A-SC-02), noyau démarré par
+    l'ouverture de sa mission (`attente_noyau`) : les tests mesurent la mise en page, pas le démarrage. Rend son id."""
     from playwright.sync_api import expect
 
     contexte, page = _nouvelle_page(navigateur, 1280)
@@ -149,7 +152,11 @@ def partie(jeu, navigateur):
         expect(commencer.first).to_be_visible(timeout=DELAI_PARTIE)
         commencer.first.click()
         page.wait_for_url(re.compile(r"#/p/[^/]+$"))
-        return re.search(r"#/p/([^/]+)$", page.url).group(1)
+        pid = re.search(r"#/p/([^/]+)$", page.url).group(1)
+        page.goto(page.url + f"/m/{MISSION}")
+        attendre_noyau_pret(page, pid)
+        page.wait_for_selector(".cellule .cm-editor")
+        return pid
     finally:
         contexte.close()
 
