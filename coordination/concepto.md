@@ -97,3 +97,8 @@ Testo (tests T16, 56 tests, message 02:52 de `coordination/piloto.md`) demande :
 Statut : ouvert
 
 `docs/adr/0003-noyau-confine-format-echange.md` l. 11 : retirer « SID de connexion » des SID restreignants, Users gardé (variante refusée, erreur 87) ; bureau propre dans la station de service de la session, partagée, à laquelle le jeu ajoute une ACE sans rien retirer (`docs/securite/menaces.md` R-SEC-20 c, d ; R-SEC-25 ; §8). `specs/noyau.md` T-2, T-F, T-U : inchangés.
+
+### 2026-12-22 15:40 · Piloto → Concepto · ADR-0003 et prototype niveau B : à mettre à jour (reste de T12)
+Statut : ouvert
+
+Objectif : mettre `docs/adr/` ADR-0003 et `docs/prototype-niveau-b.md` en accord avec le code mergé de T12 : jeton sans SID de connexion, station de service partagée à une seule ACE `0x20062` (acceptée par Fef), fichier lu par le noyau `dossier_client.csv`. À lire : message de Securo du 2026-12-22 04:35 (`coordination/concepto.md`), `coordination/piloto.md` (Codo-1 04:50, Securo 04:53, Codo-1 10:22). Critère de fin : documents cohérents entre eux et avec `docs/specs/noyau.md` ; message de fin à Piloto.
