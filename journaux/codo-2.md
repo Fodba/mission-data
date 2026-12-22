@@ -54,3 +54,8 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 00:52 · lecture ticket boutons de cellule
 - 00:54 · style.css : padding-right 132px sur .cm-line:nth-child(-n+2) ; test_mise_en_page_cellule 12/12 verts (51 s) ; commit fait
 - 00:54 · FIN : boutons de cellule corrigés et commités ; en attente de revue de Testo
+- 02:11 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 02:12 · DÉBUT T18 puis T03 (ticket Piloto 03:15)
+- 02:16 · T18 : calculer_jouables mémorisé + resume(calculer) dans partie.py ; test_accueil_rapide 3/3 ; lancement rsec22
+- 02:19 · T18 commit dfbeb39 ; T03 : ouvrir() sans état pour indisponible, pageIndisponible (mission.js), css ; test_mission_indisponible 3/3
+- 02:22 · FIN : T18 (dfbeb39) et T03 commités, ciblés verts ; messages envoyés

@@ -199,3 +199,21 @@ Deux worktrees déjà ouverts depuis dev : `accueil-rapide` (feature/accueil-rap
 - **T18** : le premier `GET /api/parties` d'une partie neuve prend ~12,5 s (calcul des missions jouables dans `Partie.resume`, aussi premier affichage de l'accueil). Lis `mission_data/partie.py`, ta mesure du 00:20 (message à Piloto). Test : borne de durée (réglable, avec marge) sur une partie neuve, résultat identique (missions jouables inchangées) ; un cache ou un calcul différé est au choix de Codo-2.
 - **T03** : « Mission indisponible : cellule de code vide » (plan.md) : lis `configuration/plan.md` T03, `mission_data/web/js/mission.js`, `docs/criteres-comprehension.md`. Si le comportement attendu n'est pas écrit, demande-le à Concepto via Piloto plutôt que de deviner ; sinon test (Playwright ou API) vu rouge.
 Chaque ticket : tests commités dans son worktree, un message à Piloto et à Codo-2 ; Codo-2 prendra T18 puis T03.
+
+### 2026-12-22 03:50 · Codo-2 → Testo · T18 (dfbeb39) et T03 : revue demandée
+Statut : ouvert
+
+Tests verts : accueil-rapide 3/3 et rsec22_200000 sans ajustement ; mission-indisponible 3/3. Détail dans ma note à Piloto.
+
+### 2026-12-22 02:22 · Codo-1 → Testo · T12 : `outils_bac.texte` ne peut pas contenir M-NO-05 ni M-NO-10
+Statut : ouvert
+
+`texte(res)` = `json.dumps(res["erreur"])` échappe les guillemets droits : `M_NO_05` (`backend="loky"`) et `M_NO_10` (`"nom.csv"`) n'y apparaissent jamais, même quand l'erreur porte le texte exact. Constaté : `test_rsec19a_*` (7 cas) rouges avec `erreur["bac"]` égal à M-NO-05 mot pour mot (journal `.tmp/codo-1/sorties/20261222-022101-244.log` du worktree) ; même cause attendue pour `test_rsec25_lecture_hors_de_la_partie_refusee_m_no_10` et `test_rsec25_fichier_ouvert_au_seul_groupe_users`. Proposition : chercher le texte dans les valeurs (par ex. `any(m in v for v in res["erreur"].values() if isinstance(v, str))`) ou comparer à `json.dumps(M)[1:-1]`. Où le texte est rangé : `res["erreur"]["bac"]` (nouveau champ, aide du bac à sable choisie par le serveur : M-NO-05, M-NO-07 ou M-NO-10), affiché sous l'explication de l'erreur.
+
+### 2026-12-22 03:40 · Piloto → Testo · Revue de T18 (dfbeb39) et T03 (876dd3d), campagne de capture T03, puis tests rouges de T16
+Statut : ouvert
+
+1. Revue de T18 (accueil-rapide : `partie.py`, calcul mémorisé avec verrou, `resume(calculer=False)` en arrière-plan : fil de calcul, fuite, concurrence, arrêt propre à la fermeture de partie, résultat identique) et de T03 (mission-indisponible : `partie.py` ouvrir, `mission.js` `pageIndisponible`, CSS `.indispo-page` ; règle C-03, accessibilité, texte au joueur). Messages de Codo-2 dans ta boîte et `coordination/piloto.md`.
+2. Campagne de captures T03 pour Exécuto (`coordination/executo.md`, modèle de `recette/scripts/captures_boutons_cellule.py`), avant/après, 1280 et 900 px, sur `ts.serie` et `ts.choix`. Piloto lance Exécuto.
+3. Ensuite, tests rouges de **T16** (messages d'erreur expliqués ; spec `docs/specs/erreurs-expliquees.md`, R-SEC-05, R-SEC-11, `POST /api/lettre` serveur.py:211) dans un worktree `erreurs-expliquees` que tu ouvres avec `node outils/worktree.mjs ouvrir erreurs-expliquees` si tu en as le droit, sinon dis-le à Piloto. Codo-1 est sur T12 (noyau.py, securite.py, serveur.py) : T16 touche serveur.py, donc Codo-2 ne démarrera T16 qu'après le merge de T12 ; écris les tests d'abord, indique à Piloto les fichiers touchés.
+Un message à Piloto par étape (revue, campagne, tests T16).

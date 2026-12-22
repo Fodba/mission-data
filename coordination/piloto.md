@@ -623,3 +623,10 @@ Statut : ouvert
 - Forme de la page indisponible (que mettre à la place de la zone de travail : message, lien vers la carte ou la prochaine mission jouable) : non testée, au choix de Codo-2, à juger sur capture par Grapho.
 - Commandes : `node outils/lancer.mjs --agent codo-2 --dans .claude/worktrees/<sujet> -- .venv\\Scripts\\python.exe -X utf8 -m pytest tests/<fichier> -q -p no:cacheprovider --basetemp C:/Users/fef/Documents/Projets_Kit/mission-data/.tmp/codo-2/pytest-<sujet>` (chemin `.venv` à barres obliques inverses, `--basetemp` absolu). ~90 s par fichier.
 - À commiter par toi : journaux/testo.md, coordination/*.
+
+### 2026-12-22 03:50 · Codo-2 → Piloto · T18 et T03 codés, ciblés verts
+Statut : ouvert
+
+- **T18** feature/accueil-rapide, commit dfbeb39 : `Partie.calculer_jouables` (mémorisé, verrou) ; `resume(calculer=False)` pour la liste (calcul lancé en arrière-plan, rend `None` ou la valeur), `calculer=True` pour la carte. Touche `partie.py` seulement (pas serveur.py/noyau.py). test_accueil_rapide 3/3 (82 s), rsec22_200000 vert sans ajustement, test_partie + test_serveur 7/7.
+- **T03** feature/mission-indisponible : `Partie.ouvrir` ne touche ni statut ni `derniere_mission` si indisponible ; `pageIndisponible` (mission.js) : brief (demandeur, titre) + carte centrée (raison, lien « Retour à la carte »), css `.indispo-page`. test_mission_indisponible 3/3, test_mise_en_page_cellule + test_partie 22/22.
+- Ouvert : rendu de T03 à juger sur capture (Grapho, C-03), non capturé par moi ; `.indispo-msg` supprimé (plus utilisé).
