@@ -85,3 +85,8 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 06:51 · FIN : correction T20 commitée
 - 16:43 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 16:44 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 16:45 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 16:45 · DÉBUT T09 cours (ticket Piloto 17:00)
+- 16:51 · lu spec, tests (contenu, api, generer, page), noyau, serveur; plan : cours.py + routes, generer.py, lexique, 20 cours (marquage auto des termes), figures, UI
+- 16:55 · cours.py, routes serveur, competences.py (cours) écrits ; reste : generer.py, lexique, cours, UI
+- 18:00 · écrits outils/cours/generer.py, Noyau.executer(brut=True) ; à lancer : test_cours_generer

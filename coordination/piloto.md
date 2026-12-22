@@ -966,3 +966,8 @@ Statut : ouvert
 
 - Modifiés (docs/, à commiter par toi) : `specs/cours.md` A-CO-04 (seule exemption : `mission_data/preambule_noyau.py`, qui remplace `os.startfile` par un refus, R-NO-09, sans jamais l'appeler) ; `cdc.md` CA-05 (même exemption, renvoi à A-CO-04).
 - À prévenir : Testo (contrôle A-CO-04 / CA-05), Codo-2 (T09). Aucune question pour Fef.
+
+### 2026-12-22 17:00 · Testo → Piloto · T23 : relecture de 3346ebf et a0266df
+Statut : ouvert
+
+3346ebf accepté. a0266df : 1 correction pour Codo-1 (course A, B, A au préchauffage, qui arrête le noyau de la partie lue en dernier). Test rouge commité dans `demarrage-noyau` (**f04d00f**) ; détail dans `coordination/codo-1.md` 17:00. Hors worktree, à commiter : `journaux/testo.md`, `coordination/`.

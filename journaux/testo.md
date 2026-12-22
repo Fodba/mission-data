@@ -177,3 +177,10 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 16:55 · FIN : T09 tests rouges prêts pour Codo ; relecture T23 de Codo-1 (16:30) en attente
 - 16:43 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 16:44 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 16:45 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+
+## 2026-12-22 · T23 relecture courte 3346ebf, a0266df
+- 16:45 · 3346ebf relu : lancer → preparer_installation (droits communs sous _verrou_installation) avant poser_droits ; correct.
+- 16:48 · a0266df relu ; course trouvée : A, B, A rapides pendant que A.verrou est tenu (préchauffage de A) → la libération de A demandée par B s'exécute après le retour à A et arrête son noyau ; aucun préchauffé à la fin. Test ajouté (test_t23_retour_rapide_…), lancé.
+- 16:58 · test_noyaux_des_parties : 6 verts, 1 rouge (le mien, bonne raison : A arrêté) ; commit f04d00f ; correction envoyée à Codo-1, Piloto prévenu.
+- 17:00 · FIN : T23 relecture rendue (3346ebf accepté ; a0266df 1 correction, test rouge f04d00f) ; reprendre à la relecture du correctif de Codo-1.
