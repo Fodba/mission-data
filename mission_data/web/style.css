@@ -865,10 +865,10 @@ table.donnees th .ib-bulle { left: auto; right: -8px; }
 
 .terme { border-bottom: 1.5px dotted var(--accent); cursor: help; }
 .terme:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
-.infobulle { position: fixed; z-index: 60; width: min(340px, 90vw); background: var(--nuit); color: #fff; border-radius: 9px; padding: 12px 14px; box-shadow: var(--ombre-forte); font-size: 13.5px; line-height: 1.45; }
-.infobulle p { margin: 4px 0 0; }
-.infobulle .analogie { color: #c9d4de; font-style: italic; }
-.infobulle a { color: #9fd8d2; display: inline-block; margin-top: 8px; }
+.info-terme { position: fixed; z-index: 60; width: min(340px, 90vw); background: var(--nuit); color: #fff; border-radius: 9px; padding: 12px 14px; box-shadow: var(--ombre-forte); font-size: 13.5px; line-height: 1.45; }
+.info-terme p { margin: 4px 0 0; }
+.info-terme .analogie { color: #c9d4de; font-style: italic; }
+.info-terme a { color: #9fd8d2; display: inline-block; margin-top: 8px; }
 
 .terme-entree { padding: 14px 0; border-bottom: 1px solid var(--trait); max-width: 760px; scroll-margin-top: 70px; }
 .terme-entree.vise { background: var(--accent-clair); margin: 0 -12px; padding: 14px 12px; border-radius: 8px; }

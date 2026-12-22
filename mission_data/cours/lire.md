@@ -20,10 +20,8 @@ Un fichier [[CSV]] est un tableau écrit en texte brut : chaque ligne du fichier
 ```python
 # pandas porte le raccourci habituel « pd »
 import pandas as pd
-
 # on lit le fichier d'exemple ; le résultat est rangé dans « df »
 df = pd.read_csv("assurance.csv")
-
 # lignes puis colonnes : la forme du tableau
 print(df.shape)
 ```

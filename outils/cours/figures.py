@@ -45,9 +45,9 @@ def decoupage():
     """Un fichier coupé en deux : 80 % pour apprendre, 20 % mis de côté."""
     fig, ax = toile(8, 2.2)
     boite(ax, 0.2, 0.7, 6.0, 0.9, "Entraînement : le modèle apprend ici", ACCENT_CLAIR, ACCENT, gras=True)
-    boite(ax, 6.3, 0.7, 1.5, 0.9, "Test : mis de côté", AMBRE_CLAIR, AMBRE, gras=True)
+    boite(ax, 6.3, 0.7, 1.5, 0.9, "Test", AMBRE_CLAIR, AMBRE, gras=True)
     ax.text(3.2, 0.3, "environ 80 % des lignes", ha="center", color=ENCRE_2, fontsize=10)
-    ax.text(7.05, 0.3, "environ 20 %", ha="center", color=ENCRE_2, fontsize=10)
+    ax.text(6.8, 0.3, "environ 20 %, mis de côté", ha="center", color=ENCRE_2, fontsize=10)
     ax.text(4.0, 1.95, "Le fichier du client, séparé une fois pour toutes", ha="center", fontsize=12, fontweight="bold")
     return fig
 

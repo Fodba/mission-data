@@ -117,11 +117,11 @@ let minuterieBulle = null;
 /** Infobulle unique (`role="tooltip"`) : définition, analogie et lien vers le lexique (R-CO-07). */
 function bulleLexique() {
   if (bulle) return bulle;
-  bulle = el(`<div class="infobulle" role="tooltip" hidden></div>`);
+  bulle = el(`<div class="info-terme" role="tooltip" hidden></div>`);
   document.body.appendChild(bulle);
   bulle.addEventListener("mouseenter", () => clearTimeout(minuterieBulle));
   bulle.addEventListener("mouseleave", cacherBulle);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !bulle.hidden) { bulle.hidden = true; } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") bulle.hidden = true; });
   return bulle;
 }
 
@@ -175,7 +175,6 @@ export function rendreEnLigne(texte, ctx) {
         img.className = "schema";
         img.src = `/static/cours/figures/${nom}`;
         img.alt = m[1];
-        img.addEventListener("error", () => img.replaceWith(document.createTextNode(m[1])), { once: true });
         frag.append(img);
       } else frag.append(m[1]);
     } else if (m[3] !== undefined) {
@@ -493,7 +492,7 @@ export async function ouvrirPanneauCours({ cid, ancre, pid, ajouter }) {
     <div class="corps-panneau" role="status">Chargement…</div></aside>`);
   document.body.appendChild(panneau);
   panneauOuvert = panneau;
-  surEchap = (e) => { if (e.key === "Escape" && panneauOuvert === panneau && !bulle?.checkVisibility?.()) fermerPanneauCours(); };
+  surEchap = (e) => { if (e.key === "Escape" && panneauOuvert === panneau) fermerPanneauCours(); };
   document.addEventListener("keydown", surEchap);
   panneau.querySelector("[data-a=fermer]").addEventListener("click", fermerPanneauCours);
   panneau.focus();
