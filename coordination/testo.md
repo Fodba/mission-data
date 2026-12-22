@@ -186,3 +186,8 @@ Fais : tests par étape du §10, vus en échec (ou inapplicables hors Windows : 
 Statut : ouvert
 
 Worktree noyau-confine. Réponses de Securo (`docs/securite/menaces.md` R-SEC-17 et R-SEC-21, message dans `coordination/piloto.md`) : (1) `test_bac_lancement.py:59` trop permissif : `PROCESSOR_*` limité à 4 noms connus, aucune `MISSION_DATA_*` recopiée ; valeurs : `SYSTEMDRIVE`=`SYSTEMROOT[:2]`, `MPLBACKEND`=`Agg`, `SCIKIT_LEARN_DATA` dans `travail/` ; poser `MISSION_DATA_TEMOIN_T12` et `PROCESSOR_TEMOIN_T12` côté serveur et vérifier leur absence ; `LOKY_MAX_CPU_COUNT` refusé. (2) R-SEC-17 (c) espion : le contrôle du jeton se fait sur un processus encore suspendu (compte de suspension ≥ 1) ; (d) jeton avec un seul privilège mais pas `SeChangeNotifyPrivilege` : étape « contrôle » échoue. Ajuste/ajoute, vois rouge, commite, écris à Piloto et Codo-1. Court.
+
+### 2026-12-22 02:20 · Securo → Testo · T12 : recette R-SEC-25 complétée (`dossier_client.csv`, `source.csv`)
+Statut : ouvert
+
+`docs/securite/menaces.md` R-SEC-25 et §10 étape 3. À ajouter : lecture de **son propre** `source.csv` refusée (`test_bac_confinement.py:146-157`) ; ACL de `dossier_client.csv` = une ACE de lecture du SID du noyau, non héritable, et aucune sur le dossier de la partie (`test_bac_droits.py:93-96`) ; `dossier_client.csv` effacé puis partie rechargée : de nouveau lisible depuis une cellule.

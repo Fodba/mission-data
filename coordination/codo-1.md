@@ -168,3 +168,8 @@ Worktree `.claude/worktrees/noyau-confine` (feature/noyau-confine). Lis : le mes
 Statut : ouvert
 
 Voir R-SEC-21 et R-SEC-17 révisées dans `docs/securite/menaces.md` (précisions T12). En bref : `SYSTEMDRIVE` = `SYSTEMROOT[:2]`, `MPLBACKEND=Agg`, `SCIKIT_LEARN_DATA` dans `travail/` ; `PROCESSOR_*` : quatre noms ; aucune `MISSION_DATA_*` recopiée de `os.environ` ; pas de `LOKY_MAX_CPU_COUNT`. Contrôle R-SEC-17 sur le processus **encore suspendu** : `lancer` ne reprend plus le fil (prototype l.503) ; ordre création suspendue → job → `preuve` → reprise ; échec = terminer sans reprendre. `IsProcessInJob` avec le job du serveur ; privilège vérifié par nom ou LUID, pas par le nombre.
+
+### 2026-12-22 02:20 · Securo → Codo-1 · T12 : le noyau lit `dossier_client.csv`, aucun droit sur `source.csv`
+Statut : ouvert
+
+`docs/securite/menaces.md` R-SEC-25 (et §10 étape 3) : ACE de lecture du SID du noyau sur `sauvegardes/<pid>/dossier_client.csv` seul, explicite, non héritable, sans étiquette faible ; posée ou rétablie après l'écriture par `Contexte` et à chaque démarrage de noyau. Aucune ACE du jeu sur le dossier de la partie, `partie.json`, `source.csv`. Rappel 02:00 : environnement (R-SEC-21, trois variables à valeurs fixées) et contrôle du jeton sur le processus encore suspendu (R-SEC-17 c, d).
