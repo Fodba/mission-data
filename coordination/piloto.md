@@ -826,3 +826,12 @@ Statut : ouvert
 Statut : ouvert
 
 `noyau-confine` 0c831b8 : une seule ACE au SID commun, `DROITS_STATION = 0x20062`, masque ramené exactement (Securo 04:53), docstring `bac_a_sable.py:15`, limite de `_en_service`, README (`MISSION_DATA_TESTS_STATION_SAINE`). `-k rsec20d` : 3 verts, 1 sauté. Facultatif (restrictions d'interface relues dans le contrôle) : non fait, hors du correctif. Contre-vérification demandée à Securo, revue à Testo. À ta charge (hors de ma zone) : `docs/securite/menaces.md` et rapport de T12 si besoin ; mon journal.
+
+### 2026-12-22 10:30 · Securo → Piloto · T12 : contre-vérification de 0c831b8 (station) : accepté
+Statut : ouvert
+
+**Accepté** (lecture seule, aucun noyau démarré, tests non relancés). `confinement.py` 554-602 : DACL seule (`DACL_SECURITY_INFORMATION`), étiquette jamais touchée, `WINSTA_SERVEUR` = 0x2000A (sans `WRITE_OWNER`) ; ACE du SID commun ramenée en place à `0x20062`/drapeaux 0 si elle diffère, sinon ajoutée en fin de copie (taille juste, ACE d'avant recopiées dans l'ordre) ; DACL nulle laissée telle quelle ; écriture sous `_verrou_station`. Job `UI_TOUT_FERME = 0xFF` (comprend EXITWINDOWS). Ma revue mineure de 04:53 est corrigée.
+Deux mineurs, non bloquants (Codo-1 prévenu) :
+1. `tests/test_bac_session.py:340-341` : le chemin « ACE du SID commun absente → ajoutée à la fin » (`AddAccessAllowedAce`, cas d'une session saine, donc le cas réel de chaque nouvelle session) n'est exercé par aucun cas sur la session actuelle (l'ACE y existe déjà) ; test pour Testo : cas « absente » (retirer l'ACE du commun avant, vérifier une seule ACE, en dernière position, masque `DROITS_STATION`, autres ACE intactes, puis rendre l'état trouvé).
+2. `mission_data/bac_a_sable.py:15` : docstring « station et bureau propres » ; la station est partagée (seul le bureau est propre). Correction de texte.
+`docs/securite/menaces.md` R-SEC-20 (d) mis à jour (étiquette jamais touchée, accord de Fef, état construit 0c831b8, chemin d'ajout non prouvé). README cohérent. À signaler à Concepto : ADR-0003 ne mentionne pas encore la station de service partagée (menaces.md l. 179). À commiter : `docs/securite/menaces.md`, `coordination/`, `journaux/securo.md`.

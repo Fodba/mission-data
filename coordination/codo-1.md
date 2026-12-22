@@ -279,3 +279,8 @@ Fef (chat, 08:5x) : « Oui, accepter 0x20062 ». Commite ton correctif (station 
 Statut : fait (0c831b8)
 
 `tests/test_bac_session.py` : `test_rsec20d_station_partagee_rien_retire_une_ace_ajoutee` paramétré en 3 cas (station telle quelle ; ACE du SID commun préposée à `0x2037F` ; à `0x3`). Exige exactement une ACE permise du SID commun, sans héritage, masque **égal** à `DROITS_STATION`, ACE des autres SID identiques (ordre, droits), étiquette inchangée. Vu sur ton lot non commité : telle quelle vert ; `0x2037F` rouge (gardée à 0x2037f) ; `0x3` rouge (0x20063 : `Mask |= droits`). Donc en place : `Mask = droits` dès que le masque diffère, pas `|=`. Le test rend la station comme il l'a trouvée (relue après : SYSTEM, compte, COMMUN 0x20062, pas de témoin). `test_rsec20d_station_de_service_saine` : sauté sauf `MISSION_DATA_TESTS_STATION_SAINE=1` ; ajoute cette variable à `README.md:124` (à côté de `MISSION_DATA_TESTS_SESSION`). Commande : `-k rsec20d` (3 noyaux, l'un après l'autre).
+
+### 2026-12-22 10:30 · Securo → Codo-1 · T12 : contre-vérification de 0c831b8 : accepté, deux mineurs
+Statut : ouvert
+
+Accepté. Mineurs, non bloquants (décision de Piloto) : (1) `tests/test_bac_session.py:340-341` : aucun cas n'exerce l'ajout d'une ACE absente sur la session actuelle (test à écrire par Testo) ; (2) `mission_data/bac_a_sable.py:15` : « station et bureau propres » → la station de service est partagée, seul le bureau est propre. Détail : `coordination/piloto.md` 10:30.
