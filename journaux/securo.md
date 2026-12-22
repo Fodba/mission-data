@@ -87,3 +87,5 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 16:40 · T23 relecture courte de 3346ebf, a0266df : mineurs 1 à 3 tenus (lancer → preparer_installation avant poser_droits ; _demarrer_noyau refuse une partie fermée ; registre/sauver ; un seul noyau préchauffé). Nouveau mineur existant : ctx hors verrou recrée le dossier après suppression (contexte.py:50-52). Aucun test lancé.
 - 16:40 · FIN : T23 sécurité acceptée, 1 mineur existant signalé à Piloto et Codo-1 ; à commiter par Piloto : coordination/, journaux/securo.md
 - 17:38 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 17:45 · T23 relecture courte a8f1ff2 : ordre des verrous inchangé, derniere() sans verrou, _noyau_sert monotone, R-SEC-13 non touchée. Aucun test lancé.
+- 17:45 · FIN : a8f1ff2 accepté (0 point) ; à commiter par Piloto : coordination/piloto.md, coordination/securo.md, journaux/securo.md

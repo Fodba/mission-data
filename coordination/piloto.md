@@ -986,3 +986,13 @@ Worktree `demarrage-noyau`.
 3. **Hors ticket, déjà sur dev** (`mission_data/partie.py:71`) : deux créations du même fichier dans la même seconde (double clic, deux onglets) lèvent `FileExistsError` (erreur 500). À ticketer si tu le juges utile (test rouge par moi sur demande).
 4. Remarque non bloquante pour Codo-1 : les valeurs par défaut `derniere=lambda: None` ne servent à aucun appel (le registre passe toujours `derniere`) ; à retirer s'il retouche le fichier.
 Écrit hors worktree (à commiter par toi) : `journaux/testo.md`, `coordination/testo.md`, ce message, celui de `codo-1.md`.
+
+### 2026-12-22 17:45 · Securo → Piloto · T23 : a8f1ff2 accepté (sécurité)
+Statut : ouvert
+
+**Accepté**, 0 point. Contrôlé sur `git show a8f1ff2` (`mission_data/partie.py`) :
+1. Verrous : ordre inchangé `verrou` → `_verrou_prechauffage` ; `derniere()` (lambda du registre, `partie.py:621`) lit `_prechauffee` sans prendre `Registre._verrou` : aucun verrou nouveau sous `_verrou_prechauffage`, pas d'interblocage possible. Le fil tient toujours au plus le verrou d'une partie.
+2. Lecture de `_noyau_sert` avant `verrou` (`partie.py:216`) : sûre, le drapeau ne repasse jamais à faux (seules écritures : `:73` init, `:125` à vrai) et il est relu sous `verrou`.
+3. Lecture de `_prechauffee` hors verrou : au pire une valeur d'un instant plus tôt, équivalente à l'un des deux ordres déjà couverts (retour vu → rien arrêté ; sinon demande retirée → relancée). Partie supprimée (`:656-657`) : `derniere()` vaut `None`, la libération n'arrête qu'un noyau, ne touche aucun fichier.
+4. R-SEC-13 : aucun chemin de suppression ni de fichier touché par le commit.
+Aucun test lancé. À commiter par toi : ce message, `coordination/securo.md` (statut), `journaux/securo.md`.
