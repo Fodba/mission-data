@@ -1,0 +1,330 @@
+{
+ "cours": "preparer",
+ "cellules": [
+  {
+   "empreinte": "6dd9e4d2d07f28040a6009cb5f97ddb49897f506e95969ab5fb688c51b8500a2",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "array",
+      "dtype": "float64",
+      "forme": [
+       1
+      ],
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "28",
+        "exact": "28.0",
+        "type": "float"
+       }
+      ]
+     }
+    },
+    {
+     "type": "texte",
+     "contenu": "0\n"
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "849bb9c3613aff699d48f31fb93fd9feb35e09e9af4da3aa33e2a93572a5b359",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "tableau",
+      "sorte": "DataFrame",
+      "forme": [
+       3,
+       3
+      ],
+      "grille": {
+       "classe": "df",
+       "index": "",
+       "colonnes": [
+        {
+         "texte": "port_C",
+         "dtype": "int64",
+         "num": true
+        },
+        {
+         "texte": "port_Q",
+         "dtype": "int64",
+         "num": true
+        },
+        {
+         "texte": "port_S",
+         "dtype": "int64",
+         "num": true
+        }
+       ],
+       "lignes": [
+        {
+         "entete": "0",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "0",
+           "exact": "0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "0",
+           "exact": "0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "1",
+           "exact": "1",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "1",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "1",
+           "exact": "1",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "0",
+           "exact": "0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "0",
+           "exact": "0",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "2",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "0",
+           "exact": "0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "0",
+           "exact": "0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "1",
+           "exact": "1",
+           "zero": false
+          }
+         ]
+        }
+       ]
+      },
+      "coupe": 0,
+      "colonnes_coupees": 0
+     }
+    },
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "dict",
+      "lignes": [
+       {
+        "cle": "port_C",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "168",
+         "exact": "168",
+         "type": "int"
+        }
+       },
+       {
+        "cle": "port_Q",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "77",
+         "exact": "77",
+         "type": "int"
+        }
+       },
+       {
+        "cle": "port_S",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "644",
+         "exact": "644",
+         "type": "int"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "3684dad4bf34a482020780aedbbf0f27c643db372594ebd0bdf6efdd11186eb3",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "array",
+      "dtype": "float64",
+      "forme": [
+       2
+      ],
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "0",
+        "exact": "0.0",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "0",
+        "exact": "0.0",
+        "type": "float"
+       }
+      ]
+     }
+    },
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "array",
+      "dtype": "float64",
+      "forme": [
+       2
+      ],
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "1",
+        "exact": "1.0",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "1",
+        "exact": "1.0",
+        "type": "float"
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "eebfa32ced890f1861bfa95fa6755f86ff2eb144aaa6868e1a3e59c7aba6ab26",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "tableau",
+      "sorte": "Series",
+      "nom": "Survived",
+      "dtype": "float64",
+      "forme": [
+       5
+      ],
+      "grille": {
+       "classe": "serie",
+       "index": "famille",
+       "colonnes": [
+        {
+         "texte": "Survived",
+         "dtype": null,
+         "num": false
+        }
+       ],
+       "lignes": [
+        {
+         "entete": "1",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "0.3",
+           "exact": "0.3",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "2",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "0.55",
+           "exact": "0.55",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "3",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "0.58",
+           "exact": "0.58",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "4",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "0.72",
+           "exact": "0.72",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "5",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "0.2",
+           "exact": "0.2",
+           "zero": false
+          }
+         ]
+        }
+       ]
+      },
+      "coupe": 0
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  }
+ ]
+}

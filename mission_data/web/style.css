@@ -792,3 +792,102 @@ table.donnees th .ib-bulle { left: auto; right: -8px; }
   background: var(--papier); color: var(--encre-2); border: 1px solid var(--trait); }
 .capsule-suivi[data-statut="reussie"] { background: var(--vert-clair); color: var(--vert); border-color: #b7dcc3; }
 .capsule-suivi[data-statut="vue"] { background: var(--ambre-clair); color: #7a4a12; border-color: #ecd3ad; }
+
+/* -- Cours (EF-15) --------------------------------------------------------------------------------------------- */
+.lien-barre.actif { color: var(--accent-fonce); font-weight: 600; }
+.cours-bibliotheque .intro-cours, .cours-lexique .intro-cours { max-width: 62ch; margin-top: -6px; }
+.recherche-cours { display: flex; gap: 10px; margin: 18px 0 8px; max-width: 640px; }
+.recherche-cours input { flex: 1; height: 40px; border: 1px solid var(--trait-2); border-radius: 9px; padding: 0 14px; background: var(--carte); }
+.recherche-cours input:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
+.etape { margin-top: 30px; }
+.etape h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--encre-2); margin-bottom: 12px; }
+.grille-cours { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.carte-cours { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; background: var(--carte); border: 1px solid var(--trait);
+  border-radius: var(--rayon); color: var(--encre); text-decoration: none; box-shadow: var(--ombre); transition: border-color .12s, transform .12s; }
+.carte-cours:hover { border-color: var(--accent); transform: translateY(-1px); }
+.carte-cours:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.carte-cours .num { font: 600 11.5px var(--police-code); color: var(--accent); }
+.carte-cours strong { font-family: var(--police-titre); font-size: 16.5px; line-height: 1.25; }
+.carte-cours .resume { font-size: 13.5px; color: var(--encre-2); flex: 1; }
+.carte-cours .meta { font-size: 12.5px; color: var(--encre-3); }
+.carte-cours .jauge { display: block; height: 5px; background: var(--papier-2); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+.carte-cours .jauge i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.resultats-cours { margin-top: 18px; max-width: 760px; }
+.resultats-cours .aucun { color: var(--encre-2); }
+.groupe-resultats h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--encre-2); margin: 18px 0 6px; }
+.groupe-resultats ul { list-style: none; margin: 0; padding: 0; }
+.groupe-resultats li { padding: 7px 0; border-bottom: 1px solid var(--filet-doux); display: flex; flex-direction: column; gap: 2px; }
+.groupe-resultats .detail { font-size: 13px; color: var(--encre-2); }
+
+.cours-page { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 0 40px; max-width: 1180px; margin: 0 auto; padding: 28px 28px 80px; }
+.sommaire { position: sticky; top: 76px; align-self: start; max-height: calc(100vh - 96px); overflow-y: auto; display: flex; flex-direction: column; gap: 1px; }
+.sommaire a { padding: 6px 10px; border-radius: 7px; color: var(--encre-2); text-decoration: none; font-size: 13.5px; line-height: 1.3; border-left: 2px solid transparent; }
+.sommaire a:hover { background: var(--papier-2); color: var(--encre); }
+.sommaire a[aria-current] { background: var(--accent-clair); color: var(--accent-fonce); font-weight: 600; border-left-color: var(--accent); }
+.sommaire .retour-cours { font-size: 13px; margin-bottom: 8px; color: var(--accent); }
+.sommaire .sur-titre { padding: 0 10px; margin-bottom: 4px; }
+.cours-lecture { min-width: 0; max-width: 760px; }
+.cours-lecture h1 { font-size: 30px; line-height: 1.15; margin: 4px 0 8px; }
+.section-cours { padding-top: 26px; margin-top: 26px; border-top: 1px solid var(--trait); scroll-margin-top: 70px; }
+.section-cours:first-of-type { border-top: 0; margin-top: 8px; }
+.section-cours > h2 { font-size: 22px; margin-bottom: 10px; scroll-margin-top: 72px; }
+.cours-lecture p, .cours-lecture li { line-height: 1.62; }
+.cours-lecture ul { padding-left: 22px; }
+.partie-cours { margin-top: 18px; }
+.partie-cours > h3 { font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin-bottom: 4px; }
+.partie-cours.piege { background: var(--ambre-clair); border-radius: var(--rayon); padding: 12px 16px; color: var(--ambre-texte); }
+.partie-cours.piege > h3 { color: var(--ambre-texte); }
+.partie-cours.retenir { background: var(--accent-clair); border-radius: var(--rayon); padding: 12px 16px; }
+.partie-cours.retenir > h3 { color: var(--accent-fonce); }
+.cours-lecture img.schema { display: block; max-width: 100%; height: auto; margin: 10px 0; border: 1px solid var(--trait); border-radius: 8px; background: #fff; }
+.cellule-cours { margin: 12px 0; background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; overflow: hidden; }
+.barre-cellule { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 4px 14px; border-bottom: 1px solid var(--filet-doux); background: var(--papier); }
+.barre-cellule .etiquette { font-size: 12px; color: var(--encre-3); }
+.barre-cellule .actions { display: flex; gap: 2px; }
+.code-cours .cm-editor { font-size: 13px; }
+.code-cours .cm-content { padding: 10px 0 !important; }
+.sortie-cours { border-top: 1px solid var(--filet-doux); background: var(--sortie-fond); padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; overflow-x: auto; }
+.sortie-cours.indisponible { color: var(--encre-2); font-size: 13.5px; font-style: italic; }
+.sortie-cours:empty { display: none; }
+.sortie-cours .so-figure { background: #fff; }
+.sortie-cours .so-figure .actions { opacity: 0; }
+.sortie-cours .so-figure:hover .actions { opacity: 1; }
+.dans-le-jeu { margin-top: 22px; padding: 12px 16px; border: 1px dashed var(--trait-2); border-radius: var(--rayon); background: var(--carte); }
+.dans-le-jeu h3 { font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--encre-2); margin-bottom: 6px; }
+.dans-le-jeu ul { margin: 0; padding-left: 20px; }
+.dans-le-jeu p { margin: 4px 0 0; font-size: 13.5px; }
+.nav-sections { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+.nav-sections a { font-size: 14px; text-decoration: none; padding: 8px 12px; border: 1px solid var(--trait); border-radius: 8px; background: var(--carte); }
+.nav-sections a:hover { border-color: var(--accent); }
+.nav-sections .suiv { margin-left: auto; }
+.nav-sections.fin { margin-top: 36px; }
+.cours-indisponible { padding: 24px; max-width: 520px; }
+
+.terme { border-bottom: 1.5px dotted var(--accent); cursor: help; }
+.terme:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+.infobulle { position: fixed; z-index: 60; width: min(340px, 90vw); background: var(--nuit); color: #fff; border-radius: 9px; padding: 12px 14px; box-shadow: var(--ombre-forte); font-size: 13.5px; line-height: 1.45; }
+.infobulle p { margin: 4px 0 0; }
+.infobulle .analogie { color: #c9d4de; font-style: italic; }
+.infobulle a { color: #9fd8d2; display: inline-block; margin-top: 8px; }
+
+.terme-entree { padding: 14px 0; border-bottom: 1px solid var(--trait); max-width: 760px; scroll-margin-top: 70px; }
+.terme-entree.vise { background: var(--accent-clair); margin: 0 -12px; padding: 14px 12px; border-radius: 8px; }
+.terme-entree dt { font-weight: 650; font-size: 16px; }
+.terme-entree dd { margin: 4px 0 0; }
+.terme-entree p { margin: 0 0 4px; }
+.terme-entree .analogie { color: var(--encre-2); font-style: italic; }
+.termes { margin: 0; }
+
+/* Panneau latéral : le cours à côté d'une mission, sans la quitter (R-CO-21). */
+.panneau-cours { position: fixed; top: 52px; right: 0; bottom: 0; width: min(560px, 92vw); background: var(--carte); border-left: 1px solid var(--trait-2);
+  box-shadow: var(--ombre-forte); z-index: 30; display: flex; flex-direction: column; animation: apparition .15s; }
+.panneau-cours:focus { outline: none; }
+.panneau-cours > header { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--trait); }
+.panneau-cours > header strong { flex: 1; min-width: 0; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.panneau-cours .corps-panneau { overflow-y: auto; padding: 8px 22px 40px; flex: 1; }
+.panneau-cours .cours-lecture h1 { font-size: 22px; }
+.panneau-cours .section-cours > h2 { font-size: 18px; }
+@media (max-width: 900px) {
+  .cours-page { grid-template-columns: minmax(0, 1fr); }
+  .sommaire { position: static; flex-direction: row; flex-wrap: wrap; max-height: none; margin-bottom: 14px; }
+}

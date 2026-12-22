@@ -1,0 +1,104 @@
+{
+ "cours": "ensembles",
+ "cellules": [
+  {
+   "empreinte": "f22e33ed8ca3465098b02f5ab38b7b9d5e054375741370dc49b2d2acde72f355",
+   "sorties": [],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "08e71b7717651ff618e1c650b3e9459b08a65e53a6300b9dae060171141a6b81",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.793",
+       "exact": "0.793",
+       "type": "float"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0.81",
+       "exact": "0.81",
+       "type": "float"
+      }
+     ]
+    },
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "dict",
+      "lignes": [
+       {
+        "cle": "Pclass",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "0.15",
+         "exact": "0.15",
+         "type": "float64"
+        }
+       },
+       {
+        "cle": "Age",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "0.18",
+         "exact": "0.18",
+         "type": "float64"
+        }
+       },
+       {
+        "cle": "femme",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "0.43",
+         "exact": "0.43",
+         "type": "float64"
+        }
+       },
+       {
+        "cle": "Fare",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "0.24",
+         "exact": "0.24",
+         "type": "float64"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "c80512fcbcfcd1ed4be87b5d478737f63c64d9f44581459e9433b88455e5f308",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.888",
+       "exact": "0.888",
+       "type": "float"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0.827",
+       "exact": "0.827",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  }
+ ]
+}

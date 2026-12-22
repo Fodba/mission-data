@@ -61,3 +61,23 @@ export function creerEditeur(parent, texte, { executer, executerEtSuivre, execut
     },
   };
 }
+
+/**
+ * Lecteur de code en lecture seule (cellules des cours, R-CO-15) : même coloration que l'éditeur, sans numéros de
+ * ligne ni saisie (`contenteditable="false"`). Le texte reste sélectionnable et copiable.
+ */
+export function creerLecteur(parent, texte) {
+  return new C.EditorView({
+    parent,
+    state: C.EditorState.create({
+      doc: texte || "",
+      extensions: [
+        C.EditorState.readOnly.of(true),
+        C.EditorView.editable.of(false),
+        C.python(),
+        C.syntaxHighlighting(style),
+        C.EditorView.lineWrapping,
+      ],
+    }),
+  });
+}

@@ -1,0 +1,652 @@
+{
+ "cours": "lire",
+ "cellules": [
+  {
+   "empreinte": "75a363a40878dd3910e4c4b127ec4685c13e64f2aa8b68799a4aa5e91605cb85",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "liste",
+      "type": "tuple",
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "1 338",
+        "exact": "1338",
+        "type": "int"
+       },
+       {
+        "genre": "nombre",
+        "texte": "7",
+        "exact": "7",
+        "type": "int"
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "ad136297e80a390e1c12d92202fdd779abca1cdba8cd3a5b357cc10a1ca72151",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "tableau",
+      "sorte": "DataFrame",
+      "forme": [
+       3,
+       7
+      ],
+      "grille": {
+       "classe": "df",
+       "index": "",
+       "colonnes": [
+        {
+         "texte": "age",
+         "dtype": "int64",
+         "num": true
+        },
+        {
+         "texte": "sex",
+         "dtype": "object",
+         "num": false
+        },
+        {
+         "texte": "bmi",
+         "dtype": "float64",
+         "num": true
+        },
+        {
+         "texte": "children",
+         "dtype": "int64",
+         "num": true
+        },
+        {
+         "texte": "smoker",
+         "dtype": "object",
+         "num": false
+        },
+        {
+         "texte": "region",
+         "dtype": "object",
+         "num": false
+        },
+        {
+         "texte": "charges",
+         "dtype": "float64",
+         "num": true
+        }
+       ],
+       "lignes": [
+        {
+         "entete": "0",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "19",
+           "exact": "19",
+           "zero": false
+          },
+          {
+           "genre": "txt",
+           "texte": "female"
+          },
+          {
+           "genre": "num",
+           "texte": "27.90",
+           "exact": "27.9",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "0",
+           "exact": "0",
+           "zero": false
+          },
+          {
+           "genre": "txt",
+           "texte": "yes"
+          },
+          {
+           "genre": "txt",
+           "texte": "southwest"
+          },
+          {
+           "genre": "num",
+           "texte": "16 884.92",
+           "exact": "16884.924",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "1",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "18",
+           "exact": "18",
+           "zero": false
+          },
+          {
+           "genre": "txt",
+           "texte": "male"
+          },
+          {
+           "genre": "num",
+           "texte": "33.77",
+           "exact": "33.77",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "1",
+           "exact": "1",
+           "zero": false
+          },
+          {
+           "genre": "txt",
+           "texte": "no"
+          },
+          {
+           "genre": "txt",
+           "texte": "southeast"
+          },
+          {
+           "genre": "num",
+           "texte": "1 725.55",
+           "exact": "1725.5523",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "2",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "28",
+           "exact": "28",
+           "zero": false
+          },
+          {
+           "genre": "txt",
+           "texte": "male"
+          },
+          {
+           "genre": "num",
+           "texte": "33",
+           "exact": "33.0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "3",
+           "exact": "3",
+           "zero": false
+          },
+          {
+           "genre": "txt",
+           "texte": "no"
+          },
+          {
+           "genre": "txt",
+           "texte": "southeast"
+          },
+          {
+           "genre": "num",
+           "texte": "4 449.46",
+           "exact": "4449.462",
+           "zero": false
+          }
+         ]
+        }
+       ]
+      },
+      "coupe": 0,
+      "colonnes_coupees": 0
+     }
+    },
+    {
+     "type": "texte",
+     "contenu": "<class 'pandas.core.frame.DataFrame'>\nRangeIndex: 1338 entries, 0 to 1337\nData columns (total 7 columns):\n #   Column    Non-Null Count  Dtype  \n---  ------    --------------  -----  \n 0   age       1338 non-null   int64  \n 1   sex       1338 non-null   object \n 2   bmi       1338 non-null   float64\n 3   children  1338 non-null   int64  \n 4   smoker    1338 non-null   object \n 5   region    1338 non-null   object \n 6   charges   1338 non-null   float64\ndtypes: float64(2), int64(2), object(3)\nmemory usage: 73.3+ KB\n"
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "75078aa914331c48db877e6d276ba92ab6979c2d4be4d979665586841bdbb6b1",
+   "sorties": [],
+   "resultat": {
+    "genre": "tableau",
+    "sorte": "DataFrame",
+    "forme": [
+     8,
+     4
+    ],
+    "grille": {
+     "classe": "df",
+     "index": "",
+     "colonnes": [
+      {
+       "texte": "age",
+       "dtype": "float64",
+       "num": true
+      },
+      {
+       "texte": "bmi",
+       "dtype": "float64",
+       "num": true
+      },
+      {
+       "texte": "children",
+       "dtype": "float64",
+       "num": true
+      },
+      {
+       "texte": "charges",
+       "dtype": "float64",
+       "num": true
+      }
+     ],
+     "lignes": [
+      {
+       "entete": "count",
+       "cellules": [
+        {
+         "genre": "num",
+         "texte": "1 338",
+         "exact": "1338.0",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "1 338",
+         "exact": "1338.0",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "1 338",
+         "exact": "1338.0",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "1 338",
+         "exact": "1338.0",
+         "zero": false
+        }
+       ]
+      },
+      {
+       "entete": "mean",
+       "cellules": [
+        {
+         "genre": "num",
+         "texte": "39.21",
+         "exact": "39.21",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "30.66",
+         "exact": "30.66",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "1.09",
+         "exact": "1.09",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "13 270.42",
+         "exact": "13270.42",
+         "zero": false
+        }
+       ]
+      },
+      {
+       "entete": "std",
+       "cellules": [
+        {
+         "genre": "num",
+         "texte": "14.05",
+         "exact": "14.05",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "6.10",
+         "exact": "6.1",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "1.21",
+         "exact": "1.21",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "12 110.01",
+         "exact": "12110.01",
+         "zero": false
+        }
+       ]
+      },
+      {
+       "entete": "min",
+       "cellules": [
+        {
+         "genre": "num",
+         "texte": "18",
+         "exact": "18.0",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "15.96",
+         "exact": "15.96",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "0",
+         "exact": "0.0",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "1 121.87",
+         "exact": "1121.87",
+         "zero": false
+        }
+       ]
+      },
+      {
+       "entete": "25%",
+       "cellules": [
+        {
+         "genre": "num",
+         "texte": "27",
+         "exact": "27.0",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "26.30",
+         "exact": "26.3",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "0",
+         "exact": "0.0",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "4 740.29",
+         "exact": "4740.29",
+         "zero": false
+        }
+       ]
+      },
+      {
+       "entete": "50%",
+       "cellules": [
+        {
+         "genre": "num",
+         "texte": "39",
+         "exact": "39.0",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "30.40",
+         "exact": "30.4",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "1",
+         "exact": "1.0",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "9 382.03",
+         "exact": "9382.03",
+         "zero": false
+        }
+       ]
+      },
+      {
+       "entete": "75%",
+       "cellules": [
+        {
+         "genre": "num",
+         "texte": "51",
+         "exact": "51.0",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "34.69",
+         "exact": "34.69",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "2",
+         "exact": "2.0",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "16 639.91",
+         "exact": "16639.91",
+         "zero": false
+        }
+       ]
+      },
+      {
+       "entete": "max",
+       "cellules": [
+        {
+         "genre": "num",
+         "texte": "64",
+         "exact": "64.0",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "53.13",
+         "exact": "53.13",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "5",
+         "exact": "5.0",
+         "zero": false
+        },
+        {
+         "genre": "num",
+         "texte": "63 770.43",
+         "exact": "63770.43",
+         "zero": false
+        }
+       ]
+      }
+     ]
+    },
+    "coupe": 0,
+    "colonnes_coupees": 0
+   },
+   "figures": []
+  },
+  {
+   "empreinte": "d016769c838290b239f6c67d49ae27186553530e4a2a8b7f3d8436ee1e8ede82",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "liste",
+      "type": "tuple",
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "1 338",
+        "exact": "1338",
+        "type": "int"
+       },
+       {
+        "genre": "nombre",
+        "texte": "2",
+        "exact": "2",
+        "type": "int"
+       }
+      ]
+     }
+    },
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "liste",
+      "type": "tuple",
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "274",
+        "exact": "274",
+        "type": "int"
+       },
+       {
+        "genre": "nombre",
+        "texte": "7",
+        "exact": "7",
+        "type": "int"
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "54f01cce8ab7c9259e08a74d67360045bb0cea71651d52cc0fb76a725226e4e3",
+   "sorties": [],
+   "resultat": {
+    "genre": "tableau",
+    "sorte": "DataFrame",
+    "forme": [
+     3,
+     3
+    ],
+    "grille": {
+     "classe": "df",
+     "index": "",
+     "colonnes": [
+      {
+       "texte": "age",
+       "dtype": "int64",
+       "num": true
+      },
+      {
+       "texte": "sex",
+       "dtype": "object",
+       "num": false
+      },
+      {
+       "texte": "bmi",
+       "dtype": "float64",
+       "num": true
+      }
+     ],
+     "lignes": [
+      {
+       "entete": "0",
+       "cellules": [
+        {
+         "genre": "num",
+         "texte": "19",
+         "exact": "19",
+         "zero": false
+        },
+        {
+         "genre": "txt",
+         "texte": "female"
+        },
+        {
+         "genre": "num",
+         "texte": "27.90",
+         "exact": "27.9",
+         "zero": false
+        }
+       ]
+      },
+      {
+       "entete": "1",
+       "cellules": [
+        {
+         "genre": "num",
+         "texte": "18",
+         "exact": "18",
+         "zero": false
+        },
+        {
+         "genre": "txt",
+         "texte": "male"
+        },
+        {
+         "genre": "num",
+         "texte": "33.77",
+         "exact": "33.77",
+         "zero": false
+        }
+       ]
+      },
+      {
+       "entete": "2",
+       "cellules": [
+        {
+         "genre": "num",
+         "texte": "28",
+         "exact": "28",
+         "zero": false
+        },
+        {
+         "genre": "txt",
+         "texte": "male"
+        },
+        {
+         "genre": "num",
+         "texte": "33",
+         "exact": "33.0",
+         "zero": false
+        }
+       ]
+      }
+     ]
+    },
+    "coupe": 0,
+    "colonnes_coupees": 0
+   },
+   "figures": []
+  }
+ ]
+}

@@ -1,0 +1,91 @@
+{
+ "cours": "liens",
+ "cellules": [
+  {
+   "empreinte": "472be6fef1663085a91aa1e38eba01c284d2fc53b6640879d589afe9a60c5ba7",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "tableau",
+      "sorte": "Series",
+      "nom": "charges",
+      "dtype": "float64",
+      "forme": [
+       4
+      ],
+      "grille": {
+       "classe": "serie",
+       "index": "",
+       "colonnes": [
+        {
+         "texte": "charges",
+         "dtype": null,
+         "num": false
+        }
+       ],
+       "lignes": [
+        {
+         "entete": "age",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "0.3",
+           "exact": "0.3",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "bmi",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "0.2",
+           "exact": "0.2",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "children",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "0.07",
+           "exact": "0.07",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "charges",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "1",
+           "exact": "1.0",
+           "zero": false
+          }
+         ]
+        }
+       ]
+      },
+      "coupe": 0
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "d4f1dc24315088631de78d96650ca8173516e8e03b0fb01c220323e70377b3f0",
+   "sorties": [],
+   "resultat": null,
+   "figures": [
+    "liens-01.png"
+   ]
+  }
+ ]
+}

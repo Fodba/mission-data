@@ -1,0 +1,118 @@
+{
+ "cours": "conclure",
+ "cellules": [
+  {
+   "empreinte": "f3ae238db20a89a816b52ace23c0db4da8df0ce39671483d6e5626d9b758e8e0",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "23 616",
+       "exact": "23616",
+       "type": "int"
+      },
+      {
+       "genre": "nombre",
+       "texte": "5.89 × 10⁻¹⁰³",
+       "exact": "5.88946444671698e-103",
+       "type": "float64"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "3bcf58478190e03910651d6f101bb01ba9592fec1b25546b845a88128b782eb1",
+   "sorties": [
+    {
+     "type": "texte",
+     "contenu": "Constat : un fumeur coûte 23,616 euros de plus par an qu'un non-fumeur.\nAction : introduire le tabac dans la grille de tarifs (20 % des assurés concernés).\n"
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "afd414f0e9655c7bddca9941ce7b1d386b8e5eadfbfee1aae2e4de4268753a51",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "tableau",
+      "sorte": "Series",
+      "nom": null,
+      "dtype": "int64",
+      "forme": [
+       3
+      ],
+      "grille": {
+       "classe": "serie",
+       "index": "",
+       "colonnes": null,
+       "lignes": [
+        {
+         "entete": "('northwest', 'yes')",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "58",
+           "exact": "58",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "('southwest', 'yes')",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "58",
+           "exact": "58",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "('northeast', 'yes')",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "67",
+           "exact": "67",
+           "zero": false
+          }
+         ]
+        }
+       ]
+      },
+      "coupe": 0
+     }
+    },
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "18",
+       "exact": "18",
+       "type": "int64"
+      },
+      {
+       "genre": "nombre",
+       "texte": "64",
+       "exact": "64",
+       "type": "int64"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  }
+ ]
+}

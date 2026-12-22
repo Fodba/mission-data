@@ -1,0 +1,268 @@
+{
+ "cours": "service",
+ "cellules": [
+  {
+   "empreinte": "948ba02197819dfa3bf8f36718ce9b5507d99ffae0866d3dddaff50ed83509c1",
+   "sorties": [],
+   "resultat": {
+    "genre": "liste",
+    "type": "list",
+    "elements": [
+     {
+      "genre": "chaine",
+      "texte": "modele.joblib"
+     }
+    ]
+   },
+   "figures": []
+  },
+  {
+   "empreinte": "ef455f1ea1f23395347ce257073c6ad7c60f068f31229c7b1288593c474a4cb6",
+   "sorties": [
+    {
+     "type": "texte",
+     "contenu": "True\n"
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "a4b0ef8fc47bd2f9db00f7c5d701dafc4eea65a57a1693d38aecca0960386ad2",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "dict",
+      "lignes": [
+       {
+        "cle": "survie",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "0.74",
+         "exact": "0.74",
+         "type": "float"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "dict",
+      "lignes": [
+       {
+        "cle": "survie",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "0.21",
+         "exact": "0.21",
+         "type": "float"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "5fc727e1163487e1b2ab392f736cccf9918027a5ee9a385b8fd7b80849a0dc86",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "repr",
+      "texte": "[{'arbres': 10, 'score': np.float64(0.704)}, {'arbres': 50, 'score': np.float64(0.712)}, {'arbres': 100, 'score': np.float64(0.721)}]"
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "b9f3aaa2e6602fc841e635f1d59ba033766f5ec4359b17497c76529004eb2ce9",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "36",
+       "exact": "36",
+       "type": "int"
+      },
+      {
+       "genre": "nombre",
+       "texte": "20",
+       "exact": "20",
+       "type": "int"
+      },
+      {
+       "genre": "nombre",
+       "texte": "10",
+       "exact": "10",
+       "type": "int"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "f08d7031c7b032f41c4af133ee5cb1b146c18dbc61828a5e5ebcc748b9ec3bef",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.27",
+       "exact": "0.27",
+       "type": "float64"
+      },
+      {
+       "genre": "texte",
+       "texte": "True"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "5e3778ced89c1de13894cc14a2a919e4aeb855859adb24fe6eab2b0023fab7b9",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.03",
+       "exact": "0.03",
+       "type": "float"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0.54",
+       "exact": "0.54",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "3d28ca43b4f68ff6ebfb824b1b22e046ff0c839b21b89399cf388d85601ed636",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.38",
+       "exact": "0.38",
+       "type": "float64"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0.35",
+       "exact": "0.35",
+       "type": "float64"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0.07",
+       "exact": "0.07",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "460ef617778ca66144a843748ff8ee12a2135aeb940113f7ac091159a105fbae",
+   "sorties": [
+    {
+     "type": "texte",
+     "contenu": "écart KS sous 0,2 échec\nPSI sous 0,25 échec\n"
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "a6e563829cba4a50c6b34ccbcbbf6f02aca7d99aaaeba575b0d01308f6bb8b0d",
+   "sorties": [],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "4b169efcccf5b5d188543f9fc86fcd0930b5daf6c1df73085f4d2fdf001866a0",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.691",
+       "exact": "0.691",
+       "type": "float"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0.728",
+       "exact": "0.728",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "0f7450039c8a17971e1dd2eeb612ccdef1f6d52fad088722bdf9a4cae44c4d9f",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "dict",
+      "lignes": [
+       {
+        "cle": "versions",
+        "valeur": {
+         "genre": "repr",
+         "texte": "[{'version': 1, 'score': 0.691}, {'version': 2, 'score': 0.728}]"
+        }
+       },
+       {
+        "cle": "active",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "2",
+         "exact": "2",
+         "type": "int"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  }
+ ]
+}

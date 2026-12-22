@@ -3,6 +3,7 @@ import { api, esc, el, md, enLigne, nombre, toast, toastAction, avatar, ROLES_JU
 import { bulleInes, bulleVue, montrerJury } from "./recit.js";
 import { creerEditeur } from "./editeur.js";
 import { majBarre } from "./app.js";
+import { ouvrirPanneauCours } from "./cours.js";
 import { rendreSorties, brancherSorties, ajusterFigures, duree, nombreDonnee } from "./sorties.js";
 
 const CELLULE_VIDE = "";
@@ -451,7 +452,7 @@ export async function pageMission(app, pid, mid) {
   const fournies = (d.fournies || []).map((f) => `<div class="fournie"><code>${esc(f.nom)}</code><span>${esc(f.description)}</span>
     <span class="forme">${f.forme ? (Array.isArray(f.forme) ? f.forme.join(" × ") : f.forme) : ""}</span></div>`).join("");
   const comps = (d.competences_detail || []).map((c) => `<div class="comp"><span>${esc(c.libelle)}</span>
-    <button class="btn petit discret cours" data-cours="${esc(c.id)}" title="Ouvrir ${esc(c.fichier)}, section « ${esc(c.section)} »">${c.notebook === "brief" ? "Brief" : `Cours ${esc(c.notebook)}`} ↗</button></div>`).join("");
+    <button class="btn petit discret cours" data-cours="${esc(c.id)}" data-theme="${esc(c.cours)}" title="Lire la section « ${esc(c.libelle)} » du cours">Cours ↗</button></div>`).join("");
   brief.innerHTML = `
     ${chapitre && !chapitre.bulle_vue ? bulleInes(chapitre, "Compris, au travail") : ""}
     <div class="demandeur">${avatar(personne, 38, personne.demandeur)}<div><b>${esc(personne.nom)}</b><span>${esc(personne.role)}</span></div></div>
@@ -591,8 +592,8 @@ export async function pageMission(app, pid, mid) {
   brief.addEventListener("click", async (e) => {
     const cours = e.target.closest("[data-cours]");
     if (cours) {
-      try { await api(`/api/cours/${cours.dataset.cours}`, { corps: {} }); toast("Notebook de cours ouvert."); }
-      catch (err) { toast(err.message, 4000); }
+      // Le cours s'ouvre dans un panneau : la mission, son carnet et le noyau restent tels quels (R-CO-21).
+      ouvrirPanneauCours({ cid: cours.dataset.theme, ancre: cours.dataset.cours, pid, ajouter: (texte) => { carnet.ajouter(texte, carnet.cellules.at(-1), false); carnet.sauverBientot(); } });
       return;
     }
     const bouton = e.target.closest("[data-a]");

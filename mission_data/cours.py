@@ -158,7 +158,22 @@ def sorties(cid: str) -> list[dict]:
     except (CoursIndisponible, ValueError):
         return []
     cellules = donnees.get("cellules") if isinstance(donnees, dict) else None
-    return cellules if isinstance(cellules, list) else []
+    if not isinstance(cellules, list):
+        return []
+    # Les tables sont stockées avec leur grille seule : le HTML est reconstruit ici, selon le schéma fermé de
+    # `rendu`, comme pour la sortie d'un noyau (R-SEC-23). Un fichier de sorties n'est donc jamais cru sur parole.
+    from . import rendu
+
+    propres = []
+    for c in cellules:
+        if not isinstance(c, dict):
+            return []
+        try:
+            propres.append({**c, "sorties": rendu.reprendre_sorties(c.get("sorties") or []),
+                            "resultat": rendu.completer(c["resultat"]) if c.get("resultat") else None})
+        except (TypeError, ValueError, KeyError):
+            return []
+    return propres
 
 
 def dans_le_jeu(competences: list[str]) -> dict:

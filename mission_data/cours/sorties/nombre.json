@@ -1,0 +1,351 @@
+{
+ "cours": "nombre",
+ "cellules": [
+  {
+   "empreinte": "4cbf6a1d7ddd38d14848624f8a6cbc9a0efb916b507cae18bb41408ef1342d16",
+   "sorties": [],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "75cbc8927c3244950e648367a4fbb8b8a6c2e133ab2222e3ffb1efb4d9a20eba",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "9 420",
+       "exact": "9420",
+       "type": "int"
+      },
+      {
+       "genre": "nombre",
+       "texte": "12 619",
+       "exact": "12619",
+       "type": "int"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0",
+       "exact": "-0.0",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "48618e46d651909729275c2c59f7b9d8362ae6a3f8b9f415c0b2a9f5135c5091",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "3 883",
+       "exact": "3883",
+       "type": "int"
+      },
+      {
+       "genre": "nombre",
+       "texte": "238",
+       "exact": "238",
+       "type": "int"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0.13",
+       "exact": "0.13",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "576c297ef8620988ad4da167cd8a1f6f61d7df5eb0e1f48bb7b2d79605bf59e4",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "3 933",
+       "exact": "3933",
+       "type": "int"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0.8",
+       "exact": "0.8",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "275cd8479ce6e08374cafdf1cd30efab607a151686ff72354d944f9fff89f7a2",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "tableau",
+      "sorte": "Series",
+      "nom": null,
+      "dtype": "float64",
+      "forme": [
+       8
+      ],
+      "grille": {
+       "classe": "serie",
+       "index": "",
+       "colonnes": null,
+       "lignes": [
+        {
+         "entete": "region_southeast",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "−913",
+           "exact": "-913.0",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "region_southwest",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "−762",
+           "exact": "-762.0",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "region_northwest",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "−260",
+           "exact": "-260.0",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "sex_male",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "−15",
+           "exact": "-15.0",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "age",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "254",
+           "exact": "254.0",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "bmi",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "336",
+           "exact": "336.0",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "children",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "437",
+           "exact": "437.0",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "smoker_yes",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "23 605",
+           "exact": "23605.0",
+           "zero": false
+          }
+         ]
+        }
+       ]
+      },
+      "coupe": 0
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "6597656b0c6a6a84ad4565be9afcfd3dd29e6c60f01921819bbefce20414bced",
+   "sorties": [],
+   "resultat": null,
+   "figures": [
+    "nombre-01.png"
+   ]
+  },
+  {
+   "empreinte": "7d154a7efb00608995947e0feb8b2ea7b0a44a1900f299d166e15ebe05947d1e",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "texte",
+       "texte": "ordinaire"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0.8",
+       "exact": "0.8",
+       "type": "float"
+      },
+      {
+       "genre": "nombre",
+       "texte": "26 582",
+       "exact": "26582",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "texte",
+       "texte": "pénalisé"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0.795",
+       "exact": "0.795",
+       "type": "float"
+      },
+      {
+       "genre": "nombre",
+       "texte": "25 073",
+       "exact": "25073",
+       "type": "int"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "e1fe0b53770beed453ec30b6a355dccef6f8ab86ec946149c8527d79b74b5de6",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.84",
+       "exact": "0.84",
+       "type": "float"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0.88",
+       "exact": "0.88",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "0fc5f092740ee3de9516133417fafe3315ba92c8ef2f4d6e6c557b4e29255399",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.999",
+       "exact": "0.999",
+       "type": "float64"
+      },
+      {
+       "genre": "nombre",
+       "texte": "1 125",
+       "exact": "1125.0",
+       "type": "float64"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "5a9eb2e002bc68477842d6ebf319b22303f5bb9c1dc5cba1789e60f54cc083ff",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "4 482",
+       "exact": "4482",
+       "type": "int"
+      },
+      {
+       "genre": "nombre",
+       "texte": "6 630",
+       "exact": "6630",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "1.08",
+       "exact": "1.08",
+       "type": "float64"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  }
+ ]
+}
