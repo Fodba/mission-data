@@ -472,6 +472,33 @@ def test_aco03_sorties_sans_erreur_ni_html():
     _verdict(defauts)
 
 
+ADRESSE_OBJET = re.compile(r"<[\w.]+ object at 0x[0-9A-Fa-f]+>")
+"""Représentation par défaut d'un objet Python (« <….ConfusionMatrixDisplay object at 0x…> »)."""
+
+
+def test_rco05_aucune_adresse_memoire_d_objet_dans_les_sorties():
+    """R-CO-05, R-CO-13 (revue Testo, relecture de T09) : une sortie ne montre jamais au lecteur la représentation
+    par défaut d'un objet (nom de classe et adresse mémoire) : la cellule finit par une instruction qui ne rend rien
+    (affectation, `plt.show()`) ou affiche une valeur lisible."""
+    defauts = []
+    for cid in IDS:
+        try:
+            donnees = lire_sorties(cid)
+        except AssertionError as exc:
+            defauts.append(str(exc))
+            continue
+        pile = [(donnees.get("cellules") or [], "")]
+        while pile:
+            v, ch = pile.pop()
+            if isinstance(v, dict):
+                pile.extend((x, f"{ch}.{k}") for k, x in v.items())
+            elif isinstance(v, list):
+                pile.extend((x, f"{ch}[{i}]") for i, x in enumerate(v))
+            elif isinstance(v, str) and ADRESSE_OBJET.search(v):
+                defauts.append(f"{cid} : sortie {ch} : « {ADRESSE_OBJET.search(v).group(0)} »")
+    _verdict(defauts)
+
+
 def test_aco03_figures_des_sorties_rangees_et_toutes_citees():
     """R-CO-13, `R-SEC-14` : les figures d'une sortie sont des noms conformes, présents dans `sorties/<id>/` ;
     chaque PNG de `sorties/<id>/` est cité ; `sorties/` ne contient que `<id>.json` et `<id>/` des 20 thèmes."""
