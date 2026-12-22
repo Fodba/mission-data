@@ -90,3 +90,8 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 16:51 · lu spec, tests (contenu, api, generer, page), noyau, serveur; plan : cours.py + routes, generer.py, lexique, 20 cours (marquage auto des termes), figures, UI
 - 16:55 · cours.py, routes serveur, competences.py (cours) écrits ; reste : generer.py, lexique, cours, UI
 - 18:00 · écrits outils/cours/generer.py, Noyau.executer(brut=True) ; à lancer : test_cours_generer
+- 18:20 · test_cours_generer 2/2 verts ; commit backend (cours.py, routes, generer.py) ; ignoré : cours/ du .gitignore et .git/info/exclude (git add -f nécessaire pour mission_data/cours/ et outils/cours/, à signaler à Piloto)
+- 18:40 · cours écrits : mission, lire, calculer, nettoyer, resumer, decrire, liens, raconter (8/20) ; chiffres à vérifier après génération
+- 19:10 · cours écrits : + preparer, evaluer, nombre, categorie, regler, ensembles (14/20)
+- 19:45 · 20 cours écrits (sans lexique, sans figures, sorties à générer) ; passage à test_cours_contenu
+- 20:05 · lexique.md (95 termes), outils/cours/marquer.py (marquage auto) lancés ; test_cours_contenu

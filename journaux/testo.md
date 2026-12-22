@@ -184,3 +184,10 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 16:48 · a0266df relu ; course trouvée : A, B, A rapides pendant que A.verrou est tenu (préchauffage de A) → la libération de A demandée par B s'exécute après le retour à A et arrête son noyau ; aucun préchauffé à la fin. Test ajouté (test_t23_retour_rapide_…), lancé.
 - 16:58 · test_noyaux_des_parties : 6 verts, 1 rouge (le mien, bonne raison : A arrêté) ; commit f04d00f ; correction envoyée à Codo-1, Piloto prévenu.
 - 17:00 · FIN : T23 relecture rendue (3346ebf accepté ; a0266df 1 correction, test rouge f04d00f) ; reprendre à la relecture du correctif de Codo-1.
+- 17:16 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+
+## 2026-12-22 · T23 relecture courte a8f1ff2
+- 17:18 · a8f1ff2 relu (partie.py) : entrelacements A, B, A rejoués à la main (retour vu avant ou après le retrait de la demande) : correct, un seul noyau gardé, celui de A.
+- 17:24 · test_noyaux_des_parties : 6 verts, 1 rouge hors sujet (FileExistsError : deux parties « titanic » créées dans la même seconde, même identifiant). Test instable, pas le correctif : `_partie` donne un nom numéroté à chaque partie. Relance.
+- 17:36 · relance 7/7 verts (360 s) ; commit d71f42f ; a8f1ff2 accepté. Piloto et Codo-1 prévenus (point hors ticket : `Partie.creer` même seconde).
+- 17:37 · FIN : T23 relecture acceptée, prêt pour Securo.
