@@ -230,6 +230,13 @@ class Partie:
         noyau = self._noyau
         return noyau.etat if noyau is not None else "arrete"
 
+    def reseau_noyau(self) -> str | None:
+        """État du réseau mesuré par la sonde du noyau à son dernier démarrage (`Noyau.reseau` : « bloque » ou
+        « ouvert »), None tant qu'aucun noyau n'a démarré ou pendant un démarrage. Comme `etat_noyau` : sans
+        démarrer le noyau ni prendre `verrou` (R-NO-15)."""
+        noyau = self._noyau
+        return noyau.reseau if noyau is not None else None
+
     # -- récit (EF-18) ---------------------------------------------------------
     def dossier_client(self) -> dict:
         """Dossier résolu de la partie (`recit.resoudre`), avec la cible retenue au cadrage."""

@@ -1,6 +1,7 @@
 // Routeur de l'application (adresses en #/…) et barre du haut.
-import { esc, SessionExpiree, CLE_JETON, jetonAccepte } from "./outils.js";
+import { esc, SessionExpiree, CLE_JETON, jetonAccepte, ADRESSE_AIDE_BAC } from "./outils.js";
 import { pageAccueil } from "./accueil.js";
+import { pageAideBac } from "./aide.js";
 import { pageCadrage } from "./cadrage.js";
 import { pageCampagne } from "./campagne.js";
 import { pageMission } from "./mission.js";
@@ -20,7 +21,8 @@ const LOGO = `<svg width="26" height="26" viewBox="0 0 32 32"><rect width="32" h
 /**
  * Barre du haut. Dans une partie : fil d'Ariane au nom du client (R-SC-11), onglets, XP. Avant la partie
  * (introduction, fiche, lettre, cadrage) : `etapes`, le chemin parcouru. À l'accueil (`accueil`) : le lien
- * « Revoir l'introduction » (D-40).
+ * « Revoir l'introduction » (D-40) et celui de l'aide du bac à sable, qui se retrouve ainsi hors d'une mission
+ * (R-NO-13, C-14).
  */
 export function majBarre({ partie = null, onglet = null, titre = null, xp = null, etapes = null, accueil = false } = {}) {
   let fil = "";
@@ -34,7 +36,8 @@ export function majBarre({ partie = null, onglet = null, titre = null, xp = null
   } else if (etapes) {
     fil = etapes.map((e) => `<span class="sep">/</span><strong>${esc(e)}</strong>`).join("");
   }
-  const liens = accueil ? `<a class="lien-barre" href="#/introduction">Revoir l'introduction</a>` : "";
+  const liens = accueil ? `<a class="lien-barre" href="#/introduction">Revoir l'introduction</a>
+    <a class="lien-barre" href="${ADRESSE_AIDE_BAC}">Aide : bac à sable</a>` : "";
   barre.innerHTML = `<a class="marque" href="#/">${LOGO}<span>Mission Data</span></a>
     <div class="fil">${fil}</div><div class="espace"></div>${onglets}${liens}
     ${xp !== null ? `<div class="xp" title="Points d'expérience">★ ${xp} XP</div>` : ""}`;
@@ -80,6 +83,7 @@ async function router() {
     else if (morceaux[0] === "fiche") suite = await pageFiche(app, params.get("chemin"));
     else if (morceaux[0] === "lettre") suite = await pageLettre(app, params.get("chemin"));
     else if (morceaux[0] === "cadrage") suite = await pageCadrage(app, params.get("chemin"));
+    else if (morceaux[0] === "aide" && morceaux[1] === "bac-a-sable" && morceaux.length === 2) suite = await pageAideBac(app);
     else if (morceaux[0] === "p" && morceaux.length === 2) suite = await pageCampagne(app, morceaux[1]);
     else if (morceaux[0] === "p" && morceaux[2] === "m") suite = await pageMission(app, morceaux[1], morceaux[3]);
     else if (morceaux[0] === "p" && morceaux[2] === "donnees") suite = await pageDonnees(app, morceaux[1], params.get("vue"));

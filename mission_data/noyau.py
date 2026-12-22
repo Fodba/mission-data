@@ -14,6 +14,8 @@ Le noyau exécute du code quelconque : ce qu'il renvoie est traité comme une do
   (`rendu.reprendre_sorties`, `rendu.reprendre_erreur`), HTML des tableaux construit ici (`rendu.completer`), tout
   HTML venu du noyau retiré, chaque figure vérifiée (`echange.figure_png`) et bornée en nombre et en poids (M-NO-09,
   M-NO-18).
+- L'état du réseau que le noyau annonce à son démarrage (sonde de `preambule_noyau`, R-NO-15) n'est cru que pour la
+  valeur exacte « bloque » (`lire_reseau`) : tout le reste vaut « réseau ouvert ».
 
 Dans l'autre sens (valeurs placées dans le noyau par le jeu : `injecter`, injections d'`evaluer`), pickle reste
 employé : ces valeurs viennent du serveur (jeux de données, pipelines de référence entraînés), et c'est le noyau,
@@ -87,6 +89,34 @@ M_NO_04 = ("Le calcul a dépassé la mémoire réservée au noyau ({plafond} Go)
 DELAI_DEMARRAGE = 120
 """Secondes laissées au noyau pour se déclarer prêt : sous le jeton restreint, le premier import des bibliothèques
 (pandas, scikit-learn, matplotlib) prend plusieurs secondes sur une machine chargée."""
+
+RESEAU_BLOQUE, RESEAU_OUVERT = "bloque", "ouvert"
+"""États du réseau d'un noyau, mesurés par sa sonde (R-NO-15) : « connexions directes bloquées » (la règle de
+pare-feu du noyau est en service) ou « réseau ouvert »."""
+
+SONDE_IMPOSEE: str | None = None
+"""Réglage de test : `RESEAU_BLOQUE` ou `RESEAU_OUVERT` remplace le résultat de la sonde au démarrage d'un noyau,
+pour prouver l'état « bloqué » sans règle de pare-feu (`specs/noyau.md`, interfaces de test). None en service : rien
+ne l'écrit hors des tests, ni option de lancement, ni variable d'environnement, ni route de l'API, sans quoi le jeu
+pourrait promettre un blocage que personne n'a mesuré. Lu à chaque démarrage."""
+
+_DERNIERE_SONDE: str | None = None
+"""État du réseau au dernier démarrage de noyau du serveur, toutes parties confondues (`derniere_sonde`)."""
+
+
+def lire_reseau(pret: dict) -> str:
+    """État du réseau annoncé par le message « prêt » du noyau : `RESEAU_BLOQUE` pour la seule valeur exacte
+    « bloque », `RESEAU_OUVERT` sinon (clé absente, autre texte, autre type). Le message vient d'un processus qui
+    exécute du code quelconque : abîmé ou forgé, il ne fait jamais promettre un blocage (R-SEC-27 (3))."""
+    valeur = pret.get("reseau")
+    return RESEAU_BLOQUE if type(valeur) is str and valeur == RESEAU_BLOQUE else RESEAU_OUVERT
+
+
+def derniere_sonde() -> str | None:
+    """État du réseau mesuré au dernier démarrage de noyau du serveur, None avant le premier. C'est l'état que
+    compose l'aide « Ce que le bac à sable protège » (R-NO-13) : la règle de pare-feu vise le programme du noyau,
+    le même pour toutes les parties."""
+    return _DERNIERE_SONDE
 
 
 def m_no_04(plafond: int) -> str:
@@ -268,6 +298,9 @@ class Noyau:
         self.dossier_travail = Path(dossier_travail)
         self.lectures = tuple(Path(p) for p in lectures)
         self.sid: str | None = None
+        # État du réseau mesuré par la sonde du dernier démarrage (`RESEAU_BLOQUE`, `RESEAU_OUVERT`) ; None avant le
+        # premier démarrage et pendant un démarrage. Lu sans verrou par la route d'état, comme `_en_preparation`.
+        self.reseau: str | None = None
         self.plafond_memoire: int | None = None
         self.taille_max_ligne = TAILLE_MAX_LIGNE
         self.conteneurs_max_ligne = CONTENEURS_MAX_LIGNE
@@ -299,9 +332,11 @@ class Noyau:
 
     def _demarrer(self) -> None:
         """Corps de `demarrer`, sous `_verrou` (voir sa documentation)."""
+        global _DERNIERE_SONDE
         from . import bac_a_sable  # importé ici : `bac_a_sable` dérive `ErreurNoyau` de ce module
 
         self.arreter()
+        self.reseau = None  # l'état de l'ancien processus ne dit rien du nouveau : inconnu jusqu'à sa sonde
         self._proc = bac_a_sable.lancer(self)  # tire aussi le SID et le plafond de mémoire au premier démarrage
         self._reponses = queue.Queue()
         proc = self._proc
@@ -320,6 +355,11 @@ class Noyau:
         except bac_a_sable.EchecBacASable:
             self.arreter()
             raise
+        # Sonde réseau du noyau (R-NO-02 (4)) : faite dans le noyau avant ce message, elle n'empêche jamais le
+        # démarrage. Retenue une fois le noyau contrôlé, avant le préambule de la partie.
+        imposee = SONDE_IMPOSEE
+        self.reseau = imposee if imposee in (RESEAU_BLOQUE, RESEAU_OUVERT) else lire_reseau(pret)
+        _DERNIERE_SONDE = self.reseau
         if self.preambule:
             res = self.executer(self.preambule, delai=120)
             if not res["ok"]:
@@ -359,10 +399,13 @@ class Noyau:
         return "pret" if self.vivant else "arrete"
 
     @staticmethod
-    def reponse_echec(message: str, redemarre: bool) -> dict:
-        """Réponse d'une cellule que le noyau n'a pas pu exécuter (délai, M-NO-04, M-NO-08, M-NO-01…)."""
+    def reponse_echec(message: str, redemarre: bool, *, aide_bac: bool = False) -> dict:
+        """Réponse d'une cellule que le noyau n'a pas pu exécuter (délai, M-NO-04, M-NO-08, M-NO-01…).
+
+        `aide_bac` : l'échec vient du bac à sable, qui n'a pas pu être mis en place (M-NO-01, M-NO-02, M-NO-16) ; la
+        page ajoute alors sous le message le lien vers l'aide « Ce que le bac à sable protège » (R-NO-13)."""
         return {"ok": False, "stdout": "", "resultat": None, "figures": [],
-                "erreur": {"type": "Noyau", "message": message, "trace": "", "ligne": None},
+                "erreur": {"type": "Noyau", "message": message, "trace": "", "ligne": None, "aide_bac": aide_bac},
                 "redemarre": redemarre}
 
     @staticmethod
@@ -497,7 +540,8 @@ class Noyau:
         except ErreurNoyau as exc:
             # Un bac à sable qui n'a pas pu être mis en place (`EchecBacASable`, qui porte son étape) n'a rien
             # redémarré : aucun noyau ne tourne.
-            return self.reponse_echec(str(exc), redemarre=getattr(exc, "etape", None) is None)
+            bac_impossible = getattr(exc, "etape", None) is not None
+            return self.reponse_echec(str(exc), redemarre=not bac_impossible, aide_bac=bac_impossible)
         return self._preparer_execution({cle: rep[cle] for cle in _CHAMPS_EXECUTION})
 
     @staticmethod

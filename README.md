@@ -45,6 +45,34 @@ Selon le pare-feu du noyau :
 
 Exécutez seulement du code que vous comprenez ou dont vous connaissez l'origine : le bac à sable limite les dégâts possibles, il ne les rend pas impossibles.
 
+**Sans bac à sable.** Le bac à sable n'existe que sous Windows. Sur un autre système, le jeu n'exécute aucun code, sans exception : vous pouvez parcourir les missions, les cours et vos parties, mais pas exécuter de cellule.
+
+## Pare-feu du noyau
+
+Sans règle de pare-feu, le code exécuté dans les missions peut se connecter à Internet : le jeu fonctionne, et l'indicateur du noyau (en haut des cellules d'une mission) porte la mention « réseau ouvert ». Le script `outils/pare-feu-noyau.ps1` pose deux règles du pare-feu Windows, connexions sortantes et connexions entrantes bloquées, pour tous les profils, sur un seul programme : `noyau-python\python.exe`, l'interpréteur que le jeu réserve au code des missions. Le jeu lui-même, votre navigateur et vos autres programmes Python ne sont pas concernés. Le script ne change aucune autre règle, ni les profils, ni l'état du pare-feu, et n'exécute aucun autre programme ; ses règles sont rangées dans le groupe « Mission Data - noyau ».
+
+Modifier le pare-feu demande les droits d'administrateur. À faire une fois :
+
+1. Ouvrez le menu Démarrer, tapez « PowerShell », cliquez du bouton droit sur « Windows PowerShell » et choisissez « Exécuter en tant qu'administrateur ».
+2. Lancez le script, en remplaçant le chemin par celui de votre dossier du jeu :
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\chemin\du\jeu\outils\pare-feu-noyau.ps1"
+   ```
+
+   `-ExecutionPolicy Bypass` ne vaut que pour cette commande et ne change aucun réglage de Windows. Le script affiche le programme visé, puis les règles sortante et entrante posées. Sans droits d'administrateur, il s'arrête sans rien modifier et le dit.
+3. Dans le jeu, redémarrez le noyau d'une mission (« ↻ Redémarrer »), ou relancez le jeu.
+
+**Vérifier.** Le jeu ne lit pas les règles : à chaque démarrage du noyau, il tente une connexion et affiche ce qu'il constate. Règles en service, la mention « réseau ouvert » disparaît, l'infobulle de l'indicateur annonce « Connexions directes bloquées », et la page d'aide « Ce que le bac à sable protège » (lien de l'indicateur) dit ce qui reste joignable. Si la mention reste, les règles ne sont pas en service (pare-feu Windows désactivé, autre pare-feu, dossier du jeu déplacé) et le code peut encore se connecter à Internet.
+
+**Dossier déplacé ou renommé.** Les règles visent un chemin précis : relancez le script depuis le nouvel emplacement, il remplace ses propres règles (les nouvelles sont posées avant que les anciennes soient retirées).
+
+**Retirer les règles.** Même commande, suivie de `-Retirer` : le script retire les règles de son groupe, et elles seules.
+
+```
+powershell -ExecutionPolicy Bypass -File "C:\chemin\du\jeu\outils\pare-feu-noyau.ps1" -Retirer
+```
+
 ## Jouer
 
 1. **Premier jour au cabinet** : au premier lancement, une introduction en trois volets présente le cabinet Clairval Conseil, Inès Garnier (votre cheffe de projet), le déroulé d'une mission et vos outils. Elle ne s'ouvre qu'une fois (préférence dans `sauvegardes/preferences.json`) ; « Revoir l'introduction », dans la barre de l'accueil, la rouvre.
@@ -91,7 +119,9 @@ mission_data/
   noyau_worker.py    exécution des cellules, figures, transmission des variables
   bac_a_sable.py     mise en place du bac à sable d'un noyau : préalables, droits, jeton, lancement, contrôle
   confinement.py     primitives Windows du bac à sable (jeton restreint, Job Object, droits d'accès), par ctypes
-  preambule_noyau.py premières instructions du noyau confiné : tubes, refus des programmes, joblib par fils, polices
+  preambule_noyau.py premières instructions du noyau confiné : sonde réseau, tubes, refus des programmes, joblib
+                     par fils, polices
+  aide_bac.py        textes de l'aide « Ce que le bac à sable protège » et leur composition selon l'état mesuré
   echange.py         format d'échange noyau → serveur sans pickle (liste fermée de types), vérification des PNG
   rendu.py           description des sorties (dans le noyau) et HTML des tableaux (dans le serveur)
   verif.py           comparaisons tolérantes et messages d'écart
@@ -106,6 +136,7 @@ tests/
 outils/
   captures.py        parcours de l'application dans un navigateur, avec captures
   editeur/           reconstruction de l'éditeur embarqué (npm run build)
+  pare-feu-noyau.ps1 règles de pare-feu du noyau, à lancer une fois en administrateur (section « Pare-feu du noyau »)
 noyau-python/        copie de l'interpréteur réservée au code des missions (faite par le jeu, ignorée par git)
 noyau-polices/       cache des polices des graphiques, construit par le jeu pour les noyaux (ignoré par git)
 ```

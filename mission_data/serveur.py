@@ -19,6 +19,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from . import aide_bac
 from . import donnees as D
 from . import preferences as PREF
 from . import recit as R
@@ -26,7 +27,7 @@ from .competences import COMPETENCES, DOMAINES, chemin_cours
 from .missions import PAR_ID
 from .missions import prechauffer
 from .missions.base import CHAPITRES
-from .noyau import ErreurNoyau, Noyau
+from .noyau import ErreurNoyau, Noyau, derniere_sonde
 from .partie import COUT_ESSAI, COUT_INDICE, PLANCHER, POINTS_BASE, SAUVEGARDES, Partie, PartieSupprimee, Registre
 from .securite import Garde, MiddlewareGarde
 
@@ -352,7 +353,7 @@ def executer(pid: str, req: Execution):
         try:
             noyau = p.noyau_pour_cellule(req.mission)
         except ErreurNoyau as exc:  # bac à sable impossible (M-NO-01) : une réponse de cellule, pas une erreur 500
-            return Noyau.reponse_echec(str(exc), redemarre=False)
+            return Noyau.reponse_echec(str(exc), redemarre=False, aide_bac=getattr(exc, "etape", None) is not None)
         res = noyau.executer(req.code)
     return res
 
@@ -405,9 +406,23 @@ def variables(pid: str):
 @app.get("/api/parties/{pid}/noyau")
 def etat_noyau(pid: str):
     """État du noyau de la partie (« preparation », « pret », « arrete ») : la page de mission l'interroge pendant
-    que son chargement démarre le noyau, pour afficher « Préparation du bac à sable… » (R-NO-14). Ne démarre rien
-    et ne prend pas le verrou de la partie, que tient la requête en cours."""
-    return {"etat": _partie(pid).etat_noyau()}
+    que son chargement démarre le noyau, pour afficher « Préparation du bac à sable… » (R-NO-14). `reseau` : ce que
+    la sonde du noyau a mesuré à son dernier démarrage (« bloque », « ouvert », None sans noyau démarré), pour
+    l'indicateur du noyau (R-NO-15). Ne démarre rien et ne prend pas le verrou de la partie, que tient la requête
+    en cours."""
+    p = _partie(pid)
+    return {"etat": p.etat_noyau(), "reseau": p.reseau_noyau()}
+
+
+@app.get("/api/aide/bac-a-sable")
+def aide_bac_a_sable():
+    """Aide « Ce que le bac à sable protège » (R-NO-13), composée selon l'état mesuré : système, constantes du jeton
+    et du bureau, sonde réseau du dernier noyau démarré (aucune encore : la page dit que le réseau n'est pas
+    vérifié). `blocs` : identifiants de la spec ; `sections` : le Markdown de chaque bloc, pour la mise en page ;
+    `texte` : le tout d'un seul tenant."""
+    blocs = aide_bac.blocs_en_service(derniere_sonde())
+    return {"titre": aide_bac.TITRE, "blocs": blocs, "sections": aide_bac.sections(blocs),
+            "texte": aide_bac.markdown(blocs)}
 
 
 @app.post("/api/parties/{pid}/redemarrer")

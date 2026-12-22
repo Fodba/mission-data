@@ -1,6 +1,10 @@
 """Préambule du noyau confiné, exécuté dans le noyau avant tout code du joueur (R-SEC-19, R-NO-09, R-NO-14).
 
 `noyau_worker` appelle `installer()` en tête, avant d'importer matplotlib. Dans l'ordre :
+0. sonde réseau lancée (R-SEC-27 (3), R-NO-15) : une tentative de connexion vers une adresse de documentation dit si
+   le pare-feu du noyau est en service (« bloque ») ou non (« ouvert »). Elle tourne dans un fil pendant la suite du
+   démarrage, pour ne pas l'allonger de son délai, et `conclure_sonde` l'attend avant le message « prêt » : `RESEAU`
+   est posé avant tout code, préambule de la partie compris ;
 1. dossiers du profil, du temporaire et des caches créés dans le dossier de travail (l'environnement les y pointe ;
    le serveur n'écrit rien dans `travail/`, R-SEC-24) ;
 2. cache des polices de matplotlib copié depuis le dossier construit par le serveur (sinon ≈ 30 s au premier
@@ -12,7 +16,8 @@
 4. `os.system` et `os.startfile` refusés par une `PermissionError` : la politique « aucun processus enfant » les
    fait échouer de toute façon, mais `os.system` ne lèverait rien (code d'échec seulement) ;
 5. journal des opérations de fichier (crochet d'audit), pour dire au joueur si une `PermissionError` vient d'une
-   lecture (M-NO-10) ou d'une écriture (M-NO-07) refusée par le bac à sable (`nature_refus`) ;
+   lecture (M-NO-10) ou d'une écriture (M-NO-07) refusée par le bac à sable (`nature_refus`, qui reconnaît aussi une
+   connexion refusée par le pare-feu, M-NO-15) ;
 6. `joblib` réglé sur le backend « threading », hors de tout `with`, dans le fil qui exécutera les cellules (le
    réglage est propre à chaque fil, `menaces.md` §7 n° 14) : `n_jobs` calcule par fils.
 
@@ -26,12 +31,25 @@ import ctypes.wintypes as wt
 import errno
 import os
 import shutil
+import socket
 import sys
+import threading
 from pathlib import Path
 
 ERREUR_PROCESSUS_BLOQUE = 367
 """`ERROR_CHILD_PROCESS_BLOCKED` : création de processus refusée par la politique du noyau (R-SEC-19)."""
 TEXTE_PROCESSUS = "le bac à sable refuse la création d'un processus"
+
+ERREUR_RESEAU_BLOQUE = 10013
+"""`WSAEACCES` : création de socket ou connexion refusée par le système. C'est ce que reçoit un programme visé par
+une règle de blocage du pare-feu Windows ; un délai dépassé, un refus du destinataire ou un réseau injoignable
+portent d'autres codes."""
+ADRESSE_SONDE = ("192.0.2.1", 9)
+"""Cible de la sonde : adresse réservée à la documentation (TEST-NET-1, RFC 5737), que personne n'attribue, port
+« discard ». Aucune donnée n'est envoyée ; sans pare-feu, la tentative se perd et finit par le délai."""
+DELAI_SONDE = 1.0
+"""Secondes laissées à la tentative de connexion de la sonde. Un refus du pare-feu est immédiat ; seul un réseau
+ouvert attend ce délai."""
 
 _OPERATIONS: collections.deque = collections.deque(maxlen=16)
 """Dernières opérations de fichier du noyau : (chemin normalisé, « lecture » ou « ecriture »)."""
@@ -141,17 +159,77 @@ def _chaine(exc: BaseException):
         exc = exc.__cause__ or exc.__context__
 
 
+def _refus_reseau(exc: BaseException) -> bool:
+    """Vrai si `exc` est le refus d'un socket ou d'une connexion par le système (`WSAEACCES`)."""
+    return isinstance(exc, OSError) and getattr(exc, "winerror", None) == ERREUR_RESEAU_BLOQUE
+
+
+def sonder_reseau() -> str:
+    """Sonde réseau du noyau (R-SEC-27 (3)) : une tentative de connexion TCP vers `ADRESSE_SONDE`, bornée par
+    `DELAI_SONDE`. Rend « bloque » si le système refuse la création du socket ou la connexion (`WSAEACCES`), « ouvert »
+    pour tout autre résultat : connexion établie, délai dépassé, refus du destinataire, réseau injoignable, erreur
+    inattendue.
+
+    Le doute profite à « ouvert » : le jeu ne promet « connexions directes bloquées » que sur un refus constaté.
+    Ne lève jamais : la sonde ne bloque pas le démarrage du noyau (R-NO-02)."""
+    try:
+        sonde = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        try:
+            sonde.settimeout(DELAI_SONDE)
+            sonde.connect(ADRESSE_SONDE)
+        finally:
+            sonde.close()
+    except Exception as exc:
+        return "bloque" if _refus_reseau(exc) else "ouvert"
+    return "ouvert"
+
+
+RESEAU: str | None = None
+"""Résultat de la sonde de ce noyau (« bloque » ou « ouvert »), posé par `conclure_sonde` avant le message « prêt » ;
+None tant que la sonde n'est pas conclue."""
+_SONDE: tuple[threading.Thread, list] | None = None
+"""Fil de la sonde en cours et liste où il dépose son résultat (`_lancer_sonde`)."""
+
+
+def _lancer_sonde() -> None:
+    """Lance la sonde dans un fil. Sans règle de pare-feu, la tentative dure tout `DELAI_SONDE` : menée pendant
+    l'import des bibliothèques du noyau, qui prend plus longtemps, elle n'ajoute rien au démarrage."""
+    global _SONDE
+    resultat: list = []
+    fil = threading.Thread(target=lambda: resultat.append(sonder_reseau()), name="sonde-reseau", daemon=True)
+    fil.start()
+    _SONDE = (fil, resultat)
+
+
+def conclure_sonde() -> str:
+    """Attend la fin de la sonde lancée par `installer`, pose `RESEAU` et le rend. Appelée par `noyau_worker` juste
+    avant le message « prêt », donc avant tout code. Une sonde absente ou qui n'a pas répondu dans son délai (plus
+    une marge d'une seconde) vaut « ouvert » : jamais de blocage promis sans l'avoir constaté."""
+    global RESEAU
+    resultat: list = []
+    if _SONDE is not None:
+        fil, resultat = _SONDE
+        fil.join(DELAI_SONDE + 1.0)
+    RESEAU = resultat[0] if resultat else "ouvert"
+    return RESEAU
+
+
 def nature_refus(exc: BaseException) -> str | None:
-    """Ce que le bac à sable a refusé, d'après une erreur de cellule : « processus » (M-NO-05), « ecriture » (M-NO-07),
-    « lecture » (M-NO-10), ou None si l'erreur ne vient pas du bac à sable.
+    """Ce que le bac à sable a refusé, d'après une erreur de cellule : « processus » (M-NO-05), « reseau » (M-NO-15),
+    « ecriture » (M-NO-07), « lecture » (M-NO-10), ou None si l'erreur ne vient pas du bac à sable.
 
     Une création de processus refusée porte `WinError 367`, éventuellement en cause d'une autre erreur (`loky`,
-    `multiprocessing`). Une `PermissionError` sur un fichier prend la nature de la dernière opération du noyau sur ce
-    chemin. Une `FileNotFoundError` sur un chemin absolu hors de la partie est une lecture hors des fichiers permis
-    (R-NO-17) ; dans la partie, c'est une simple faute de nom."""
+    `multiprocessing`). Une connexion refusée par le pare-feu du noyau porte `WinError 10013`, souvent en cause d'une
+    erreur de bibliothèque (`urllib.error.URLError`, `requests.ConnectionError`) ; un délai dépassé, un refus du
+    destinataire ou un nom inconnu ne viennent pas du bac à sable. Une `PermissionError` sur un fichier prend la
+    nature de la dernière opération du noyau sur ce chemin. Une `FileNotFoundError` sur un chemin absolu hors de la
+    partie est une lecture hors des fichiers permis (R-NO-17) ; dans la partie, c'est une simple faute de nom."""
     for e in _chaine(exc):
         if getattr(e, "winerror", None) == ERREUR_PROCESSUS_BLOQUE or "WinError 367" in str(e):
             return "processus"
+    for e in _chaine(exc):
+        if _refus_reseau(e):
+            return "reseau"
     for e in _chaine(exc):
         if not isinstance(e, OSError) or e.filename is None:
             continue
@@ -207,6 +285,7 @@ def installer() -> None:
     """Met en place le préambule du noyau confiné (voir la docstring du module), dans le fil principal."""
     global BUREAU
     BUREAU = bureau_courant()
+    _lancer_sonde()
     _creer_dossiers()
     _copier_polices()
     _installer_tubes_nommes(os.environ["MISSION_DATA_SDDL_TUBES"])

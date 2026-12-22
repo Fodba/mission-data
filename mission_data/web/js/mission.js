@@ -1,5 +1,5 @@
 // Écran de mission : brief à gauche, carnet de code (ou formulaire) au centre, variables à droite.
-import { api, esc, el, md, enLigne, nombre, toast, toastAction, avatar, ROLES_JURY } from "./outils.js";
+import { api, esc, el, md, enLigne, nombre, toast, toastAction, avatar, ROLES_JURY, ADRESSE_AIDE_BAC, TITRE_AIDE_BAC } from "./outils.js";
 import { bulleInes, bulleVue, montrerJury } from "./recit.js";
 import { creerEditeur } from "./editeur.js";
 import { majBarre } from "./app.js";
@@ -394,6 +394,24 @@ function pageIndisponible(app, pid, d, { personne, position, total }) {
 /** Intervalle, en millisecondes, entre deux lectures de l'état du noyau pendant le chargement d'une mission. */
 const SONDE_NOYAU_MS = 400;
 
+/** Infobulles de l'état du réseau sur l'indicateur du noyau : textes M-NO-11 et M-NO-14 de `docs/specs/noyau.md`. */
+const M_NO_11 = "Réseau ouvert : la règle de pare-feu du noyau n'est pas en service, le code exécuté peut se connecter à Internet. Pour la poser, voir l'aide « Ce que le bac à sable protège ».";
+const M_NO_14 = "Connexions directes bloquées : le code exécuté ne peut pas ouvrir de connexion vers Internet. Ce que le bac à sable ne bloque pas : voir l'aide « Ce que le bac à sable protège ».";
+/** Bouclier du lien d'aide de l'indicateur ; coché quand la sonde a constaté le blocage des connexions. */
+const BOUCLIER = (coche) => `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.6 2.9 3.5v4.1c0 3.2 2.1 5.6 5.1 6.8 3-1.2 5.1-3.6 5.1-6.8V3.5z"/>${coche ? `<path d="m5.7 8 1.7 1.7 3-3.3"/>` : ""}</svg>`;
+
+/**
+ * Lien de l'indicateur du noyau vers l'aide du bac à sable, selon l'état du réseau que la sonde du noyau a mesuré
+ * (R-NO-15) : « ouvert », la mention « réseau ouvert » avec l'infobulle M-NO-11 ; « bloque », un bouclier coché
+ * avec M-NO-14, sans aucune mention ; pas encore mesuré, un bouclier neutre. La page n'affiche jamais un état qu'elle
+ * n'a pas reçu du serveur.
+ */
+function lienReseau(reseau) {
+  if (reseau === "ouvert") return `<a class="reseau ouvert" href="${ADRESSE_AIDE_BAC}" title="${esc(M_NO_11)}">réseau ouvert</a>`;
+  const titre = reseau === "bloque" ? M_NO_14 : `Aide : ${TITRE_AIDE_BAC.toLowerCase()}`;
+  return `<a class="reseau${reseau === "bloque" ? " bloque" : ""}" href="${ADRESSE_AIDE_BAC}" title="${esc(titre)}" aria-label="${esc(titre)}">${BOUCLIER(reseau === "bloque")}</a>`;
+}
+
 /**
  * Attend `promesse` (le chargement d'une mission, qui démarre le noyau s'il ne tourne pas) en lisant l'état du
  * noyau : tant que le serveur le dit en préparation, l'écran de chargement devient « Préparation du bac à sable… »
@@ -411,7 +429,8 @@ async function attendreAvecPreparation(app, pid, promesse) {
         if (etat === "preparation" && !app.querySelector(".chargement.preparation")) {
           app.innerHTML = `<div class="chargement preparation" role="status"><div class="rond" aria-hidden="true"></div>
             <b>Préparation du bac à sable…</b>
-            <p>Le premier démarrage peut prendre plus de temps. Le jeu vérifie le noyau avant d'exécuter votre code.</p></div>`;
+            <p>Le premier démarrage peut prendre plus de temps. Le jeu vérifie le noyau avant d'exécuter votre code.</p>
+            <a href="${ADRESSE_AIDE_BAC}">${esc(TITRE_AIDE_BAC)} →</a></div>`;
         }
       } catch { return; }  // la sonde n'est qu'un affichage : la requête principale dira l'erreur s'il y en a une
       await new Promise((r) => setTimeout(r, SONDE_NOYAU_MS));
@@ -516,14 +535,30 @@ export async function pageMission(app, pid, mid) {
   if (d.bilan) zoneVerdict.innerHTML = `<div class="retenir" style="margin-top:16px"><b>À retenir</b>${md(d.bilan)}</div>`;
 
   // -- Zone de travail ---------------------------------------------------------
+  let reseau = null;  // état du réseau du noyau : « ouvert », « bloque », ou null tant qu'aucune sonde n'est connue
+  let dernierEtat = [false];  // derniers arguments d'`etatNoyau`, pour redessiner l'indicateur quand `reseau` change
   const etatNoyau = (occupe, cellule = null, texte = null) => {
     const e = travail.querySelector(".etat-noyau");
     if (!e) return;
+    dernierEtat = [occupe, cellule, texte];
     e.classList.toggle("occupe", occupe);
     const position = cellule && carnet ? carnet.cellules.indexOf(cellule) + 1 : 0;
-    e.innerHTML = `<i></i><b>${texte || (occupe ? "Occupé" : "Prêt")}</b>${occupe && position ? `<span>· cellule ${position}</span>` : ""}`;
+    e.title = reseau === "bloque" ? M_NO_14 : "État du noyau Python";
+    e.innerHTML = `<i></i><b>${texte || (occupe ? "Occupé" : "Prêt")}</b>${occupe && position ? `<span>· cellule ${position}</span>` : ""}${lienReseau(reseau)}`;
     e.style.cursor = occupe && cellule ? "pointer" : "";
-    e.onclick = occupe && cellule ? () => cellule.noeud.scrollIntoView({ behavior: "smooth", block: "center" }) : null;
+    e.onclick = occupe && cellule ? (clic) => { if (!clic.target.closest("a")) cellule.noeud.scrollIntoView({ behavior: "smooth", block: "center" }); } : null;
+  };
+  /**
+   * Relit l'état du réseau mesuré par la sonde du noyau, puis redessine l'indicateur (R-NO-15). À faire dès que le
+   * noyau a pu (re)démarrer : mission affichée, « Redémarrer », fin d'une exécution (délai ou mémoire dépassés
+   * relancent le noyau). La lecture ne démarre rien et n'attend pas le verrou de la partie.
+   */
+  const majReseau = async () => {
+    try {
+      const lu = (await api(`/api/parties/${pid}/noyau`)).reseau;
+      reseau = lu === "ouvert" || lu === "bloque" ? lu : null;
+    } catch { return; }  // simple affichage : l'indicateur garde son dernier état connu
+    etatNoyau(...dernierEtat);
   };
   const barreOutils = `<div class="outils-nb">
       <button class="btn primaire" data-a="tout" title="Exécuter toutes les cellules, dans l'ordre">▶ Tout exécuter</button>
@@ -531,7 +566,7 @@ export async function pageMission(app, pid, mid) {
       <span class="sep"></span>
       <button class="btn" data-a="redemarrer" title="Repartir d'un noyau vierge : vos variables sont effacées, celles de la mission replacées">↻ Redémarrer</button>
       <span class="zone-reussite"></span>
-      <div class="etat-noyau" title="État du noyau Python"><i></i><b>Prêt</b></div>
+      <div class="etat-noyau" title="État du noyau Python"><i></i><b>Prêt</b>${lienReseau(null)}</div>
       <button class="btn${variablesOuvertes ? " basculee" : ""}" data-a="vars" title="Afficher les variables du noyau">Variables ▸</button></div>`;
   let carnet = null;
   const cellulesInit = d.suivi.cellules || (d.cellule_initiale ? [d.cellule_initiale] : []);
@@ -578,7 +613,8 @@ export async function pageMission(app, pid, mid) {
     travail.querySelector("[data-a=vars]")?.classList.toggle("basculee", variablesOuvertes);
     rafraichirVariables();
   }
-  carnet = new Carnet(travail.querySelector(".liste-cellules"), { pid, mid, cellules: cellulesInit, apresExecution: rafraichirVariables, etat: etatNoyau });
+  carnet = new Carnet(travail.querySelector(".liste-cellules"), { pid, mid, cellules: cellulesInit,
+    apresExecution: () => { rafraichirVariables(); majReseau(); }, etat: etatNoyau });
   travail.querySelector(".ajout").addEventListener("click", () => carnet.ajouter("", carnet.cellules[carnet.cellules.length - 1]));
   const afficherReussite = (gain) => {
     const z = travail.querySelector(".zone-reussite");
@@ -601,9 +637,11 @@ export async function pageMission(app, pid, mid) {
       carnet.majInvites();
       toast("Noyau redémarré : les variables fournies par la mission sont de nouveau en place.");
       rafraichirVariables();
+      majReseau();
     }
   });
   rafraichirVariables();
+  majReseau();
 
   // -- Actions -----------------------------------------------------------------
   brief.addEventListener("click", async (e) => {

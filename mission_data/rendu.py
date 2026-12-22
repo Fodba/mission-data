@@ -567,9 +567,12 @@ M_NO_07 = ("Le noyau n'écrit que dans le dossier de travail de la partie. Utili
 M_NO_10 = ("Le bac à sable ne lit que les fichiers de la partie. Pour utiliser un autre fichier, ajoutez-le avec "
            "« Ajouter un fichier… » (panneau Fichiers de la partie), puis lisez-le avec "
            "`pd.read_csv(FICHIERS / \"nom.csv\")`.")
-AIDES_BAC = {"processus": M_NO_05, "ecriture": M_NO_07, "lecture": M_NO_10}
-"""Aide affichée sous une erreur que le bac à sable a provoquée (R-NO-06, R-NO-09, R-NO-17). Le noyau ne dit que la
-nature du refus (`preambule_noyau.nature_refus`), une valeur de cette liste fermée ; le texte vient du serveur."""
+M_NO_15 = ("Le bac à sable bloque les connexions du noyau vers Internet. Téléchargez le fichier avec votre navigateur, "
+           "puis ajoutez-le avec « Ajouter un fichier… ».")
+AIDES_BAC = {"processus": M_NO_05, "ecriture": M_NO_07, "lecture": M_NO_10, "reseau": M_NO_15}
+"""Aide affichée sous une erreur que le bac à sable a provoquée (R-NO-06, R-NO-09, R-NO-15, R-NO-17). Le noyau ne dit
+que la nature du refus (`preambule_noyau.nature_refus`), une valeur de cette liste fermée ; le texte vient du
+serveur."""
 
 
 def reprendre_erreur(erreur) -> dict | None:
