@@ -358,6 +358,16 @@ function rendreConstats(conteneur, q, reponses, changement) {
 }
 
 /**
+ * Met une raison d'indisponibilité en phrase : majuscule initiale et point final (sans doubler un point existant).
+ * Les raisons du serveur sont écrites pour suivre « : » (minuscule, sans point) ; la page les affiche seules.
+ */
+function enPhrase(raison) {
+  const t = String(raison ?? "").trim();
+  if (!t) return "";
+  return t[0].toLocaleUpperCase("fr") + t.slice(1) + (/[.!?…]$/.test(t) ? "" : ".");
+}
+
+/**
  * Page d'une mission injouable sur le fichier de la partie (C-03) : la raison en clair et le chemin de retour,
  * jamais une zone de travail vide (ni carnet, ni formulaire, ni brouillon). Le brief garde le demandeur et le
  * titre pour situer la mission ; l'espace de travail est remplacé par un seul message.
@@ -372,7 +382,7 @@ function pageIndisponible(app, pid, d, { personne, position, total }) {
     <section class="travail"><div class="indispo-page">
       <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M10 38 38 10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
       <h2>Cette mission n'est pas jouable sur ce fichier</h2>
-      <p class="raison">${esc(d.raison)}</p>
+      <p class="raison">${esc(enPhrase(d.raison))}</p>
       <p class="muet">D'autres missions du dossier le sont : elles vous attendent sur la carte.</p>
       <a class="btn primaire grand" href="#/p/${pid}">Retour à la carte des missions</a>
     </div></section></div>`;
