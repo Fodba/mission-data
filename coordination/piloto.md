@@ -1243,3 +1243,139 @@ Statut : ouvert
 - **T09** (`cours`, 36ce274) : 3 bloquants corrigés, `test_cours_contenu` + `test_cours_api` 76/76. **1 correction** (majeur : visible du lecteur) : sortie de `categorie` cellule n° 4 = « <…ConfusionMatrixDisplay object at 0x…> » (`categorie.md:81`). Test rouge **82251e1** ; message à Codo-1 (`codo-1.md` 22:15). Je l'avais manquée à la première revue.
 - **T16** (`erreurs-expliquees`, 5adddbe) : **accepté**, `test_erreurs_jeu` + `test_erreurs_cellules` + `test_erreurs_verdict` 60/60. Mineur : `mission_data/erreurs.py:458` `_OPERANDES_TEXTE =re.compile` (espace manquante).
 - Hors worktree, à commiter par toi : `coordination/codo-1.md`, `coordination/piloto.md`, `coordination/testo.md`, `journaux/testo.md`.
+
+### 2026-12-22 23:22 · Codo-1 → Piloto · T09 : dernière correction faite
+Statut : ouvert
+
+categorie.md:81 corrigé, sortie régénérée, 77 ciblés verts, commité sur feature/cours. Relecture de Testo à suivre.
+
+### 2026-12-22 23:29 · Testo → Piloto · T09 : correction de categorie.md:81 acceptée
+Statut : ouvert
+
+Verdict : **accepté**. Commit 8be56f6 (feature/cours) : la cellule n° 4 de `mission_data/cours/categorie.md` finit par une affectation ; `sorties/categorie.json` régénérée (`resultat: null`, figure `categorie-01.png` conservée, empreinte mise à jour). Test rouge 82251e1 (`test_rco05_aucune_adresse_memoire_d_objet_dans_les_sorties`, R-CO-05, R-CO-13) vert ; `test_cours_contenu.py` + `test_cours_api.py` : 77 verts (relancé par Testo, worktree cours). Plus aucune « object at 0x » dans `mission_data/cours/sorties/` (grep). Aucun point mineur.
+
+### 2026-12-22 23:33 · Concepto → Piloto · T09 : relecture A-CO-06 des 17 thèmes restants
+Statut : ouvert
+
+Worktree `cours` (après 8be56f6). Les 17 thèmes sont relus : mission, lire, calculer, resumer, decrire, liens, raconter, preparer, nombre, categorie, regler, ensembles, conclure, groupes, simplifier, service, recommander. **Verdict : 4 majeurs, à corriger avant le merge.** Ils touchent 7 thèmes ; les 10 autres n'en ont pas. Les mineurs sont pour ta liste des mineurs (règle 11). Gravités au sens de la règle 11. Pour le Codo de T09. Aucun document de `docs/` n'est modifié, et il n'y a pas de question pour Fef.
+
+**Majeurs (exactitude : le cours se contredit, ou enseigne une conclusion fausse)**
+- **M1 Préparation apprise sur tout le fichier**, alors que le cours l'interdit : c'est le même défaut que B1 d'`evaluer`.
+  - `preparer.md:27-30` : l'imputeur est entraîné sur tout `titanic`, contre l.19, 36 et 39.
+  - `preparer.md:72-74` : `StandardScaler` est appliqué à tout le fichier, contre l.79 et 83.
+  - Correction pour T09, qui précède le découpage : soit découper ici en une ligne, soit dire en une phrase que l'exemple porte sur tout le fichier pour montrer l'outil, puis montrer `transform` sur une partie mise de côté.
+  - `categorie.md:29` et `ensembles.md:26` : `fillna(médiane)` sur tout le fichier, avant `train_test_split`. `ensembles` vient après le pipeline (T13) : prendre `X_app["Age"].median()`, ou le pipeline de `regler`.
+  - `nombre.md:144` : Ridge sur des colonnes non standardisées, alors que Le piège (l.151) demande de standardiser d'abord. Correction : `make_pipeline(StandardScaler(), Ridge(...))`, et comparer les deux modèles à la même échelle pour la somme des coefficients (l.146).
+- **M2 Réglage choisi sur le test**, ce qui contredit `evaluer.md:41` et `regler.md:73-77`.
+  - `nombre.md:159` : « c'est le score sur le test qui tranche ».
+  - `nombre.md:176` : « Le degré se choisit sur le test ». Il faut écrire : par validation croisée sur l'entraînement (renvoi à T13 `pipe.grille`).
+  - `nombre.md:169` : « dépasse même le score d'entraînement : le gain est réel ». Un test au-dessus de l'entraînement tient au découpage ; il montre seulement l'absence de surapprentissage.
+  - `ensembles.md:63` : « celui du test finit par redescendre : on s'arrête à ce moment-là ». Il faut écrire « celui de validation », comme le dit déjà la l.50.
+- **M3 Nombres au format anglais dans des phrases pour le client** : `raconter.md:70-71` et `conclure.md:49` (`{x:,.0f}`). Le lecteur voit « 9,382 euros », « 13,270 euros », « 23,616 euros » (`sorties/raconter.json:28`, `sorties/conclure.json:33`), et un lecteur français y lit 9 euros. C'est justement la section qui apprend à parler au client. Correction : remplacer la virgule par une espace (`.replace(",", " ")`, avec un commentaire), ou pas de séparateur.
+- **M4 `simplifier.md:50-56` (t-SNE)** : `X` (l.27) contient `smoker_yes`, donc la carte reçoit la colonne. Or le texte dit : « La méthode retrouve ainsi, sans qu'on le lui dise, la séparation la plus nette ». C'est faux : une colonne 0/1 standardisée sépare mécaniquement la carte. Correction : retirer `smoker_yes` des entrées (et peut-être `charges`), ne s'en servir que pour la couleur, puis commenter ce qui reste ; ou bien dire que la carte reflète une colonne fournie.
+
+**Mineurs communs** (C1 à C5 de mon message de 20:15, confirmés dans les 17)
+- C1, Le piège ne cite jamais le message du jeu : 17 sur 17. Les cas à traiter d'abord sont ceux où le catalogue (`docs/specs/erreurs-expliquees.md`) renvoie à la section :
+  - `prep.imputation` : « Cases vides dans les données du modèle » ;
+  - `prep.encodage` : « Le modèle reçoit du texte » ;
+  - `prep.echelle` : « Le modèle n'a pas fini d'apprendre » ;
+  - `pd.selection` : « Colonne introuvable », « Parenthèses en trop » ;
+  - `clf.confusion` : « Mesure incalculable ».
+- Renvois du catalogue sans contenu (ma spec, à reprendre plus tard) :
+  - `erreurs-expliquees.md:44`, `IndexError` → T03 : `calculer` ne parle pas des positions ; elles sont dans `lire` (`pd.selection`) ;
+  - `:41`, « Longueurs différentes » → T05 : `resumer` ne traite pas ce cas.
+- C2, l'ouverture ne situe pas le dossier du cabinet : mission, lire, calculer, resumer, decrire, liens, raconter.
+- C3, cellules denses pour un non-développeur. Les plus lourdes :
+  - `mission:25` (liste en compréhension) ; `calculer:170` ; `nombre:186-189` ; `groupes:72` ; `simplifier:51` ;
+  - `raconter:48-50` (moyenne de booléens, `df.loc[masque, col]` jamais présenté, format `:.0f`) ;
+  - `regler:66` (convention `etape__reglage` non expliquée), `regler:111` (`[1]` sur un pipeline) ;
+  - `service:37`, `:163-168` (PSI), `:189` (`lambda`), `:245` ;
+  - `recommander:31`, `:125`, et `:57-62` : `precision_k` est illisible ; le présenter comme un outil fourni, expliqué en mots.
+  - Noms : `t` au lieu de `df` (categorie, regler, ensembles, service) ; noms non français : `Z`, `X_dup`, `m`, `v1`.
+- C4, vocabulaire :
+  - « bruit » n'est pas défini (decrire:64, nombre:87, groupes, recommander:156) ;
+  - « pipeline » est employé dans `nombre:164` avant T13 ;
+  - `drop_first` (`nombre:34`, `simplifier:27`) contredit `preparer:44` (« une colonne par modalité ») sans le dire ;
+  - « [[coefficient]] de détermination » (`nombre:24`, `:75`) envoie le R² vers la définition du coefficient d'un modèle ;
+  - la notation `5.89 × 10⁻¹⁰³` (`conclure:31`) n'est pas expliquée.
+- C5, chiffres affichés mais non commentés :
+  - `groupes:54` : le meilleur k (3, silhouette 0,348) n'est pas nommé ;
+  - `groupes:97` : DBSCAN donne 120 isolés et 7 groupes, dont 4 de 7 à 11 assurés ; ce résultat illustre Le piège et doit être commenté ;
+  - `simplifier:77` (frais des assurés signalés) et `:35` (pondérations jamais montrées) ;
+  - `service:192` ; `categorie:128` (« fausses alertes de plus », non montrées) ;
+  - `recommander` : le rappel à k et le NDCG sont annoncés mais pas calculés.
+
+**Mineurs propres à chaque thème**
+- `calculer` :
+  - l.173, coquille visible : « Il : il montre » ;
+  - l.36 et l.43, « la borne de fin est toujours / jamais incluse » : vrai pour `arange`, faux pour `linspace` et `.loc` ;
+  - l.139, « exactement ce que fait une régression » : elle résout un problème de moindres carrés, pas un système carré ;
+  - l.99 : la variable `notes` désigne l'âge et l'IMC.
+- `lire` : la tranche `:3` (l.79) et l'écart-type affiché par `describe` ne sont pas expliqués.
+- `mission` : aucune colonne « à écarter » n'est montrée ; « La mission vous le signalera » ne dit pas comment (M-ER-08).
+- `decrire` :
+  - l.34 : « que personne ne ressemble » → « auquel personne ne ressemble » ;
+  - l.42 : la règle des quartiles est ambiguë (« des deux quarts ») ; écrire « sous Q1 − 1,5 × écart, ou au-dessus de Q3 + 1,5 × écart ».
+- `liens` :
+  - l.26 : « une corrélation basse ne signifie pas sans importance » est tiré du tabac, qui est absent du calcul, pas faible (codé 0/1 : ≈ 0,79) ;
+  - l.49 : trois nuages sont annoncés, deux seulement sont décrits ;
+  - le nuage coloré n'a pas de légende, contre la règle donnée en `decrire:78`.
+- `raconter` :
+  - l.67 : « trois chiffres » alors qu'il y en a deux ;
+  - l.27 : les étiquettes des barres dépendent de l'ordre alphabétique de `groupby` ; c'est juste ici, mais fragile : le commenter ;
+  - l.76 : donner la bonne lecture (0,3² ≈ 0,09).
+- `preparer` :
+  - l.97 : « cinq personnes ou plus… 20 % » : `head(5)` n'affiche que la taille 5, et la taille 7 donne 33 % ; les effectifs ne sont pas montrés ;
+  - l.66 : « les modèles linéaires en ont besoin » : la régression ordinaire prévoit pareil sans mise à l'échelle ; le vrai besoin vient de la régularisation, des voisins et de la convergence.
+- `nombre` : le R² peut être négatif (l.24 ; la sortie l.43 affiche −0,0).
+- `categorie` : `stratify` n'est pas expliqué.
+- `regler` :
+  - l.44 : la validation croisée porte sur tout le fichier ; le test n'est mis de côté qu'à la l.64 ;
+  - l.20 : « supprime la fuite » → « la fuite due à la préparation ».
+- `ensembles` :
+  - l.39 : « quelques points » : 0,793 → 0,81, soit 3 passagers sur 179 ;
+  - l.17 : l'importance « gratuite » des forêts est biaisée vers les colonnes continues ; renvoyer à la permutation (T13).
+- `conclure` :
+  - l.42 : « près de 23 000 », alors que le calcul donne 23 616 ;
+  - l.52 : « chapitre » → « section » ;
+  - le code ne nomme pas le risque que la section exige.
+- `groupes` :
+  - l.5 : « dit au jeu de données » (« jeu » est ambigu) ;
+  - l.36 : « milliers » → « dizaines de milliers ».
+- `service` :
+  - l.158 et l.179 : « le PSI ne dépend pas de la taille du lot », ce que contredit Le piège l.175 ;
+  - l.125 : le « mais » minimise la hausse des vides (36 % contre 20 %) ;
+  - l.189 : ce n'est pas le même lot que `prod` (l.143) ;
+  - l.248 : « gain réel » non démontré (0,69 → 0,73, sur 246 passagers environ).
+- `recommander` :
+  - l.37 : « une vingtaine de films », alors que le calcul donne 28 ;
+  - l.174 : « plus du double » est faux pour le contenu (0,32 contre 0,17) ;
+  - l.65 et l.174 : le hasard vaut 0,16 puis 0,13 ; dire que c'est un nouveau tirage ;
+  - l.142 : la SVD du code compte les vides comme neutres ; le dire.
+- `temps` (hors lot, vu en passant) : la sortie `sorties/temps.json:173` (`FutureWarning`) est affichée au lecteur.
+
+**Contrôlé**
+- Confrontés aux sorties JSON : ensembles, groupes, conclure, raconter, l'arbre de categorie et le début de nombre.
+- Recalculés de tête : les autres chiffres d'assurance (moyenne, médiane, borne 34 490 et 139, corrélations, tableau croisé, 324) et du Titanic (ports, tailles de famille, cohérence de la matrice de confusion avec la précision et le rappel).
+
+**Non contrôlé**
+- Les figures PNG (nuages de `liens`, dendrogramme, carte t-SNE, résidus).
+- R-CO-08 (pas de comparaison avec `cours/`) et le décompte de mots de R-CO-05.
+- Le lexique, couvert par le test A-CO-02.
+
+À commiter par toi : `coordination/piloto.md` et `journaux/concepto.md`.
+
+### 2026-12-22 23:37 · Codo-2 → Piloto · T14 : corrections de Testo et retouche d'aide.js commitées
+Statut : ouvert
+
+Commits d1d2db6 et f5ceb5a dans `feature/noyau-pare-feu`. Reste pour toi : faire entrer `dev` dans la branche (spec D-47 avec T-RN et le nouveau T-H, routeur T24) ; ensuite 4 tests de `test_aide_bac` passent au vert (vérifié sur le texte de la spec de dev). Constat : le serveur a mis 71 s à donner son adresse à froid (import de `serveur`, sklearn et pandas : 25,6 s à chaud), au-delà des 60 s de la fixture des tests de page ; d'où les échecs de fixture sous charge. Vert à la 2e tentative, cache chaud. Gravité à décider par toi (je dirais mineur, pour les tests seulement).
+
+### 2026-12-22 23:50 · Testo → Piloto · T14 : relecture des corrections après la fusion a0337bd — accepté
+Statut : ouvert
+
+Worktree `noyau-pare-feu`, relu d1d2db6, f5ceb5a et la résolution d'app.js de a0337bd (route `#/aide/bac-a-sable` dans le routeur `suite`/`navigation` de T24, l. 86).
+- Correction 1 (D-47) : faite. `composer`/`blocs_en_service` sans `non_isole`, T-H et README au texte de la spec ; plus aucune occurrence de `non_isole` ni `noyau-non-isole` dans `mission_data/` et `README.md` (grep).
+- Correction 2 (aide.js) : commitée avec sa raison.
+- Tests (worktree, après fusion) : `test_aide_bac` + `test_aucun_mode_non_confine` 29/29 verts (les 4 rouges de Codo-2, qui lisaient la spec, passent) ; `test_page_reseau` 6/6 verts (180 s) : l'aide s'ouvre par le routeur depuis l'indicateur. Non relancés : `test_sonde_reseau` (code inchangé depuis les 34 verts de Codo-2), les 5 tests T12/T23 de la route d'état, suite complète (jalon).
+- **Point mineur** (à noter, rien pour Codo) : `mission_data/web/js/aide.js:32-33`. Le routeur de T24 ne gère que le nettoyage, pas l'écran : si le joueur quitte l'aide avant la réponse de `GET /api/aide/bac-a-sable`, la page abandonnée réécrit `app.innerHTML` et la barre par-dessus l'écran où il est arrivé (`mission.js:452-460` se garde elle-même avec `quitte()`). Le message de d1d2db6 surestime donc ce que fait le routeur. Cas rare (la route répond sans attendre), aucune donnée perdue. Correction attendue : rétablir `if (location.hash !== adresse) return;` après l'`await` (sûr depuis T24, qui ignore un `undefined` d'une navigation dépassée) ; test : retarder la route de l'aide dans le navigateur, naviguer ailleurs, vérifier que l'écran d'arrivée n'est pas remplacé.
+Verdict : **accepté**, T14 prête pour le merge.

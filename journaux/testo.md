@@ -221,3 +221,11 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 22:15 · T24 relecture (cb13f9f) : accepté, test_barre_haut 17/17. T09 relecture (36ce274) : 3 bloquants corrigés, 76/76 ; défaut vu : adresse mémoire d'objet dans une sortie de categorie → test rouge 82251e1, 1 correction à Codo-1. T16 (5adddbe) : tests ciblés en cours.
 - 22:22 · T16 relecture (5adddbe) : accepté, 60/60 ; mineur erreurs.py:458. Messages à Piloto (22:05, 22:22), Codo-2 (22:05), Codo-1 (22:15).
 - 22:23 · FIN : file de 22:20 traitée. T14 attend la mise à jour de la branche par Piloto (dev) puis les 2 corrections de Codo-2 ; T09 attend la correction de Codo-1 (82251e1).
+- 23:23 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 23:30 · Relecture T09 (8be56f6, categorie.md:81) : accepté, 77 verts, test 82251e1 vert. Verdict dans coordination/piloto.md
+- 23:30 · FIN : relecture T09 terminée, accepté
+- 23:38 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 23:39 · T14 relecture des corrections (d1d2db6, f5ceb5a) : début
+- 23:49 · T14 : test_aide_bac + test_aucun_mode_non_confine 29/29 verts après la fusion a0337bd ; test_page_reseau en cours
+- 23:50 · T14 relecture : accepté (29/29 + 6/6 après fusion a0337bd) ; 1 mineur (aide.js:32-33) à Piloto
+- 23:51 · FIN : T14 accepté, prêt pour le merge ; rien en attente pour Testo sur T14

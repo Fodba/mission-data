@@ -216,3 +216,11 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 21:34 · ciblés test_erreurs_cellules + test_erreurs_jeu : 59 verts ; commit
 - 21:36 · commit 5adddbe
 - 21:36 · FIN : 3 corrections T16 commitées (5adddbe), ciblés 59 verts, revue Testo à suivre
+- 23:15 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 23:15 · DÉBUT : reprise T09, correction categorie.md:81 (test rouge 82251e1)
+- 23:20 · categorie.md:81 corrigé, sortie régénérée ; lancement test_cours_contenu + test_cours_api
+- 23:22 · commit T09 fait ; ciblés 77 verts
+- 23:22 · FIN : T09 corrigé (categorie.md:81), revue Testo à suivre
+- 23:36 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 23:37 · DÉBUT : ticket T09 4 majeurs (23:37) lu ; lecture message Concepto 23:33
+- 23:43 · M1-M4 : 7 cours édités (preparer, categorie, ensembles, nombre, raconter, conclure, simplifier) ; régénération des sorties

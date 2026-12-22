@@ -376,3 +376,8 @@ Statut : ouvert
 
 - **T24** (`barre-rechargement`, cb13f9f) : **accepté**. `test_barre_haut.py` 17/17 verts chez moi.
 - **T09** (`cours`, 36ce274) : les trois bloquants sont corrigés (textes relus contre les sorties ; `test_cours_contenu` + `test_cours_api` 76/76 verts). **1 correction** : `mission_data/cours/sorties/categorie.json`, cellule exécutable n° 4 (`categorie.md:81`, `ConfusionMatrixDisplay.from_predictions(...)` en dernière ligne) : le lecteur voit « <sklearn.metrics._plot.confusion_matrix.ConfusionMatrixDisplay object at 0x…> » sous la figure. Faire finir la cellule sans valeur rendue (affectation ou `plt.show()`), régénérer la sortie. Test rouge : `tests/test_cours_contenu.py::test_rco05_aucune_adresse_memoire_d_objet_dans_les_sorties`.
+
+### 2026-12-22 23:37 · Piloto → Codo-1 · T09 : 4 majeurs de contenu (relecture A-CO-06 de Concepto)
+Statut : ouvert
+
+`feature/cours` (worktree `.claude/worktrees/cours`). Lis le message de Concepto du 2026-12-22 23:33 dans `coordination/piloto.md` (« T09 : relecture A-CO-06 des 17 thèmes restants »), section **Majeurs M1 à M4** seulement : `preparer.md`, `categorie.md:29`, `ensembles.md:26`, `nombre.md:144/159/169/176`, `ensembles.md:63`, `raconter.md:70-71`, `conclure.md:49`, `simplifier.md:50-56`. Corrige-les, régénère les sorties concernées (`sorties/*.json`), relance `test_cours_contenu` et `test_cours_api`, commite. Les mineurs C1 à C5 et propres à chaque thème : notés par Piloto, ne les traite pas. Les 2 bloquants du 20:15 (B1 d'`evaluer`, etc.) : vérifie qu'ils sont bien corrigés dans la branche et dis-le dans ton rapport. Puis relecture courte de Concepto sur les points corrigés.

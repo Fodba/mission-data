@@ -119,3 +119,11 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 21:05 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
 - 21:07 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 21:09 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 23:15 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 23:16 · reprise : lu corrections de Testo (22:05) et Piloto (22:40) ; worktree : aide.js non commité (garde de hash retirée), dev pas encore entré dans la branche (routeur T24 et spec D-47 absents) ; je fais la correction D-47 d'aide_bac.py et du README
+- 23:19 · D-47 écrit (aide_bac.py sans non_isole, T-H nouveau, docstring T-RN, README) ; test_aide_bac + test_aucun_mode_non_confine : 25 verts, 4 rouges attendus (spec de la branche pas à jour : T-RN, T-H) ; T-H et T-RN vérifiés identiques à la spec de dev (.tmp/codo-2/verif_th.py) ; lancement test_sonde_reseau
+- 23:23 · test_sonde_reseau 34/34 verts (184 s) ; vérification des processus avant test_page_reseau
+- 23:28 · test_page_reseau : 6 erreurs de fixture (le serveur n'a pas donné son adresse en 60 s, stderr vide) ; je mesure le démarrage du serveur avant de relancer
+- 23:32 · diagnostic : démarrage du serveur 71 s à froid (import de serveur : sklearn, pandas ; 25,6 s à chaud, -X importtime), au-delà des 60 s de la fixture : cause = charge et cache disque, pas le code ; relance de test_page_reseau à chaud
+- 23:37 · test_page_reseau 6/6 verts (199 s) ; commits d1d2db6 (aide.js) et f5ceb5a (D-47) ; messages à Testo et Piloto, statuts des 2 messages passés à traité
+- 23:37 · FIN : T14 corrections faites (d1d2db6, f5ceb5a) ; 4 tests de test_aide_bac attendent l'entrée de dev dans la branche (Piloto) puis relecture de Testo

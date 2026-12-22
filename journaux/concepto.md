@@ -98,3 +98,6 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 21:50 · ticket 21:45 (retrait de `--noyau-non-isole`, voie b) : Grep de l'option dans docs, code et worktrees ; décision 7 de Fef vérifiée dans configuration/projet.md
 - 22:00 · écrit noyau.md (R-NO-03, 04, 13, M-NO-03 retiré, T-H, composition, A-NO-03), cdc.md (§2, ENF-12), stack.md, ADR-0003 n° 5, C-14, D-11 barrée, D-47 ; message à Piloto
 - 22:00 · FIN : retrait documenté ; D-47 (prise à la place de Fef, modifie D-11 validée) ; liste du ticket de retrait (worktree noyau-pare-feu) et restes hors zone (menaces.md, charte, maquette) transmis à Piloto
+- 23:23 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 23:33 · ticket A-CO-06 (17 thèmes restants, donné par Piloto à la reprise) : 17 cours lus en entier (worktree cours) ; chiffres confrontés à 6 sorties JSON ; catalogue erreurs-expliquees consulté ; heure lue sur timeapi.io (pas de shell dans cette session) ; message à Piloto
+- 23:33 · FIN : relecture rendue, 4 majeurs (M1 préparation sur tout le fichier : preparer, categorie, ensembles, nombre Ridge ; M2 réglage sur le test : nombre, ensembles ; M3 nombres « 9,382 euros » : raconter, conclure ; M4 t-SNE nourri de smoker_yes : simplifier), mineurs C1-C5 confirmés et propres par thème ; rien dans docs/
