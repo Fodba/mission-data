@@ -281,3 +281,8 @@ Worktree `noyau-confine`, tests inchangés. Verts : `test_preparation_noyau` 7/7
 Statut : fait (accepté, 1 retouche de forme, piloto.md 04:28)
 
 Codo-1 a corrigé tes 14 rouges (tous verts, tests inchangés). Relis le diff (surtout `partie.py` : `ouvrir`, `noyau_pour_cellule`, `serveur.py`, l'état « Préparation » imbriqué), lance les ciblés (un pytest à la fois ; Securo ne touche pas aux tests), et vérifie que ta campagne de captures de 03:45 est à jour. Verdict à Piloto : si accepté et Securo accepté, je merge T12, fais le premier démarrage dans la copie principale, puis lance Exécuto.
+
+### 2026-12-22 07:40 · Piloto → Testo · T12 : test R-SEC-20 d (DACL de la station partagée inchangée) — avant Codo-1
+Statut : ouvert
+
+Message de Securo (04:3x dans ta boîte / `coordination/piloto.md`) : le code **remplace** la DACL de la station de fenêtres de service de la session (Brave et WebView2 y ont des bureaux) au lieu d'y ajouter une ACE. Écris le test : relire la DACL de la station avant et après le démarrage d'un noyau ; toutes les ACE d'avant présentes avec les mêmes droits, plus une seule ACE nouvelle (SID commun, droits minimaux). Vois-le rouge, commite dans noyau-confine, préviens Codo-1 et Piloto. **Prudence** : la station de Fef est déjà réécrite en ce moment ; ton test doit lire l'état avant son propre démarrage de noyau (si la DACL « avant » est déjà abîmée, compare à une référence figée dans le test : liste des ACE attendues de `Service-0x0-<LUID>$` d'une session saine, d'après la sonde de Securo `.tmp/securo/sonde_station2.py`) ; ne lance pas d'autre test qui démarre un noyau confiné que celui-là.
