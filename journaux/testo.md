@@ -170,3 +170,9 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 15:40 · verdict : 1 correction bloquante (Codo-1) ; points de jugement à Piloto (cible 5 s seulement après préchauffage, mémoire, froid non remesuré) ; statut 15:23 → fait
 - 15:40 · FIN : T23 en correction chez Codo-1 (ac299eb rouge) ; relecture courte ensuite, puis Securo
 - 15:45 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 15:58 · ticket T09 (cours) pris : spec cours.md, R-SEC-14, ADR-0002 lus ; contrat d'API et de fichiers à fixer par les tests
+- 16:20 · T09 : 4 fichiers de tests écrits (contenu, API, génération, page) + tests/outils_cours.py ; lancement des ciblés (fichier par fichier)
+- 16:50 · T09 ciblés : contenu 22 rouges / 3 verts, API 46 / 4, génération 2 / 0, page 12 / 0 (après correction de 2 attentes et du passage de l'introduction) ; contrôle des tests de contenu sur un cours d'essai conforme puis abîmé, retiré du worktree
+- 16:55 · commit f7b1a0b (feature/cours) ; message Piloto ; statut 16:30 → fait
+- 16:55 · FIN : T09 tests rouges prêts pour Codo ; relecture T23 de Codo-1 (16:30) en attente
+- 16:43 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
