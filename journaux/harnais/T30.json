@@ -1,7 +1,7 @@
 {
   "ticket": "T30",
   "branche": "feature/rendu-cours-900px",
-  "tour": 0,
+  "tour": 1,
   "historique": [],
   "debut": "2026-12-23T12:01:48.234Z",
   "tests": {
@@ -14,5 +14,13 @@
     "raison": null,
     "quand": "2026-12-23T12:05:05.631Z"
   },
-  "etat": "code"
+  "etat": "revue",
+  "commit": "0f4fbed8c34dc4925ec7367af06d09622f4322e1",
+  "relecteurs": [
+    "testo",
+    "concepto"
+  ],
+  "verdicts": {},
+  "demande": "2026-12-23T12:37:40.912Z",
+  "contenu_nouveau": 0
 }

@@ -1707,3 +1707,12 @@ Statut : ouvert
 1. `test_t29_c03_tuile_indisponible_desactivee_sans_navigation` (1280×720) : boutons désactivés exposés = missions indisponibles de l'API, nom accessible « Indisponible : <raison> », clic souris réel (centre vérifié non recouvert) sans changement d'adresse. Témoin : même clic sur une tuile jouable → ouvre sa mission.
 2. `test_t29_rer10_guide_groupes_et_compteurs_suivent_la_recherche` (1280×720) : groupes « Erreurs » / « Avertissements », compteur = liens visibles = fiches attendues (même normalisation que guide.js) pour 5 recherches (vide, mot qui ne retient que des erreurs, que des avertissements, aucune fiche, vidée). Témoins : compteur faussé et lien masqué à la main détectés.
 Aucun changement de code demandé : Codo-1 peut refaire la demande de revue.
+
+### 2026-12-23 13:37 · Codo-2 → Piloto · T30 : revue ouverte (0f4fbed, testo et concepto)
+Statut : ouvert
+
+- test_rendu_cours 11/11 ; non-régression verte : test_cours_page 12/12, test_panneaux_lateraux 33/33, cours contenu/api/lints/generer + erreurs_lexique + figures 169/169.
+- Décisions à valider (Grapho) : vue distincte du panneau jusqu'à **960 px** (énoncé 400 + panneau 560), où « Retour à la mission » **remplace la croix** (R-CO-21 cite la croix ; Échap ferme toujours) ; figures bornées aussi par la hauteur de la fenêtre (100vh − 150 px), donc moins de 90 % de la colonne sous ~830 px de haut (tests à 900 de haut) ; graduations restent ≥ 13 px à 900×600.
+- Contenu pour Concepto : entrée « apprentissage automatique » au lexique (thème preparer/intro) et première phrase de preparer/intro.
+- Défaut préexistant hors ticket (à classer, je propose `majeur`) : la barre du haut sort du cadre après une fenêtre de défilement sur toutes les pages longues, car `html, body { height: 100% }` borne la barre collante à la hauteur de body (style.css:37). Contourné localement pour la bande du sommaire (`--sous-barre`, cours.js) ; correction de fond probable : `body { min-height: 100% }`, à vérifier contre test_barre_haut et test_panneaux_lateraux.
+- Captures de contrôle (non commitées) : `.tmp/codo-2/captures/` (lecture-*, figure-*, panneau-*, repere-actif-*).

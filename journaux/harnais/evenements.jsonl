@@ -62,3 +62,8 @@
 {"quand":"2026-12-23T12:28:36.517Z","type":"refus","agent":"testo","ticket":null,"regle":"heures","texte":"Heure non lue : 2026-12-23 13:20, alors qu'il est 13:28 (2026-12-23). Une ligne de journal ou un titre de message porte l'heure de son écriture. Fais-la lire pa"}
 {"quand":"2026-12-23T12:33:32.892Z","type":"debut","id":"1798029212718-14936","action":"tests","agent":"testo","ticket":"T29"}
 {"quand":"2026-12-23T12:33:33.407Z","type":"outil","id":"1798029212718-14936","action":"tests","ok":true,"ms":688,"agent":"testo","ticket":"T29"}
+{"quand":"2026-12-23T12:36:01.991Z","type":"debut","id":"1798029361669-17180","action":"demander","agent":"codo","ticket":"T30"}
+{"quand":"2026-12-23T12:36:46.181Z","type":"debut","id":"1798029405933-1676","action":"demander","agent":"codo","ticket":"T29"}
+{"quand":"2026-12-23T12:36:48.120Z","type":"outil","id":"1798029405933-1676","action":"demander","ok":false,"ms":2186,"agent":"codo","ticket":"T29","texte":"des tests du harnais tournent déjà (un seul lancement à la fois, pour la mémoire de la machine) : recommence quand ils sont finis"}
+{"quand":"2026-12-23T12:37:02.727Z","type":"refus","agent":"codo","ticket":"T29","regle":"harnais","texte":"Harnais : outils/revue.mjs se lance seule sur la ligne, écrite en clair (node outils/revue.mjs <action> …), ni dans un script, ni par un autre outil."}
+{"quand":"2026-12-23T12:37:41.047Z","type":"outil","id":"1798029361669-17180","action":"demander","ok":true,"ms":99378,"agent":"codo","ticket":"T30"}

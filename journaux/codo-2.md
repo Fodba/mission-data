@@ -180,3 +180,7 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 13:25 · test_cours_page 12/12 et test_panneaux_lateraux 33/33 verts
 - 13:30 · captures de contrôle : barre du haut sortie du cadre après une fenêtre de défilement (body height 100 %, défaut préexistant) laisse une fente de 52 px au-dessus de la bande ; bande calée sur le bord réel de la barre (--sous-barre) ; nouvelles captures
 - 13:33 · après calage de la bande : test_rendu_cours + test_cours_page 23/23 verts ; relance test_panneaux_lateraux
+- 13:35 · test_panneaux_lateraux 33/33 verts ; commit
+- 13:35 · commit 0f4fbed ; demande de revue T30
+- 13:37 · revue T30 tour 1 ouverte sur 0f4fbed (testo, concepto), branche figée ; message à Piloto
+- 13:37 · FIN : T30 en revue (0f4fbed), en attente des verdicts de testo et concepto

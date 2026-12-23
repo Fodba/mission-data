@@ -285,3 +285,10 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 13:17 · commit 378ada9 (T29) ; demande de revue
 - 13:20 · revue T29 ouverte (tour 1, 378ada9, Testo) ; message à Piloto
 - 13:20 · FIN : T29 commité (378ada9), tests ciblés 39/39 verts, revue tour 1 ouverte (Testo) ; à juger sur captures par Grapho
+- 13:34 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 13:34 · T29 tour 2 : ticket lu (13:34), vérification du worktree
+- 13:34 · worktree propre, dev sans code nouveau ; lancement de test_rendu_missions.py
+- 13:35 · python système sans pytest : relance avec le python du .venv
+- 13:35 · chemin relatif refusé par cmd : relance avec le chemin Windows absolu du .venv
+- 13:36 · test_rendu_missions.py : 8 passed (76 s) ; demande de revue T29 tour 2
+- 13:37 · revue refusée : tests du harnais déjà en cours (autre agent) ; attente 3 min

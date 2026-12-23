@@ -95,3 +95,4 @@
 - 2026-12-23 12:33 · ✋ piloto · harnais : (accord de Fef demandé) Harnais : « revue.mjs perimetre » fixe ou élargit le périmètre de la version en cours (T30 : Majeurs 4 à 6 du jugement de Grapho (2026-12-23), accord de Fef dans le chat : « Oui, ouvre les 3 tickets d
 - 2026-12-23 12:33 · ✋ piloto · harnais : (accord de Fef demandé) Harnais : « revue.mjs perimetre » fixe ou élargit le périmètre de la version en cours (T31 : Majeur 7 du jugement de Grapho (2026-12-23), accord de Fef dans le chat : « Oui, ouvre les 3 tickets de cor
 - 2026-12-23 13:28 · ✋ testo · heures : Heure non lue : 2026-12-23 13:20, alors qu'il est 13:28 (2026-12-23). Une ligne de journal ou un titre de message porte l'heure de son écriture. Fais-la lire par la commande : echo "- $(date +%H:%M) ·
+- 2026-12-23 13:37 · ✋ codo · harnais : Harnais : outils/revue.mjs se lance seule sur la ligne, écrite en clair (node outils/revue.mjs <action> …), ni dans un script, ni par un autre outil.
