@@ -13,6 +13,7 @@ const M_CO_01 = "Ce cours n'est pas disponible. Les missions restent jouables.";
 const M_CO_03 = "Code copié.";
 const M_CO_04 = (texte) => `Aucune section ni aucun mot du lexique ne parle de « ${texte} ».`;
 const M_CO_05 = "Exemple ajouté à la fin de votre carnet. Il travaille sur les données du cours : adaptez les noms de colonnes avant de l'exécuter.";
+const M_CO_05_CHEMIN = "Exemple ajouté à la fin de votre carnet. Le fichier du cours y est remplacé par CHEMIN, le fichier de votre mission : adaptez les noms de colonnes avant de l'exécuter.";
 const M_CO_06 = "Résultat de cet exemple indisponible.";
 
 const NOM_IMAGE = /^[a-z0-9][a-z0-9-]*\.png$/;
@@ -273,6 +274,29 @@ function rendreSortie(entree, cid) {
   return zone;
 }
 
+// Fichiers d'exemple lus par les cours, ceux de `exemples/` (R-CO-12), écrits entre guillemets simples ou doubles.
+// Un fichier que le cours écrit puis relit (`fumeurs.csv`) n'en fait pas partie : il reste tel quel dans la copie.
+const FICHIER_DU_COURS = /(["'])(assurance|titanic|ventes)\.csv\1/g;
+
+/**
+ * Texte de la cellule ajoutée au carnet par « Copier dans mon carnet » (R-CO-15) : l'en-tête d'exemple, puis le code
+ * du cours où chaque fichier d'exemple lu devient `CHEMIN`, le fichier de la mission ouverte (défini par le noyau de
+ * la partie). Le joueur obtient ainsi un exemple qui lit déjà ses données ; seuls les noms de colonnes restent à
+ * adapter. Une ligne de commentaire nomme le fichier remplacé, pour que le lien avec le cours reste lisible.
+ * Rend `{ texte, remplace }`, `remplace` vrai si au moins un fichier a été remplacé (message M-CO-05 à choisir).
+ */
+function celluleCopiee(code, titre) {
+  const fichiers = [...new Set([...code.matchAll(FICHIER_DU_COURS)].map((m) => `${m[2]}.csv`))];
+  const lignes = [`# Exemple du cours « ${titre} » : adaptez les noms de colonnes à votre fichier`];
+  if (fichiers.length) {
+    const noms = fichiers.map((f) => `« ${f} »`).join(" et ");
+    const pluriel = fichiers.length > 1;
+    lignes.push(`# ${noms} (${pluriel ? "fichiers" : "fichier"} du cours) ${pluriel ? "sont remplacés" : "est remplacé"} par CHEMIN, le fichier de votre mission`);
+  }
+  lignes.push(code.replace(FICHIER_DU_COURS, "CHEMIN"));
+  return { texte: lignes.join("\n"), remplace: fichiers.length > 0 };
+}
+
 /** Cellule de cours : code en lecture seule, boutons de copie, sortie pré-calculée ou M-CO-06. */
 function rendreCellule(b, cours, ctx) {
   const noeud = el(`<div class="cellule-cours"><div class="barre-cellule"><span class="etiquette"></span><div class="actions"></div></div>
@@ -290,8 +314,9 @@ function rendreCellule(b, cours, ctx) {
   bouton("Copier", () => copier(b.code));
   if (ctx.ajouter) {
     bouton("Copier dans mon carnet", () => {
-      ctx.ajouter(`# Exemple du cours « ${cours.titre} » : adaptez les noms de colonnes à votre fichier\n${b.code}`);
-      toast(M_CO_05, 4200);
+      const { texte, remplace } = celluleCopiee(b.code, cours.titre);
+      ctx.ajouter(texte);
+      toast(remplace ? M_CO_05_CHEMIN : M_CO_05, remplace ? 6000 : 4200); // message plus long : affiché plus longtemps
     });
   }
   creerLecteur(noeud.querySelector(".code-cours"), b.code);

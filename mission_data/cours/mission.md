@@ -16,7 +16,7 @@ Dans un tableau de données, toutes les colonnes n'ont pas le même rôle. Une c
 
 ### En pratique
 ```python
-# on ouvre le fichier d'exemple du cabinet
+# on ouvre le fichier du client
 import pandas as pd
 df = pd.read_csv("assurance.csv")
 

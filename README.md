@@ -161,7 +161,7 @@ Les tests du bac à sable (`tests/test_bac_*.py`) lancent de vrais noyaux confin
 
 ## Les cours
 
-Vingt cours, un par notion, sont livrés avec le jeu (`mission_data/cours/*.md`, avec leur lexique `lexique.md`, leurs schémas `figures/` et leurs résultats pré-calculés `sorties/`). Le lien « Cours » de la barre ouvre la bibliothèque (six étapes, recherche, lexique) ; depuis une mission, « Cours » ouvre la section utile dans un panneau à côté du carnet, sans quitter la mission. Les cellules de code se copient, et se rangent dans le carnet de la mission (« Copier dans mon carnet »). Le jeu n'exécute rien à la lecture d'un cours : tout est lu dans des fichiers.
+Vingt cours, un par notion, sont livrés avec le jeu (`mission_data/cours/*.md`, avec leur lexique `lexique.md`, leurs schémas `figures/` et leurs résultats pré-calculés `sorties/`). Le lien « Cours » de la barre ouvre la bibliothèque (six étapes, recherche, lexique) ; depuis une mission, « Cours » ouvre la section utile dans un panneau à côté du carnet, sans quitter la mission. Les cellules de code se copient, et se rangent dans le carnet de la mission (« Copier dans mon carnet ») : le fichier d'exemple du cours y est remplacé par `CHEMIN`, le fichier de la mission, et il ne reste qu'à adapter les noms de colonnes. Le jeu n'exécute rien à la lecture d'un cours : tout est lu dans des fichiers.
 
 Outils de fabrication (à relancer après toute modification d'un cours) :
 
