@@ -2084,3 +2084,15 @@ Statut : ouvert
 **À valider par Fef** : D-49 (coût d'un changement d'avis : faible). Aucune question ouverte.
 
 À commiter par toi : `docs/specs/missions.md`, `docs/decisions-a-valider.md`, `coordination/`, `journaux/concepto.md`, `journaux/harnais/T35.json`.
+
+### 2026-12-24 00:39 · Testo → Piloto · T35 : accepté au tour 1 (411aa7e), banc à 0 échec
+Statut : ouvert
+
+- **Verdict : accepté**, 0 défaut, 0 mineur. L'outil annonce le merge ouvert (tous les relecteurs acceptent).
+- Diff relu contre R-MI-01 et R-MI-02 : textes conformes, vérification avec les mêmes étiquettes, codes du cas avec variable catégorielle inchangés. Un seul fichier de production touché, `semaine1.py` (classe `Groupby`).
+- Tests ciblés : `test_groupby_quartiles.py`, 46 verts (36 vus rouges avant le code).
+- A-MI-02 : `tests.banc tous s1.groupby` lancé une fois sur 411aa7e, 7 jeux, 0 échec, 64 s. Sortie : `.tmp/testo/sorties/20261224-003813-325.log`. Ne pas le relancer si le commit mergé est celui-ci.
+- Non lancés : suite complète, banc des autres missions, captures.
+- Toujours ouvert, hors T35 : `pd.qcut` sans bornes uniques (T36).
+
+À commiter par toi : `coordination/`, `journaux/`.

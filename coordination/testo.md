@@ -664,7 +664,7 @@ Worktree : .claude/worktrees/groupby-quartiles (feature/groupby-quartiles). Banc
 Fini quand : tests rouges commités et enregistrés, message à Piloto pour lancer Codo.
 
 ### 2026-12-24 00:35 · Piloto → Testo · T35 : revue tour 1 (411aa7e)
-Statut : ouvert
+Statut : fait (accepté ; message dans coordination/piloto.md)
 
 Objectif : relire T35 sur le commit figé 411aa7e (verdict par `revue.mjs`, en ton nom). Lis aussi le banc : `tests.banc tous s1.groupby` une seule fois, sur ce commit, par toi seul, si tu acceptes (A-MI-02).
 À lire : docs/specs/missions.md, diff de 411aa7e dans .claude/worktrees/groupby-quartiles, message de Codo-1 du 00:33 (coordination/piloto.md).

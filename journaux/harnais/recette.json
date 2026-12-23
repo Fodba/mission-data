@@ -1,0 +1,16 @@
+{
+  "captures": {
+    "commit": "d19975f833f04829cf2c2092c8063989e32bd67c",
+    "par": "grapho-codex",
+    "dossier": "recette/captures/2026-12-23-jalon",
+    "defauts": [
+      {
+        "gravite": "mineur",
+        "fichier": "panneau-guide-erreurs-fin-1280x720.png",
+        "constat": "En bas de la liste, la fiche active sort de la fenêtre et la colonne de lecture reste presque entièrement vide.",
+        "correction": "Garder la fiche sélectionnée à portée de lecture pendant la navigation ou la ramener clairement en vue après sélection."
+      }
+    ],
+    "quand": "2026-12-23T23:23:44.017Z"
+  }
+}

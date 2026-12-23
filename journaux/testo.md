@@ -382,3 +382,7 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 00:20 · T35 : ticket, spécification et code lus ; écriture de tests/test_groupby_quartiles.py et essai du risque pd.qcut
 - 00:27 · T35 : 46 tests (36 rouges, 10 gardes verts) commités cae6133 et enregistrés ; vus verts avec la règle appliquée en mémoire ; risque pd.qcut reproduit (s1.groupby, s1.pivot), message à Piloto
 - 00:27 · FIN : T35 tests d'abord rendus, Codo peut coder ; ticket à part proposé pour pd.qcut ; rien en cours
+- 00:36 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 00:37 · T35 tour 1 (411aa7e) : diff relu contre R-MI-01/R-MI-02 ; lancement des tests ciblés, puis du banc
+- 00:39 · T35 tour 1 : 46 verts, banc s1.groupby 7 jeux 0 échec, verdict accepté, message à Piloto
+- 00:39 · FIN : T35 accepté (411aa7e), merge ouvert ; rien en cours
