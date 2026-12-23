@@ -138,3 +138,7 @@
 {"quand":"2026-12-23T19:52:38.537Z","type":"question","agent":"piloto","ticket":null,"regle":"harnais","texte":"Harnais : « revue.mjs regulariser » accepte sur la branche de développement du code sans revue (dev, 0c21cfc : mise à jour du kit en 0.6.0-beta.2, voulue par Fe"}
 {"quand":"2026-12-23T19:52:51.863Z","type":"outil","id":"1798055566682-6900","action":"regulariser","ok":true,"ms":5180,"agent":"piloto","ticket":null}
 {"quand":"2026-12-23T19:52:54.672Z","type":"accord","agent":"piloto","ticket":null,"regle":"harnais"}
+{"quand":"2026-12-23T22:53:25.702Z","type":"signale","agent":"piloto","ticket":null,"texte":"Harnais : le commit 0d2e8a7 de dev n'a pas été relu (merge non relu ou retouché)."}
+{"quand":"2026-12-23T22:54:16.391Z","type":"question","agent":"piloto","ticket":null,"regle":"harnais","texte":"Harnais : « revue.mjs regulariser » accepte sur la branche de développement du code sans revue (dev, 0d2e8a7 : mise à jour du kit 0.6.0-beta.3 faite par Fef, ac"}
+{"quand":"2026-12-23T22:54:26.274Z","type":"outil","id":"1798066464746-14984","action":"regulariser","ok":true,"ms":1527,"agent":"piloto","ticket":null}
+{"quand":"2026-12-23T22:54:26.843Z","type":"accord","agent":"piloto","ticket":null,"regle":"harnais"}

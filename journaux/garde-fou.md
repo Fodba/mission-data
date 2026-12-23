@@ -114,3 +114,4 @@
 - 2026-12-23 16:17 · ✋ piloto · harnais : Harnais : merge de T32 refusé, ses points mineurs ne sont pas dans la liste : node outils/revue.mjs mineurs --ticket T32. État : node outils/revue.mjs etat --ticket T32
 - 2026-12-23 16:33 · ✋ testo · heures : Heure non lue : 2026-12-23 16:18, alors qu'il est 16:33 (2026-12-23). Une ligne de journal ou un titre de message porte l'heure de son écriture. Fais-la lire par la commande : echo "- $(date +%H:%M) ·
 - 2026-12-23 20:52 · ✋ piloto · harnais : (accord de Fef demandé) Harnais : « revue.mjs regulariser » accepte sur la branche de développement du code sans revue (dev, 0c21cfc : mise à jour du kit en 0.6.0-beta.2, voulue par Fef). Accord de Fef requis.
+- 2026-12-23 23:54 · ✋ piloto · harnais : (accord de Fef demandé) Harnais : « revue.mjs regulariser » accepte sur la branche de développement du code sans revue (dev, 0d2e8a7 : mise à jour du kit 0.6.0-beta.3 faite par Fef, accord du 2026-12-23). Accord de Fef requi
