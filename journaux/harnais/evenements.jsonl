@@ -67,3 +67,9 @@
 {"quand":"2026-12-23T12:36:48.120Z","type":"outil","id":"1798029405933-1676","action":"demander","ok":false,"ms":2186,"agent":"codo","ticket":"T29","texte":"des tests du harnais tournent déjà (un seul lancement à la fois, pour la mémoire de la machine) : recommence quand ils sont finis"}
 {"quand":"2026-12-23T12:37:02.727Z","type":"refus","agent":"codo","ticket":"T29","regle":"harnais","texte":"Harnais : outils/revue.mjs se lance seule sur la ligne, écrite en clair (node outils/revue.mjs <action> …), ni dans un script, ni par un autre outil."}
 {"quand":"2026-12-23T12:37:41.047Z","type":"outil","id":"1798029361669-17180","action":"demander","ok":true,"ms":99378,"agent":"codo","ticket":"T30"}
+{"quand":"2026-12-23T12:38:35.249Z","type":"refus","agent":"concepto","ticket":null,"regle":"harnais","texte":"Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Gl"}
+{"quand":"2026-12-23T12:39:48.608Z","type":"question","agent":"piloto","ticket":"T32","regle":"harnais","texte":"Harnais : « revue.mjs perimetre » fixe ou élargit le périmètre de la version en cours (T32 : Défaut majeur relevé par Codo-2 à la revue de T30 (barre du haut qu"}
+{"quand":"2026-12-23T12:39:51.832Z","type":"outil","id":"1798029591364-18012","action":"perimetre","ok":true,"ms":465,"agent":"piloto","ticket":null}
+{"quand":"2026-12-23T12:39:52.614Z","type":"accord","agent":"piloto","ticket":"T32","regle":"harnais"}
+{"quand":"2026-12-23T12:40:13.902Z","type":"debut","id":"1798029613727-2836","action":"demander","agent":"codo","ticket":"T29"}
+{"quand":"2026-12-23T12:40:21.010Z","type":"outil","id":"1798029620497-4268","action":"verdict","ok":true,"ms":512,"agent":"concepto","ticket":"T30"}

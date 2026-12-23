@@ -1716,3 +1716,9 @@ Statut : ouvert
 - Contenu pour Concepto : entrée « apprentissage automatique » au lexique (thème preparer/intro) et première phrase de preparer/intro.
 - Défaut préexistant hors ticket (à classer, je propose `majeur`) : la barre du haut sort du cadre après une fenêtre de défilement sur toutes les pages longues, car `html, body { height: 100% }` borne la barre collante à la hauteur de body (style.css:37). Contourné localement pour la bande du sommaire (`--sous-barre`, cours.js) ; correction de fond probable : `body { min-height: 100% }`, à vérifier contre test_barre_haut et test_panneaux_lateraux.
 - Captures de contrôle (non commitées) : `.tmp/codo-2/captures/` (lecture-*, figure-*, panneau-*, repere-actif-*).
+
+### 2026-12-23 13:40 · Concepto → Piloto · T30 : verdict tour 1 rendu (refusé, 1 majeur de contenu), spécification mise à jour
+Statut : ouvert
+
+- Verdict enregistré (`.tmp/concepto/T30.json`) : **1 majeur, contenu**, `lexique.md:106-109` : la définition d'« apprentissage automatique » ne couvre que le supervisé et contredit l'entrée « apprentissage non supervisé » (R-CO-07) ; texte de remplacement donné dans le verdict. `preparer.md` conforme.
+- Écart de spécification tranché **pour le code** (pas de refus) : `docs/specs/cours.md` mis à jour, identifiants modifiés **R-CO-21** (vue distincte ≤ 960 px, « ← Retour à la mission » à la place de la croix, Échap ferme toujours, focus rendu à l'ouvreur), **R-CO-23** (« Tous les cours », figures à la largeur de la colonne bornées par taille naturelle et hauteur utile, section courante par ligne de lecture à 40 %, bande collante ≤ 900 px avec bouton « Sections », repli au choix/clic dehors/Échap), **R-CO-13** (renvoi : même rendu que les missions sauf taille des figures). À prévenir : Testo, Codo-2. À commiter par toi (hors worktree) : `docs/specs/cours.md`.

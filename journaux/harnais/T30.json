@@ -20,7 +20,22 @@
     "testo",
     "concepto"
   ],
-  "verdicts": {},
+  "verdicts": {
+    "concepto": {
+      "defauts": [
+        {
+          "gravite": "majeur",
+          "cause": "contenu",
+          "fichier": "mission_data/cours/lexique.md:106-109",
+          "constat": "R-CO-07 (définition juste) : la définition de « apprentissage automatique » (« à partir d'exemples dont on connaît déjà la réponse ») ne décrit que l'apprentissage supervisé. Elle contredit l'entrée « apprentissage non supervisé » du même lexique (« Apprentissage sans réponse fournie », ligne 286) et le chapitre « Non supervisé » du jeu (docs/GLOSSAIRE.md:27) : le joueur qui lit les deux infobulles conclut que le non supervisé n'est pas de l'apprentissage automatique. Accessoirement, la définition s'ouvre sur « En anglais machine learning : », redite du texte de preparer.md qui donne déjà le terme anglais après le terme français (R-CO-07) ; aucune autre entrée du lexique ne commence ainsi.",
+          "correction": "Remplacer la ligne Définition par : « Définition : Méthode où l'ordinateur tire lui-même une règle d'un grand nombre d'exemples, au lieu qu'on la lui écrive à la main ; le plus souvent pour prévoir une [[cible]], parfois pour trouver des groupes dans les données. En anglais : machine learning. » L'analogie (photos déjà triées) peut rester : elle illustre le cas le plus courant, annoncé par « le plus souvent ». Ne pas toucher à preparer.md (marquage et terme anglais conformes).",
+          "non_automatisable": "L'exactitude d'une définition est un jugement de fond ; Concepto la vérifie à la relecture du tour suivant."
+        }
+      ],
+      "commit": "0f4fbed8c34dc4925ec7367af06d09622f4322e1",
+      "quand": "2026-12-23T12:40:20.973Z"
+    }
+  },
   "demande": "2026-12-23T12:37:40.912Z",
   "contenu_nouveau": 0
 }

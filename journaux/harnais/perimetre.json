@@ -29,7 +29,8 @@
     "T24",
     "T29",
     "T30",
-    "T31"
+    "T31",
+    "T32"
   ],
   "sensibles": [
     "T26",
@@ -59,6 +60,11 @@
       "ticket": "T31",
       "raison": "Majeur 7 du jugement de Grapho (2026-12-23), accord de Fef dans le chat : « Oui, ouvre les 3 tickets de correction en v1 »",
       "quand": "2026-12-23T11:33:27.271Z"
+    },
+    {
+      "ticket": "T32",
+      "raison": "Défaut majeur relevé par Codo-2 à la revue de T30 (barre du haut qui disparaît sur les pages longues, style.css:37), accord de Fef dans le chat : « Oui, ouvre le ticket T32 »",
+      "quand": "2026-12-23T12:39:51.781Z"
     }
   ]
 }

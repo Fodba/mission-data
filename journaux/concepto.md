@@ -109,3 +109,6 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 11:05 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 11:08 · ticket T27 tour 2 : diff dev...6e893d2 lu (accueil.js, app.js, outils.js, recit.js, style.css), confronté à R-SC-05, R-SC-06, R-ER-22 ; verdict accepté sans défaut ; message à Piloto
 - 11:08 · FIN : T27 tour 2 accepté, merge ouvert ; rien dans docs/
+- 13:38 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 13:40 · ticket T30 tour 1 : diff dev...0f4fbed lu (lexique, preparer, cours.js, style.css), confronté à R-CO-07, R-CO-13, R-CO-21, R-CO-23, lexique (non supervisé), glossaire ; cours.md mis à jour (R-CO-13, 21, 23) ; verdict refusé (1 majeur contenu) ; message à Piloto
+- 13:40 · FIN : T30 tour 1 rendu ; définition « apprentissage automatique » à corriger ; à commiter par Piloto : docs/specs/cours.md
