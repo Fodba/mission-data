@@ -103,6 +103,11 @@ Thème : liens/eda.graph_bivarie
 Définition : Graphique qui résume une colonne par son centre, son étalement et ses valeurs extrêmes, pour comparer plusieurs groupes côte à côte.
 Thème : liens/eda.graph_bivarie
 
+## apprentissage automatique
+Définition : Méthode où l'ordinateur tire lui-même une règle d'un grand nombre d'exemples, au lieu qu'on la lui écrive à la main ; le plus souvent pour prévoir une [[cible]], parfois pour trouver des groupes dans les données. En anglais : machine learning.
+Analogie : C'est apprendre à reconnaître un champignon comestible en regardant des centaines de photos déjà triées, plutôt qu'en lisant une liste de règles.
+Thème : preparer/intro
+
 ## encodage à chaud
 Définition : Transformation d'une colonne de catégories en autant de colonnes de zéro et de un qu'elle a de [[modalité|modalités]].
 Thème : preparer/prep.encodage
