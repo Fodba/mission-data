@@ -27,5 +27,8 @@ Consigne de Fef : pendant le développement, seuls les défauts `bloquant` et `m
 | M-G1 | T09 | Grapho, `graphisme/jugements/2026-12-23-panneaux-et-cours.md` n°8 | `mission_data/cours/` (« Préparer les données pour un modèle ») | La première phrase introduit « machine learning » sans définition ni infobulle, alors que le cours s'adresse aussi à un non-développeur | mineur | non testé | noté |
 | M-G2 | T25 | Grapho, même rapport n°9 | sommaire du cours (`cours.js`) | À 1920 px, après défilement dans « Combler les cases vides », le sommaire garde « Ouverture » comme section active | mineur | non testé | noté |
 | M-T31a | T31 | Codo-1 | `graphisme/maquettes/cours.html` | La maquette garde l'ancien texte de copie (fichier non remplacé) ; à aligner sur la forme A de T31 (CHEMIN) | mineur | non testé | noté |
+| M-J1 | T35 | Testo, jalon 2026-12-24 | `mission_data/noyau.py:535` (M-NO-06) | Série dont seul l'index est refusé : le message dit que `tableau` « est un objet IntervalIndex » et demande une Série ; nommer l'index et proposer `tableau.index.astype(str)` | mineur | non testé | noté |
+| M-J2 | — | Testo, jalon 2026-12-24 | `outils/captures.py:35` (60 s), `tests/test_cours_page.py:27` (15 s) | Délais de démarrage trop courts sur machine chargée ; à joindre à M-T14 (120 s et 60 s) | mineur | non testé | noté |
+| M-J3 | — | Testo, jalon 2026-12-24 | `tests/banc.py` (seuils 30 et 90 s) | Les seuils mesurent aussi la charge de la machine (109 s puis 11 s) ; rejouer une fois une mission « trop lente » avant de la déclarer en échec | mineur | non testé | noté |
 
 Statuts : `noté` (à trier avant la recette), `repris : Txx` (ticket de reprise), `reporté : <phase ou version>`, `corrigé`.
