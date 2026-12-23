@@ -669,3 +669,11 @@ Statut : fait (accepté ; message dans coordination/piloto.md)
 Objectif : relire T35 sur le commit figé 411aa7e (verdict par `revue.mjs`, en ton nom). Lis aussi le banc : `tests.banc tous s1.groupby` une seule fois, sur ce commit, par toi seul, si tu acceptes (A-MI-02).
 À lire : docs/specs/missions.md, diff de 411aa7e dans .claude/worktrees/groupby-quartiles, message de Codo-1 du 00:33 (coordination/piloto.md).
 Fini quand : verdict rendu et message à Piloto.
+
+### 2026-12-24 00:41 · Piloto → Testo · T36 : tests de R-MI-03 et R-MI-04 (qcut sans bornes uniques)
+Statut : ouvert
+
+Objectif : écrire les tests de T36 (A-MI-03 à A-MI-07), les voir rouges sur le code actuel, commiter dans le worktree et les enregistrer (`revue.mjs tests`). Tient compte de ta remarque : le banc ne signale pas une réponse fausse qui lève une exception (`tests/banc.py:64-66`), donc A-MI-04 et A-MI-06 se testent à part.
+À lire : docs/specs/missions.md (R-MI-03, R-MI-04, A-MI-03 à A-MI-07), ton constat du 00:27 et le message de Concepto du 00:39 (coordination/piloto.md), mission_data/missions/outils.py, semaine1.py:700-720, 835-850, atelier.py.
+Worktree : .claude/worktrees/qcut-bornes-uniques (feature/qcut-bornes-uniques, depuis dev après le merge de T35). Fichiers de code attendus : missions/outils.py (commun : banc complet des 7 jeux avant merge, une fois), semaine1.py, atelier.py.
+Fini quand : tests rouges enregistrés, message à Piloto pour lancer Codo-1.
