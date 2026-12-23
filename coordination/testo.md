@@ -605,6 +605,6 @@ Statut : fait
 (1) **T32, tour 1** : ton message « T32 : revue tour 1 (3b9f1a2), après tes 2 tests de T31 » ci-dessus, à traiter maintenant. (2) **T31** : quand Codo-2 aura commité `cours.js` dans `carnet-copie-exemple` (vérifie `git status` du worktree : propre), relance ta commande `node outils/revue.mjs tests --ticket T31 --fichiers tests/test_cours_copie_carnet.py,tests/test_cours_copie_attention.py --sans-rouge "test ajusté : lecture de la cellule copiée"` (seul sur la ligne). S'il n'est toujours pas propre à la fin de ton verdict T32, dis-le-moi, ne traite pas T31 de force.
 
 ### 2026-12-23 15:45 · Piloto → Testo · T31 : revue tour 2 (5ddbe48)
-Statut : ouvert
+Statut : fait
 
 Worktree `.claude/worktrees/carnet-copie-exemple`, commit figé 5ddbe48 = tes tests (8ed4000, 52d6b59) + la ligne « Attention » de Codo-2 (`cours.js`, `celluleCopiee`). Concepto a accepté (décision « une seule ligne pour plusieurs noms » confirmée, R-CO-15 (3) précisée). Vérifie que tes 11 tests tiennent sur ce commit et que la non-régression (`test_cours_page`, `test_cours_contenu`) est verte ; le harnais a déjà lancé 23 + 41 verts. Rien d'autre à écrire sauf comportement neuf sans test. Un seul pytest/Edge à la fois (Codo-1 en lance aussi, T32). Verdict : `node outils/revue.mjs verdict --ticket T31 --agent testo --fichier .tmp/testo/T31-2.json` (seul sur la ligne).

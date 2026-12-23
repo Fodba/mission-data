@@ -321,3 +321,7 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 15:38 · classe .jauges-domaines pour la carte latérale ; script de remplacement des décalages fixes écrit
 - 15:38 · décalages fixes passés sur --haut-barre (valeurs calculées identiques) ; lancement de test_barre_pages_longues
 - 15:42 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 15:46 · test_barre_pages_longues : 119 verts (324 s) ; lancement de test_barre_haut
+- 15:47 · test_barre_haut : 22 verts (carte-1280, epilogue-1280 passés) ; lancement de test_panneaux_lateraux
+- 15:49 · test_panneaux_lateraux : 33 verts ; lancement de test_rendu_missions
+- 15:50 · test_rendu_missions : 8 verts ; lancement de test_rendu_cours

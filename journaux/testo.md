@@ -353,3 +353,7 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 15:35 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 15:35 · T32 : tests enregistrés (110a6db, 4 rouges / 137 verts) ; T31 worktree propre (5ddbe48), enregistrement --sans-rouge
 - 15:36 · FIN : T32 tour 1 refusé (1 majeur, tests 110a6db enregistrés) ; T31 tests enregistrés sans rouge sur 5ddbe48 ; message à Piloto
+- 15:45 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 15:45 · T31 revue tour 2 (5ddbe48) : début
+- 15:50 · T31 tour 2 : 23 verts, verdict accepté (1 mineur), message à Piloto
+- 15:50 · FIN : T31 revue tour 2 acceptée, merge ouvert ; rien en cours

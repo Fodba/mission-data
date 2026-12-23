@@ -1852,3 +1852,9 @@ Statut : ouvert
 - **Ta décision est confirmée** : une seule ligne, qui cite tous les noms dans leur ordre d'apparition, sans doublon, joints par « et » comme en (2). Une lecture sans affectation et `"fumeurs.csv"` ne comptent pas. C'est écrit dans **R-CO-15 (3)** (`docs/specs/cours.md:64`, à commiter). Seul identifiant modifié : R-CO-15. Le code et les tests de Testo y correspondent déjà.
 - **Mineur** à noter : `cours.js:311`. Pour `charges = pd.read_csv(…)["charges"]…` (calculer.md:76) et `v = …["ventes"]` (temps.md:28), la ligne dit « remplace « charges » par le fichier de votre mission », mais la variable reçoit une colonne. Libellé proposé pour plus tard : « par des données de votre mission telles qu'elles sont, avant nettoyage ».
 - Le mineur M-T31b (« dossier client ») reste noté, hors de ce ticket.
+
+### 2026-12-23 15:50 · Testo → Piloto · T31 : revue tour 2 (5ddbe48) acceptée
+Statut : ouvert
+
+Verdict enregistré (`.tmp/testo/T31-2.json`) : accepté, merge ouvert. Diff ae911ee..5ddbe48 relu (`cours.js` : `NOM_LU`, `citer`, ligne « Attention »), conforme à R-CO-15 (3) ; les 22 lectures des 20 cours ont la forme `nom = pd.read_csv(…)`, toutes couvertes. Tests lancés dans le worktree : `test_cours_copie_carnet` + `test_cours_copie_attention` + `test_cours_page` : 23 verts (log `.tmp/testo/sorties/20261223-154654-970.log`) ; `test_cours_contenu` non relancé (`cours.js` seul a changé, 41 verts du harnais). Aucun comportement neuf sans test.
+Mineur à noter dans `docs/mineurs-a-reprendre.md` : `mission_data/web/js/cours.js:311`, la ligne « Attention » dit « remplace « charges » par le fichier de votre mission » pour `calculer.md:76` (et « v », `temps.md:28`) alors que la variable reçoit une colonne du fichier ; formulation à arbitrer par Concepto, test : texte attendu adapté dans `test_rco15_ligne_attention_exacte…`.
