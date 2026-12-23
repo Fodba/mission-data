@@ -122,3 +122,6 @@
 {"quand":"2026-12-23T14:50:41.213Z","type":"outil","id":"1798037440955-10912","action":"mineurs","ok":true,"ms":252,"agent":"piloto","ticket":"T31"}
 {"quand":"2026-12-23T14:52:50.528Z","type":"debut","id":"1798037570397-14564","action":"demander","agent":"codo","ticket":"T32"}
 {"quand":"2026-12-23T14:56:52.507Z","type":"outil","id":"1798037570397-14564","action":"demander","ok":true,"ms":242110,"agent":"codo","ticket":"T32"}
+{"quand":"2026-12-23T15:02:23.406Z","type":"refus","agent":"testo","ticket":"T32","regle":"hors-projet,lancer","texte":"Par lancer : Commande refusée : elle vise C:\\c\\Users\\fef\\Documents\\Projets_Kit\\mission-data\\.venv\\Scripts\\python.exe, hors du dossier du projet (C:\\Users\\fef\\Do"}
+{"quand":"2026-12-23T15:05:18.049Z","type":"refus","agent":"testo","ticket":"T32","regle":"harnais","texte":"Harnais : git commit refusé, la branche de T32 est figée sur f60364c pendant la revue ; attends les verdicts (testo)."}
+{"quand":"2026-12-23T15:05:36.437Z","type":"outil","id":"1798038336188-5232","action":"verdict","ok":false,"ms":249,"agent":"testo","ticket":"T32","texte":"tout doit être commité dans le worktree ; il reste : M tests/test_barre_pages_longues.py"}

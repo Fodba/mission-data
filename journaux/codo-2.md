@@ -208,3 +208,5 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 15:36 · T31 : lecture du ticket (demande de revue tour 2)
 - 15:42 · T31 : revue.mjs demander : 23 tests ciblés verts + 41 lints verts ; revue du tour 2 ouverte sur 5ddbe48, branche figée (relecteurs testo, concepto)
 - 15:42 · FIN : T31 en revue (tour 2) sur 5ddbe48, en attente des verdicts
+- 15:59 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 16:00 · FIN : l'agent a rendu la main (marque posée par le garde-fou)

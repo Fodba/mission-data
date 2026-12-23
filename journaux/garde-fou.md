@@ -109,3 +109,5 @@
 - 2026-12-23 15:28 · ✋ testo · harnais : Harnais : git commit refusé, la branche de T32 est figée sur 3b9f1a2 pendant la revue ; attends les verdicts (testo).
 - 2026-12-23 15:35 · ✋ testo · harnais : Harnais : outils/revue.mjs se lance seule sur la ligne, écrite en clair (node outils/revue.mjs <action> …), ni dans un script, ni par un autre outil.
 - 2026-12-23 15:44 · ✋ concepto · harnais : Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Glob, Write, ou un message à Piloto.
+- 2026-12-23 16:02 · ✋ testo · hors-projet,lancer : Par lancer : Commande refusée : elle vise C:\c\Users\fef\Documents\Projets_Kit\mission-data\.venv\Scripts\python.exe, hors du dossier du projet (C:\Users\fef\Documents\Projets_Kit\mission-data).
+- 2026-12-23 16:05 · ✋ testo · harnais : Harnais : git commit refusé, la branche de T32 est figée sur f60364c pendant la revue ; attends les verdicts (testo).

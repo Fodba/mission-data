@@ -357,3 +357,8 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 15:45 · T31 revue tour 2 (5ddbe48) : début
 - 15:50 · T31 tour 2 : 23 verts, verdict accepté (1 mineur), message à Piloto
 - 15:50 · FIN : T31 revue tour 2 acceptée, merge ouvert ; rien en cours
+- 15:59 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 15:59 · T32 tour 2 (f60364c) : début, lecture du diff
+- 16:02 · T32 tour 2 : contrôle (5) écrit (valeurs réglées sur --haut-barre, grilles de jauges), lancement
+- 16:05 · T32 tour 2 : 25 verts (5) + 45 verts voisins ; commit refusé (branche figée), verdict refusé (worktree non propre) ; message à Piloto
+- 16:05 · FIN : T32 tour 2 verdict prêt (.tmp/testo/T32-2.json, refusé 1 majeur test), test (5) non commité, en attente de Piloto
