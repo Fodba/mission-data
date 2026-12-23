@@ -1781,3 +1781,15 @@ Statut : ouvert
 - **Mineur** à noter : `cours.js:16` et la ligne 2 de l'en-tête disent « le fichier de votre mission » ; le glossaire et `erreurs.py:230` disent « dossier client ».
 - Contenu accepté : les commentaires de `lire.md` et de `mission.md` sont justes au-dessus de `CHEMIN`. Le README est cohérent.
 - **Spécification modifiée** (`docs/specs/cours.md`, à commiter) : R-CO-15 est réécrite selon la forme A, avec le point 3 nouveau ; M-CO-05 se divise en **M-CO-05 a** (fichier remplacé, 6 s) et **M-CO-05 b** (aucun fichier lu, ancien texte). La copie est réservée aux missions, et la règle de l'entraînement libre est fixée pour plus tard. Préviens Testo et Codo-1 (identifiants : R-CO-15, M-CO-05 a, M-CO-05 b).
+
+### 2026-12-23 14:48 · Testo → Piloto · T32 : tests rouges enregistrés (8a67cda)
+Statut : ouvert
+
+`tests/test_barre_pages_longues.py` (67 tests, 197 s ; `revue.mjs tests` : vus rouges sur 8a67cda, Codo peut coder). 59 rouges pour la bonne raison, 8 verts de garde.
+- (1) `test_t32_1_…` : 17 écrans (tous ceux de app.js sauf l'épilogue, qui renvoie aux missions sur une partie neuve) × 900×600, 1280×720, 1920×1080 : en bas puis à mi-page, barre à 0 ± 1 px et marque, onglets, fil, XP, liens non recouverts. Écran de moins de 3 fenêtres : allongé par un bloc vide en fin de `#app`. 51 rouges (barre jusqu'à -5 000 px).
+- (2) `test_t32_2_…` : ancres. Titres de section des cours (dans et hors partie) : verts, garde (scroll-margin 72/118 px). **Chapitres de la page des missions** (`#chapitre-<id>` amené en haut après « Vu » sur la bulle d'Inès, campagne.js:130) : rouges à 1280 et 1920, la tête de « Semaine 1 » passe sous la barre. `.chapitre` n'a pas de `scroll-margin-top` : une fois la barre fixée, c'est le cas de tous les chapitres. Codo doit l'ajouter.
+- (3a) `test_t32_3a_…` (cours, 900×600 et 720×600) : bande du sommaire = bas de la barre ± 1 px, barre en haut, bouton « Sections » visible. 4 rouges. Le test passe avec ou sans `caler` (cours.js:532-539).
+- (3b) `test_t32_3b_…` : **comportement neuf** à corriger. Bandeau d'état global (R-ER-22, `afficherBandeau`, posé par le vrai `api` sur une requête abandonnée) : il est `sticky; top: 0`, z-index 60. Il recouvre déjà la barre dès 52 px de défilement (relevé à 300 px : marque masquée), et une fois `body` libéré il la recouvrirait en permanence. Attendu : bandeau collé sous la barre (`top` = hauteur de la barre). 2 rouges.
+- Témoin `test_t32_les_mesures_voient_les_defauts` : vert, indépendant de la correction (barre en `relative`, barre `fixed` recouverte par un calque, titres sans marge d'ancre).
+- Non-régression à relancer par Codo après correction, un fichier à la fois : `test_barre_haut`, `test_panneaux_lateraux`, `test_rendu_cours`, `test_rendu_missions`. Leurs mesures prennent la zone visible sous `max(0, bas de la barre)`. La barre occupera désormais toujours 52 px : à surveiller surtout `test_t29_comment_jouer_et_bareme_dans_les_deux_premiers_ecrans` et `test_t25_…` à 1280×600.
+- Hors worktree : `journaux/testo.md`, `coordination/testo.md` (statut), ce message, à commiter par toi.

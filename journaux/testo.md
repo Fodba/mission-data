@@ -331,3 +331,6 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 14:26 · T32 : début, tests rouges (barre du haut, pages longues)
 - 14:34 · T32 : tests écrits (test_barre_pages_longues.py) ; premier lancement ciblé (témoin, guide)
 - 14:35 · T32 : 4 rouges attendus, témoin vert ; lancement du fichier entier
+- 14:42 · T32 : 62 rouges pour la bonne raison, 8 verts (ancres de cours, chapitres 900, témoin) ; épilogue retiré (renvoie aux missions) ; commit
+- 14:48 · T32 : tests enregistrés par revue.mjs (vus rouges, 8a67cda) ; message à Piloto
+- 14:48 · FIN : T32 tests rouges enregistrés (8a67cda), Codo peut coder

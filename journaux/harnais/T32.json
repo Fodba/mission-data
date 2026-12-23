@@ -1,0 +1,18 @@
+{
+  "ticket": "T32",
+  "branche": "feature/barre-haut-pages-longues",
+  "tour": 0,
+  "historique": [],
+  "debut": "2026-12-23T13:42:22.250Z",
+  "tests": {
+    "empreintes": {
+      "tests/test_barre_pages_longues.py": "c701fe0515dc7a370bdb4b2915cddfa7498390cd"
+    },
+    "commit": "8a67cdaf513db238942fd258d91b0ba98274fbc9",
+    "tour": 0,
+    "rouge": true,
+    "raison": null,
+    "quand": "2026-12-23T13:45:46.971Z"
+  },
+  "etat": "code"
+}
