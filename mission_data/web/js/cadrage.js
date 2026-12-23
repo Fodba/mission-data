@@ -1,7 +1,7 @@
 // Cadrage (EF-03, R-SC-09) : découvrir les colonnes et choisir avec Inès ce que le client veut prévoir.
 // Pour un exemple, la cible de son dossier est suggérée (encadrée) et le sens de chaque colonne s'affiche en
 // infobulle (R-SC-15) ; le choix reste libre. Valider ouvre l'ordre de mission (R-SC-10).
-import { api, esc, enLigne, nombre, miniGraphique, GENRES, toast, avatar, infobulle } from "./outils.js";
+import { api, esc, enLigne, nombre, miniGraphique, GENRES, toast, avatar, infobulle, blocJeu, montrerErreur } from "./outils.js";
 import { majBarre } from "./app.js";
 import { ficheEnCours } from "./recit.js";
 
@@ -43,7 +43,8 @@ export async function pageCadrage(app, chemin) {
         ${c.alerte ? `<div class="alerte">${esc(c.alerte)}</div>` : ""}
       </div>`;
     }).join("");
-    let panneau = `<div class="carte panneau-cible"><h3>Choisissez la cible</h3><p class="muet">Cliquez sur la colonne à prédire.</p></div>`;
+    let panneau = `<div class="carte panneau-cible"><h3>Choisissez la cible</h3><p class="muet">Cliquez sur la colonne à prédire.</p>
+      <div class="zone-erreur" aria-live="assertive"></div></div>`;
     if (t) {
       const type = t.type === "regression" ? "Régression" : "Classification";
       const pieges = t.pieges.length
@@ -56,6 +57,7 @@ export async function pageCadrage(app, chemin) {
           <dt>Variables</dt><dd>${t.variables.length} utilisables</dd>
           <dt>Annexe</dt><dd>${t.annexe ? enLigne(t.annexe) : '<span class="muet">aucune sur ce fichier</span>'}</dd></dl>
         ${pieges}
+        <div class="zone-erreur" aria-live="assertive"></div>
         <div class="note">Le jeu prépare un <b>export « abîmé »</b> de ce fichier (doublons, trous, textes incohérents) : le nettoyage fait partie de la mission.</div>
         <button class="btn primaire grand" id="lancer" style="width:100%" ${t.utilisable ? "" : "disabled"}>Établir l'ordre de mission</button>
       </div>`;
@@ -75,7 +77,17 @@ export async function pageCadrage(app, chemin) {
       </div></div>`;
     app.querySelectorAll(".colonne").forEach((c) => c.addEventListener("click", (e) => {
       if (e.target.closest(".infobulle")) return;  // lire le sens d'une colonne ne la choisit pas
-      if (!a.taches[c.dataset.col]) { toast("Cette colonne ne peut pas servir de cible (identifiant, texte libre, date ou constante)."); return; }
+      if (!a.taches[c.dataset.col]) {
+        // M-ER-08 : le message est celui du serveur (`messages.py`), la raison se lit sur le profil de la colonne.
+        const genre = a.profil.find((p) => p.nom === c.dataset.col)?.genre;
+        const raison = { identifiant: "chaque valeur est presque unique, c'est un numéro ou un identifiant", texte: "c'est du texte libre",
+          date: "c'est une date", constante: "elle n'a qu'une seule valeur" }[genre] || "elle ne varie pas assez pour être prédite";
+        app.querySelector(".zone-erreur").innerHTML = blocJeu({ id: "M-ER-08", action: null, code: "E-CIBLE-02",
+          quoi: `Cette colonne ne peut pas servir de cible : ${raison}.`,
+          pourquoi: "Le jeu doit pouvoir prédire une valeur qui varie et qui a un sens.",
+          que_faire: "Choisissez une autre colonne ; les colonnes pièges sont signalées." });
+        return;
+      }
       cible = c.dataset.col;
       rendre();
     }));
@@ -86,7 +98,7 @@ export async function pageCadrage(app, chemin) {
         const r = await api("/api/parties", { corps: { chemin: a.chemin, cible, nom: a.nom, ...(fiche ? { fiche } : {}) } });
         location.hash = `#/p/${r.id}/ordre`;
       } catch (err) {
-        toast(err.message, 6000);
+        montrerErreur(app.querySelector(".zone-erreur"), err);
         e.target.disabled = false;
         e.target.textContent = "Établir l'ordre de mission";
       }

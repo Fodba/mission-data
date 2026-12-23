@@ -6,7 +6,7 @@ import io
 import numpy as np
 import pandas as pd
 
-from ..verif import (Verdict, comparer_nombre, comparer_series, comparer_tableau, normaliser_texte, nombre)
+from ..verif import (Verdict, comparer_nombre, comparer_series, comparer_tableau, erreur_de, normaliser_texte, nombre)
 from .base import Mission, code, lire_du_travail, lire_ou_echec
 from .outils import code_y_code, ecarts_groupes, fmt, nom_statistique, variable_continue, y_code
 
@@ -358,7 +358,7 @@ class Export(Mission):
         try:
             relu = pd.read_csv(io.BytesIO(brut), sep=";", decimal=",", encoding="utf-8-sig")
         except Exception as exc:
-            return Verdict.echec(f"Le CSV ne se relit pas avec `sep=';'` et `decimal=','` : {exc}")
+            return Verdict.echec("Le CSV ne se relit pas avec `sep=';'` et `decimal=','`.", erreur=erreur_de(exc))
         ref = ctx.propre
         if list(relu.columns) != list(ref.columns):
             return Verdict.echec("Les colonnes du CSV ne correspondent pas à `df` (colonne d'index en trop ? séparateur ?).")
@@ -372,7 +372,7 @@ class Export(Mission):
         try:
             j = pd.read_json(io.BytesIO(brut_json), orient="records")
         except ValueError as exc:
-            return Verdict.echec(f"Le JSON ne se relit pas comme une liste d'enregistrements : {exc}")
+            return Verdict.echec("Le JSON ne se relit pas comme une liste d'enregistrements.", erreur=erreur_de(exc))
         if len(j) != len(ref):
             return Verdict.echec("Le JSON n'a pas une entrée par ligne : utilisez `orient='records'`.")
         return Verdict.reussite("Deux fichiers prêts pour le client.")

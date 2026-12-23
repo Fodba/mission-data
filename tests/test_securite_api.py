@@ -490,7 +490,7 @@ def test_rsec03_executer_en_text_plain_refuse_code_non_execute(client, serveur):
                                           "multipart/form-data; boundary=x"])
 @pytest.mark.parametrize("route", ["/api/analyser", "/api/parties"])
 def test_rsec03_route_json_refuse_un_autre_type_de_contenu(client, serveur, route, type_contenu):
-    corps = {"chemin": str(JEUX / "titanic.csv"), "cible": "Survived"}
+    corps = {"chemin": "exemple-titanic", "cible": "Survived"}  # identifiant (R-SEC-05)
     r = client.post(route, content=json.dumps(corps), headers={"Content-Type": type_contenu})
     assert 400 <= r.status_code < 500, (route, type_contenu, r.status_code)
     assert serveur.registre.lister() == []

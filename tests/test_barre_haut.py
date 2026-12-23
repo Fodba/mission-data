@@ -306,7 +306,7 @@ def test_t24_quitter_une_mission_en_chargement_ne_reecrit_ni_la_barre_ni_la_page
     retenue = None
     try:
         _ouvrir(page, jeu)
-        expect(page.locator("#barre .lien-barre")).to_be_visible()
+        expect(page.locator("#barre .lien-barre").first).to_be_visible()
         retenue = _Retenue(page, f"/api/parties/{partie}", chemin_mission)
         page.goto(_adresse_mission(page, partie))
         for _ in range(50):
@@ -316,7 +316,7 @@ def test_t24_quitter_une_mission_en_chargement_ne_reecrit_ni_la_barre_ni_la_page
         assert len(retenue.tenues) == 2, f"partie et mission non demandées ensemble : {sorted(retenue.vus)}"
 
         page.locator("#barre .marque").click()
-        expect(page.locator("#barre .lien-barre")).to_be_visible()
+        expect(page.locator("#barre .lien-barre").first).to_be_visible()
         expect(page.locator("#app [data-chemin]").first).to_be_visible()
 
         chemins = sorted(retenue.vus)
@@ -325,7 +325,7 @@ def test_t24_quitter_une_mission_en_chargement_ne_reecrit_ni_la_barre_ni_la_page
             retenue.relacher()
         page.wait_for_timeout(500)  # laisse au code de la page le temps de traiter les réponses tardives
         expect(page.locator("#barre .xp")).to_have_count(0)
-        expect(page.locator("#barre .lien-barre")).to_be_visible()
+        expect(page.locator("#barre .lien-barre").first).to_be_visible()
         expect(page.locator("#app .mission")).to_have_count(0)
         expect(page.locator("#app [data-chemin]").first).to_be_visible()
     finally:

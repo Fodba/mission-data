@@ -1,11 +1,12 @@
 // Routeur de l'application (adresses en #/…) et barre du haut.
-import { esc, SessionExpiree, CLE_JETON, jetonAccepte, ADRESSE_AIDE_BAC } from "./outils.js";
+import { esc, SessionExpiree, ErreurJeu, CLE_JETON, jetonAccepte, blocJeu, jeuDe, ADRESSE_AIDE_BAC } from "./outils.js";
 import { pageAccueil } from "./accueil.js";
 import { pageAideBac } from "./aide.js";
 import { pageCadrage } from "./cadrage.js";
 import { pageCampagne } from "./campagne.js";
 import { pageMission } from "./mission.js";
 import { pageCompetences } from "./competences.js";
+import { pageGuideErreurs } from "./guide.js";
 import { pageDonnees } from "./donnees.js";
 import { pageBibliotheque, pageCours, pageLexique, fermerPanneauCours } from "./cours.js";
 import { pageIntroduction, pageFiche, pageLettre, pageLettrePartie, pageOrdre, pageEpilogue } from "./recit.js";
@@ -39,6 +40,7 @@ export function majBarre({ partie = null, onglet = null, titre = null, xp = null
   }
   // Les cours sont lisibles avec ou sans partie (R-CO-23) : hors partie, le lien est dans la barre.
   const liens = (accueil ? `<a class="lien-barre" href="#/introduction">Revoir l'introduction</a>
+    <a class="lien-barre" href="#/guide-erreurs">Guide des erreurs</a>
     <a class="lien-barre" href="${ADRESSE_AIDE_BAC}">Aide : bac à sable</a>` : "")
     + (partie ? "" : `<a class="lien-barre${cours ? " actif" : ""}" href="#/cours">Cours</a>`);
   barre.innerHTML = `<a class="marque" href="#/">${LOGO}<span>Mission Data</span></a>
@@ -94,6 +96,7 @@ async function router() {
     else if (morceaux[0] === "fiche") suite = await pageFiche(app, params.get("chemin"));
     else if (morceaux[0] === "lettre") suite = await pageLettre(app, params.get("chemin"));
     else if (morceaux[0] === "cadrage") suite = await pageCadrage(app, params.get("chemin"));
+    else if (morceaux[0] === "guide-erreurs") suite = await pageGuideErreurs(app, morceaux[1]);
     else if (morceaux[0] === "aide" && morceaux[1] === "bac-a-sable" && morceaux.length === 2) suite = await pageAideBac(app);
     else if (morceaux[0] === "cours") suite = await routeCours(morceaux.slice(1), params, null);
     else if (morceaux[0] === "p" && morceaux[2] === "cours") suite = await routeCours(morceaux.slice(3), params, morceaux[1]);
@@ -108,12 +111,15 @@ async function router() {
     if (numero === navigation) nettoyage = suite;
     else if (typeof suite === "function") { try { suite(); } catch { /* rien */ } }
   } catch (e) {
-    if (e instanceof SessionExpiree) { app.innerHTML = ""; return; }  // l'écran « relancer le jeu » est affiché
-    app.innerHTML = `<div class="page"><div class="carte" style="padding:24px"><h2>Impossible d'afficher cette page</h2>
-      <p class="muet">${esc(e.message)}</p><a class="btn" href="#/">Revenir à l'accueil</a></div></div>`;
+    if (e instanceof SessionExpiree) { app.innerHTML = ""; return; }  // la page « relancer le jeu » est affichée
+    // Jeu injoignable : le bandeau (outils.js) dit tout, la page n'a rien à ajouter (R-ER-22).
+    if (e instanceof ErreurJeu && e.jeu.id === "M-ER-03") { app.innerHTML = ""; return; }
+    majBarre();  // la barre de la page précédente (partie, mission) ne décrit plus rien
+    app.innerHTML = `<div class="page"><div class="carte page-erreur">${blocJeu(jeuDe(e))}</div></div>`;
   }
 }
 
+document.addEventListener("mission:reessayer", router);  // bouton « Réessayer » d'un message du jeu
 await recevoirJetonDeSession();
 window.addEventListener("hashchange", router);
 router();

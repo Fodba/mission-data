@@ -27,10 +27,77 @@ export async function jetonAccepte(jeton) {
 }
 
 /**
+ * Message d'erreur du jeu (R-ER-20) : trois phrases, un bouton éventuel, un code de diagnostic. Levée par `api()` pour
+ * toute réponse d'erreur ou tout échec réseau ; `message` porte la première phrase, pour les appelants qui n'ont de
+ * place que pour un court texte. `jeu` : `{id, quoi, pourquoi, que_faire, action, code}`.
+ */
+export class ErreurJeu extends Error {
+  constructor(jeu) { super(jeu.quoi); this.jeu = jeu; }
+}
+
+/** Messages que seul le client peut produire (le serveur est injoignable ou refuse la session) ou qu'il traduit
+ * lui-même (R-ER-23) ; les autres arrivent tout faits dans `detail` (`messages.py`). */
+const MESSAGES_CLIENT = {
+  "M-ER-03": {
+    id: "M-ER-03", action: "reessayer", code: null,
+    quoi: "Le jeu ne répond plus.",
+    pourquoi: "La fenêtre de lancement (console noire) a sans doute été fermée, ou l'ordinateur s'est mis en veille.",
+    que_faire: "Relancez `lancer.bat` ; votre partie est sauvegardée.",
+  },
+  "M-ER-04": {
+    id: "M-ER-04", action: null, code: null,
+    quoi: "Cet onglet n'a pas la clé d'accès du lancement en cours (il vient d'un lancement précédent, ou il a été ouvert sans passer par `lancer.bat`).",
+    pourquoi: "Chaque lancement crée une nouvelle clé d'accès, pour qu'aucun autre site ne puisse piloter le jeu.",
+    que_faire: "Fermez cet onglet et utilisez celui que `lancer.bat` vient d'ouvrir (ou relancez `lancer.bat`).",
+  },
+  "M-ER-05": {
+    id: "M-ER-05", action: "accueil", code: null,
+    quoi: "Cette partie n'existe plus.",
+    pourquoi: "Elle a été supprimée, ou son dossier a été déplacé.",
+    que_faire: "Revenez à l'accueil pour choisir une autre partie.",
+  },
+  "M-ER-09": {
+    id: "M-ER-09", action: "reessayer", code: null,
+    quoi: "Une erreur imprévue s'est produite dans le jeu.",
+    pourquoi: "Ce n'est pas dû à votre code.",
+    que_faire: "Réessayez ; si elle revient, relancez le jeu. Votre partie est sauvegardée.",
+  },
+  "M-ER-11": {
+    id: "M-ER-11", action: "accueil", code: null,
+    quoi: "Ce fichier n'est plus disponible.",
+    pourquoi: "Il a été retiré du jeu, ou la page a été ouverte avant un relancement.",
+    que_faire: "Revenez à l'accueil pour choisir un fichier.",
+  },
+  // Fichier trop gros (413, R-SEC-06) : texte de la spécification (M-ER-14), avec le plafond de 100 Mo.
+  "M-ER-14": {
+    id: "M-ER-14", action: "choisir_fichier", code: null,
+    quoi: "Ce fichier est trop volumineux.",
+    pourquoi: "Le jeu accepte les fichiers jusqu'à 100 Mo, pour rester fluide sur votre ordinateur.",
+    que_faire: "Choisissez un fichier plus petit, ou gardez seulement les lignes et les colonnes utiles.",
+  },
+};
+
+/** Message du jeu correspondant à une réponse d'erreur (R-ER-23) : celui du serveur s'il l'a donné, sinon d'après le
+ * code HTTP : 404 de partie M-ER-05, 404 de fichier M-ER-11, 413 M-ER-14, le reste M-ER-09. */
+function messageDeLaReponse(statut, donnees, chemin) {
+  const detail = donnees && donnees.detail;
+  if (detail && typeof detail === "object" && typeof detail.id === "string" && typeof detail.quoi === "string") {
+    return {
+      id: detail.id, quoi: detail.quoi, pourquoi: String(detail.pourquoi ?? ""), que_faire: String(detail.que_faire ?? ""),
+      action: typeof detail.action === "string" ? detail.action : null, code: typeof detail.code === "string" ? detail.code : null,
+    };
+  }
+  if (statut === 404) return MESSAGES_CLIENT[/^\/api\/parties\//.test(chemin) ? "M-ER-05" : "M-ER-11"];
+  if (statut === 413) return MESSAGES_CLIENT["M-ER-14"];
+  return { ...MESSAGES_CLIENT["M-ER-09"], code: `E-HTTP-${statut}` };
+}
+
+/**
  * Seule porte de l'interface vers le serveur. Elle ajoute l'en-tête propre à l'application, sans lequel le
  * serveur refuse toute requête qui modifie l'état (R-SEC-03) : une autre page web ne peut pas l'ajouter. Elle
  * envoie aussi le jeton de session (`X-Mission-Jeton`), que le cookie seul ne remplace pas (R-SEC-02).
- * Une réponse 401 veut dire que la session de ce lancement manque (favori, jeu redémarré) : on l'explique.
+ * Chaque échec est traduit en message du jeu (R-ER-23) : pas de réponse, bandeau M-ER-03 ; 401 ou 403, page M-ER-04
+ * (`SessionExpiree`) ; autre réponse d'erreur, `ErreurJeu`.
  */
 export async function api(chemin, options = {}) {
   const init = { method: options.method || (options.corps !== undefined ? "POST" : "GET"), headers: { "X-Mission-Data": "1" } };
@@ -40,43 +107,100 @@ export async function api(chemin, options = {}) {
     if (options.corps instanceof FormData) init.body = options.corps;
     else { init.body = JSON.stringify(options.corps); init.headers["Content-Type"] = "application/json"; }
   }
-  const rep = await fetch(chemin, init);
-  if (rep.status === 401) {
-    afficherSessionExpiree();
-    throw new SessionExpiree("Cette page n'est plus reliée au jeu : relancez Mission Data.");
+  let rep;
+  try {
+    rep = await fetch(chemin, init);
+  } catch {
+    afficherBandeau(MESSAGES_CLIENT["M-ER-03"]);
+    throw new ErreurJeu(MESSAGES_CLIENT["M-ER-03"]);
   }
+  if (rep.status === 401 || rep.status === 403) {
+    afficherSessionExpiree();
+    throw new SessionExpiree(MESSAGES_CLIENT["M-ER-04"].quoi);
+  }
+  document.querySelector(".bandeau-global")?.remove();  // le jeu répond de nouveau
   let donnees = null;
   try { donnees = await rep.json(); } catch { /* réponse vide */ }
-  if (!rep.ok) throw new Error((donnees && donnees.detail) || `Erreur ${rep.status}`);
+  if (!rep.ok) throw new ErreurJeu(messageDeLaReponse(rep.status, donnees, chemin));
   return donnees;
+}
+
+/** Message du jeu d'une erreur quelconque : celui d'une `ErreurJeu`, sinon M-ER-09 (erreur de la page elle-même). */
+export function jeuDe(erreur) {
+  return erreur instanceof ErreurJeu ? erreur.jeu : { ...MESSAGES_CLIENT["M-ER-09"], code: "E-PAGE-01" };
+}
+
+/** Bouton ou lien de l'`action` d'un message du jeu (`reessayer`, `choisir_fichier`, `accueil`), sinon rien. */
+function boutonAction(action) {
+  if (action === "reessayer") return `<button type="button" class="btn primaire" data-reessayer>Réessayer</button>`;
+  if (action === "choisir_fichier") return `<a class="btn primaire" href="#/">Choisir un autre fichier</a>`;
+  if (action === "accueil") return `<a class="btn primaire" href="#/">Retour à l'accueil</a>`;
+  return "";
+}
+
+/**
+ * Bloc d'un message d'erreur du jeu (R-ER-20) : ce qui s'est passé, pourquoi, que faire, le bouton de l'action et le
+ * code de diagnostic replié. Les textes sont échappés (`enLigne`) : le code entre accents graves est mis en forme.
+ */
+export function blocJeu(jeu) {
+  return `<div class="erreur-jeu" role="alert"><dl>
+    <div><dt>Ce qui s'est passé</dt><dd class="quoi">${enLigne(jeu.quoi)}</dd></div>
+    <div><dt>Pourquoi</dt><dd>${enLigne(jeu.pourquoi)}</dd></div>
+    <div><dt>Que faire</dt><dd>${enLigne(jeu.que_faire)}</dd></div></dl>
+    ${boutonAction(jeu.action) ? `<div class="actions">${boutonAction(jeu.action)}</div>` : ""}
+    ${jeu.code ? `<details><summary>Détails techniques</summary><p class="muet">${esc(jeu.code)}</p></details>` : ""}</div>`;
+}
+
+/**
+ * Affiche l'erreur `erreur` dans `zone`, au plus près de l'action qui l'a provoquée (R-ER-22) : le bloc du message du
+ * jeu pour une `ErreurJeu`, M-ER-09 pour toute autre. Une session expirée a déjà sa page : rien à ajouter.
+ */
+export function montrerErreur(zone, erreur) {
+  if (erreur instanceof SessionExpiree) return;
+  zone.innerHTML = blocJeu(jeuDe(erreur));
+  zone.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+/** Bouton « Réessayer » de tout bloc ou bandeau : la page courante est rechargée (`app.js` écoute l'événement). */
+document.addEventListener("click", (e) => {
+  if (e.target.closest?.("[data-reessayer]")) document.dispatchEvent(new CustomEvent("mission:reessayer"));
+});
+
+/**
+ * Bandeau d'un état global (R-ER-22) : sous la barre du haut, sur toute la largeur ; le travail déjà affiché reste
+ * visible. Il disparaît dès que le jeu répond de nouveau (`api`).
+ */
+function afficherBandeau(jeu) {
+  if (document.querySelector(".bandeau-global")) return;
+  const bandeau = el(`<div class="bandeau-global" role="alert"><div><strong>${enLigne(jeu.quoi)}</strong>
+    <div>${enLigne(jeu.pourquoi)} ${enLigne(jeu.que_faire)}</div></div>
+    <button type="button" class="btn" data-reessayer>Réessayer</button></div>`);
+  document.getElementById("barre")?.after(bandeau) ?? document.body.prepend(bandeau);
+}
+
+/**
+ * Page entière qui remplace l'interface quand la session manque (M-ER-04, critère C-13) : elle dit ce qui s'est
+ * passé, pourquoi et que faire, et rassure sur les parties. Elle recouvre tout, toasts compris, et ne s'affiche
+ * qu'une fois.
+ */
+function afficherSessionExpiree() {
+  if (document.querySelector(".session-expiree")) return;
+  const m = MESSAGES_CLIENT["M-ER-04"];
+  document.body.appendChild(el(`<div class="session-expiree" role="alertdialog" aria-labelledby="se-titre">
+    <div class="carte">
+      <div class="icone">${CADENAS}</div>
+      <h1 id="se-titre">Cette page n'est plus reliée au jeu</h1>
+      <dl class="triplet"><dt>Ce qui s'est passé</dt><dd>${enLigne(m.quoi)}</dd>
+        <dt>Pourquoi</dt><dd>${enLigne(m.pourquoi)}</dd>
+        <dt>Que faire</dt><dd>${enLigne(m.que_faire)}</dd></dl>
+      <div class="rassurer">Vos parties sont enregistrées : vous les retrouverez à l'accueil.</div>
+    </div>
+  </div>`));
 }
 
 const CADENAS = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1d6b66" stroke-width="1.9"
   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.6"/>
   <path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9"/><circle cx="12" cy="15" r="1.3" fill="#1d6b66" stroke="none"/><path d="M12 16.2v1.8"/></svg>`;
-
-/**
- * Écran plein qui remplace l'interface quand la session manque (critère C-13) : il dit ce qui s'est passé et
- * comment reprendre, et rassure sur les parties. Il recouvre tout, toasts compris, et ne s'affiche qu'une fois.
- */
-function afficherSessionExpiree() {
-  if (document.querySelector(".session-expiree")) return;
-  document.body.appendChild(el(`<div class="session-expiree" role="alertdialog" aria-labelledby="se-titre">
-    <div class="carte">
-      <div class="icone">${CADENAS}</div>
-      <h1 id="se-titre">Cette page n'est plus reliée au jeu</h1>
-      <p>Pour protéger votre ordinateur, chaque lancement de Mission Data ouvre une adresse secrète, valable jusqu'à
-        sa fermeture. Cet onglet vient d'un lancement précédent ou d'un favori.</p>
-      <ol>
-        <li><span>Relancez Mission Data : double-cliquez sur <code>lancer.bat</code>, dans le dossier du jeu.</span></li>
-        <li><span>Le jeu s'ouvre de lui-même dans un nouvel onglet. Vous pouvez fermer celui-ci.</span></li>
-      </ol>
-      <p class="aparte">Le jeu tourne déjà ? Ouvrez l'adresse complète affichée dans sa fenêtre de lancement
-        (elle commence par <code>http://127.0.0.1</code>).</p>
-      <div class="rassurer">Vos parties sont enregistrées : vous les retrouverez à l'accueil.</div>
-    </div>
-  </div>`));
-}
 
 export function esc(t) {
   return String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

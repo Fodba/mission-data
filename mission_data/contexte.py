@@ -25,6 +25,15 @@ GRAINE = 42
 NOM_FICHIER_CLIENT = "dossier_client.csv"
 
 
+class CibleRefusee(ValueError):
+    """La colonne choisie ne peut pas servir de cible ; `raison` est une phrase du jeu (M-ER-08), jamais le texte
+    d'une exception."""
+
+    def __init__(self, raison: str):
+        super().__init__(raison)
+        self.raison = raison
+
+
 class Contexte:
     def __init__(self, source: Path, cible: str, dossier: Path, graine: int = GRAINE):
         self.source = Path(source)
@@ -38,14 +47,14 @@ class Contexte:
         self.base = df
         self.profil = D.profiler(df)
         if cible not in df.columns:
-            raise ValueError(f"la colonne cible « {cible} » n'existe pas dans le fichier")
+            raise CibleRefusee("elle n'existe pas dans le fichier")
         self.tache = D.construire_tache(df, cible)
         self.annexe = D.tache_annexe(df, self.profil, self.tache)
         self.pieges = D.pieges(df, self.profil, self.tache)
         self.exclues = [p["colonne"] for p in self.pieges]
         self.num, self.cat = D.colonnes_modele(self.profil, self.tache, self.exclues)
         if not self.num and not self.cat:
-            raise ValueError("aucune colonne utilisable pour prédire la cible")
+            raise CibleRefusee("aucune autre colonne ne permet de la prédire")
         sale, self.salissures = D.salir(df, self.profil, self.tache, graine, decimal_fichier=self.fmt.decimal)
         self.dossier.mkdir(parents=True, exist_ok=True)
         self.chemin_client = self.dossier / NOM_FICHIER_CLIENT

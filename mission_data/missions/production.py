@@ -12,7 +12,8 @@ from scipy.stats import ks_2samp
 from sklearn.base import clone
 
 from ..noyau import ObjetNonTransmis
-from ..verif import Verdict, comparer_dict_nombres, comparer_ensemble, comparer_nombre, comparer_series, nombre
+from ..verif import (Verdict, comparer_dict_nombres, comparer_ensemble, comparer_nombre, comparer_series, erreur_de,
+                     nombre)
 from .base import Mission, code, fonction_definie, lire_ou_echec, q_choix
 from .outils import classe_reference, fmt
 from .semaine1 import noter_questions
@@ -360,7 +361,7 @@ class PSI(Mission):
             except ObjetNonTransmis:
                 raise  # M-NO-06 : l'essai n'est pas compté (R-NO-10)
             except Exception as exc:  # noqa: BLE001
-                return Verdict.echec(f"Votre fonction `psi` lève une erreur sur `{c}` : {exc}")
+                return Verdict.echec(f"Votre fonction `psi` lève une erreur sur `{c}`.", erreur=erreur_de(exc))
             r = comparer_nombre(v, psi_ref(ref[c], L[c]), f"le PSI de `{c}`", rel=1e-4, abs_=1e-6)
             if not r.ok:
                 return Verdict.echec(r.message + " Relisez la formule : Σ (q − p) × ln(q / p), parts nulles remplacées "
@@ -579,7 +580,7 @@ class Tests(Mission):
             except ObjetNonTransmis:
                 raise  # M-NO-06 : l'essai n'est pas compté (R-NO-10)
             except Exception as exc:  # noqa: BLE001
-                return Verdict.echec(f"`controler` lève une erreur sur {nom} : {exc}")
+                return Verdict.echec(f"`controler` lève une erreur sur {nom}.", erreur=erreur_de(exc))
             if not isinstance(obtenu, dict):
                 return Verdict.echec(f"`controler` doit renvoyer un dictionnaire ; reçu : {type(obtenu).__name__}.")
             attendu = controle_ref(ctx, df)
