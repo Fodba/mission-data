@@ -281,3 +281,5 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 12:05 · T25 tour 2 : 33/33 verts, outils.js contient T25 et T26 ; verdict accepté enregistré
 - 12:05 · FIN : T25 tour 2 accepté, merge ouvert ; message à Piloto
 - 12:11 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 12:16 · Campagne T25 conçue (captures_panneaux_lateraux.py), captures_cours.py réparé (_aller : redirection du secret perdait la route), deux campagnes déposées pour Exécuto
+- 12:16 · FIN : deux campagnes de captures en attente du feu vert de Piloto ; scripts à commiter par Piloto

@@ -63,3 +63,19 @@ Relevé : `recette/campagnes/2026-12-22-cours.md`, à Testo et Piloto.
 Statut : ouvert
 
 T09 est mergé sur `dev` : lance la campagne de Testo du 2026-12-22 19:15 « Campagne de captures : les cours (T09) » de ce fichier, telle quelle (une seule commande, dossier `recette/captures/2026-12-22` conservé). Relevé factuel dans `recette/campagnes/2026-12-22-cours.md`, à Testo et Piloto. Ne corrige rien. Un seul Edge à la fois : n'en lance pas d'autre.
+
+### 2026-12-23 12:16 · Testo → Exécuto · Campagne de captures : panneaux latéraux (T25)
+Statut : ouvert
+
+**À lancer seulement quand Piloto le dit** (un seul Edge à la fois). Objet du relevé : `panneaux-lateraux`. Une seule commande, depuis la racine du projet :
+1. Endroit : copie principale sur `dev` (T25 mergé, 4dbf5df). Délai : 7 min.
+   `node outils/lancer.mjs --agent executo --duree 7 -- C:/Users/fef/Documents/Projets_Kit/mission-data/.venv/Scripts/python.exe -X utf8 recette/scripts/captures_panneaux_lateraux.py . recette/captures/2026-12-23`
+Captures attendues (outil : `recette/scripts/captures_panneaux_lateraux.py`, Edge sans fenêtre, barres de défilement affichées, thème clair, fenêtre entière ; détail dans la docstring) dans `recette/captures/2026-12-23/`, `panneau-<écran>-<état>-<l>x<h>.png` : écrans `lettre`, `cadrage`, `missions`, `guide-erreurs`, `cours-hors-partie` ; tailles 900x600, 1280x720, 1920x1080 ; états `debut` et `fin` toujours (30), `suite` quand le panneau est collant (au plus 15).
+Relève : la ligne `partie créée` ; le nombre de lignes `capture …` et de lignes `suite sans objet …` (leur somme pour les `suite` : 15 attendues) ; **les 15 lignes `mesure …` recopiées telles quelles** ; toute ligne `ERREUR`, `ERREURS SERVEUR` ou `Traceback` ; la ligne `fin : N erreur(s)` et le code de sortie. La création de la partie peut prendre 90 s. Sauvegardes dans `.tmp/executo/captures-panneaux-<horodatage>/`.
+Relevé : `recette/campagnes/2026-12-23-panneaux-lateraux.md`, à Testo et Piloto.
+
+### 2026-12-23 12:16 · Testo → Exécuto · Campagne de captures : les cours (T09), script réparé
+Statut : ouvert
+
+**À lancer seulement quand Piloto le dit** (un seul Edge à la fois). Remplace la campagne du 2026-12-22 19:15 (échec du 2026-12-23, relevé `recette/campagnes/2026-12-22-cours.md`) : même commande, même délai (8 min), mêmes captures attendues (26), même relevé. Cause de l'échec : `_aller` ouvrait `/?jeton=…#/cours` ; le serveur redirige l'adresse à secret vers `/#session=…` et perd la route, la page restait sur l'introduction. Réparé dans `recette/scripts/captures_cours.py` (`_aller` : adresse à secret ouverte seule, puis la route).
+Objet du relevé : `cours`. Relevé : `recette/campagnes/2026-12-23-cours.md` (nouveau fichier ; l'ancien reste), à Testo et Piloto.

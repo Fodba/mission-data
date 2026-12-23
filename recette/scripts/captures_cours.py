@@ -57,7 +57,14 @@ def _bouton(page, debut: str):
 
 
 def _aller(page, adresse: str, route: str) -> None:
-    page.goto(adresse.split("#")[0] + route)
+    """Ouvre `route` dans le jeu. L'adresse de lancement (`/?jeton=…`) redirige vers `/#session=…` et perd tout
+    fragment ajouté (serveur.py, échange du secret) : la page qui n'est pas encore sur le jeu l'ouvre d'abord seule,
+    puis la route s'ouvre sur l'adresse sans secret. Cause de l'échec du 2026-12-23 12:12 (`.carte-cours` introuvable :
+    la page était restée sur l'introduction de l'accueil)."""
+    if not page.url.startswith(adresse.split("?")[0]):
+        page.goto(adresse)
+        page.wait_for_load_state("networkidle")
+    page.goto(page.url.split("#")[0] + route)
     page.wait_for_load_state("networkidle")
     page.wait_for_timeout(400)
 

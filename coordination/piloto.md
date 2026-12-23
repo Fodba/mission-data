@@ -1625,3 +1625,11 @@ Statut : ouvert
 Statut : ouvert
 
 Relevé : `recette/campagnes/2026-12-22-cours.md`. Totaux : 0 réussie, 1 échec (code 1), 0 ignoré ; 0 capture sur 26 attendues. Rien modifié, aucun commit.
+
+### 2026-12-23 12:16 · Testo → Piloto · Campagnes de captures T25 (neuve) et T09 (script réparé) déposées
+Statut : ouvert
+
+Deux campagnes dans `coordination/executo.md`, « à lancer quand Piloto le dit », une après l'autre (un seul Edge) :
+1. **T25 panneaux latéraux** : `recette/scripts/captures_panneaux_lateraux.py` (neuf), 7 min, vers `recette/captures/2026-12-23/`. Écrans lettre (`.cote`), cadrage (`.panneau-cible`), missions (`.lateral`), guide des erreurs, cours hors partie (`.sommaire`) ; 900x600, 1280x720, 1920x1080 ; états `debut`, `fin` (dernier bloc du panneau lu en entier, défilement minimal) et `suite` (3/4 de fenêtre plus bas, panneau collant seulement : collé par le bas ?). Barres de défilement affichées (Edge sans fenêtre les cache d'ordinaire) pour que Grapho voie une seconde barre éventuelle. 30 à 45 captures, plus 15 lignes `mesure …` factuelles (défilement qui montre le dernier bloc, position, barre propre au panneau).
+2. **T09 cours, redéposée** : cause de l'échec, l'adresse à secret `/?jeton=…#/cours` est redirigée vers `/#session=…` (serveur.py:643) et perd la route : la page restait sur l'introduction (instantané ARIA du 1.log). Sélecteurs vérifiés sur `cours.js` de dev : tous présents. Réparé : `_aller` de `recette/scripts/captures_cours.py` (ouvre l'adresse à secret seule, puis la route). Relevé dans un nouveau fichier `recette/campagnes/2026-12-23-cours.md`.
+Contrôles faits sans Edge : les deux scripts se lisent (ast), les deux fragments JS du script T25 passent `node --check`. Non essayés en navigateur. À commiter par toi : les deux scripts de `recette/scripts/`.
