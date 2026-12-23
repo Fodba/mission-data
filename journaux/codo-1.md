@@ -245,3 +245,6 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 01:15 · les 2 mêmes rouges sur dev (déjà présents, pas de la fusion) ; lancement test_cours_page
 - 01:20 · commit ee7930a (fusion + liens cours + 10013 + R-ER-04) ; ciblés : erreurs_jeu+verdict 24, erreurs_cellules+sonde_reseau 70, erreurs_client+page_reseau 11, cours_page 12 (1 instable vert seul), barre_haut 15/17 (2 rouges déjà sur dev)
 - 01:20 · FIN : T16 fusion de dev commitée (ee7930a), ciblés verts sauf 2 rouges déjà sur dev ; relecture demandée à Testo, Piloto prévenu
+- 10:01 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 10:01 · reprise : ticket T26 (10:01) lu ; worktree import-durci propre à 00fb85a, aucun code T26 écrit ; lecture des tests de Testo
+- 10:03 · lancement de tests/test_import_durci.py avant code (rouge attendu)

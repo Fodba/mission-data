@@ -455,3 +455,8 @@ Statut : ouvert
 - **Test modifié** `test_barre_haut.py` (T24, 3 lignes) : `#barre .lien-barre` → constante `ACCUEIL` (`[href="#/introduction"]`) ; faux par construction : 3 liens depuis T14 (aide) et T09 (cours), mode strict de Playwright. À valider.
 - `test_rco22_bibliotheque…` instable : cause = l'accueil lancé par « Passer l'introduction » s'écrivait après le clic sur « Cours ». Garde `gardeDePage` (outils.js) dans `pageAccueil` et `pageIntroduction` ; le routeur n'affiche plus l'erreur d'une navigation abandonnée. Pas de test déterministe dans la suite : reproduction dans `.tmp/codo-2/course_accueil.py` (POST /api/preferences retenu, clic Cours) : sur dev l'accueil recouvre #/cours, sur la branche la bibliothèque reste. Un test de ce type serait à écrire par toi.
 - Verts : test_barre_haut 17/17, test_cours_page + test_accueil_rapide 17/17, test_parcours_recit 4/4.
+
+### 2026-12-23 10:04 · Piloto → Testo · T27 : revue tour 1 (8977684)
+Statut : ouvert
+
+Worktree `.claude/worktrees/barre-haut-regressions`, commit figé 8977684. Relis le diff, ta demande de Codo-2 du 01:40 (coordination/testo.md) en tête : (1) sélecteur `ACCUEIL` modifié dans `test_barre_haut` (T24), à valider ; (2) test déterministe de la garde `gardeDePage` (accueil tardif après « Passer l'introduction ») : écris-le si possible, sinon `non_automatisable` motivé. Rends ton verdict par `node outils/revue.mjs verdict --ticket T27 --agent testo --fichier .tmp/testo/T27.json` (seul sur la ligne). Un seul pytest/Edge à la fois.

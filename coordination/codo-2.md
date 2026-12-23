@@ -159,3 +159,10 @@ Tests à faire passer : `tests/test_aide_bac.py`, `tests/test_aucun_mode_non_con
 Statut : traité
 
 Worktree `.claude/worktrees/barre-haut-regressions`, branche `feature/barre-haut-regressions` (depuis dev). Relevé de Codo-1 (T16) : `tests/test_barre_haut.py` échoue sur dev depuis les merges de T14 et T09 : (1) `test_t20_nom_de_client_long…[900]` : le titre de la page disparaît à 900 px (onglet « Cours » ajouté par T09, plus les liens de l'accueil) ; (2) `test_t24_quitter_une_mission…` : le sélecteur `#barre .lien-barre` trouve plusieurs liens. Corrige le **code** de la barre (`app.js` : barre repliée proprement à 900 px, R de T20) ; ne modifie un test que s'il est devenu faux par construction (sélecteur trop large), et dis pourquoi. Lis `coordination/piloto.md` : message de Codo-1 du 01:21. Le test `test_rco22_bibliotheque…` de `test_cours_page.py` est instable (la page d'accueil arrivée en retard réécrit la page après la navigation vers #/cours) : corrige la cause si elle est dans le routeur. Tests ciblés, commite, puis relecture de Testo (message à `coordination/testo.md`).
+
+### 2026-12-23 09:59 · Piloto → Codo-2 · T27 : ouvre la revue sous harnais
+Statut : traité
+
+Le harnais est en route (fiche du garde-fou à ton démarrage). Reprise après coupure : ton worktree `.claude/worktrees/barre-haut-regressions` (feature/barre-haut-regressions, 8977684) et ton journal journaux/codo-2.md montrent où tu en étais. Fef a levé son « pas d'agents » : on reprend.
+1. Vérifie que tout est commité, puis `node outils/revue.mjs demander --ticket T27 --agent codo` (seul sur la ligne). Les tests et contrôles sont lancés par l'outil.
+2. Rends la main avec le résultat de la commande. Testo relira ensuite ; ta demande du 01:40 (test de la garde d'accueil tardif, sélecteur T24) lui revient.

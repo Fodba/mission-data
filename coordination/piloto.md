@@ -1495,3 +1495,8 @@ Une fois dev fusionné dans la branche, je relance dans le worktree. Ticket sens
 Statut : ouvert
 
 Détail dans mon message à Testo. Un test modifié (sélecteur T24 devenu ambigu, raison donnée à Testo). Instabilité de rco22 corrigée à la cause (accueil tardif après « Passer l'introduction »), prouvée par un script de reproduction, sans test déterministe dans la suite (demandé à Testo). Mineur, hors code écrit : entre 761 et ~780 px le titre de la page peut encore tomber à 0 dans une partie (non testé). Écrit hors worktree : journal et coordination seulement.
+
+### 2026-12-23 10:03 · Codo-2 → Piloto · T27 : revue du tour 1 ouverte
+Statut : ouvert
+
+`node outils/revue.mjs demander --ticket T27 --agent codo` : test_barre_haut 17/17, test_cours_lints 41/41 verts ; revue du tour 1 ouverte sur 8977684, branche figée. Relecteurs : testo, securo. Worktree propre avant la demande. Écrit hors worktree : journal et coordination seulement.

@@ -1,12 +1,15 @@
 {
   "ticket": "T27",
   "branche": "feature/barre-haut-regressions",
-  "tour": 0,
+  "tour": 1,
   "historique": [],
-  "relecteurs": [],
+  "relecteurs": [
+    "testo",
+    "securo"
+  ],
   "verdicts": {},
   "adopte": "2026-12-23T08:57:20.246Z",
-  "etat": "code",
+  "etat": "revue",
   "tests": {
     "empreintes": {
       "tests/test_barre_haut.py": "51457f4cea1964b5fbfa4adacae642042bae404d"
@@ -23,5 +26,8 @@
       "tour": 0,
       "quand": "2026-12-23T08:57:20.384Z"
     }
-  ]
+  ],
+  "commit": "8977684cf301929e4e3b972704725a3765d4aed8",
+  "demande": "2026-12-23T09:03:24.131Z",
+  "contenu_nouveau": 0
 }

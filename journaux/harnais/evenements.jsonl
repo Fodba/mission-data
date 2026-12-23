@@ -1,1 +1,6 @@
 {"quand":"2026-12-23T08:57:20.544Z","type":"outil","id":"1798016236554-12700","action":"adopter","ok":true,"ms":3984,"agent":"piloto","ticket":null}
+{"quand":"2026-12-23T08:59:14.359Z","type":"refus","agent":"piloto","ticket":null,"regle":"harnais","texte":"Harnais : outils/revue.mjs se lance seule sur la ligne, écrite en clair (node outils/revue.mjs <action> …), ni dans un script, ni par un autre outil."}
+{"quand":"2026-12-23T09:00:18.874Z","type":"debut","id":"1798016418732-8032","action":"demander","agent":"codo","ticket":"T27"}
+{"quand":"2026-12-23T09:00:27.865Z","type":"question","agent":"piloto","ticket":null,"regle":"configuration-piloto","texte":"Modification d'un fichier du kit (configuration/harnais.json : outil autorisé d'office, .mcp.json, CLAUDE.md ou définition d'un agent) : accord de Fef requis."}
+{"quand":"2026-12-23T09:00:35.354Z","type":"accord","agent":"piloto","ticket":null,"regle":"configuration-piloto"}
+{"quand":"2026-12-23T09:03:24.546Z","type":"outil","id":"1798016418732-8032","action":"demander","ok":true,"ms":185813,"agent":"codo","ticket":"T27"}
