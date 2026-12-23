@@ -296,3 +296,4 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 13:46 · FIN : T29 en revue (tour 2), aucun code changé, rien à commiter
 - 14:20 · T31 : ticket lu (exemple copié dans le carnet, worktree carnet-copie-exemple)
 - 14:23 · python système sans pytest : relance avec le python du .venv
+- 14:25 · tests T31 : 3 rouges attendus, 4 verts ; choix forme A (substitution par CHEMIN) : la cellule copiée lit le fichier de la mission ; commentaires « fichier d'exemple » de lire.md et mission.md à rendre neutres (régénération des sorties de ces 2 cours)

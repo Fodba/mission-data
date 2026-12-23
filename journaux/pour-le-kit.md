@@ -25,3 +25,5 @@
 - 2026-12-23 11:06-11:08 · Concepto refusé 3 fois par le garde-fou « harnais » : « Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Glob, Write, ou un message à Piloto. » Les commandes exactes ne sont pas dans le journal du garde-fou (il ne note que le message) ; il a fini par rendre son verdict (T27 tour 2). Le brief de relecture devrait dire à Concepto dès le départ de ne pas lancer de shell (ni tests, ni git diff hors historique).
 
 - 14:04 · 4e occurrence de l'ALERTE « .venv semble vidé » à `worktree.mjs fermer` (T29), toujours fausse (python.exe présent, numpy importable). Idem collision signalée par Codo-1 : « ma première demande de revue a été refusée parce qu'un autre agent utilisait déjà le harnais » (2 agents parallèles + `revue.mjs demander` simultanés).
+
+- 14:26 · 5e ALERTE « .venv semble vidé » à `worktree.mjs fermer` (T30), toujours fausse (python.exe présent, numpy importable). Pour mémoire : 5 fois sur 5 depuis le premier worktree fermé de la session.
