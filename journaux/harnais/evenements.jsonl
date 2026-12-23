@@ -86,3 +86,5 @@
 {"quand":"2026-12-23T13:06:31.683Z","type":"outil","id":"1798031191183-16196","action":"verdict","ok":true,"ms":492,"agent":"concepto","ticket":"T30"}
 {"quand":"2026-12-23T13:06:35.122Z","type":"refus","agent":"concepto","ticket":null,"regle":"harnais","texte":"Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Gl"}
 {"quand":"2026-12-23T13:06:59.178Z","type":"refus","agent":"concepto","ticket":null,"regle":"harnais","texte":"Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Gl"}
+{"quand":"2026-12-23T13:16:59.605Z","type":"debut","id":"1798031819371-7212","action":"tests","agent":"testo","ticket":"T31"}
+{"quand":"2026-12-23T13:19:23.420Z","type":"outil","id":"1798031819371-7212","action":"tests","ok":true,"ms":144048,"agent":"testo","ticket":"T31"}

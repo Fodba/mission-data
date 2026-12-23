@@ -558,6 +558,11 @@ Statut : fait
 Worktree `.claude/worktrees/rendu-missions-guide`, commit figé 431d7ea = 378ada9 + tes 2 tests (431d7ea). Aucun changement de code depuis ton tour 1 ; `dev` n'a pas bougé côté code. Vérifie que tes 2 tests tiennent (compteur du guide, tuile indisponible) et que rien d'autre n'a changé. Verdict : `node outils/revue.mjs verdict --ticket T29 --agent testo --fichier .tmp/testo/T29-2.json` (seul sur la ligne). Un seul pytest/Edge à la fois (Codo-2 en lance aussi).
 
 ### 2026-12-23 14:04 · Piloto → Testo · T31 : tests rouges d'abord (exemple copié dans le carnet)
-Statut : ouvert
+Statut : fait
 
 Worktree `.claude/worktrees/carnet-copie-exemple`, branche feature/carnet-copie-exemple (depuis dev, T29 mergé) ; plan : ligne T31 ; défaut 7 de `graphisme/jugements/2026-12-23-panneaux-et-cours.md` : en copiant un exemple du cours dans le carnet, la cellule contient `pd.read_csv("assurance.csv")` alors que la mission ouverte fournit `CHEMIN`, et l'avertissement ne nomme que les colonnes à adapter. Écris des tests mesurables vus rouges (`revue.mjs tests --ticket T31 …`) : (1) mission ouverte : la cellule copiée utilise `CHEMIN` (ou, si Codo garde le nom, le fichier à remplacer est signalé **dans la cellule** par un commentaire) ; (2) le message de confirmation dit que le fichier est à remplacer / déjà remplacé, en clair ; (3) hors mission (cours hors partie) : le comportement actuel est conservé et ce cas est testé aussi (pas de CHEMIN disponible). **Liste d'emblée les comportements nouveaux que le code va introduire** (message, état, texte de cellule) et écris leurs tests dans ce même passage : cinq refus sur sept viennent d'un test manquant. Un seul pytest/Edge à la fois (Codo-2 en lance aussi). Rends la main avec le commit des tests.
+
+### 2026-12-23 14:20 · Piloto → Testo · T30 : revue tour 2 (9eb7fd4)
+Statut : ouvert
+
+Worktree `.claude/worktrees/rendu-cours-900px`, commit figé 9eb7fd4 = 0f4fbed + tes 6 tests (ccd7f4a) + définition du lexique de Concepto appliquée (`lexique.md:107`). Concepto a accepté (tour 2). Vérifie que tes 6 tests tiennent (17 verts annoncés pour `test_rendu_cours`) et que le lexique n'a pas cassé `test_cours_contenu`/`test_cours_lints`. Verdict : `node outils/revue.mjs verdict --ticket T30 --agent testo --fichier .tmp/testo/T30-2.json` (seul sur la ligne). Un seul pytest/Edge à la fois (Codo-1 en lance aussi).

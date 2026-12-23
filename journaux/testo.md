@@ -318,3 +318,7 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 14:03 · FIN : T29 tour 2 accepté, merge ouvert ; message à Piloto
 - 14:04 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 14:05 · T31 : lecture du ticket, défaut 7, code de copie du cours
+- 14:10 · T31 : conception des tests (6 tests, nouveau fichier test_cours_copie_carnet.py ; assouplissement de test_aco05)
+- 14:12 · T31 : premier lancement de test_cours_copie_carnet.py (attendus : 3 rouges, 4 verts)
+- 14:19 · T31 : 7 tests (3 rouges pour la bonne raison, 4 verts de garde) + test_aco05 assoupli ; commit 448b738, enregistré par revue.mjs ; message à Piloto
+- 14:19 · FIN : T31 tests enregistrés (448b738), Codo peut coder

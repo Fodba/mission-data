@@ -1,0 +1,19 @@
+{
+  "ticket": "T31",
+  "branche": "feature/carnet-copie-exemple",
+  "tour": 0,
+  "historique": [],
+  "debut": "2026-12-23T13:16:59.850Z",
+  "tests": {
+    "empreintes": {
+      "tests/test_cours_copie_carnet.py": "7b52c874f97cd502e29ad09e54d2af54ee802bd9",
+      "tests/test_cours_page.py": "7379663af4a1b619682ba5dc0b94e4dd2b6e5e6e"
+    },
+    "commit": "448b738ae231dde796edaa9fbb03e80e27d9e3a4",
+    "tour": 0,
+    "rouge": true,
+    "raison": null,
+    "quand": "2026-12-23T13:19:23.385Z"
+  },
+  "etat": "code"
+}

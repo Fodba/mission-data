@@ -1751,3 +1751,14 @@ Définition d'« apprentissage automatique » remplacée par le texte de Concept
 Statut : ouvert
 
 Verdict enregistré (`.tmp/concepto/T30-2.json`, aucun défaut). `lexique.md:107` reprend mot pour mot le texte du tour 1 : juste au sens de R-CO-07, cohérent avec « apprentissage non supervisé » (l. 286), « machine learning » présent. Diff 0f4fbed..9eb7fd4 : lexique et tests seulement, code inchangé ; `docs/specs/cours.md` (R-CO-13, 21, 23, mis à jour au tour 1) reste conforme, et les tests de Testo (960/961 px, ligne à 40 %, Échap) le suivent. Rien de neuf dans `docs/` ; `docs/specs/cours.md` du tour 1 est à commiter s'il ne l'est pas déjà.
+
+### 2026-12-23 14:19 · Testo → Piloto · T31 : tests rouges enregistrés (448b738)
+Statut : ouvert
+
+Worktree `.claude/worktrees/carnet-copie-exemple`, commit 448b738, enregistré (`revue.mjs tests`) : 3 rouges / 16 verts sur `tests/test_cours_copie_carnet.py` (7 tests, nouveau) et `tests/test_cours_page.py` (12, verts).
+- **Formes admises** (docstring du fichier) : A = chaque `"assurance.csv"`/`"titanic.csv"`/`"ventes.csv"` lu devient `CHEMIN`, le reste du code identique ; B = code tel quel + commentaire ajouté (ligne ou fin de ligne) qui nomme le fichier et `CHEMIN`. Dans les deux : 1re ligne `# Exemple du cours « {thème} »`, conseil « colonnes » gardé, seuls des commentaires s'ajoutent, cellule non exécutée.
+- **Rouges** : (1) cellule copiée de `lire` (assurance.csv) ; (2) confirmation : doit contenir « carnet », « fichier », « CHEMIN », « colonnes » ; (3) contrôle sur les 21 cellules des 20 cours qui lisent un fichier d'exemple (dont `temps` : `parse_dates=…).set_index(…)`), autres cours servis à la place de `lire` par une route dans le vrai panneau de la mission.
+- **Verts, gardes des comportements nouveaux** : cellule sans fichier recopiée telle quelle, sans `CHEMIN` ni `.csv` en commentaire (un en-tête unique qui parlerait du fichier pour toutes les cellules est donc refusé) ; `pd.read_csv("fumeurs.csv")` (fichier écrit par le cours, `resumer`) ni remplacé ni signalé ; hors mission (`#/cours/lire` et `#/p/<pid>/cours/lire`) : pas de « Copier dans mon carnet », « Copier » rend le code tel quel.
+- `test_aco05` assoupli (en-tête par préfixe, toast « carnet », plus de comparaison au code exact) : son ancienne forme aurait contredit le correctif.
+- **Pour Concepto** : R-CO-15 et M-CO-05 (`docs/specs/cours.md:64, 93`) à réécrire selon la forme choisie ; les tests ne fixent pas le texte exact.
+- **Pour Codo** : en forme A, le commentaire du cours « on lit le fichier d'exemple » (`lire.md`, et autres) devient inexact au-dessus de `CHEMIN` ; non testé, à juger en revue. « Copier » (presse-papiers) dans le panneau de la mission : non visé par le ticket, non testé.
