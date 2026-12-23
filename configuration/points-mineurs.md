@@ -30,5 +30,6 @@ Consigne de Fef : pendant le développement, seuls les défauts `bloquant` et `m
 | M-J1 | T35 | Testo, jalon 2026-12-24 | `mission_data/noyau.py:535` (M-NO-06) | Série dont seul l'index est refusé : le message dit que `tableau` « est un objet IntervalIndex » et demande une Série ; nommer l'index et proposer `tableau.index.astype(str)` | mineur | non testé | noté |
 | M-J2 | — | Testo, jalon 2026-12-24 | `outils/captures.py:35` (60 s), `tests/test_cours_page.py:27` (15 s) | Délais de démarrage trop courts sur machine chargée ; à joindre à M-T14 (120 s et 60 s) | mineur | non testé | noté |
 | M-J3 | — | Testo, jalon 2026-12-24 | `tests/banc.py` (seuils 30 et 90 s) | Les seuils mesurent aussi la charge de la machine (109 s puis 11 s) ; rejouer une fois une mission « trop lente » avant de la déclarer en échec | mineur | non testé | noté |
+| M-G3 | T29 | Grapho, `graphisme/jugements/2026-12-24-jalon.md` | guide des erreurs (`panneau-guide-erreurs-fin-1280x720.png`) | En bas de la liste, la fiche active sort de la fenêtre et la colonne de lecture reste presque vide ; garder la fiche sélectionnée à portée de lecture ou la ramener en vue après sélection | mineur | non testé | noté |
 
 Statuts : `noté` (à trier avant la recette), `repris : Txx` (ticket de reprise), `reporté : <phase ou version>`, `corrigé`.

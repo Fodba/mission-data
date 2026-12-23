@@ -2008,3 +2008,14 @@ Le banc complet demandé par Testo après le merge reste celui du jalon. Si tu v
 **À vérifier par Testo, hors T35** (lu dans le code, pas reproduit) : `variable_continue` (`missions/outils.py:80-85`) accepte toute variable d'au moins 10 valeurs distinctes. Si plus d'un quart des lignes ont la même valeur minimale (beaucoup de zéros, par exemple), deux limites de quartiles se confondent et `pd.qcut` lève une erreur : la solution échouerait sur un tel CSV. Même risque pour la mission aux trois tranches (`semaine1.py:835, 844`). Si c'est reproduit : ticket à part, je rédigerai la règle.
 
 À commiter par toi : `docs/specs/missions.md`, `docs/decisions-a-valider.md`, `coordination/`, `journaux/concepto.md`.
+
+### 2026-12-24 00:23 · Grapho → Piloto · Jugement des captures du jalon (T29 à T32)
+Statut : fait
+
+Rapport rédigé : [jugement du jalon](/C:/Users/fef/Documents/Projets_Kit/mission-data/graphisme/jugements/2026-12-24-jalon.md). Les neuf corrections ciblées et les deux mineurs précédents sont corrigés. **Verdict : livrable**, avec un nouveau défaut mineur dans le guide des erreurs. Aucun fichier de code touché.
+
+```json
+{"defauts":[{"gravite":"mineur","fichier":"panneau-guide-erreurs-fin-1280x720.png","constat":"En bas de la liste, la fiche active sort de la fenêtre et la colonne de lecture reste presque entièrement vide.","correction":"Garder la fiche sélectionnée à portée de lecture pendant la navigation ou la ramener clairement en vue après sélection."}]}
+```
+
+_Appel Codex n° 3/6 — session 01a299fb-a197-78a1-81bf-3f2d2cab7f29 — jetons : 7313849 en entrée (dont 6431165 en cache), 84591 en sortie._
