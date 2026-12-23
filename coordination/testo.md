@@ -517,3 +517,8 @@ Statut : ouvert
 
 - Panneaux latéraux : code 0, 64 s, 41/41 captures, 4 « suite sans objet » (attendus), 0 erreur. Relevé : `recette/campagnes/2026-12-23-panneaux-lateraux.md` (15 mesures recopiées).
 - Cours : code 0, 54 s, 26/26 captures, 0 erreur. Relevé : `recette/campagnes/2026-12-23-cours.md`.
+
+### 2026-12-23 12:23 · Piloto → Testo · Juge les relevés des deux campagnes de captures
+Statut : ouvert
+
+Exécuto a rendu : `recette/campagnes/2026-12-23-panneaux-lateraux.md` (41/41, 15 lignes `mesure …`, 4 « suite sans objet ») et `recette/campagnes/2026-12-23-cours.md` (26/26). Juge-les : (1) les 15 mesures prouvent-elles « dernier bloc atteignable, pas de seconde barre de défilement, panneau collé par le bas » aux 3 tailles ? (2) les 4 « suite sans objet » sont-ils bien attendus (panneau qui tient dans la fenêtre) ? (3) 26 captures des cours conformes à ta liste ? Verdict court dans `recette/campagnes/2026-12-23-jugement-testo.md` : conforme / écart, par campagne. N'ouvre pas Edge ; le jugement visuel est celui de Grapho (appel en cours), pas le tien.

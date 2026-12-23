@@ -71,3 +71,4 @@ Tenu par outils/grapho-codex.mjs : une ligne par étape d'un appel à Codex.
 - 20:26 · fichier : C:\Users\fef\Documents\Projets_Kit\mission-data\graphisme\charte.md (update) ; fichier : C:\Users\fef\Documents\Projets_Kit\mission-data\graphisme\verdict-brief-1.md (update)
 - 20:26 · message : Livré dans `graphisme/` : la [charte globale](C:/Users/fef/Documents/Projets_Kit/mission-data/graphisme/charte.md), les…
 - 20:27 · FIN : appel Codex 1/6 terminé (fait) en 1489 s, 3492305 jetons
+- 12:23 · appel Codex 2/6 lancé : Jugement des captures : panneaux latéraux T25 et cours T09 (reprise de la session 01a299fb-a197-78a1-81bf-3f2d2cab7f29)
