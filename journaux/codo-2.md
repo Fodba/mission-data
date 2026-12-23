@@ -184,3 +184,9 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 13:35 · commit 0f4fbed ; demande de revue T30
 - 13:37 · revue T30 tour 1 ouverte sur 0f4fbed (testo, concepto), branche figée ; message à Piloto
 - 13:37 · FIN : T30 en revue (0f4fbed), en attente des verdicts de testo et concepto
+- 13:58 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 13:58 · T30 tour 2 : lecture du ticket 13:58 (corriger lexique, apprentissage automatique)
+- 13:58 · lexique.md:107 remplacé par le texte de Concepto (tel quel) ; lancement test_cours_contenu
+- 13:59 · test_cours_contenu : 27 verts ; lancement test_rendu_cours
+- 14:02 · test_rendu_cours : 17 verts ; commit
+- 14:02 · commit 9eb7fd4 ; demande de revue tour 2

@@ -48,12 +48,18 @@
     "raison": "code déjà conforme",
     "quand": "2026-12-23T12:33:33.372Z"
   },
-  "etat": "revue",
+  "etat": "accepte",
   "commit": "431d7ea1f5da0aa7aa15d4252dfa47787c302b6a",
   "relecteurs": [
     "testo"
   ],
-  "verdicts": {},
+  "verdicts": {
+    "testo": {
+      "defauts": [],
+      "commit": "431d7ea1f5da0aa7aa15d4252dfa47787c302b6a",
+      "quand": "2026-12-23T13:03:06.960Z"
+    }
+  },
   "demande": "2026-12-23T12:43:20.587Z",
   "contenu_nouveau": 0,
   "sans_rouge": [
@@ -62,5 +68,9 @@
       "tour": 1,
       "quand": "2026-12-23T12:33:33.372Z"
     }
+  ],
+  "accepte": "2026-12-23T13:03:06.965Z",
+  "acceptes": [
+    "431d7ea1f5da0aa7aa15d4252dfa47787c302b6a"
   ]
 }
