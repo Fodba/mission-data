@@ -83,3 +83,19 @@ def variable_continue(ctx: Contexte) -> str | None:
         if ctx.propre[v].nunique() >= 10:
             return v
     return None
+
+
+def decoupable(ctx: Contexte, v: str, n: int) -> bool:
+    """Vrai si `pd.qcut` peut découper `v` en `n` groupes de même effectif (R-MI-03).
+
+    Il faut une variable continue (au moins 10 valeurs différentes, comme `variable_continue`) et des limites toutes
+    différentes : quand une valeur se répète trop, deux limites se confondent et `pd.qcut` lève une erreur. Les
+    limites sont calculées comme le fait `pd.qcut`, pour que les deux ne puissent pas se contredire.
+    """
+    s = ctx.propre[v].dropna()
+    return s.nunique() >= 10 and s.quantile(np.linspace(0, 1, n + 1)).is_unique
+
+
+def variable_decoupable(ctx: Contexte, n: int) -> str | None:
+    """Variable la plus liée à la cible parmi celles qui se découpent en `n` groupes de même effectif, ou None."""
+    return next((v for v in ctx.liens_numeriques().index if decoupable(ctx, v, n)), None)

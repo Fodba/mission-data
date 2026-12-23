@@ -8,7 +8,7 @@ import pandas as pd
 
 from ..verif import (Verdict, comparer_nombre, comparer_series, comparer_tableau, erreur_de, normaliser_texte, nombre)
 from .base import Mission, code, lire_du_travail, lire_ou_echec
-from .outils import code_y_code, ecarts_groupes, fmt, nom_statistique, variable_continue, y_code
+from .outils import code_y_code, decoupable, ecarts_groupes, fmt, nom_statistique, variable_continue, y_code
 
 S = "atelier"
 
@@ -161,9 +161,14 @@ class Tranches(Mission):
                     f"reponse = {code_y_code(ctx, 'df')}.groupby(t, observed=False).mean()")
 
     def fausse(self, ctx):
-        n = len(self.bornes(ctx)) - 1
-        return code(f"t = pd.qcut(df[{self.variable(ctx)!r}], {n}, labels=[f'T{{i}}' for i in range(1, {n + 1})])",
-                    f"reponse = {code_y_code(ctx, 'df')}.groupby(t, observed=False).mean()")
+        """Confond `cut` et `qcut` ; si `qcut` échouerait sur cette variable, somme au lieu de moyenne (R-MI-04)."""
+        v, n = self.variable(ctx), len(self.bornes(ctx)) - 1
+        if decoupable(ctx, v, n):
+            decoupe, agregat = f"pd.qcut(df[{v!r}], {n}", "mean"
+        else:
+            decoupe, agregat = f"pd.cut(df[{v!r}], bins=bornes", "sum"
+        return code(f"t = {decoupe}, labels=[f'T{{i}}' for i in range(1, {n + 1})])",
+                    f"reponse = {code_y_code(ctx, 'df')}.groupby(t, observed=False).{agregat}()")
 
     def verifier(self, ctx, noyau):
         v, err = lire_ou_echec(noyau, "reponse")
