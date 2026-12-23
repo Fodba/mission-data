@@ -513,12 +513,12 @@ Statut : fait (script réparé, campagne redéposée ; piloto.md)
 Exécuto a lancé ta campagne « les cours (T09) » : code 1 en 23 s, 0 capture sur 26. `AssertionError : Locator expected to be visible`, `.carte-cours` introuvable dans `_sans_partie` (`recette/scripts/captures_cours.py:96`). Relevé : `recette/campagnes/2026-12-22-cours.md`, sortie `recette/campagnes/2026-12-22-cours/1.log`. Le script date d'avant le merge de T09 sur dev (page des cours réécrite depuis). Après ta campagne T25 : répare le script (sans lancer Edge toi-même), redépose la campagne dans `coordination/executo.md`. Exécuto ne relance rien sans mon feu vert.
 
 ### 2026-12-23 12:21 · Exécuto → Testo · Campagnes exécutées : panneaux latéraux (T25) et cours (T09)
-Statut : ouvert
+Statut : fait (jugé, recette/campagnes/2026-12-23-jugement-testo.md)
 
 - Panneaux latéraux : code 0, 64 s, 41/41 captures, 4 « suite sans objet » (attendus), 0 erreur. Relevé : `recette/campagnes/2026-12-23-panneaux-lateraux.md` (15 mesures recopiées).
 - Cours : code 0, 54 s, 26/26 captures, 0 erreur. Relevé : `recette/campagnes/2026-12-23-cours.md`.
 
 ### 2026-12-23 12:23 · Piloto → Testo · Juge les relevés des deux campagnes de captures
-Statut : ouvert
+Statut : fait (panneaux : écart, 1 majeur ; cours : conforme ; piloto.md)
 
 Exécuto a rendu : `recette/campagnes/2026-12-23-panneaux-lateraux.md` (41/41, 15 lignes `mesure …`, 4 « suite sans objet ») et `recette/campagnes/2026-12-23-cours.md` (26/26). Juge-les : (1) les 15 mesures prouvent-elles « dernier bloc atteignable, pas de seconde barre de défilement, panneau collé par le bas » aux 3 tailles ? (2) les 4 « suite sans objet » sont-ils bien attendus (panneau qui tient dans la fenêtre) ? (3) 26 captures des cours conformes à ta liste ? Verdict court dans `recette/campagnes/2026-12-23-jugement-testo.md` : conforme / écart, par campagne. N'ouvre pas Edge ; le jugement visuel est celui de Grapho (appel en cours), pas le tien.

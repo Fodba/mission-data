@@ -283,3 +283,6 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 12:11 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 12:16 · Campagne T25 conçue (captures_panneaux_lateraux.py), captures_cours.py réparé (_aller : redirection du secret perdait la route), deux campagnes déposées pour Exécuto
 - 12:16 · FIN : deux campagnes de captures en attente du feu vert de Piloto ; scripts à commiter par Piloto
+- 12:23 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 12:28 · Jugement des relevés panneaux (T25) et cours (T09) : panneaux écart (majeur .liste-guide, seconde barre déduite), cours conforme ; script de captures : mesure des descendants
+- 12:28 · FIN : jugement rendu (recette/campagnes/2026-12-23-jugement-testo.md), message à Piloto ; en attente du ticket pour le test des descendants

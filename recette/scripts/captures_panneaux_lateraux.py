@@ -22,7 +22,8 @@ Pour chaque écran et chaque taille, `panneau-<écran>-<état>-<l>x<h>.png` :
           bas, dernier bloc toujours visible. Sans objet (ligne `suite sans objet`) si le panneau n'est pas collant
           (`position` autre que `sticky`) ou si la page ne défile pas plus loin.
 Une ligne `mesure …` par écran et taille : dernier bloc, défilement de page qui le montre, défilement maximal,
-`position` du panneau, hauteur du panneau et de la fenêtre, barre de défilement propre au panneau (oui/non), dernier
+`position` du panneau, hauteur du panneau et de la fenêtre, barre de défilement propre au panneau ou à une zone
+qu'il contient (`non`, ou `oui (<balise.classe>)` de la première trouvée ; ajout du 2026-12-23), dernier
 bloc encore lu en entier dans l'état `suite`. Une erreur sur un écran est écrite (`ERREUR …`) et n'arrête pas les
 autres ; le code de sortie vaut 1 s'il y en a eu. À lancer par `node outils/lancer.mjs` (le navigateur écrit dans le
 temporaire du système).
@@ -86,7 +87,10 @@ AMENER_FIN = """(sel) => {
   return {
     absent: false, y, max, lu, position: s.position,
     nom: (dernier.innerText || dernier.textContent || dernier.tagName).trim().replace(/\\s+/g, ' ').slice(0, 40),
-    defileLuiMeme: s.overflowY !== 'visible' && panneau.scrollHeight > panneau.clientHeight + 1,
+    // le panneau, ou une zone qu'il contient (liste bornée…), a sa propre barre : rend « balise.classe » de la 1re
+    barre: [panneau, ...panneau.querySelectorAll('*')].filter((x) => (x === panneau ? s.overflowY !== 'visible'
+      : /(auto|scroll)/.test(getComputedStyle(x).overflowY)) && x.scrollHeight > x.clientHeight + 1)
+      .map((x) => x.tagName.toLowerCase() + (x.classList.length ? '.' + [...x.classList].join('.') : ''))[0] || '',
     hauteurPanneau: Math.round(panneau.getBoundingClientRect().height), fenetre: window.innerHeight,
   };
 }"""
@@ -180,7 +184,8 @@ def _ecran(page, base: str, partie: dict, ecran: tuple, largeur: int, hauteur: i
     print(f"mesure {nom} {taille} : dernier bloc « {m['nom']} » "
           f"{'lu en entier' if m['lu'] else 'JAMAIS lu en entier'} à {m['y']} px de défilement (max {m['max']} px) ; "
           f"position {m['position']}, panneau {m['hauteurPanneau']} px, fenêtre {m['fenetre']} px ; "
-          f"barre propre au panneau : {'oui' if m['defileLuiMeme'] else 'non'} ; dernier bloc lu dans « suite » : "
+          f"barre propre au panneau : {('oui (' + m['barre'] + ')') if m['barre'] else 'non'} ; "
+          f"dernier bloc lu dans « suite » : "
           f"{lu_suite}", flush=True)
 
 

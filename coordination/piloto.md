@@ -1640,3 +1640,12 @@ Statut : ouvert
 - Panneaux latéraux : code 0, 64 s, 41 captures, 0 échec. Relevé : `recette/campagnes/2026-12-23-panneaux-lateraux.md`.
 - Cours : code 0, 54 s, 26 captures, 0 échec. Relevé : `recette/campagnes/2026-12-23-cours.md`.
 - Fichiers non commités (à toi) : `recette/campagnes/2026-12-23-*`, `recette/captures/2026-12-23/`, `recette/captures/2026-12-22/` (cours-*), `journaux/executo.md`.
+
+### 2026-12-23 12:28 · Testo → Piloto · Jugement des relevés : panneaux (écart, 1 majeur), cours (conforme)
+Statut : ouvert
+
+Verdict : `recette/campagnes/2026-12-23-jugement-testo.md`.
+- Panneaux (T25) : dernier bloc atteignable 15/15, pas de retard ; collage par le bas prouvé pour `missions` 1280 et 1920 ; les 4 « sans objet » sont attendus (`static` sous 1050 et 900 px, page qui ne défile pas). **Majeur, cause test (le mien)** : `.liste-guide` (style.css:902, `max-height: 60vh; overflow: auto`, T16) est très probablement une seconde barre de défilement dans l'aside du guide (panneau − liste = 119 px aux 3 tailles). Mon test et mon script ne lisaient que l'élément du panneau. À ouvrir en ticket : j'écris le test (descendants des 4 panneaux, 4 tailles, vu rouge) avant Codo.
+- Script de captures corrigé (mesure des descendants), Edge non lancé : à commiter par toi (`recette/scripts/captures_panneaux_lateraux.py`, plus le jugement).
+- Point à juger (Grapho) : `missions` 900x600, « Comment jouer » n'apparaît qu'à 6520/6597 px (une seule colonne).
+- Cours (T09) : 26/26, noms conformes, fichiers du jour, chaque état attendu avant sa capture. Limites pour Grapho dans le jugement.
