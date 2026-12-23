@@ -21,3 +21,5 @@
 - 11:44 · `outils/lancer.mjs --dans <worktree>` refuse un `--basetemp` en chemin absolu vers le `.tmp/` du projet principal ; il faut le chemin relatif `.tmp/<agent>/pytest`, lu depuis le worktree (relevé par Codo-1, T26). À écrire dans la fiche du garde-fou ou dans l'aide de lancer.mjs.
 
 - 12:05 · 2e occurrence : `worktree.mjs fermer page-missions` → même ALERTE « .venv semble vidé » avec .venv intact (python.exe présent, numpy importable). Se reproduit à chaque fermeture de worktree sur ce projet : la vérification se fait probablement trop tôt, pendant le retrait de la jonction. L'outil s'arrête alors avant `git branch -d`.
+
+- 2026-12-23 11:06-11:08 · Concepto refusé 3 fois par le garde-fou « harnais » : « Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Glob, Write, ou un message à Piloto. » Les commandes exactes ne sont pas dans le journal du garde-fou (il ne note que le message) ; il a fini par rendre son verdict (T27 tour 2). Le brief de relecture devrait dire à Concepto dès le départ de ne pas lancer de shell (ni tests, ni git diff hors historique).
