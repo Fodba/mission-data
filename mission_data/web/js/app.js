@@ -43,7 +43,10 @@ export function majBarre({ partie = null, onglet = null, titre = null, xp = null
     <a class="lien-barre" href="#/guide-erreurs">Guide des erreurs</a>
     <a class="lien-barre" href="${ADRESSE_AIDE_BAC}">Aide : bac à sable</a>` : "")
     + (partie ? "" : `<a class="lien-barre${cours ? " actif" : ""}" href="#/cours">Cours</a>`);
-  barre.innerHTML = `<a class="marque" href="#/">${LOGO}<span>Mission Data</span></a>
+  // `dans-partie` laisse la feuille de style réduire la marque au logo quand la fenêtre est étroite (style.css) ;
+  // l'`aria-label` nomme alors le lien, son texte n'étant plus affiché.
+  barre.classList.toggle("dans-partie", Boolean(partie));
+  barre.innerHTML = `<a class="marque" href="#/" aria-label="Mission Data, accueil" title="Mission Data, accueil">${LOGO}<span>Mission Data</span></a>
     <div class="fil">${fil}</div><div class="espace"></div>${onglets}${liens}
     ${xp !== null ? `<div class="xp" title="Points d'expérience">★ ${xp} XP</div>` : ""}`;
 }
@@ -112,6 +115,7 @@ async function router() {
     else if (typeof suite === "function") { try { suite(); } catch { /* rien */ } }
   } catch (e) {
     if (e instanceof SessionExpiree) { app.innerHTML = ""; return; }  // la page « relancer le jeu » est affichée
+    if (numero !== navigation) return;  // l'erreur d'une page abandonnée ne recouvre pas la page ouverte depuis
     // Jeu injoignable : le bandeau (outils.js) dit tout, la page n'a rien à ajouter (R-ER-22).
     if (e instanceof ErreurJeu && e.jeu.id === "M-ER-03") { app.innerHTML = ""; return; }
     majBarre();  // la barre de la page précédente (partie, mission) ne décrit plus rien

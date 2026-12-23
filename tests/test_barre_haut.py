@@ -15,6 +15,10 @@ T24 (rechargement d'une page de mission) : la route de la mission tient le noyau
 premier démarrage) ; la barre de la partie se dessine dès la réponse de `GET /api/parties/{pid}`, qui ne l'attend
 pas. Les tests retiennent la réponse de la mission (interception du navigateur) au lieu de dépendre du noyau.
 Si le joueur quitte la page pendant le chargement, ni la barre ni la page ne sont réécrites par la mission.
+
+T27 (revue de Testo) : même contrat pour l'accueil et l'introduction, qui écrivent après une attente. Le joueur part
+vers les cours pendant qu'un appel de l'accueil (ou l'enregistrement de « Passer l'introduction ») est retenu ;
+la réponse tardive, qu'elle réussisse ou échoue, ne doit recouvrir ni la page des cours ni sa barre.
 """
 from __future__ import annotations
 
@@ -257,6 +261,12 @@ class _Retenue:
         self.tenues.clear()
 
 
+ACCUEIL = '#barre .lien-barre[href="#/introduction"]'
+"""Lien propre à la barre de l'accueil (« Revoir l'introduction ») : signe que la barre est celle de l'accueil.
+`#barre .lien-barre` seul désigne aujourd'hui trois liens (introduction, aide du bac à sable de T14, cours de T09)
+et viole le mode strict de Playwright."""
+
+
 def _adresse_mission(page, pid: str) -> str:
     return page.url.split("#")[0] + f"#/p/{pid}/m/{MISSION}"
 
@@ -306,7 +316,7 @@ def test_t24_quitter_une_mission_en_chargement_ne_reecrit_ni_la_barre_ni_la_page
     retenue = None
     try:
         _ouvrir(page, jeu)
-        expect(page.locator("#barre .lien-barre").first).to_be_visible()
+        expect(page.locator(ACCUEIL)).to_be_visible()
         retenue = _Retenue(page, f"/api/parties/{partie}", chemin_mission)
         page.goto(_adresse_mission(page, partie))
         for _ in range(50):
@@ -316,7 +326,7 @@ def test_t24_quitter_une_mission_en_chargement_ne_reecrit_ni_la_barre_ni_la_page
         assert len(retenue.tenues) == 2, f"partie et mission non demandées ensemble : {sorted(retenue.vus)}"
 
         page.locator("#barre .marque").click()
-        expect(page.locator("#barre .lien-barre").first).to_be_visible()
+        expect(page.locator(ACCUEIL)).to_be_visible()
         expect(page.locator("#app [data-chemin]").first).to_be_visible()
 
         chemins = sorted(retenue.vus)
@@ -325,7 +335,7 @@ def test_t24_quitter_une_mission_en_chargement_ne_reecrit_ni_la_barre_ni_la_page
             retenue.relacher()
         page.wait_for_timeout(500)  # laisse au code de la page le temps de traiter les réponses tardives
         expect(page.locator("#barre .xp")).to_have_count(0)
-        expect(page.locator("#barre .lien-barre").first).to_be_visible()
+        expect(page.locator(ACCUEIL)).to_be_visible()
         expect(page.locator("#app .mission")).to_have_count(0)
         expect(page.locator("#app [data-chemin]").first).to_be_visible()
     finally:
@@ -370,4 +380,141 @@ def test_t24_mission_abandonnee_ne_retire_pas_le_nettoyage_de_la_mission_ouverte
     finally:
         if retenue:
             retenue.relacher()
+        contexte.close()
+
+
+BIBLIOTHEQUE = "#app .cours-bibliotheque"
+"""Page des cours (`cours.js`, `pageBibliotheque`), destination du joueur dans les tests T27."""
+LIEN_COURS = '#barre a[href="#/cours"]'
+"""Lien « Cours » de la barre hors partie (accueil, introduction)."""
+
+
+def _repondre(route, fin: str) -> None:
+    """Laisse partir une requête retenue : réponse du serveur (`reponse`) ou panne simulée (`echec`, HTTP 500)."""
+    from playwright.sync_api import Error
+
+    try:
+        if fin == "echec":
+            route.fulfill(status=500, json={"detail": "panne simulée par le test"})
+        else:
+            route.continue_()
+    except Error:
+        pass  # requête déjà abandonnée par la page
+
+
+def _attendre(page, tenues: list, quoi: str) -> None:
+    for _ in range(50):
+        if tenues:
+            return
+        page.wait_for_timeout(100)
+    raise AssertionError(f"{quoi} n'a pas été demandé")
+
+
+def _introduction_vue(page, jeu: str) -> None:
+    """Ouvre le jeu et passe l'introduction si elle s'affiche (sauvegardes neuves) : l'accueil s'ouvre ensuite seul."""
+    from playwright.sync_api import expect
+
+    _ouvrir(page, jeu)
+    passer = _bouton(page, "Passer l'introduction")
+    if passer.count() and passer.first.is_visible():
+        passer.first.click()
+    expect(page.locator(ACCUEIL)).to_be_visible()
+    page.wait_for_load_state("networkidle")
+
+
+def _cours_intacts(page) -> None:
+    """La page des cours et sa barre sont restées celles des cours après la réponse tardive."""
+    from playwright.sync_api import expect
+
+    page.wait_for_timeout(500)  # laisse au code de la page abandonnée le temps de traiter la réponse tardive
+    expect(page.locator(BIBLIOTHEQUE)).to_be_visible()
+    expect(page.locator("#app .accueil")).to_have_count(0)
+    expect(page.locator("#app .intro")).to_have_count(0)
+    expect(page.locator("#app").get_by_text("Impossible d'afficher cette page")).to_have_count(0)
+    expect(page.locator(ACCUEIL)).to_have_count(0)
+    expect(page.locator(f"{LIEN_COURS}.actif")).to_be_visible()
+    assert page.url.endswith("#/cours"), f"adresse changée : {page.url}"
+
+
+@pytest.mark.parametrize("fin", ("reponse", "echec"))
+@pytest.mark.parametrize("appel", ("/api/preferences", "/api/accueil"))
+def test_t27_accueil_tardif_ne_recouvre_pas_les_cours(jeu, navigateur, appel, fin):
+    """T27 : l'accueil se recharge, un de ses deux appels est retenu, le joueur ouvre les cours ; quand l'appel
+    répond enfin (ou échoue), ni l'accueil ni la page d'erreur du routeur ne s'écrivent sur les cours.
+    `/api/preferences` retenu : la barre est encore vide, le joueur change d'adresse ; `/api/accueil` retenu : la
+    barre de l'accueil est posée, il clique « Cours »."""
+    from playwright.sync_api import expect
+
+    contexte, page = _nouvelle_page(navigateur, 1280)
+    tenues: list = []
+    vus: set[str] = set()
+
+    def tenir(route) -> None:
+        if route.request.method != "GET" or vus:
+            route.continue_()
+            return
+        vus.add(appel)
+        tenues.append(route)
+
+    try:
+        _introduction_vue(page, jeu)
+        page.route(lambda url: urlsplit(url).path == appel, tenir)
+        page.reload()
+        _attendre(page, tenues, appel)
+        if appel == "/api/accueil":
+            expect(page.locator(ACCUEIL)).to_be_visible()
+            page.locator(LIEN_COURS).click()
+        else:
+            page.evaluate("() => { location.hash = '#/cours'; }")
+        expect(page.locator(BIBLIOTHEQUE)).to_be_visible()
+
+        for route in tenues:
+            _repondre(route, fin)
+        tenues.clear()
+        _cours_intacts(page)
+    finally:
+        for route in tenues:
+            _repondre(route, "reponse")
+        contexte.close()
+
+
+def test_t27_introduction_passee_puis_cours_avant_l_enregistrement(jeu, navigateur):
+    """T27 (cause de l'instabilité de `test_rco22_bibliotheque…`) : le joueur clique « Passer l'introduction », puis
+    « Cours » avant que l'enregistrement de la préférence ait répondu. La réponse tardive ne doit pas enchaîner sur
+    l'accueil par-dessus les cours. La première lecture des préférences est rendue « introduction non vue » pour que
+    l'introduction s'ouvre quel que soit l'ordre des tests."""
+    from playwright.sync_api import expect
+
+    contexte, page = _nouvelle_page(navigateur, 1280)
+    tenues: list = []
+    vus: set[str] = set()
+
+    def preferences(route) -> None:
+        methode = route.request.method
+        if methode in vus:
+            route.continue_()
+            return
+        vus.add(methode)
+        if methode == "GET":
+            reponse = route.fetch()
+            route.fulfill(response=reponse, json={**reponse.json(), "introduction_vue": False})
+        else:
+            tenues.append(route)
+
+    try:
+        _introduction_vue(page, jeu)
+        page.route(lambda url: urlsplit(url).path == "/api/preferences", preferences)
+        page.reload()
+        _bouton(page, "Passer l'introduction").first.click()
+        _attendre(page, tenues, "l'enregistrement de la préférence")
+        page.locator(LIEN_COURS).click()
+        expect(page.locator(BIBLIOTHEQUE)).to_be_visible()
+
+        for route in tenues:
+            _repondre(route, "reponse")
+        tenues.clear()
+        _cours_intacts(page)
+    finally:
+        for route in tenues:
+            _repondre(route, "reponse")
         contexte.close()
