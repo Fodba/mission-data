@@ -1,0 +1,46 @@
+{
+  "ticket": "T35",
+  "branche": "feature/groupby-quartiles",
+  "tour": 1,
+  "historique": [],
+  "debut": "2026-12-23T23:26:24.910Z",
+  "tests": {
+    "empreintes": {
+      "tests/test_groupby_quartiles.py": "071cce84293caf57f287106d9379da9d44c53bab"
+    },
+    "commit": "cae61333426381cf5fbc978d8094cc41889b6f24",
+    "tour": 0,
+    "rouge": true,
+    "raison": null,
+    "quand": "2026-12-23T23:27:34.482Z"
+  },
+  "etat": "accepte",
+  "commit": "411aa7e946a9560b304c3d12e7b37e26e3b22957",
+  "relecteurs": [
+    "testo",
+    "concepto"
+  ],
+  "verdicts": {
+    "concepto": {
+      "defauts": [],
+      "commit": "411aa7e946a9560b304c3d12e7b37e26e3b22957",
+      "quand": "2026-12-23T23:37:57.963Z"
+    },
+    "testo": {
+      "defauts": [],
+      "commit": "411aa7e946a9560b304c3d12e7b37e26e3b22957",
+      "quand": "2026-12-23T23:39:36.285Z"
+    }
+  },
+  "demande": "2026-12-23T23:33:00.831Z",
+  "contenu_nouveau": 0,
+  "regles_securite": {
+    "corriger": "grave",
+    "tours": 1
+  },
+  "voisins": null,
+  "accepte": "2026-12-23T23:39:36.291Z",
+  "acceptes": [
+    "411aa7e946a9560b304c3d12e7b37e26e3b22957"
+  ]
+}

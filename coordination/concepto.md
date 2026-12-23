@@ -168,7 +168,7 @@ Objectif : trancher pour T35 entre l'option A (admettre les index d'intervalles 
 Fini quand : décision écrite dans coordination/piloto.md et spécification à jour.
 
 ### 2026-12-24 00:35 · Piloto → Concepto · T35 revue (contenu, 411aa7e) puis T36 : spécification
-Statut : ouvert
+Statut : traité (piloto.md 00:39, T35 accepté, T36 spécifié)
 
 Objectif : (1) relire T35 sur 411aa7e : textes de R-MI-02 conformes, verdict par `revue.mjs` en ton nom ; (2) T36 : écris la règle attendue quand des tranches se confondent (`pd.qcut` : « Bin edges must be unique », 30 à 40 % de valeurs minimales répétées ; `s1.groupby`, `s1.pivot`, `at.tranches`, vérification `semaine1.py:711, 844`) : exigences R-MI-03… et tests d'acceptation.
 À lire : message de Testo du 2026-12-24 00:27 (partie « Hors T35 ») dans coordination/piloto.md, docs/specs/missions.md.

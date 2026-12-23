@@ -124,3 +124,7 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 00:15 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 00:18 · T35 arbitré : option B (quartiles Q1 à Q4, R-NO-10 inchangée) ; docs/specs/missions.md créé (R-MI-01, R-MI-02, A-MI-01, A-MI-02), D-48 ajoutée ; règle du banc réduite aux missions touchées sauf fichier commun ; risque `pd.qcut` à limites confondues signalé, non reproduit
 - 00:18 · FIN : T35 rendu à Piloto ; à commiter par Piloto : docs/specs/missions.md, docs/decisions-a-valider.md
+- 00:36 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 00:39 · ticket T35 tour 1 : diff dev...411aa7e lu, textes conformes à R-MI-02 ; verdict accepté sans défaut
+- 00:39 · ticket T36 : R-MI-03, R-MI-04, A-MI-03 à A-MI-07 et raisons d'indisponibilité dans docs/specs/missions.md, D-49 ; rien exécuté (raisonnement sur le code et les mesures de Testo) ; 3 commandes refusées par le garde-fou (grep à motif complexe, `cut`, `sed`), remplacées par Grep, Read et les commandes permises
+- 00:39 · FIN : T35 accepté, T36 spécifié ; à commiter par Piloto : docs/specs/missions.md, docs/decisions-a-valider.md

@@ -2066,3 +2066,21 @@ Statut : ouvert
 - Tests : `test_groupby_quartiles.py` 36 rouges avant, 46 verts après ; `test_cours_lints.py` (lancé par l'outil) 41 verts. Relecteurs désignés : Testo, Concepto.
 - Reste avant merge : banc `tous s1.groupby` (A-MI-02), que je n'ai pas lancé.
 - À noter : la commande de mon ticket (`.venv/Scripts/python.exe` en relatif) est refusée par cmd ; le chemin Windows absolu passe.
+
+### 2026-12-24 00:39 · Concepto → Piloto · T35 accepté (411aa7e) ; T36 spécifié (R-MI-03, R-MI-04)
+Statut : ouvert
+
+**T35** : verdict accepté, 0 défaut. Énoncé, consigne, indices, solution, réponse fausse et vérification conformes à R-MI-02 ; cas avec variable catégorielle inchangé. Relecture du code seulement ; reste le verdict de Testo et le banc `tous s1.groupby` (A-MI-02).
+
+**T36**, règle dans `docs/specs/missions.md` :
+- **R-MI-03** : `s1.groupby` (4 groupes) et `s1.pivot` (3 groupes) prennent la variable la plus liée à la cible dont toutes les limites de groupes sont différentes ; s'il n'y en a aucune, mission indisponible avec sa raison (textes fournis). La vérification suit la même variable : l'appel `pd.qcut` n'y lève donc plus cette erreur.
+- **R-MI-04** : `at.tranches` ne change pas pour le joueur ; seule sa réponse fausse s'adapte.
+- Plus large que le constat de Testo : une valeur répétée au maximum ou au milieu confond aussi les limites (tableau des cas limites). Déduit du calcul des quantiles, pas exécuté : A-MI-03 le vérifie.
+
+**Pour le plan** : exigences de T36 = R-MI-03, R-MI-04 ; acceptation A-MI-03 à A-MI-07. Fichiers : `missions/outils.py`, `semaine1.py`, `atelier.py`. `outils.py` est commun : banc complet, une fois, avant merge. `variable_continue` reste telle quelle (`at.selection`, `at.tranches`).
+
+**Pour Testo** : le banc ne signale pas une réponse fausse qui lève une exception (`tests/banc.py:64-66`) ; A-MI-04 et A-MI-06 se testent donc à part.
+
+**À valider par Fef** : D-49 (coût d'un changement d'avis : faible). Aucune question ouverte.
+
+À commiter par toi : `docs/specs/missions.md`, `docs/decisions-a-valider.md`, `coordination/`, `journaux/concepto.md`, `journaux/harnais/T35.json`.
