@@ -17,7 +17,11 @@ Contrat fixé par ces tests (la forme reste au choix de Codo, jugée ensuite sur
   « La matrice de confusion ») : la tuile montre son titre et sa raison en texte (pas seulement en infobulle), avec un
   contraste d'au moins 4,5:1 (WCAG AA, texte courant) mesuré sur les styles calculés, opacités et fonds
   semi-transparents des ancêtres compris ; l'indisponibilité se signale autrement que par un texte blanchi : fond ou
-  contour différent d'une tuile jouable, ou libellé « indisponible » lisible (4,5:1).
+  contour différent d'une tuile jouable, ou libellé « indisponible » lisible (4,5:1) ;
+- tuile indisponible (corrections du tour 1, C-03) : exposée comme bouton désactivé, nom accessible
+  « Indisponible : <raison de l'API> », un clic réel ne change pas d'adresse ; une tuile jouable n'est pas désactivée ;
+- guide des erreurs (R-ER-10, corrections du tour 1) : liste en deux groupes titrés « Erreurs » et « Avertissements »,
+  dont le compteur, les liens visibles et la présence suivent la recherche (accents et majuscules ignorés).
 
 Fichier : l'exemple de la Mutuelle Horizon Santé (régression, sans colonne de dates : `s2` matrice de confusion et
 missions de séries temporelles indisponibles). Jeu lancé comme par `lancer.bat`, Edge du système sans fenêtre (même
@@ -331,5 +335,160 @@ def test_t29_les_mesures_voient_les_defauts(jeu, navigateur):
         page.evaluate("() => { const a = document.getElementById('t-aide'); a.parentElement.append(a); }")
         m = page.evaluate(AIDE, BAREME)
         assert m["premier"] is not None and m["premier"] > m["fenetre"], m
+    finally:
+        contexte.close()
+
+
+def _clic_reel(page, tuile) -> None:
+    """Clic de souris au centre de `tuile`, amenée au milieu de la fenêtre ; vérifie d'abord que ce point appartient
+    bien à la tuile (aucun panneau collé par-dessus), pour qu'un clic intercepté ne passe pas pour un clic ignoré."""
+    tuile.evaluate("(e) => e.scrollIntoView({ block: 'center' })")
+    boite = tuile.bounding_box()
+    x, y = boite["x"] + boite["width"] / 2, boite["y"] + boite["height"] / 2
+    assert tuile.evaluate("(e, [x, y]) => e.contains(document.elementFromPoint(x, y))", [x, y]), (
+        f"le centre de la tuile {tuile.get_attribute('data-id')} est recouvert : clic impossible à juger")
+    page.mouse.click(x, y)
+
+
+def test_t29_c03_tuile_indisponible_desactivee_sans_navigation(jeu, navigateur, partie):
+    """C-03, corrections du tour 1 : chaque tuile de mission indisponible est un bouton désactivé (`get_by_role`
+    `disabled=True`), de nom accessible « Indisponible : <raison> », et un clic réel ne mène nulle part ; aucune tuile
+    jouable n'est désactivée. Témoin : le même clic sur une tuile jouable ouvre bien sa mission."""
+    from playwright.sync_api import expect
+
+    contexte, page = _ouvrir_missions(navigateur, jeu, partie, 1280, 720)
+    try:
+        missions = page.evaluate(MISSIONS, partie)
+        indisponibles = [m for m in missions if not m["disponible"]]
+        assert MATRICE in [m["titre"] for m in indisponibles], [m["titre"] for m in indisponibles]
+        desactivees = set(page.get_by_role("button", disabled=True).evaluate_all(
+            "(els) => els.map((e) => e.dataset.id).filter(Boolean)"))
+        assert desactivees == {m["id"] for m in indisponibles}, (
+            f"tuiles exposées désactivées : {sorted(desactivees)} ; missions indisponibles de l'API : "
+            f"{sorted(m['id'] for m in indisponibles)}")
+        for m in indisponibles:
+            tuile = page.locator(f'.tuile[data-id="{m["id"]}"]')
+            expect(tuile).to_have_count(1)
+            expect(tuile).to_be_disabled()
+            raison = r"\s+".join(map(re.escape, m["raison"].split()))
+            assert raison, f"« {m['titre']} » : l'API ne donne aucune raison"
+            expect(tuile).to_have_accessible_name(re.compile(r"Indisponible\s*:\s*" + raison))
+            avant = page.url
+            _clic_reel(page, tuile)
+            page.wait_for_timeout(300)
+            assert page.url == avant, f"« {m['titre']} » indisponible : le clic a mené à {page.url}"
+        jouable = next(m for m in missions if m["disponible"] and not m["jury"])
+        tuile = page.locator(f'.tuile[data-id="{jouable["id"]}"]')
+        expect(tuile).to_be_enabled()
+        _clic_reel(page, tuile)
+        page.wait_for_url(re.compile(rf"#/p/{re.escape(partie)}/m/{re.escape(jouable['id'])}$"))
+    finally:
+        contexte.close()
+
+
+GROUPES_GUIDE = """() => {
+  const norme = (t) => (t || '').replace(/\\s+/g, ' ').trim();
+  const vu = (x) => x.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && x.getBoundingClientRect().height >= 1;
+  const liste = document.querySelector('nav[aria-label="Fiches du guide"]');
+  if (!liste) return null;
+  return [...liste.querySelectorAll('h2,h3,h4,h5,h6')].map((h) => {
+    const nombres = norme(h.textContent).match(/\\d+/g) || [];
+    return { titre: norme(norme(h.textContent).replace(/\\d+/g, '')), visible: vu(h),
+      compte: nombres.length === 1 ? Number(nombres[0]) : null,
+      liens: [...h.parentElement.querySelectorAll('a')].filter(vu).map((a) => (a.getAttribute('href') || '').split('/').pop()) };
+  });
+}"""
+"""Groupes de la liste du guide : titre (sans son nombre), titre visible, nombre affiché, fiches des liens visibles."""
+
+
+def _simple(texte: str) -> str:
+    """Même normalisation que la recherche du guide (`guide.js`, `simple`) : sans accents, en minuscules."""
+    import unicodedata
+
+    return re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFD", texte or "")).lower()
+
+
+def _attendus_guide(fiches: list[dict], recherche: str) -> dict[str, list[str]]:
+    """Fiches que chaque groupe doit montrer pour `recherche` (titre, exemple et identifiant, comme `guide.js`)."""
+    q = _simple(recherche.strip())
+    retenues = [f for f in fiches if _simple(f"{f['titre']} {f['exemple']} {f['id']}").find(q) >= 0]
+    return {"Erreurs": sorted(f["id"] for f in retenues if not f["avertissement"]),
+            "Avertissements": sorted(f["id"] for f in retenues if f["avertissement"])}
+
+
+def _ecarts_guide(groupes, attendus: dict[str, list[str]]) -> list[str]:
+    """Écarts entre la liste affichée et les fiches attendues : groupe présent et visible seulement s'il a des fiches,
+    nombre affiché = nombre de ses liens visibles = nombre de fiches attendues, mêmes fiches."""
+    if groupes is None:
+        return ["liste « Fiches du guide » absente"]
+    ecarts = []
+    par_titre = {g["titre"]: g for g in groupes}
+    for titre, ids in attendus.items():
+        g = par_titre.get(titre)
+        if not ids:
+            if g and (g["visible"] or g["liens"]):
+                ecarts.append(f"« {titre} » visible ({len(g['liens'])} liens) alors qu'aucune fiche ne correspond")
+            continue
+        if g is None or not g["visible"]:
+            ecarts.append(f"groupe « {titre} » absent ou masqué ({len(ids)} fiches attendues)")
+            continue
+        if sorted(g["liens"]) != ids:
+            ecarts.append(f"« {titre} » : liens visibles {sorted(g['liens'])}, attendus {ids}")
+        if g["compte"] != len(ids):
+            ecarts.append(f"« {titre} » : compteur {g['compte']}, attendu {len(ids)}")
+    ecarts += [f"groupe inattendu « {t} »" for t, g in par_titre.items() if t not in attendus and g["visible"]]
+    return ecarts
+
+
+def _mot_qui_ne_retient(fiches: list[dict], avertissement: bool) -> str:
+    """Mot (forme d'origine, accents et majuscules compris) d'un titre de fiche dont la recherche ne retient que des
+    fiches du genre voulu, et pas toutes celles de ce genre quand c'est possible (le compteur doit alors bouger)."""
+    genre = [f for f in fiches if f["avertissement"] == avertissement]
+    voulu, autre = ("Avertissements", "Erreurs") if avertissement else ("Erreurs", "Avertissements")
+    candidats = []
+    for f in genre:
+        for mot in re.findall(r"\w{5,}", f["titre"]):
+            a = _attendus_guide(fiches, mot)
+            if a[voulu] and not a[autre]:
+                candidats.append((len(a[voulu]) == len(genre), mot))
+    assert candidats, f"aucun mot de titre ne retient les seules fiches {'d’avertissement' if avertissement else 'd’erreur'}"
+    return sorted(candidats, key=lambda c: c[0])[0][1]
+
+
+def test_t29_rer10_guide_groupes_et_compteurs_suivent_la_recherche(jeu, navigateur):
+    """R-ER-10, corrections du tour 1 : la liste du guide a deux groupes titrés « Erreurs » et « Avertissements » ;
+    leur compteur, leurs liens visibles et leur présence suivent la recherche (sans recherche, recherche qui ne retient
+    que des erreurs, que des avertissements, aucune fiche, puis recherche vidée). Témoin : un compteur faussé et un lien
+    masqué à la main sont vus comme des écarts."""
+    from mission_data import erreurs
+
+    fiches = erreurs.guide()  # ce que sert /api/guide-erreurs (serveur.guide_erreurs)
+    assert any(f["avertissement"] for f in fiches) and any(not f["avertissement"] for f in fiches)
+    contexte, page = _nouvelle_page(navigateur, 1280, 720)
+    try:
+        page.goto(jeu)
+        page.wait_for_load_state("networkidle")
+        page.goto(page.url.split("#")[0] + "#/guide-erreurs")
+        page.wait_for_selector('nav[aria-label="Fiches du guide"] a')
+        champ = page.get_by_role("searchbox", name="Rechercher dans le guide")
+        recherches = ["", _mot_qui_ne_retient(fiches, False), _mot_qui_ne_retient(fiches, True), "zzqxjw", ""]
+        defauts = {}
+        for i, q in enumerate(recherches):
+            champ.fill(q)
+            ecarts = _ecarts_guide(page.evaluate(GROUPES_GUIDE), _attendus_guide(fiches, q))
+            if ecarts:
+                defauts[f"{i + 1}. recherche « {q} »"] = ecarts
+        assert not defauts, "Liste du guide qui ne suit pas la recherche :\n" + "\n".join(
+            f"{k} : {v}" for k, v in defauts.items())
+        # Témoins de la mesure, sur la liste complète (recherche vidée).
+        attendus = _attendus_guide(fiches, "")
+        page.evaluate("""() => { const h = document.querySelector('nav[aria-label="Fiches du guide"] h4, nav[aria-label="Fiches du guide"] h3');
+          h.innerHTML = h.innerHTML.replace(/\\d+/, (n) => String(Number(n) + 1)); }""")
+        assert any("compteur" in e for e in _ecarts_guide(page.evaluate(GROUPES_GUIDE), attendus))
+        champ.fill("x")
+        champ.fill("")
+        assert not _ecarts_guide(page.evaluate(GROUPES_GUIDE), attendus)
+        page.evaluate("""() => { document.querySelector('nav[aria-label="Fiches du guide"] a').hidden = true; }""")
+        assert any("liens visibles" in e for e in _ecarts_guide(page.evaluate(GROUPES_GUIDE), attendus))
     finally:
         contexte.close()
