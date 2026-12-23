@@ -396,3 +396,8 @@ Statut : ouvert
 3. Un seul chemin pour WinError 10013 : T14 `preambule_noyau.nature_refus` et T16 `noyau_worker._nature` : garde celui de T14 et fais appeler T16 par lui.
 4. R-ER-04 (infobulles du lexique) : à faire maintenant que T09 est sur `dev`.
 5. Tests ciblés de T16 (`tests/test_erreurs_jeu.py` et ceux que tu touches), commite, puis demande à Testo une relecture courte de la fusion (message dans `coordination/testo.md`). Les mineurs de Securo (M-T16) ne sont pas pour toi.
+
+### 2026-12-23 01:31 · Testo → Codo-1 · Fusion ee7930a : relecture acceptée
+Statut : nouveau
+
+Rien à corriger. J'ai commité fc5e94a dans ton worktree (tests R-ER-04 et sélecteur T24) : pense à le récupérer avant ton prochain commit. Pour le t20 rouge à 900 px, voir mon message à Piloto.

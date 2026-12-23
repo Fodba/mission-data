@@ -21,6 +21,7 @@ from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 
+from . import messages as MSG
 from . import recit as R
 from .competences import COMPETENCES, DOMAINES
 from .contexte import Contexte
@@ -75,6 +76,10 @@ class Partie:
         self._fermee = False
         # Posé par `supprimer`, lu par `sauver` sous `_verrou_fichier` : plus rien ne s'écrit dans le dossier.
         self._supprimee = False
+        # La dernière cellule exécutée dans la partie a-t-elle réussi (`noter_execution`) ? En mémoire seulement : après
+        # un relancement, le carnet n'a pas été réexécuté, et rien n'empêche de soumettre (R-ER-15). Remis à vrai à
+        # l'ouverture d'une mission : l'erreur d'un autre carnet ne bloque pas celui-ci.
+        self._execution_reussie = True
 
     # -- création et chargement --------------------------------------------
     @classmethod
@@ -348,6 +353,7 @@ class Partie:
         m = PAR_ID[mid]
         ctx = self.ctx
         s = self.suivi(mid)
+        self._execution_reussie = True
         jouable = m.disponible(ctx) is None
         if jouable:  # une mission injouable sur ce fichier ne se joue pas : ni « en cours », ni « dernière mission »
             if s["statut"] == "a_faire":
@@ -424,14 +430,22 @@ class Partie:
         s = self.suivi(mid)
         with self.verrou:
             if m.type == "code":
+                if not self._execution_reussie:
+                    return self._non_evalue(mid, "M-ER-02")
                 try:
                     verdict = m.verifier(ctx, self.noyau)
                 except ObjetNonTransmis as refus:
-                    return {"ok": False, "message": str(refus), "details": [], "gain": 0, "bilan": None,
-                            "suivi": self._suivi_public(mid), "suivante": None}
+                    return {"ok": False, "message": refus.texte, "details": [], "gain": 0, "bilan": None,
+                            "suivi": self._suivi_public(mid), "suivante": None,
+                            "message_jeu": {"id": "M-NO-06", "quoi": refus.texte, "action": None, "code": None,
+                                            "pourquoi": "Le jeu ne relit que des valeurs simples, pour ne jamais "
+                                                        "exécuter de code venu du noyau.",
+                                            "que_faire": "Cet essai n'est pas compté."}}
             else:
                 s["reponses"] = reponses
                 verdict = m.verifier_decision(ctx, reponses or {}, self.resultats())
+        if verdict.non_evalue:  # `reponse` absente : ni essai, ni changement de score (R-ER-15)
+            return self._non_evalue(mid, verdict.non_evalue)
         deja = s["statut"] == "reussie"
         s["essais"] += 1
         gain = 0
@@ -448,12 +462,24 @@ class Partie:
             s["date"] = datetime.now().isoformat(timespec="seconds")
         self.sauver()
         res = {"ok": verdict.ok, "message": verdict.message, "details": verdict.details, "gain": gain,
+               "erreur": verdict.erreur,
                "bilan": m.bilan(ctx) if verdict.ok else None, "suivi": self._suivi_public(mid),
                "suivante": self.mission_suivante(mid) if verdict.ok else None,
                "jury": self.jury(m.chapitre) if verdict.ok and m.demandeur == "jury" else None}
         if verdict.ok and mid == R.SOUTENANCES[-1]:
             res["epilogue"] = self.epilogue()
         return res
+
+    def noter_execution(self, reussie: bool) -> None:
+        """Retient que la dernière cellule exécutée a réussi ou non : une soumission après une exécution en erreur est
+        impossible à évaluer (M-ER-02, R-ER-15)."""
+        self._execution_reussie = reussie
+
+    def _non_evalue(self, mid: str, ident: str) -> dict:
+        """Réponse d'une soumission impossible à évaluer (R-ER-15) : le message M-ER, ni essai, ni score, ni statut."""
+        message = MSG.detail(ident)
+        return {"ok": False, "message": message["quoi"], "details": [], "gain": 0, "bilan": None,
+                "suivi": self._suivi_public(mid), "suivante": None, "message_jeu": message}
 
     def mission_suivante(self, mid: str) -> str | None:
         ids = [m.id for m in TOUTES if m.disponible(self.ctx) is None]

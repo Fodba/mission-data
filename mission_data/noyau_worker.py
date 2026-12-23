@@ -187,7 +187,7 @@ def _collecter_figures() -> list[str]:
             fig.savefig(tampon, format="png", dpi=144, bbox_inches="tight", pad_inches=0.15, facecolor="white")
             images.append(base64.b64encode(tampon.getvalue()).decode("ascii"))
         except Exception as exc:  # une figure mal construite ne doit pas tout bloquer
-            DERNIERES_FIGURES.append({"titre": "", "axes": [], "erreur": str(exc)})
+            DERNIERES_FIGURES.append({"titre": "", "axes": [], "erreur": type(exc).__name__})
     plt.close("all")
     return images
 
@@ -206,7 +206,7 @@ def executer(code: str) -> dict:
     builtins.print = sorties.print
     try:
         with warnings.catch_warnings():
-            warnings.simplefilter("default")
+            warnings.simplefilter("always")  # chaque occurrence passe : `Sorties.avertissement` les regroupe (×n)
             warnings.showwarning = sorties.avertissement
             arbre = ast.parse(code, filename=fichier, mode="exec")
             derniere = None
@@ -219,38 +219,22 @@ def executer(code: str) -> dict:
     except SyntaxError as exc:
         reponse["ok"] = False
         code_ligne = (exc.text or "").rstrip()
+        message = exc.msg
         reponse["erreur"] = {
+            **rendu.erreurs.syntaxe(message, rendu.expliquer_syntaxe(message), exc.lineno),
             "type": type(exc).__name__,
-            "titre": rendu.TITRES.get(type(exc).__name__, "Code mal écrit"),
-            "message": exc.msg,
-            "explication": rendu.expliquer_syntaxe(exc.msg),
+            "message": message,
             "lignes": [{"ligne": exc.lineno, "code": code_ligne.rstrip(), "colonne": exc.offset}],
-            "objet": None, "suggestions": [], "colonnes": None, "df": None, "internes": 0,
+            "internes": 0,
             "bibliotheque": None,
             "trace": f"  Cellule, ligne {exc.lineno}\n    {code_ligne}",
             "ligne": exc.lineno,
         }
     except BaseException as exc:  # KeyboardInterrupt et SystemExit compris : le noyau survit
         reponse["ok"] = False
-        pile = rendu.pile_joueur(exc, fichier)
-        try:
-            code_fautif = pile["lignes"][-1]["code"] if pile["lignes"] else ""
-            explique = rendu.expliquer_erreur(exc, ESPACE, code_fautif)
-        except Exception:  # une explication ratée ne doit pas masquer l'erreur
-            explique = {"titre": type(exc).__name__, "explication": None}
-        reponse["erreur"] = {
-            **explique,
-            "type": type(exc).__name__,
-            "message": str(exc),
-            "internes": pile["internes"],
-            "lignes": pile["lignes"],
-            "bibliotheque": pile["bibliotheque"],
-            "trace": pile["trace"],
-            "ligne": pile["lignes"][-1]["ligne"] if pile["lignes"] else None,
-            # ce que le bac à sable a refusé (processus, réseau, écriture, lecture) : le serveur en tire M-NO-05, 15,
-            # 07 ou 10
-            "bac": preambule_noyau.nature_refus(exc),
-        }
+        # ce que le bac à sable a refusé (processus, réseau, écriture, lecture) : choisit l'explication (R-ER-08) et
+        # passe dans `bac`, dont le serveur tire M-NO-05, 15, 07 ou 10
+        reponse["erreur"] = rendu.erreur_complete(exc, ESPACE, fichier, preambule_noyau.nature_refus(exc))
     finally:
         sys.stdout, sys.stderr, builtins.print = ancien_stdout, ancien_stderr, ancien_print
     reponse["sorties"] = sorties.terminer()
@@ -316,7 +300,10 @@ def traiter(requete: dict) -> dict:
                 warnings.simplefilter("ignore")
                 valeur = eval(requete["expr"], local)
         except BaseException as exc:
-            return {"ok": False, "erreur": f"{type(exc).__name__} : {exc}"}
+            # Le joueur a défini la fonction évaluée dans une cellule : sa pile atteint `<cellule-N>` (R-ER-17).
+            detail = rendu.erreur_complete(exc, local, lambda nom: nom.startswith("<cellule-"),
+                                           preambule_noyau.nature_refus(exc))
+            return {"ok": False, "erreur": type(exc).__name__, "detail": detail}
         finally:
             sys.stdout = ancien
         return _transmettre(valeur)
@@ -342,7 +329,7 @@ def main() -> None:
             requete = json.loads(ligne)
             reponse = traiter(requete)
         except Exception as exc:
-            reponse = {"ok": False, "erreur": f"erreur interne du noyau : {exc}"}
+            reponse = {"ok": False, "erreur": f"erreur interne du noyau ({type(exc).__name__})"}
         reponse["id"] = requete.get("id") if isinstance(requete, dict) else None
         _PROTO.write(json.dumps(reponse, ensure_ascii=False) + "\n")
         _PROTO.flush()

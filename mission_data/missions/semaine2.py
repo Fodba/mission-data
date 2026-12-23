@@ -16,7 +16,7 @@ from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 from ..noyau import ObjetNonTransmis
 from ..verif import (Verdict, comparer_dict_nombres, comparer_ensemble, comparer_nombre, comparer_series,
-                     comparer_tableau, comparer_texte, normaliser_texte, nombre, proche)
+                     comparer_tableau, comparer_texte, erreur_de, normaliser_texte, nombre, proche, titre_erreur)
 from .base import Mission, code, fonction_definie, lire_ou_echec, objet_absent, q_choix, q_lignes, q_nombre
 from .outils import classe_reference, fmt, liste_code
 from .semaine1 import _axes_utiles, _etiquetes, noter_questions
@@ -317,7 +317,7 @@ class Metriques(Mission):
         refs = {"mae": M.mean_absolute_error, "rmse": lambda y, p: np.sqrt(M.mean_squared_error(y, p)),
                 "r2": M.r2_score, "exactitude": M.accuracy_score, "precision": M.precision_score,
                 "rappel": M.recall_score, "f1": M.f1_score}
-        details, ok = [], True
+        details, ok, premiere_erreur = [], True, None
         for nom in noms:
             if not fonction_definie(noyau, nom):
                 details.append(f"✗ `{nom}` n'est pas définie")
@@ -328,7 +328,9 @@ class Metriques(Mission):
             except ObjetNonTransmis:
                 raise  # M-NO-06 : l'essai n'est pas compté (R-NO-10)
             except Exception as exc:
-                details.append(f"✗ `{nom}` lève une erreur : {exc}")
+                erreur = erreur_de(exc)
+                premiere_erreur = premiere_erreur or erreur
+                details.append(f"✗ `{nom}` lève une erreur : {titre_erreur(erreur)}")
                 ok = False
                 continue
             attendus = [float(refs[nom](np.array(a), np.array(b))) for a, b in self.cas(ctx)]
@@ -338,7 +340,7 @@ class Metriques(Mission):
             ok &= juste
         if ok:
             return Verdict.reussite("Vos fonctions donnent les mêmes résultats que scikit-learn.", details)
-        return Verdict.echec("Certaines fonctions ne calculent pas la bonne chose.", details)
+        return Verdict.echec("Certaines fonctions ne calculent pas la bonne chose.", details, premiere_erreur)
 
     def bilan(self, ctx):
         if ctx.regression:
@@ -1406,7 +1408,7 @@ class Variables(Mission):
         except ObjetNonTransmis:
             raise  # M-NO-06 : l'essai n'est pas compté (R-NO-10)
         except Exception as exc:
-            return Verdict.echec(f"La fonction lève une erreur : {exc}")
+            return Verdict.echec("La fonction lève une erreur.", erreur=erreur_de(exc))
         if not isinstance(X, pd.DataFrame) or len(X) != len(X_train):
             return Verdict.echec("La fonction doit renvoyer un DataFrame avec les mêmes lignes que `X`.")
         manquantes = [c for c in X_train.columns if c not in X.columns]
@@ -1425,7 +1427,7 @@ class Variables(Mission):
         try:
             score = score_cv(ctx, X, y_train)
         except Exception as exc:
-            return Verdict.echec(f"Le modèle ne s'entraîne pas avec vos variables : {exc}")
+            return Verdict.echec("Le modèle ne s'entraîne pas avec vos variables.", erreur=erreur_de(exc))
         g = gain(ctx, r["base"], score)
         n = ctx.metrique()["nom"]
         detail = [f"{n} en validation croisée : {fmt(r['base'], 4)} sans, {fmt(score, 4)} avec ({'+' if g >= 0 else ''}{fmt(100 * g, 1)} %)"]

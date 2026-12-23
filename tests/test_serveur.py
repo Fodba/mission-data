@@ -46,7 +46,7 @@ def test_import_cadrage_et_mission(client):
 
 
 def test_mission_de_decision(client):
-    r = client.post("/api/analyser", json={"chemin": str(JEUX / "titanic.csv")}).json()
+    r = client.post("/api/analyser", json={"chemin": "exemple-titanic"}).json()  # identifiant (R-SEC-05)
     pid = client.post("/api/parties", json={"chemin": r["chemin"], "cible": "Survived"}).json()["id"]
     m = client.get(f"/api/parties/{pid}/missions/s2.roles").json()
     lignes = m["formulaire"][0]["lignes"]
@@ -61,7 +61,5 @@ def test_mission_de_decision(client):
 
 
 def test_fichier_trop_petit_refuse(client, tmp_path):
-    f = tmp_path / "petit.csv"
-    f.write_text("a,b\n1,2\n3,4\n", encoding="utf-8")
-    r = client.post("/api/analyser", json={"chemin": str(f)})
+    r = client.post("/api/importer", files={"fichier": ("petit.csv", b"a,b\n1,2\n3,4\n", "text/csv")})
     assert r.status_code == 400
