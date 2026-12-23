@@ -258,3 +258,5 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 10:41 · test_import_durci + test_erreurs_verdict : 59 verts ; lancement test_recit + test_partie
 - 10:52 · test_recit + test_partie : 46 verts, 1 rouge test_partie::test_score_indice_et_essai (gain 80 au lieu de 70 : la 1re soumission sans reponse n'est plus comptée depuis T16, M-ER-01) ; contrôle sur dev
 - 10:53 · même rouge sur dev (déjà présent, test périmé depuis T16) ; vérification navigateur (.tmp/codo-1/verif_t26.py)
+- 11:07 · vérification navigateur (Edge) : fichier annoncé à 100 Mo + 1 → M-ER-14 sous le dépôt, aucun envoi à /api/importer (capture .tmp/codo-1/captures/t26-trop-gros.png) ; import « mes ventes 2024.csv » → fiche, fil « mes ventes 2024.csv », stocké 9ced540f_mes ventes 2024.csv ; commit
+- 11:07 · commit bef5b42 (T26) ; demande de revue

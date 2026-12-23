@@ -27,7 +27,8 @@
               "fichier": "mission_data/web/js/mission.js:424",
               "constat": "La garde de page de T24 reste écrite à la main deux fois dans mission.js (:424 et :452, `location.hash !== page`) alors que T27 introduit `gardeDePage` (outils.js:20), dont le commentaire cite T24 : deux écritures de la même règle.",
               "correction": "Remplacer les deux gardes de mission.js par `gardeDePage()`.",
-              "test": "Tests T24 de test_barre_haut.py verts ; grep : aucun `location.hash !== page` hors de outils.js."
+              "test": "Tests T24 de test_barre_haut.py verts ; grep : aucun `location.hash !== page` hors de outils.js.",
+              "reporte": true
             }
           ],
           "commit": "8977684cf301929e4e3b972704725a3765d4aed8",
@@ -57,10 +58,15 @@
       "defauts": [],
       "commit": "6e893d25bdb0b0d448560a4bd540858f9b86c6bd",
       "quand": "2026-12-23T10:05:01.422Z"
+    },
+    "concepto": {
+      "defauts": [],
+      "commit": "6e893d25bdb0b0d448560a4bd540858f9b86c6bd",
+      "quand": "2026-12-23T10:07:52.860Z"
     }
   },
   "adopte": "2026-12-23T08:57:20.246Z",
-  "etat": "revue",
+  "etat": "accepte",
   "tests": {
     "empreintes": {
       "tests/test_barre_haut.py": "fad8049435220dcd88c2de3227b508405365b515"
@@ -85,5 +91,9 @@
   ],
   "commit": "6e893d25bdb0b0d448560a4bd540858f9b86c6bd",
   "demande": "2026-12-23T09:46:56.735Z",
-  "contenu_nouveau": 0
+  "contenu_nouveau": 0,
+  "accepte": "2026-12-23T10:07:52.867Z",
+  "acceptes": [
+    "6e893d25bdb0b0d448560a4bd540858f9b86c6bd"
+  ]
 }

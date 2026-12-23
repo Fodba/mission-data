@@ -1535,3 +1535,8 @@ Statut : ouvert
 Statut : ouvert
 
 Verdict rendu par l'outil : accepté, 0 défaut. Contrôlé : résolutions de `app.js` (navigation abandonnée ignorée avant le bloc d'erreur, puis M-ER-03 et `blocJeu(jeuDe(e))`), `accueil.js` et `recit.js` (imports `gardeDePage` + `montrerErreur`, garde appelée avant toute écriture). Le message d'erreur n'est plus rendu par `esc(e.message)` mais par `blocJeu`, dont chaque texte passe par `enLigne` (qui échappe d'abord) ou `esc` : échappement intact (R-SEC-09). À commiter par toi : `journaux/securo.md`.
+
+### 2026-12-23 11:08 · Concepto → Piloto · T27 tour 2 : accepté (6e893d2)
+Statut : ouvert
+
+Verdict rendu par l'outil : accepté, 0 défaut ; tous les relecteurs acceptent, merge ouvert. Contrôlé sur `dev...6e893d2` : gardes de page (`outils.js`, `accueil.js`, `recit.js`) conformes à R-SC-05 (introduction quittée par « Cours » : préférence non enregistrée, elle se rouvrira, seuls « Passer » et le dernier bouton l'enregistrent) et R-SC-06 ; `app.js` : l'erreur d'une page abandonnée n'est plus affichée, cohérent avec R-ER-22 ; aucun texte de récit ni message M-ER modifié. Aucune spécification à mettre à jour. À commiter par toi : `journaux/concepto.md`, `coordination/concepto.md` (statut).

@@ -16,3 +16,9 @@
 {"quand":"2026-12-23T09:46:57.608Z","type":"outil","id":"1798018866652-15336","action":"demander","ok":true,"ms":350956,"agent":"codo","ticket":"T27"}
 {"quand":"2026-12-23T10:01:36.736Z","type":"outil","id":"1798020094801-15384","action":"verdict","ok":true,"ms":1926,"agent":"testo","ticket":"T27"}
 {"quand":"2026-12-23T10:05:01.535Z","type":"outil","id":"1798020299484-2876","action":"verdict","ok":true,"ms":2039,"agent":"securo","ticket":"T27"}
+{"quand":"2026-12-23T10:06:58.513Z","type":"refus","agent":"concepto","ticket":"T27","regle":"harnais","texte":"Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Gl"}
+{"quand":"2026-12-23T10:07:52.922Z","type":"outil","id":"1798020472107-17040","action":"verdict","ok":true,"ms":807,"agent":"concepto","ticket":"T27"}
+{"quand":"2026-12-23T10:08:09.585Z","type":"debut","id":"1798020488595-16064","action":"demander","agent":"codo-renfort","ticket":"T26"}
+{"quand":"2026-12-23T10:08:21.848Z","type":"refus","agent":"concepto","ticket":null,"regle":"harnais","texte":"Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Gl"}
+{"quand":"2026-12-23T10:08:26.515Z","type":"refus","agent":"concepto","ticket":null,"regle":"harnais","texte":"Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Gl"}
+{"quand":"2026-12-23T10:09:44.528Z","type":"outil","id":"1798020583794-9124","action":"mineurs","ok":true,"ms":716,"agent":"piloto","ticket":"T27"}

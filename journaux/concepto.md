@@ -106,3 +106,6 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 00:16 · FIN : M1, M2, M3 levés ; M4 non corrigé (simplifier.md:51, t-SNE reçoit encore smoker_yes, texte :56 désormais faux) ; 1 mineur (lien vers regler) ; rien dans docs/
 - 00:30 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 00:31 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 11:05 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 11:08 · ticket T27 tour 2 : diff dev...6e893d2 lu (accueil.js, app.js, outils.js, recit.js, style.css), confronté à R-SC-05, R-SC-06, R-ER-22 ; verdict accepté sans défaut ; message à Piloto
+- 11:08 · FIN : T27 tour 2 accepté, merge ouvert ; rien dans docs/
