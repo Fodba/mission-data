@@ -278,22 +278,39 @@ function rendreSortie(entree, cid) {
 // Un fichier que le cours écrit puis relit (`fumeurs.csv`) n'en fait pas partie : il reste tel quel dans la copie.
 const FICHIER_DU_COURS = /(["'])(assurance|titanic|ventes)\.csv\1/g;
 
+// Nom affecté par une lecture remplacée, une ligne à la fois (`df = pd.read_csv(CHEMIN…`, même indentée). Les blancs
+// sont des espaces ou tabulations, jamais des fins de ligne, pour qu'une affectation ne s'étende pas sur la ligne
+// suivante ; une lecture sans affectation (`print(pd.read_csv(CHEMIN))`) n'a pas de nom et ne compte pas.
+const NOM_LU = /^[ \t]*([A-Za-z_]\w*)[ \t]*=[ \t]*pd\.read_csv\(CHEMIN/gm;
+
+/** Noms entre guillemets français, joints par « et » : `« t » et « v »` (lignes de commentaire de R-CO-15). */
+function citer(noms) {
+  return noms.map((n) => `« ${n} »`).join(" et ");
+}
+
 /**
  * Texte de la cellule ajoutée au carnet par « Copier dans mon carnet » (R-CO-15) : l'en-tête d'exemple, puis le code
  * du cours où chaque fichier d'exemple lu devient `CHEMIN`, le fichier de la mission ouverte (défini par le noyau de
  * la partie). Le joueur obtient ainsi un exemple qui lit déjà ses données ; seuls les noms de colonnes restent à
  * adapter. Une ligne de commentaire nomme le fichier remplacé, pour que le lien avec le cours reste lisible.
+ * Une ligne « Attention » cite ensuite les variables que la cellule réaffecte en lisant `CHEMIN` : exécutée (même par
+ * « Tout exécuter », puisqu'elle est à la fin du carnet), elle remplacerait sans le dire le `df` du joueur ou celui,
+ * nettoyé, de la mission par le fichier abîmé. Une seule ligne pour tous les noms, dans l'ordre, sans doublon.
  * Rend `{ texte, remplace }`, `remplace` vrai si au moins un fichier a été remplacé (message M-CO-05 à choisir).
  */
 function celluleCopiee(code, titre) {
   const fichiers = [...new Set([...code.matchAll(FICHIER_DU_COURS)].map((m) => `${m[2]}.csv`))];
+  const substitue = code.replace(FICHIER_DU_COURS, "CHEMIN");
+  const lus = [...new Set([...substitue.matchAll(NOM_LU)].map((m) => m[1]))];
   const lignes = [`# Exemple du cours « ${titre} » : adaptez les noms de colonnes à votre fichier`];
   if (fichiers.length) {
-    const noms = fichiers.map((f) => `« ${f} »`).join(" et ");
     const pluriel = fichiers.length > 1;
-    lignes.push(`# ${noms} (${pluriel ? "fichiers" : "fichier"} du cours) ${pluriel ? "sont remplacés" : "est remplacé"} par CHEMIN, le fichier de votre mission`);
+    lignes.push(`# ${citer(fichiers)} (${pluriel ? "fichiers" : "fichier"} du cours) ${pluriel ? "sont remplacés" : "est remplacé"} par CHEMIN, le fichier de votre mission`);
   }
-  lignes.push(code.replace(FICHIER_DU_COURS, "CHEMIN"));
+  if (lus.length) {
+    lignes.push(`# Attention : exécutée, cette cellule remplace ${citer(lus)} par le fichier de votre mission tel qu'il est, avant nettoyage.`);
+  }
+  lignes.push(substitue);
   return { texte: lignes.join("\n"), remplace: fichiers.length > 0 };
 }
 
