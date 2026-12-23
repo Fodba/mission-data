@@ -32,7 +32,8 @@
   --ambre-texte: #5d3a0c;  /* petit texte sur --ambre-clair (charte) */
   --focus: #1d6b66;
   /* Hauteur de la barre du haut, bordure comprise : tout ce qui se colle sous elle (bande du sommaire, bandeau d'état
-     global, panneau de cours, arrivée sur une ancre) se règle sur cette valeur. */
+     global, panneau de cours, colonnes latérales et sommaire collants, arrivée sur une ancre) se règle sur cette
+   valeur, plus sa propre marge. */
   --haut-barre: 52px;
 }
 
@@ -242,11 +243,11 @@ a.btn:not(.primaire) { color: var(--encre); }
 .tuile.jury.indispo { flex-direction: column; align-items: stretch; gap: 6px; }
 .etoiles { color: var(--ambre); letter-spacing: 1px; font-size: 12px; }
 .lateral { position: sticky; display: flex; flex-direction: column; gap: 14px; }
-/* Colonnes latérales collantes (T25) : collées 72 px sous la barre du haut quand elles tiennent dans la fenêtre ;
+/* Colonnes latérales collantes (T25) : collées 20 px sous la barre du haut quand elles tiennent dans la fenêtre ;
    plus hautes que la fenêtre, elles défilent avec la page jusqu'à montrer leur dernier bloc, puis se collent par
    le bas (16 px de marge). `--hauteur-collant` est la hauteur du panneau, publiée par `collerSansCouper`
    (outils.js) ; sans elle, le décalage reste celui d'un panneau qui tient dans la fenêtre. */
-.lateral, .panneau-cible, .cote, .guide-erreurs aside { top: min(72px, calc(100vh - var(--hauteur-collant, 0px) - 16px)); }
+.lateral, .panneau-cible, .cote, .guide-erreurs aside { top: min(calc(var(--haut-barre) + 20px), calc(100vh - var(--hauteur-collant, 0px) - 16px)); }
 .lateral .carte { padding: 18px; }
 .lateral h3 { font-size: 15px; margin-bottom: 12px; }
 .domaine { margin-bottom: 11px; }
@@ -879,7 +880,9 @@ table.donnees th .ib-bulle { left: auto; right: -8px; }
   /* Une seule colonne : la colonne latérale passe au-dessus des chapitres (T29) ; sinon « Prochaine étape » et
      « Comment jouer » n'arrivaient qu'après toutes les tuiles (~6 500 px à 900 × 600). Disposition compacte :
      l'appel à jouer et la progression empilés à côté des règles, puis les compétences sur toute la largeur, leurs
-     jauges en colonnes (13 domaines empilés repoussaient la première mission de 600 px). */
+     jauges en colonnes (13 domaines empilés repoussaient la première mission de 600 px). La liste porte sa propre
+     classe, `.jauges-domaines` : la grille `.domaines` de la page des compétences (colonnes ≥ 360 px) faisait
+     déborder la carte de 320 px des écrans larges (T32). */
   .campagne .lateral { order: -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas: "prochaine aide" "progression aide" "competences competences"; }
   .campagne .lateral > .prochaine { grid-area: prochaine; display: flex; flex-direction: column; }
@@ -887,7 +890,7 @@ table.donnees th .ib-bulle { left: auto; right: -8px; }
   .campagne .lateral > .comment-jouer { grid-area: aide; }
   .campagne .lateral > .progression { grid-area: progression; }
   .campagne .lateral > .competences { grid-area: competences; }
-  .campagne .lateral .domaines { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0 24px; }
+  .campagne .lateral .jauges-domaines { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0 24px; }
   .mission, .mission.avec-variables { grid-template-columns: 1fr; height: auto; }
   .variables { display: none; }
 }
@@ -982,7 +985,7 @@ table.donnees th .ib-bulle { left: auto; right: -8px; }
 .groupe-resultats .detail { font-size: 13px; color: var(--encre-2); }
 
 .cours-page { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 0 40px; max-width: 1180px; margin: 0 auto; padding: 28px 28px 80px; }
-.sommaire { position: sticky; top: 76px; align-self: start; max-height: calc(100vh - 96px); overflow-y: auto; display: flex; flex-direction: column; gap: 1px; }
+.sommaire { position: sticky; top: calc(var(--haut-barre) + 24px); align-self: start; max-height: calc(100vh - var(--haut-barre) - 44px); overflow-y: auto; display: flex; flex-direction: column; gap: 1px; }
 .sommaire a { padding: 6px 10px; border-radius: 7px; color: var(--encre-2); text-decoration: none; font-size: 13.5px; line-height: 1.3; border-left: 2px solid transparent; }
 .sommaire a:hover { background: var(--papier-2); color: var(--encre); }
 .sommaire a[aria-current] { background: var(--accent-clair); color: var(--accent-fonce); font-weight: 600; border-left-color: var(--accent); }
@@ -993,9 +996,9 @@ table.donnees th .ib-bulle { left: auto; right: -8px; }
 .bouton-sections { display: none; }
 .cours-lecture { min-width: 0; max-width: 760px; }
 .cours-lecture h1 { font-size: 30px; line-height: 1.15; margin: 4px 0 8px; }
-.section-cours { padding-top: 26px; margin-top: 26px; border-top: 1px solid var(--trait); scroll-margin-top: 70px; }
+.section-cours { padding-top: 26px; margin-top: 26px; border-top: 1px solid var(--trait); scroll-margin-top: calc(var(--haut-barre) + 18px); }
 .section-cours:first-of-type { border-top: 0; margin-top: 8px; }
-.section-cours > h2 { font-size: 22px; margin-bottom: 10px; scroll-margin-top: 72px; }
+.section-cours > h2 { font-size: 22px; margin-bottom: 10px; scroll-margin-top: calc(var(--haut-barre) + 20px); }
 .cours-lecture p, .cours-lecture li { line-height: 1.62; }
 .cours-lecture ul { padding-left: 22px; }
 .partie-cours { margin-top: 18px; }
@@ -1039,7 +1042,7 @@ table.donnees th .ib-bulle { left: auto; right: -8px; }
 .info-terme .analogie { color: #c9d4de; font-style: italic; }
 .info-terme a { color: #9fd8d2; display: inline-block; margin-top: 8px; }
 
-.terme-entree { padding: 14px 0; border-bottom: 1px solid var(--trait); max-width: 760px; scroll-margin-top: 70px; }
+.terme-entree { padding: 14px 0; border-bottom: 1px solid var(--trait); max-width: 760px; scroll-margin-top: calc(var(--haut-barre) + 18px); }
 .terme-entree.vise { background: var(--accent-clair); margin: 0 -12px; padding: 14px 12px; border-radius: 8px; }
 .terme-entree dt { font-weight: 650; font-size: 16px; }
 .terme-entree dd { margin: 4px 0 0; }
@@ -1090,5 +1093,5 @@ table.donnees th .ib-bulle { left: auto; right: -8px; }
     max-height: calc(100vh - 130px); overflow-y: auto; padding: 6px; background: var(--carte); border: 1px solid var(--trait);
     border-radius: var(--rayon); box-shadow: var(--ombre-forte); }
   .sommaire.ouvert .liste-sections { display: flex; }
-  .section-cours, .section-cours > h2 { scroll-margin-top: 118px; }
+  .section-cours, .section-cours > h2 { scroll-margin-top: calc(var(--haut-barre) + 66px); }
 }

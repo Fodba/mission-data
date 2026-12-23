@@ -113,7 +113,7 @@ export async function pageCampagne(app, pid) {
           <div class="chiffres-lateral"><div><b>${p.faites}${p.jouables ? `<span> / ${p.jouables}</span>` : ""}</b><small>missions</small></div>
             <div><b class="ambre">${p.xp}</b><small>XP</small></div></div>
           <p class="petit">Parcours conseillé : semaines 1 à 3, puis les approfondissements. Le meilleur score de chaque mission est gardé.</p></div>
-        <div class="carte competences"><h3>Compétences</h3><div class="domaines">${domaines}</div>
+        <div class="carte competences"><h3>Compétences</h3><div class="jauges-domaines">${domaines}</div>
           <a class="btn discret petit" href="#/p/${esc(pid)}/competences" style="margin-top:4px">Voir le détail</a></div>
       </aside>
     </div></div>`;
