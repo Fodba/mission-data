@@ -26,7 +26,10 @@
     "T21",
     "T22",
     "T23",
-    "T24"
+    "T24",
+    "T29",
+    "T30",
+    "T31"
   ],
   "sensibles": [
     "T26",
@@ -41,5 +44,21 @@
     "T23"
   ],
   "fixe": "2026-12-23T08:57:19.605Z",
-  "ajouts": []
+  "ajouts": [
+    {
+      "ticket": "T29",
+      "raison": "Majeurs 1 à 3 du jugement de Grapho (2026-12-23), accord de Fef dans le chat : « Oui, ouvre les 3 tickets de correction en v1 »",
+      "quand": "2026-12-23T11:33:08.674Z"
+    },
+    {
+      "ticket": "T30",
+      "raison": "Majeurs 4 à 6 du jugement de Grapho (2026-12-23), accord de Fef dans le chat : « Oui, ouvre les 3 tickets de correction en v1 »",
+      "quand": "2026-12-23T11:33:18.510Z"
+    },
+    {
+      "ticket": "T31",
+      "raison": "Majeur 7 du jugement de Grapho (2026-12-23), accord de Fef dans le chat : « Oui, ouvre les 3 tickets de correction en v1 »",
+      "quand": "2026-12-23T11:33:27.271Z"
+    }
+  ]
 }
