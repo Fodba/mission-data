@@ -112,3 +112,6 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 13:38 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 13:40 · ticket T30 tour 1 : diff dev...0f4fbed lu (lexique, preparer, cours.js, style.css), confronté à R-CO-07, R-CO-13, R-CO-21, R-CO-23, lexique (non supervisé), glossaire ; cours.md mis à jour (R-CO-13, 21, 23) ; verdict refusé (1 majeur contenu) ; message à Piloto
 - 13:40 · FIN : T30 tour 1 rendu ; définition « apprentissage automatique » à corriger ; à commiter par Piloto : docs/specs/cours.md
+- 14:05 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 14:06 · ticket T30 tour 2 : lexique.md:107 conforme au texte du tour 1 (R-CO-07, cohérent avec « apprentissage non supervisé » l. 286, « machine learning » présent) ; diff 0f4fbed..9eb7fd4 = lexique + tests seuls, code inchangé, cours.md (R-CO-13, 21, 23) toujours conforme ; verdict accepté sans défaut ; message à Piloto
+- 14:06 · FIN : T30 tour 2 accepté ; rien de neuf dans docs/ (cours.md du tour 1 reste à commiter par Piloto s'il ne l'est pas)

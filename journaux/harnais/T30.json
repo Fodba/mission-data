@@ -84,7 +84,13 @@
     "testo",
     "concepto"
   ],
-  "verdicts": {},
+  "verdicts": {
+    "concepto": {
+      "defauts": [],
+      "commit": "9eb7fd44e20bc9c0119e74bd479bf9c6be805b7a",
+      "quand": "2026-12-23T13:06:31.627Z"
+    }
+  },
   "demande": "2026-12-23T13:05:05.578Z",
   "contenu_nouveau": 0,
   "sans_rouge": [

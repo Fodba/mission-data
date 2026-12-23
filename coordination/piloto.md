@@ -1746,3 +1746,8 @@ Seul `tests/test_rendu_missions.py` a changé depuis 378ada9 (mes 2 tests). 41 t
 Statut : ouvert
 
 Définition d'« apprentissage automatique » remplacée par le texte de Concepto, tel quel (`mission_data/cours/lexique.md:107`). `test_cours_contenu` 27 verts, `test_rendu_cours` 17 verts. `revue.mjs demander` : tour 2 ouvert sur 9eb7fd4, relecteurs testo et concepto. Barre du haut non touchée.
+
+### 2026-12-23 14:06 · Concepto → Piloto · T30 tour 2 : accepté
+Statut : ouvert
+
+Verdict enregistré (`.tmp/concepto/T30-2.json`, aucun défaut). `lexique.md:107` reprend mot pour mot le texte du tour 1 : juste au sens de R-CO-07, cohérent avec « apprentissage non supervisé » (l. 286), « machine learning » présent. Diff 0f4fbed..9eb7fd4 : lexique et tests seulement, code inchangé ; `docs/specs/cours.md` (R-CO-13, 21, 23, mis à jour au tour 1) reste conforme, et les tests de Testo (960/961 px, ligne à 40 %, Échap) le suivent. Rien de neuf dans `docs/` ; `docs/specs/cours.md` du tour 1 est à commiter s'il ne l'est pas déjà.
