@@ -14,6 +14,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { dossierEtat } from './garde-commun.mjs';
+import { manquesRecette, texteManques } from './harnais-recette.mjs';
+import { lireDemande } from './harnais-securite.mjs';
+import { sousMandat } from './harnais-autonomie.mjs';
+import { refusCloture, refusVersion, resumeCloture, ticketsAFiger, versionsCloses } from './harnais-version.mjs';
+import { PIECES, barriereExigences, conceptionExigee, exigencesDuTicket, manquesConception, resumeConception } from './harnais-conception.mjs';
 import { brancheDeveloppement } from '../../outils/branches.mjs';
 
 export const DOSSIER_FICHES = 'journaux/harnais';
@@ -21,24 +26,32 @@ export const RELECTEURS = ['testo', 'securo', 'concepto'];
 export const GRAVITES = ['bloquant', 'majeur', 'mineur'];
 export const CAUSES = ['spécification', 'test', 'code', 'contenu', 'environnement'];
 const TICKET = /^[A-Za-z][A-Za-z0-9_-]{0,30}$/;
-/** Fiches qui ne sont pas des tickets : périmètre de la version, commits de la branche de développement. */
-const RESERVEES = ['perimetre', 'dev'];
+/** Fiches qui ne sont pas des tickets : périmètre de la version, commits de la branche de développement, preuves de recette, pièces de conception, questions pour Fef. */
+export const RESERVEES = ['perimetre', 'dev', 'recette', 'conception', 'questions'];
 const JETON_VALABLE = 10 * 60000;
 const JETON_ACCORD = 60 * 60000; // une demande d'accord peut attendre la réponse de Fef
 
 /** Actions de outils/revue.mjs : rôles admis ; `accord` : Fef confirme chaque appel. */
 export const ACTIONS = {
   tests: { roles: ['testo'] },
-  demander: { roles: ['codo', 'codo-renfort'] },
+  demander: { roles: ['codo', 'codo-renfort', 'testo'] }, // testo : ticket qui ne change que des tests
   verdict: { roles: RELECTEURS },
   mineurs: { roles: ['piloto'] },
   rouvrir: { roles: ['piloto'] },
   regulariser: { roles: ['piloto'], accord: 'accepte sur la branche de développement du code sans revue' },
   liberer: { roles: ['piloto'], accord: "libère la place d'un sous-agent qui ne répond plus" },
   perimetre: { roles: ['piloto'], accord: 'fixe ou élargit le périmètre de la version en cours' },
+  cloturer: { roles: ['piloto'], accord: 'clôt la version en cours et range ses fiches, pour ouvrir la suivante' },
   deroger: { roles: ['piloto'], accord: 'accepte un ticket sans les preuves du harnais' },
   adopter: { roles: ['piloto'], accord: 'met le harnais en route sur ce projet : tickets ouverts repris tels quels, périmètre fixé (détail : revue.mjs preparer)' },
   signaler: { roles: ['piloto'] },
+  suite: { roles: ['executo', 'piloto'] },
+  captures: { roles: ['grapho', 'grapho-releve'] },
+  audit: { roles: ['securo'] },
+  accepter: { roles: ['testo', 'concepto', 'securo'] },
+  excepter: { roles: ['piloto'], accord: 'permet d\'avancer sans une preuve demandée (bêta, ou pièce de conception)' },
+  securite: { roles: ['piloto'], accord: 'change ce que Securo exige sur ce projet' },
+  conseil: { libre: true },
   bilan: { libre: true },
   preparer: { libre: true },
   etat: { libre: true },
@@ -60,7 +73,7 @@ export function lireHarnais(racine) {
     throw new Error(`configuration/harnais.json illisible : ${e.message}`);
   }
   const n = Number(c.agents_paralleles);
-  return { exemplaire_max: 2, duree_max_minutes: 4, hors_revue: [], ...c, agents_paralleles: Number.isInteger(n) && n >= 1 ? n : 1 };
+  return { exemplaire_max: 2, duree_max_minutes: 4, duree_suite_minutes: 9, voisins_max: 12, hors_revue: [], ...c, agents_paralleles: Number.isInteger(n) && n >= 1 ? n : 1 };
 }
 
 /** Lignes d'un tableau Markdown sous le titre `## <titre>`, en objets. */
@@ -115,7 +128,10 @@ export const ticketsDeBranche = (racine, branche) => ticketsDuPlan(racine).filte
  */
 export function ticketDeBranche(racine, branche) {
   const tous = ticketsDeBranche(racine, branche);
-  const f = lireFiches(racine).find((x) => x.branche === branche);
+  // Ticket fait, dont le commit accepté est bien sur la branche de développement : sa fiche est close, le suivant de
+  // la même branche a la sienne (ClaudeUI, T59-e puis T59-g). « fait » sans merge ne remet rien à zéro.
+  const close = (x) => tous.some((t) => t.Id === x.ticket && estFait(t)) && tous.some((t) => t.Id !== x.ticket && !estFait(t)) && x.etat === 'accepte' && git(racine, 'merge-base', '--is-ancestor', x.commit, `refs/heads/${brancheDeveloppement(racine)}`) !== null;
+  const f = lireFiches(racine).find((x) => x.branche === branche && !close(x));
   if (f) return tous.find((t) => t.Id === f.ticket) || { Id: f.ticket, Branche: branche };
   return tous.find((t) => !estFait(t)) || tous[0] || null;
 }
@@ -222,6 +238,13 @@ export function surDeveloppement(racine) {
   return tete?.trim() === `ref: refs/heads/${brancheDeveloppement(racine)}`;
 }
 
+/** Fiches rangées avec une version close (harnais-version.mjs) : leur ancienne archive, si elle revient, ne compte plus. */
+export const CLOTURE = 'cloture.json';
+export function lireCloture(racine) {
+  const t = lireTexte(path.join(etatHarnais(racine), CLOTURE));
+  return t === null ? [] : JSON.parse(t).noms;
+}
+
 /**
  * Fiche d'un ticket, ou null. `integrite` : `ok`, ou `sans-copie` (dossier temporaire vidé : l'archive
  * du projet est reprise, et le doute reste noté jusqu'à l'accord de Fef).
@@ -232,6 +255,7 @@ export function lireFiche(racine, nom) {
     const fiche = JSON.parse(etat);
     return { ...fiche, integrite: fiche.non_verifiee ? 'sans-copie' : 'ok' };
   }
+  if (lireCloture(racine).includes(nom)) return null;
   const archive = surDeveloppement(racine) ? lireTexte(cheminFiche(racine, nom)) : git(racine, 'show', `refs/heads/${brancheDeveloppement(racine)}:${DOSSIER_FICHES}/${verifierNom(nom)}.json`);
   return archive === null ? null : { ...JSON.parse(archive), integrite: 'sans-copie' };
 }
@@ -266,7 +290,7 @@ export function lireFiches(racine) {
   const lister = (d) => (fs.existsSync(d) ? fs.readdirSync(d) : []);
   const archives = surDeveloppement(racine) ? lister(path.join(racine, DOSSIER_FICHES)) : lignes(git(racine, 'ls-tree', '--name-only', `refs/heads/${brancheDeveloppement(racine)}:${DOSSIER_FICHES}`));
   for (const f of [...lister(path.join(etatHarnais(racine), 'fiches')), ...archives]) if (f.endsWith('.json')) noms.add(f.slice(0, -5));
-  return [...noms].filter((n) => !RESERVEES.includes(n)).sort().map((n) => lireFiche(racine, n));
+  return [...noms].filter((n) => !RESERVEES.includes(n)).sort().map((n) => lireFiche(racine, n)).filter(Boolean);
 }
 
 /** Tours de revue d'une fiche, le courant compris. */
@@ -321,6 +345,14 @@ export function etatVise(racine, action, args) {
     return sha ? `${branche}, ${sha.slice(0, 7)}, ${n} commit${n > 1 ? 's' : ''}` : 'aucune branche';
   };
   if (action === 'regulariser') return `${dev}, ${(git(racine, 'rev-parse', `refs/heads/${dev}`) || '').slice(0, 7)}`;
+  if (action === 'securite') return lireDemande(racine, valeur('--fichier')).lignes.join(' · ');
+  if (action === 'cloturer') return resumeCloture(racine, valeur('--version'));
+  if (action === 'perimetre' && args.includes('--figer')) return [conceptionExigee(racine) ? resumeConception(racine) : '', versionsCloses(racine).length ? `nouvelle version : ${ticketsAFiger(racine).map((t) => t.Id).join(', ')}` : ''].filter(Boolean).join(' ; ');
+  if (action === 'excepter' && valeur('--piece')) return manquesConception(racine).refus.find((r) => r.piece === valeur('--piece'))?.texte || `${valeur('--piece')} : rien ne manque`;
+  if (action === 'excepter') {
+    const sha = git(racine, 'rev-parse', `refs/heads/${dev}`) || '';
+    return `${dev}, ${sha.slice(0, 7)} ; il manque : ${texteManques(manquesRecette(racine, sha)) || 'rien'}`;
+  }
   const ids = action === 'deroger' ? [valeur('--ticket')] : action === 'adopter' ? valeur('--acceptes').split(',').map((x) => x.trim()).filter(Boolean) : [];
   const plan = ids.length ? ticketsDuPlan(racine) : [];
   const vises = ids.map((id) => `${id} (${decrire(plan.find((t) => t.Id === id)?.Branche)})`);
@@ -331,7 +363,9 @@ export function etatVise(racine, action, args) {
     const n = Number(git(racine, 'rev-list', '--first-parent', '--count', `${depuis}..${sha}`));
     vises.push(`${dev}, ${sha.slice(0, 7)}, ${n} commit${n > 1 ? 's' : ''} arrivé${n > 1 ? 's' : ''} depuis le dernier contrôle`);
   }
-  return vises.join(', ');
+  // Projet qui met le harnais en route et choisit sa sécurité : une seule question.
+  const secu = action === 'adopter' && valeur('--fichier') ? `sécurité : ${lireDemande(racine, valeur('--fichier')).lignes.join(' · ')}` : '';
+  return [vises.join(', '), secu].filter(Boolean).join(' ; ');
 }
 
 /** `args` : arguments exacts de l'appel ; un accord donné pour l'un ne sert pas à l'autre. */
@@ -358,23 +392,31 @@ export function oublierAccords(racine) {
   if (!fs.existsSync(d)) return;
   for (const f of fs.readdirSync(d)) if (ACTIONS[/^jeton-([a-z]+)-/.exec(f)?.[1]]?.accord) fs.rmSync(path.join(d, f), { force: true });
 }
-const SANS_TICKET = ['perimetre', 'regulariser', 'liberer', 'adopter', 'signaler'];
+const SANS_TICKET = ['perimetre', 'cloturer', 'regulariser', 'liberer', 'adopter', 'signaler', 'suite', 'captures', 'audit', 'accepter', 'excepter', 'securite'];
 export const cibleJeton = (action, ticket) => (SANS_TICKET.includes(action) ? null : ticket);
 
 /** Programmes qui lisent ou rangent le fichier de l'outil, sans le lancer. */
 const SANS_LANCER = /^(cat|head|tail|less|more|grep|egrep|fgrep|rg|sed|awk|wc|ls|dir|stat|diff|cmp|file|find|test|\[|echo|printf|git|cp|mv|rm|touch|type|get-content|gc|select-string|sls|get-item|gi|get-childitem|gci|write-output|write-host|get-filehash|sha256sum)$/i;
+/** Arguments d'un segment qui lance `outils/<nom>`, ou null s'il ne fait que le lire, le ranger ou le vérifier. */
+export function lanceOutil(mots, nom) {
+  const i = mots.findIndex((x) => x.split(/[\\/]+/).slice(-2).join('/').toLowerCase() === `outils/${nom}`);
+  if (i === -1) return null;
+  const programme = path.basename(mots[0].replace(/\\/g, '/')).replace(/\.exe$/i, '');
+  return i > 0 && (SANS_LANCER.test(programme) || /^(--check|-c)$/.test(mots[1])) ? null : mots.slice(i + 1);
+}
 /**
  * Un segment de commande lance l'outil autrement que seul sur la ligne et en clair (`cd . && …`, tube,
  * bash -c, ./outils/revue.mjs, bun…) : raison du refus, ou null. Pourquoi (revue de Securo) : après un
  * refus de Fef, une variante de la même commande passait avec le jeton déposé pour la question.
  */
-export function appelDetourne(mots, commande, profondeur) {
+export function appelDetourne(mots, commande, profondeur, racine) {
   const i = mots.findIndex((x) => /(^|[\\/])outils[\\/]+revue\.mjs$/i.test(x));
   if (i === -1) return null;
   const programme = path.basename(mots[0].replace(/\\/g, '/')).replace(/\.exe$/i, '');
   if (i > 0 && (SANS_LANCER.test(programme) || /^(--check|-c)$/.test(mots[1]))) return null;
   const regle = Object.hasOwn(ACTIONS, mots[i + 1] || '') ? ACTIONS[mots[i + 1]] : null;
-  if (regle?.libre || (profondeur === 0 && APPEL.test(commande))) return null;
+  // Sans action, l'outil n'affiche que son usage.
+  if (regle?.libre || mots[i + 1] === undefined || DEMANDE_AIDE.test(mots[i + 1]) || (profondeur === 0 && appelRevue(commande, racine))) return null;
   return 'Harnais : outils/revue.mjs se lance seule sur la ligne, écrite en clair (node outils/revue.mjs <action> …), ni dans un script, ni par un autre outil.';
 }
 
@@ -382,24 +424,67 @@ export function appelDetourne(mots, commande, profondeur) {
 // l'outil refuserait, le jeton est lié aux mots lus ici.
 export const APPEL = /^\s*node(?:\.exe)?[ \t]+(?:\.[\\/])?outils[\\/]revue\.mjs((?:[ \t]+(?:[\w./\\:=@,+À-ÿœŒ-]+|"[^"$`\\]*"|'[^'"]*'))*)\s*$/;
 
+/** `cd <dossier> &&` devant, `2>&1`, `| tail -N` ou `| head -N` derrière : habitudes des agents, sans effet sur l'appel. */
+const CD = /^\s*cd[ \t]+("[^"$`]+"|'[^']+'|[^\s;&|"'$`]+)[ \t]*(?:&&|;)[ \t]*/;
+const COUPE = /(?:[ \t]+2>&1)?(?:[ \t]*\|[ \t]*(?:(?:tail|head)(?:[ \t]+(?:-n[ \t]*)?-?\d+)?|Select-Object[ \t]+-(?:First|Last)[ \t]+\d+))?[ \t]*$/i;
+const DEMANDE_AIDE = /^(--?aide|aide|--help|-h|2>&1)$/;
+const memeDossier = (a, b) => {
+  const f = (d) => path.resolve(d.replace(/^["']|["']$/g, '').replace(/^\/([A-Za-z])(?=\/|$)/, process.platform === 'win32' ? '$1:' : '/$1'));
+  return process.platform === 'win32' ? f(a).toLowerCase() === f(b).toLowerCase() : f(a) === f(b);
+};
+/**
+ * Appel de l'outil, seul sur la ligne ou dans une enveloppe sans effet (retours des essais du 2026-12-23 : plus de
+ * dix refus pour un `cd` ou un `| tail`). Rend { nue, cd } ou null. Une action qui demande l'accord de Fef n'a pas
+ * droit à l'enveloppe : il doit voir exactement ce qu'il accepte.
+ */
+export function appelRevue(commande, racine) {
+  if (APPEL.test(commande)) return { nue: commande, cd: false };
+  const m = CD.exec(commande);
+  if (m && (!path.isAbsolute(m[1].replace(/^["']|["']$/g, '')) || !memeDossier(m[1], racine))) return null;
+  const nue = (m ? commande.slice(m[0].length) : commande).replace(COUPE, '');
+  const a = APPEL.exec(nue);
+  if (!a || ACTIONS[a[1].trim().split(/[ \t]+/)[0]]?.accord) return null;
+  return { nue, cd: !!m };
+}
+
 /**
  * Appel de l'outil examiné par le garde-fou : null si la commande n'en est pas un, écrit seul et en
  * clair (l'outil refusera, faute de jeton) ; sinon { decision, raison } après dépôt du jeton.
  */
-export function examinerAppelRevue(ctx, commande) {
-  const m = APPEL.exec(commande);
-  if (!m) return null;
+export function examinerAppelRevue(ctx, commande, outil = 'Bash') {
+  const appel = appelRevue(commande, ctx.racine);
+  // Depuis un autre dossier, l'appel n'est pas celui-ci, sauf `cd` vers la racine devant.
+  if (!appel || (!appel.cd && path.resolve(ctx.cwd) !== ctx.racine)) return null;
+  const m = APPEL.exec(appel.nue);
   const mots = (m[1].match(/"[^"]*"|'[^']*'|[^\s"']+/g) || []).map((x) => x.replace(/^(["'])([\s\S]*)\1$/, '$2'));
   const action = mots[0];
   const regle = Object.hasOwn(ACTIONS, action || '') ? ACTIONS[action] : null;
   if (!regle || regle.libre) return { decision: 'aucune' };
+  // Bash retire ces barres : l'outil recevrait un autre chemin, et son refus n'expliquerait rien (revue E, m2).
+  if (outil !== 'PowerShell' && appel.nue.replace(/"[^"]*"|'[^']*'/g, '').includes('\\')) return { decision: 'deny', raison: 'Harnais : en Bash, écris les chemins avec « / » (.tmp/testo/T07.json) : les barres inverses y disparaissent.' };
   const valeur = (o) => (mots.includes(o) ? mots[mots.indexOf(o) + 1] : undefined);
   const agent = valeur('--agent') || (regle.roles.length === 1 ? regle.roles[0] : undefined);
   if (!regle.roles.includes(ctx.type)) return { decision: 'deny', raison: `Harnais : « revue.mjs ${action} » revient à ${regle.roles.join(', ')}, pas à ${ctx.type}. Écris à Piloto dans coordination/piloto.md.` };
   if (agent !== ctx.type) return { decision: 'deny', raison: `Harnais : « revue.mjs ${action} » se lance en ton nom (--agent ${ctx.type}), pas en celui de ${agent || 'personne'}.` };
   const ticket = valeur('--ticket');
   if (!SANS_TICKET.includes(action) && !TICKET.test(ticket || '')) return { decision: 'deny', raison: `Harnais : « revue.mjs ${action} » attend --ticket <identifiant du plan>.` };
+  if (action === 'accepter' && PIECES[valeur('--piece')]?.role !== ctx.type) return { decision: 'deny', raison: `Harnais : --piece attend ${Object.entries(PIECES).map(([k, p]) => `${k} (${p.role})`).join(', ')} ; chaque pièce est jugée par un autre que son auteur.` };
+  // Barrière de phase : la question n'est posée à Fef que si tout est prêt.
+  const bloque = action === 'perimetre' ? refusPerimetre(ctx.racine, mots.includes('--figer') ? null : valeur('--ajouter')) : null;
+  if (bloque) return { decision: 'deny', raison: `Harnais : ${bloque}` };
+  const pasClose = action === 'cloturer' ? refusCloture(ctx.racine, valeur('--version')) : null;
+  if (pasClose) return { decision: 'deny', raison: `Harnais : la version ne peut pas être close. ${pasClose}. Fef n'a pas été dérangé.` };
+  if (action === 'securite' || (action === 'adopter' && valeur('--fichier'))) {
+    // Une demande mal faite se corrige sans déranger Fef.
+    try {
+      lireDemande(ctx.racine, valeur('--fichier'));
+    } catch (e) {
+      return { decision: 'deny', raison: `Harnais : demande de sécurité à corriger, Fef n'a pas été dérangé. ${e.message}` };
+    }
+  }
   deposerJeton(ctx.racine, action, cibleJeton(action, ticket), ctx.type, mots);
+  // Mandat donné par Fef : corrections nées d'une revue, dans la limite qu'il a fixée.
+  if (action === 'perimetre' && valeur('--ajouter') && sousMandat(ctx.racine, valeur('--ajouter').split(',').map((x) => x.trim()).filter(Boolean), valeur('--origine'))) return { decision: 'aucune' };
   if (regle.accord) return { decision: 'ask', raison: `Harnais : « revue.mjs ${action} » ${regle.accord} (${etatVise(ctx.racine, action, mots) || ticket || valeur('--ajouter') || valeur('--id') || 'état actuel'}${valeur('--raison') ? ` : ${valeur('--raison')}` : ''}). Accord de Fef requis.` };
   return { decision: 'aucune' };
 }
@@ -418,6 +503,21 @@ function seulementDev(racine, de, vers, dev) {
     const auto = lignes(git(racine, 'merge-tree', '--write-tree', p[0], p[1]))[0];
     return !!auto && auto === git(racine, 'rev-parse', `${c}^{tree}`);
   });
+}
+
+/** Pourquoi le périmètre ne peut pas être fixé, ou ce ticket ajouté : pièces de conception, exigences citées. */
+export function refusPerimetre(racine, ajoute) {
+  if (ajoute && !lireFiche(racine, 'perimetre')) return "aucune version en cours : fixe d'abord son périmètre (node outils/revue.mjs perimetre --figer), ce ticket compris";
+  const vide = ajoute ? null : refusVersion(racine);
+  if (vide) return vide;
+  if (!conceptionExigee(racine)) return null;
+  if (!ajoute) {
+    if (lireFiche(racine, 'perimetre')) return null;
+    const m = manquesConception(racine);
+    return m.refus.length ? `la conception n'est pas prête, aucun ticket ne peut s'ouvrir. ${m.refus.map((r) => r.texte).join(' · ')}. Fef n'a pas été dérangé. Pièce impossible à obtenir : node outils/revue.mjs excepter --piece <specs|maquettes|securite> --raison "…" (son accord).` : null;
+  }
+  const vises = ajoute.split(',').map((x) => x.trim());
+  return ticketsDuPlan(racine).filter((x) => vises.includes(x.Id) && !/^fix\//.test((x.Branche || '').trim())).map((t) => exigencesDuTicket(racine, t)).find(Boolean) || null;
 }
 
 /** Raison pour laquelle le ticket `id` est hors de la version, ou null. */
@@ -606,9 +706,9 @@ export function agentsActifs(racine) {
 /**
  * Place pour un sous-agent de plus ? Raison du refus, ou null (place réservée). Les lancements
  * permis il y a moins d'une minute et pas encore démarrés comptent : plusieurs appels partent
- * ensemble dans un même message.
+ * ensemble dans un même message. `reserver: false` : la place est contrôlée, pas prise (Fef doit encore répondre).
  */
-export function barriereAgents(racine) {
+export function barriereAgents(racine, { reserver = true } = {}) {
   const c = lireHarnais(racine);
   if (!c) return null;
   const suspecte = controleDev(racine);
@@ -636,7 +736,7 @@ export function barriereAgents(racine) {
       fs.writeFileSync(f, JSON.stringify(places));
       return `Harnais : ${n} sous-agent${n > 1 ? 's' : ''} au travail, ${max} autorisé${max > 1 ? 's' : ''} en même temps (agents_paralleles de configuration/harnais.json). Attends qu'il rende la main, puis lance le suivant ; « node outils/revue.mjs etat » dit lequel. Seul Fef change ce nombre.${Object.keys(actifs).length ? ` Un agent mort garde sa place : node outils/revue.mjs liberer --id ${Object.entries(actifs).sort((a, b) => a[1] - b[1])[0][0]} (accord de Fef).` : ''}`;
     }
-    fs.writeFileSync(f, JSON.stringify([...places, Date.now()]));
+    if (reserver) fs.writeFileSync(f, JSON.stringify([...places, Date.now()]));
     return null;
   });
 }
@@ -649,5 +749,5 @@ export function barriereOuverture(racine, branche) {
   if (suspecte) return suspecte;
   const t = ticketDeBranche(racine, branche);
   if (!t) return `${branche} n'est la branche d'aucun ticket de configuration/plan.md : écris d'abord le ticket`;
-  return barrierePerimetre(racine, t.Id);
+  return barrierePerimetre(racine, t.Id) || barriereExigences(racine, t);
 }

@@ -87,8 +87,12 @@ import {
   zonesDe,
 } from './garde-commun.mjs';
 import { CONFIGURATION_PROTEGEE, lecturesGit, shellDeConcepto, verifierBasculesCroisees, verifierGit } from './garde-git.mjs';
-import { DOSSIER_FICHES, agentsActifs, apresCommande, appelDetourne, barriereAgents, barriereEcriture, examinerAppelRevue, lireHarnais, noterCommande, oublierAccords } from './harnais.mjs';
+import { DOSSIER_FICHES, agentsActifs, apresCommande, appelDetourne, barriereAgents, barriereEcriture, examinerAppelRevue, lanceOutil, lireHarnais, noterCommande, oublierAccords } from './harnais.mjs';
 import { noterDecision, noterReponse, noterSignal } from './harnais-bilan.mjs';
+import { retenirNiveau } from './harnais-securite.mjs';
+import { changementModele, changementReglage, lancementFable, noterAccordModele } from './harnais-modeles.mjs';
+import { barrierePlan } from './harnais-plan.mjs';
+import { absence, demandeEnFile, noterPresence, questionsEnFile } from './harnais-autonomie.mjs';
 import { contenuAttendu, controlerApres, noterAvant, noterEcriture } from './garde-suivi.mjs';
 import { TOLERANCE, actuelle, dateDe, ecritUnJournal, heureDe, heuresLues, lignesAjoutees, lignesDatees } from './garde-heures.mjs';
 // Lot B, T10 (R-GARDE-35 à 38, 45 ; revue de Securo du lot A, G-03, G-06, G-07, G-08 e et g).
@@ -398,6 +402,9 @@ const EN_TETE_FEF_SHELL = /#{2,6}[ \t]*(\d{4}-\d{2}-\d{2}|\$\(|`|\$[A-Za-z_]|%s|
  * formats (\p{Cf} : U+200B-U+200F, U+2060-U+2064, U+FEFF, U+00AD…), joint de
  * graphème U+034F, remplissages hangûl et braille vide.
  */
+/** Même titre sans date (`### Fef → Piloto`) : les outils ne le lisent pas, mais un humain y verrait un message de Fef (Securo de ClaudeUI). */
+const EN_TETE_FEF_NU = /^[ \t]*#{2,6}[ \t*_]*Fef[ \t*_]*(→|->|=>|⟶|➔|&rarr;)/i;
+const EN_TETE_FEF_NU_SHELL = /#{2,6}[ \t*_]*Fef[ \t*_]*(→|->|=>|⟶|➔|&rarr;|\\u2192|\\xe2\\x86\\x92|\\342\\206\\222)/i;
 const INVISIBLES = /[\p{Cf}\u034F\u115F\u1160\u3164\uFFA0\u2800]/gu;
 
 /**
@@ -419,7 +426,7 @@ function entetesDeFef(texte) {
   const norme = normaliserEnTete(texte);
   if (!/fef/i.test(norme)) return res;
   for (const ligne of norme.split(/\r?\n/)) {
-    if (EN_TETE_FEF.test(ligne)) res.set(ligne.trim(), (res.get(ligne.trim()) || 0) + 1);
+    if (EN_TETE_FEF.test(ligne) || EN_TETE_FEF_NU.test(ligne)) res.set(ligne.trim(), (res.get(ligne.trim()) || 0) + 1);
   }
   return res;
 }
@@ -432,7 +439,7 @@ function entetesDeFef(texte) {
  */
 function commandeAvecEnTeteDeFef(commande, outil) {
   const lu = texteDeMot(commande, outil === 'PowerShell' ? 'PowerShell' : 'Bash');
-  return [commande, lu].some((t) => EN_TETE_FEF_SHELL.test(normaliserEnTete(t)));
+  return [commande, lu].map(normaliserEnTete).some((t) => EN_TETE_FEF_SHELL.test(t) || EN_TETE_FEF_NU_SHELL.test(t));
 }
 
 /**
@@ -2480,8 +2487,15 @@ function verifierShell(ctx, commandeBrute, outil, v, profondeur = 0, cwdDepart =
       if (parNom) v.ajouter('deny', 'Arrêt de processus par leur nom refusé : il arrêterait aussi la veille et les autres agents. Arrête ton processus par son identifiant (taskkill /PID, kill <pid>, Stop-Process -Id).');
     }
     // Harnais : l'outil de revue ne se lance que seul sur la ligne, là où le garde-fou vérifie qui l'appelle.
-    const detourne = appelDetourne(effective, commande, profondeur);
+    const detourne = appelDetourne(effective, commande, profondeur, ctx.racine);
     if (detourne) v.ajouter('deny', detourne);
+    const modele = changementModele(ctx.racine, effective, ctx.appel, ctx.principal) || changementReglage(ctx.racine, cwd, effective, ctx.principal);
+    if (modele) v.ajouter(modele.decision, modele.raison);
+    // Une « réponse de Fef » ne se note que par Piloto, et pas quand Fef n'est pas là pour l'avoir donnée.
+    if (lanceOutil(effective, 'questions.mjs')?.[0] === 'repondre') {
+      if (!ctx.principal) v.ajouter('deny', "Harnais : noter une réponse de Fef revient à Piloto. Écris-lui dans coordination/piloto.md.");
+      else if (absence(ctx.racine, ctx.transcription) !== null) v.ajouter('deny', "Harnais : Fef est absent, il n'a pas pu répondre. Une réponse se note après son message ; en attendant, « decider » si le choix se défait à peu de frais.");
+    }
     // T18 : l'outil d'ajout au journal central écrit hors du projet, ce que le contrôle après coup
     // ne suit pas ; réservé à Piloto. Un mot qui le nomme (sans blanc : pas une phrase citée), dans
     // la commande comme dans un script lancé ou une commande passée à lancer.mjs.
@@ -2656,6 +2670,7 @@ function examiner(entree, ctx) {
   const v = new Verdict();
   const t = entree.tool_input || {};
   const outil = entree.tool_name || '';
+  retenirNiveau(ctx.racine);
 
   switch (outil) {
     case 'Read':
@@ -2681,7 +2696,15 @@ function examiner(entree, ctx) {
     case 'Task':
       // isolation « worktree » (et toute autre isolation : « remote » sort de la machine et du garde-fou).
       if (t.isolation) v.ajouter('deny', `Sous-agent en isolation « ${t.isolation} » refusé : Claude Code le placerait hors des worktrees du kit et de leur suivi. Ouvre le worktree par « node outils/worktree.mjs ouvrir <sujet> », puis lance le sous-agent sans isolation, en lui donnant ce worktree.`);
-      if (v.decision !== 'deny') placeDAgent(ctx, v);
+      if (v.decision !== 'deny') {
+        const plan = ctx.principal ? barrierePlan(ctx.racine) : null;
+        if (plan) v.ajouter('deny', plan);
+      }
+      if (v.decision !== 'deny') {
+        const fable = lancementFable(ctx.racine, t, ctx.appel, ctx.principal);
+        if (fable) v.ajouter(fable.decision, fable.raison);
+      }
+      if (v.decision !== 'deny') placeDAgent(ctx, v, null, v.decision !== 'ask');
       break;
     // Un message relance un sous-agent arrêté : il reprend une place.
     case 'SendMessage':
@@ -2708,14 +2731,14 @@ function examiner(entree, ctx) {
         if (ctx.principal) oublierAccords(ctx.racine);
         verifierShell(ctx, t.command, outil, v);
         verifierGit(ctx, t.command, v, outil === 'PowerShell' ? 'PowerShell' : 'Bash');
-        if (!ctx.principal && ctx.type === 'concepto' && !shellDeConcepto(t.command, outil === 'PowerShell' ? 'PowerShell' : 'Bash')) {
+        if (!ctx.principal && ctx.type === 'concepto' && !shellDeConcepto(t.command, outil === 'PowerShell' ? 'PowerShell' : 'Bash', ctx.racine)) {
           v.ajouter('deny', "Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Glob, Write, ou un message à Piloto.");
         }
         // G-05 : un shell de la commande change de branche, un autre écrit sur la branche courante.
         verifierBasculesCroisees(ctx, v);
         // Harnais : l'outil de revue reçoit l'identité de l'agent qui le lance.
         if (v.decision !== 'deny' && lireHarnais(ctx.racine)) {
-          const h = path.resolve(ctx.cwd) === ctx.racine ? examinerAppelRevue(ctx, t.command) : null;
+          const h = examinerAppelRevue(ctx, t.command, outil);
           if (h && h.decision !== 'aucune') v.ajouter(h.decision, h.raison);
         }
         if (t.run_in_background && v.decision === 'ask' && v.raisons.some((r) => r.includes('Harnais : '))) {
@@ -2733,6 +2756,11 @@ function examiner(entree, ctx) {
         }
       }
       break;
+    case 'AskUserQuestion': {
+      const minutes = ctx.principal ? absence(ctx.racine, entree.transcript_path) : null;
+      if (minutes !== null) v.ajouter('deny', questionsEnFile(ctx.racine, minutes, t));
+      break;
+    }
     default:
       if (outil.startsWith('mcp__')) {
         const autorises = (ctx.zones.mcp_autorises || []).map((x) => new RegExp(`^(${x})$`));
@@ -2747,7 +2775,7 @@ function examiner(entree, ctx) {
 
 const ROLES_AGENTS = ['concepto', 'testo', 'codo', 'codo-renfort', 'executo', 'securo', 'grapho', 'grapho-releve'];
 /** Nombre de sous-agents en même temps (agents_paralleles de configuration/harnais.json, choix de Fef). */
-function placeDAgent(ctx, v, destinataire = null) {
+function placeDAgent(ctx, v, destinataire = null, reserver = true) {
   if (destinataire) {
     // Seuls les sous-agents déjà lancés dans cette session sont suivis ; un autre destinataire ne prend pas de place.
     let connus = {};
@@ -2763,7 +2791,7 @@ function placeDAgent(ctx, v, destinataire = null) {
     if (destinataire in actifs || (parNom && Object.keys(actifs).some((id) => connus[id]?.startsWith(role)))) return;
     if (!(destinataire in connus) && !parNom) return;
   }
-  const raison = barriereAgents(ctx.racine);
+  const raison = barriereAgents(ctx.racine, { reserver });
   if (raison) v.ajouter('deny', raison);
 }
 
@@ -2812,13 +2840,17 @@ let entree = {};
 try {
   entree = lireEntree();
   const ctx = contexte(entree);
+  ctx.appel = entree.tool_use_id;
+  ctx.transcription = entree.transcript_path;
   try {
     reporterAttente(ctx.racine);
   } catch {
     /* repris au prochain appel */
   }
   if (APRES.has(entree.hook_event_name)) {
-    noterReponse(ctx.racine, entree.tool_use_id);
+    if (noterReponse(ctx.racine, entree.tool_use_id)) noterPresence(ctx.racine);
+    if (ctx.principal && entree.hook_event_name === 'PostToolUse') noterAccordModele(ctx.racine, entree.tool_use_id);
+    if (['Agent', 'Task'].includes(entree.tool_name)) process.exit(0); // rien d'écrit à contrôler : l'agent lancé l'est à son tour
     // Écriture faite par un outil de fichiers : son auteur est noté, pour que
     // le contrôle après coup d'un autre agent ne la lui impute pas.
     const cible = entree.tool_input?.file_path || entree.tool_input?.notebook_path;
@@ -2836,6 +2868,15 @@ try {
     if (sortie) process.stdout.write(JSON.stringify(sortie));
   } else {
     const v = examiner(entree, ctx);
+    // Run lancé, Fef absent : une demande n'attend pas, elle devient un refus mis en file. Jamais l'inverse.
+    if (ctx.principal && v.decision === 'ask') {
+      const minutes = absence(ctx.racine, entree.transcript_path);
+      if (minutes !== null) {
+        v.decision = 'deny';
+        v.raisons = [demandeEnFile(ctx.racine, minutes, v.raisons.join(' '), entree.tool_input?.command || entree.tool_input?.file_path)];
+        oublierAccords(ctx.racine);
+      }
+    }
     if (v.decision !== 'aucune') {
       repondre(v.decision, v.raisons.join(' '));
       noterRefus(ctx, v.decision, v.raisons.join(' '));

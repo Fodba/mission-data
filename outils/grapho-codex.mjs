@@ -23,23 +23,29 @@
 //
 // Usage :
 //   node outils/grapho-codex.mjs --objet "<objet>" --brief <fichier>
-//        [--image <fichier>]... [--nouvelle-session] [--forcer] [--racine <dossier>]
+//        [--image <fichier>]... [--captures <dossier>] [--nouvelle-session] [--forcer] [--racine <dossier>]
+//
+// --captures recette/captures/<date> : jugement du rendu avant une bêta. Les images du dossier sont jointes et
+// contrôlées avant l'appel (aucun quota dépensé sur des captures périmées) ; le jugement est lu dans la réponse
+// et enregistré ici, pas par Piloto (harnais-recette.mjs).
 //
 // Codes de sortie : celui de Codex ; 2 = erreur d'usage ; 3 = budget atteint ;
 // 4 = Grapho relevé par Claude (outils/releve-grapho.mjs).
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 
 function options(argv) {
-  const o = { racine: process.cwd(), objet: null, brief: null, images: [], nouvelle: false, forcer: false };
+  const o = { racine: process.cwd(), objet: null, brief: null, images: [], captures: null, nouvelle: false, forcer: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--racine') o.racine = argv[++i];
     else if (a === '--objet') o.objet = argv[++i];
     else if (a === '--brief') o.brief = argv[++i];
     else if (a === '--image') o.images.push(argv[++i]);
+    else if (a === '--captures') o.captures = argv[++i];
     else if (a === '--nouvelle-session') o.nouvelle = true;
     else if (a === '--forcer') o.forcer = true;
     else throw new Erreur(`option inconnue : ${a}`);
@@ -47,6 +53,28 @@ function options(argv) {
   if (!o.objet || !o.brief) throw new Erreur('--objet et --brief sont obligatoires');
   o.racine = path.resolve(o.racine);
   return o;
+}
+
+const FORME = `
+
+---
+Termine ta réponse par ce bloc, et rien après : tous tes défauts, ou une liste vide si tu acceptes le rendu.
+\`\`\`json
+{"defauts":[{"gravite":"bloquant|majeur|mineur","fichier":"<capture ou écran>","constat":"…","correction":"…"}]}
+\`\`\`
+`;
+
+/** Dernier bloc JSON de la réponse qui porte « defauts », ou null. */
+function jugementDe(reponse) {
+  for (const m of [...reponse.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)].reverse()) {
+    try {
+      const v = JSON.parse(m[1]);
+      if (Array.isArray(v?.defauts)) return v;
+    } catch {
+      /* bloc suivant */
+    }
+  }
+  return null;
 }
 
 class Erreur extends Error {
@@ -206,6 +234,12 @@ async function main() {
 
   const brief = path.resolve(o.racine, o.brief);
   if (!fs.existsSync(brief)) throw new Erreur(`brief introuvable : ${brief}`);
+  // Codex la prend à la lettre et refuse de travailler : un appel perdu chez ClaudeUI (2026-12-23).
+  const condition = fs.readFileSync(brief, 'utf8').split(/\r?\n/).slice(0, 20).find((l) => /\bnon lanc[ée]|[àa] lancer (seulement|uniquement|apr[èe]s)|ne pas lancer/i.test(l));
+  if (condition) throw new Erreur(`le brief porte une condition de lancement (« ${condition.trim().slice(0, 120)} ») : retire-la, elle va dans ton message à Piloto. Codex n'a pas été appelé.`);
+  // Donnés tels quels à la ligne de commande : un guillemet y ouvrirait un autre réglage.
+  if (config.modele && !/^[\w.:/-]{1,60}$/.test(config.modele)) throw new Erreur('configuration/codex.json : « modele » invalide (lettres, chiffres, . : / _ - seulement)');
+  if (config.effort && !/^[a-z]{2,12}$/.test(config.effort)) throw new Erreur('configuration/codex.json : « effort » invalide (un mot en minuscules : low, medium, high…)');
 
   if (config.releve) {
     throw new Erreur(
@@ -221,6 +255,17 @@ async function main() {
         "Demande à Fef s'il accepte un appel de plus (puis --forcer), ou mets les tâches de Grapho en attente.",
       3,
     );
+  }
+
+  const recette = o.captures ? await import(pathToFileURL(path.join(o.racine, '.claude', 'hooks', 'harnais-recette.mjs'))) : null;
+  let commit = null;
+  if (recette) {
+    try {
+      o.images.push(...recette.verifierCaptures(o.racine, o.captures));
+    } catch (e) {
+      throw new Erreur(`${e.message}. Codex n'a pas été appelé.`);
+    }
+    commit = execFileSync('git', ['-C', o.racine, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   }
 
   const n = config.appels + 1;
@@ -254,7 +299,7 @@ async function main() {
     config.session = id;
     sauver();
   };
-  const r = await lancer(args, fs.readFileSync(brief, 'utf8'), o.racine, noter, surSession);
+  const r = await lancer(args, fs.readFileSync(brief, 'utf8') + (recette ? FORME : ''), o.racine, noter, surSession);
   const duree = Math.round((Date.now() - debut) / 1000);
   if (r.stderr) fs.writeFileSync(path.join(dossierReponses, `${num}-stderr.log`), r.stderr);
 
@@ -271,6 +316,19 @@ async function main() {
   const corps = ok
     ? reponse || '(Codex n\'a pas rendu de message final.)'
     : `Codex a échoué (code ${r.code}) : ${r.erreurs.join(' ; ') || 'voir ' + path.relative(o.racine, dossierReponses) + `/${num}-stderr.log`}`;
+  if (ok && recette) {
+    const v = jugementDe(reponse);
+    let suite;
+    try {
+      if (!v) throw new Error('pas de bloc JSON « defauts » lisible dans la réponse');
+      const defauts = recette.validerDefauts(v, { recette: true, souple: true });
+      recette.enregistrerJugement(o.racine, 'captures', { defauts, commit, par: 'grapho-codex', dossier: o.captures });
+      suite = `Jugement des captures enregistré : ${defauts.length} défaut(s).`;
+    } catch (e) {
+      suite = `⚠ jugement non enregistré (${e.message}) : la bêta reste refusée. Reprends la session avec un brief court qui demande le seul bloc JSON, ou demande une exception à Fef.`;
+    }
+    process.stdout.write(`${suite}\n`);
+  }
   const u = r.usage;
   fs.appendFileSync(
     path.join(o.racine, 'coordination', 'piloto.md'),

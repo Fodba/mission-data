@@ -71,7 +71,7 @@
 
 Colonne **Niveau** : `courant` ou `renfort` ; elle décide du sous-agent qui code le ticket (`codo` ou `codo-renfort`, voir les consignes de Piloto). Les tickets sans code laissent la colonne vide.
 
-Colonne **Sécurité** : `sensible` pour un ticket qui touche une surface d'entrée, l'authentification ou les droits, les fichiers, le réseau, les secrets, les dépendances, la communication entre processus ou les données personnelles ; vide sinon. Au niveau de sécurité `complet`, un ticket `sensible` est relu par Securo en plus de Testo ; aux autres niveaux, la colonne reste vide.
+Colonne **Sécurité** : `sensible` pour un ticket qui touche une surface d'entrée, l'authentification ou les droits, les fichiers, le réseau, les secrets, les dépendances, la communication entre processus ou les données personnelles ; `attention` (ou `sensible, attention`) s'il crée ou change un point d'attention du projet ; vide sinon. La sévérité de sécurité (`configuration/phases.md`) dit lesquels Securo relit en plus de Testo : `attention` à `essentielle`, les deux à `équilibrée`, tous les tickets à `stricte`.
 
 Colonne **Agent** : l'agent qui a la main maintenant (`Testo`, `Codo-1`…) ; pendant les revues, tous les relecteurs qui n'ont pas rendu leur verdict (`Testo, Securo`). Colonne **Branche** : `feature/<sujet>`, dont le worktree est `.claude/worktrees/<sujet>/`. Les tickets de conception ou de graphisme sans branche laissent la colonne vide.
 

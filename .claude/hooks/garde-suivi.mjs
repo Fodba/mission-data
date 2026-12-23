@@ -469,6 +469,12 @@ export function ecarts(ctx, avant, traces = [], finCmd = Date.now()) {
       ? []
       : modifies.filter((k) => !k.startsWith('.claude/agents/') && k !== '.git/config')
     : modifies;
+  // Retour sur la branche de développement depuis des hooks différents : ceux du disque sont ceux qu'elle porte
+  // depuis avant la commande, personne ne les a modifiés (revue E, m3).
+  if (fautifs.length && ctx.principal && apres.dev && apres.dev === avant.refs.dev && gitLire(ctx.racine, 'rev-parse', '--abbrev-ref', 'HEAD')?.trim() === ctx.brancheDev) {
+    const differents = gitLireBrut(ctx.racine, 'status', '--porcelain', '--untracked-files=all', '--', ...fautifs);
+    if (differents !== null) fautifs = fautifs.filter((k) => k.startsWith('.git/') || differents.split(/\r?\n/).some((l) => l.slice(3) === k));
+  }
   if (!ctx.principal) {
     // Ce que Piloto avait le droit de faire pendant ce temps (son propre
     // contrôle après coup le juge selon ses règles).

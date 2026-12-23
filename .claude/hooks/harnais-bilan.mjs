@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ajouterAuProjet, dossierEtat, masquer } from './garde-commun.mjs';
 import { DOSSIER_FICHES, etatHarnais, lireFiches, lireHarnais, ticketDeBranche, worktreeDe } from './harnais.mjs';
+import { bilanSecurite } from './harnais-securite.mjs';
 
 const FICHIER = `${DOSSIER_FICHES}/evenements.jsonl`;
 
@@ -61,17 +62,18 @@ export function noterDecision(racine, { decision, agent, regle, raison, entree }
   }
 }
 
-/** Après une commande : si elle avait fait l'objet d'une question, Fef a dit oui. */
+/** Après une commande : si elle avait fait l'objet d'une question, Fef a dit oui. Rend true dans ce cas. */
 export function noterReponse(racine, id) {
-  if (!id) return;
+  if (!id) return false;
   const f = fichierQuestion(racine, id);
-  if (!fs.existsSync(f)) return;
+  if (!fs.existsSync(f)) return false;
   try {
     noterEvenement(racine, { type: 'accord', ...JSON.parse(fs.readFileSync(f, 'utf8')) });
     fs.rmSync(f, { force: true });
   } catch {
     /* bilan incomplet */
   }
+  return true;
 }
 
 /** Code non relu trouvé sur la branche de développement : noté une fois, pas à chaque rappel ; null : tout est en ordre. */
@@ -145,6 +147,7 @@ export function lignesBilan(racine, seul = null) {
     res.push(`${id || 'Hors ticket'} · ${detail.join(' · ')}`);
   }
   if (!res.length) return ['Aucun événement noté pour le moment.'];
+  if (!seul) res.push(...bilanSecurite(racine));
   const signales = tous.filter((e) => e.type === 'signale');
   if (signales.length) res.push(`Code non relu arrivé sur la branche de développement, arrêté après coup : ${signales.length}`, ...signales.map((e) => `  ${e.texte}`));
   const tort = tous.filter((e) => e.type === 'a-tort');

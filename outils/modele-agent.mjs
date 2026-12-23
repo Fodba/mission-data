@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Change le modèle (et l'effort) d'un agent Claude en cours de projet, avec
-// l'accord de Fef : met à jour sa définition (.claude/agents/<rôle>.md), sa
+// Change le modèle (et l'effort) d'un agent Claude en cours de projet. Lancé par
+// Piloto seul, le garde-fou demande l'accord de Fef (.claude/hooks/harnais-modeles.mjs) : met à jour sa définition (.claude/agents/<rôle>.md), sa
 // fiche (lignes Modèle et Effort, ou ligne Renfort / Relève) et ajoute une
 // ligne à l'historique des modèles de la fiche. Tout ou rien : en cas
 // d'erreur, aucun fichier ne reste modifié.
@@ -23,6 +23,7 @@ import {
   cheminFiche,
   ecrireDefinition,
   ecrireFiche,
+  ecrireFichier,
   effortSansChoix,
   lireChoixModele,
   lireDefinition,
@@ -39,7 +40,7 @@ function options(argv) {
     o[cle] = argv[++i];
   }
   if (!o.agent || !o.modele) throw new ErreurModele('--agent et --modele sont obligatoires');
-  if (!o.raison || !o.raison.trim()) throw new ErreurModele("--raison est obligatoire : elle va dans l'historique de la fiche (dis aussi que Fef a donné son accord)");
+  if (!o.raison || !o.raison.trim()) throw new ErreurModele("--raison est obligatoire : elle va dans l'historique de la fiche");
   o.racine = path.resolve(o.racine);
   o.agent = o.agent.trim().toLowerCase();
   return o;
@@ -69,11 +70,13 @@ function main() {
   // Sauvegarde, pour tout restaurer si une écriture échoue.
   const fichiers = [cheminDefinition(o.racine, role), cheminFiche(o.racine, role)];
   const copies = fichiers.map((f) => fs.readFileSync(f, 'utf8'));
+  // Vérifiés avant la première écriture, réécrits tels quels : un lien arrête tout sans rien changer.
+  fichiers.forEach((f, i) => ecrireFichier(f, copies[i]));
   try {
     ecrireDefinition(o.racine, role, choix.modele, effort);
     ecrireFiche(o.racine, role, choix.modele, effort, jour(), o.raison.trim());
   } catch (e) {
-    fichiers.forEach((f, i) => fs.writeFileSync(f, copies[i]));
+    fichiers.forEach((f, i) => ecrireFichier(f, copies[i]));
     throw e;
   }
   process.stdout.write(

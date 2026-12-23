@@ -29,6 +29,8 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { brancheDeveloppement, branchePrincipale } from './branches.mjs';
 import { barriereOuverture, ticketDeBranche } from '../.claude/hooks/harnais.mjs';
+import { barrierePlan } from '../.claude/hooks/harnais-plan.mjs';
+import { mettreEnService } from '../.claude/hooks/harnais-conception.mjs';
 import { noterEvenement } from '../.claude/hooks/harnais-bilan.mjs';
 
 const RACINE = process.cwd();
@@ -73,7 +75,11 @@ function liaisons() {
     if (typeof dossier !== 'string' || !dossier || path.isAbsolute(dossier) || path.normalize(dossier).split(/[\\/]/).includes('..')) {
       arreter(`configuration/worktrees.json : liaison hors du projet ou mal formée (${JSON.stringify(l)})`);
     }
-    return { dossier: path.normalize(dossier), temoin: typeof l === 'object' ? l.temoin : undefined };
+    // Témoin écrit depuis le dossier relié ou depuis la racine (« .venv/pyvenv.cfg ») : les projets écrivent les deux,
+    // et le second donnait une fausse alerte « .venv semble vidé » à chaque fermeture (2026-12-23).
+    const temoin = typeof l === 'object' && typeof l.temoin === 'string' && l.temoin ? path.normalize(l.temoin) : undefined;
+    const base = path.normalize(dossier).replace(/[\\/]+$/, '');
+    return { dossier: path.normalize(dossier), temoin: temoin?.startsWith(base + path.sep) ? temoin.slice(base.length + 1) : temoin };
   });
 }
 
@@ -133,8 +139,10 @@ const depart = correction ? branchePrincipale(RACINE) : brancheDeveloppement(RAC
 
 try {
   if (action === 'ouvrir') {
-    // Harnais : seulement un ticket du plan, dans le périmètre de la version.
-    const raison = barriereOuverture(RACINE, branche);
+    const service = mettreEnService(RACINE);
+    if (service) etape(service);
+    // Harnais : seulement un ticket du plan, dans le périmètre de la version, plan et pointeur de reprise à jour.
+    const raison = barriereOuverture(RACINE, branche) || barrierePlan(RACINE);
     if (raison) {
       noterEvenement(RACINE, { type: 'outil', action: 'worktree ouvrir', ok: false, agent: 'piloto', ticket: ticketDeBranche(RACINE, branche)?.Id || null, texte: raison.slice(0, 160) });
       arreter(raison);

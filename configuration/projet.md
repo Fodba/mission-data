@@ -4,7 +4,7 @@
 |---|---|
 | Produit | Mission Data |
 | Dossier | `mission-data` |
-| Kit greffé le | 2026-12-21, avec le kit agentique v0.5.0 ; mis à jour le 2026-12-23 en v0.6.0-beta.1 (harnais) |
+| Kit greffé le | 2026-12-21, avec le kit agentique v0.5.0 ; mis à jour le 2026-12-23 en v0.6.0-beta.2 (harnais) |
 | Origine | projet existant, greffé le 2026-12-21 (branche principale `main`) |
 | Mode de cadrage | autonome |
 | Moteur de Grapho | Codex |
@@ -15,7 +15,7 @@
 | Validation des maquettes par Fef | non |
 | État du run | lancé |
 
-Niveau de sécurité : quand Piloto fait appel à Securo — `complet` : phases 1, 3, 4 et 5 ; `léger` : phases 1 et 5 ; `aucun` : jamais (détail dans `configuration/phases.md`).
+Sévérité de sécurité : ce que Securo exige sur ce projet (`configuration/phases.md`). Elle se change par `node outils/revue.mjs securite`, avec l'accord de Fef ; modifier la ligne ci-dessus est sans effet.
 
 États du run : `adoption` (projet existant greffé : Piloto mène d'abord la phase d'adoption, voir ses consignes), `en préparation` (Fef et Piloto font le point avant de lancer), `lancé` (Piloto avance seul et reprend sans attendre après une coupure), `en pause`, `en attente de validation`, `livré`.
 

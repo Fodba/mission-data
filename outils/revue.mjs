@@ -19,7 +19,9 @@
 //          "non_automatisable": "raison, si aucun script ne peut vérifier la correction" } ] }
 //        liste vide = accepté ; un bloquant ou un majeur = refusé (l'outil en décide, pas l'agent)
 //   node outils/revue.mjs mineurs  --ticket T07           reporte les mineurs dans points-mineurs.md   (Piloto)
-//   node outils/revue.mjs perimetre --figer | --ajouter T26 --raison "…"                     (Piloto, accord de Fef)
+//   node outils/revue.mjs perimetre --figer | --ajouter T26,T27 --raison "…" [--origine T25|captures|audit]   (Piloto, accord de Fef)
+//        --origine : la revue qui a trouvé les défauts ; dans la limite du mandat (autonomie.corrections_max), sans question
+//   node outils/revue.mjs cloturer --version v1.0.0          version terminée : range ses fiches ; ensuite, perimetre --figer pour la suivante   (Piloto, accord de Fef)
 //   node outils/revue.mjs deroger  --ticket T07 --raison "…"                                 (Piloto, accord de Fef)
 //   node outils/revue.mjs rouvrir  --ticket T07 --raison "…"  annule un tour coincé ; même relecteurs au suivant (Piloto)
 //   node outils/revue.mjs regulariser --raison "…"        accepte le code non relu arrivé sur dev        (Piloto, accord de Fef)
@@ -27,8 +29,23 @@
 //   node outils/revue.mjs bilan [--ticket T07]             refus, questions, réponses, temps, blocages répétés
 //   node outils/revue.mjs signaler --raison "…" [--ticket T07]  note un blocage jugé à tort          (Piloto)
 //   node outils/revue.mjs preparer                         projet déjà commencé : ce qu'adopter ferait, réglages proposés
-//   node outils/revue.mjs adopter [--acceptes T14,T16]     met le harnais en route, une seule question     (Piloto, accord de Fef)
-//   node outils/revue.mjs etat [--ticket T07]             où en est chaque ticket, qui lancer
+//   node outils/revue.mjs adopter [--acceptes T14,T16] [--fichier .tmp/piloto/securite.json]
+//        met le harnais en route, avec la sécurité choisie : une seule question                          (Piloto, accord de Fef)
+//   node outils/revue.mjs suite --agent executo|piloto     suite complète (commande_suite), partie par partie ; reprend où elle en était
+//   node outils/revue.mjs captures --agent grapho --dossier recette/captures/<date> --fichier .tmp/grapho/captures.json
+//        { "defauts": [ { "gravite", "fichier": "écran", "constat", "correction" } ] } (Grapho-Codex : outils/grapho-codex.mjs --captures)
+//   node outils/revue.mjs audit --commit <lu> --fichier .tmp/securo/audit.json                                (Securo)
+//   node outils/revue.mjs accepter --piece specs|maquettes|securite --agent testo|concepto|securo --fichier .tmp/<agent>/<piece>.json
+//        juge une pièce de conception avant que le périmètre soit fixé ; même forme que captures. Securo peut y ajouter
+//        "construites": [ { "exigence": "R-SEC-01", "preuve": "fichier:ligne" } ] : déjà construites, sans test
+//   node outils/revue.mjs excepter [--piece specs] --raison "…"   bêta sans toutes ses preuves, ou pièce de conception manquante (Piloto, accord de Fef)
+//   node outils/revue.mjs conseil [--reponses "usage=moi,internet=non,apports=code,garde=rien,perte=travail"]
+//        sans réponses : les cinq questions ; avec : la sévérité de sécurité conseillée, ce qu'elle accepte et coûte
+//        --projet : projet déjà commencé, état des lieux des exigences et demande à préparer
+//   node outils/revue.mjs securite --fichier .tmp/piloto/securite.json     change la sécurité du projet (Piloto, accord de Fef)
+//        { "raison", "reponses", "severite", "reglages": { "revue", "corriger", "tours", "audit", "audit_perime", "majeur_beta", "exigences_max" },
+//          "attention": [ { "nom", "fichiers": ["motif"] } ], "accepter": [ { "quoi", "pourquoi", "classe", "jusqua", "exigence" } ], "retirer": ["RA-01"] } ; seule la raison est obligatoire
+//   node outils/revue.mjs etat [--ticket T07]            où en est chaque ticket, qui lancer
 //   node outils/revue.mjs estimer                         fourchette mesurée sur les tickets acceptés
 
 import fs from 'node:fs';
@@ -37,9 +54,15 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { brancheDeveloppement } from './branches.mjs';
 import {
-  ACTIONS, CAUSES, DOSSIER_FICHES, GRAVITES, accepterDev, agentsActifs, avecVerrou, barrierePerimetre, cibleJeton, consommerJeton, controleDev, correspond, dansProjet, ecrireFiche, estFait, estSensible,
-  fichiersEntre, git, graves, lireFiche, lireFiches, lireHarnais, mineursAReporter, surDeveloppement, testsManquants, ticketDeBranche, ticketsDeBranche, ticketsDuPlan, verifierNom, worktreeDe,
+  ACTIONS, DOSSIER_FICHES, GRAVITES, accepterDev, agentsActifs, avecVerrou, barrierePerimetre, cibleJeton, consommerJeton, controleDev, correspond, dansProjet, ecrireFiche, estFait, estSensible,
+  fichiersEntre, git, graves, horsRevueRefuses, lireFiche, lireFiches, lireHarnais, mineursAReporter, refusPerimetre, surDeveloppement, testsManquants, ticketDeBranche, ticketsDeBranche, ticketsDuPlan, verifierNom, worktreeDe,
 } from '../.claude/hooks/harnais.mjs';
+import { codeChange, commandesSuite, enregistrerJugement, lignesRecette, manquesRecette, modifierRecette, texteManques, validerDefauts, verifierCaptures } from '../.claude/hooks/harnais-recette.mjs';
+import { appliquerSecurite, attentionARegler, estAttention, etatDesLieux, lignesSecurite, lireDemande, lireReponses, reglagesSecurite, securoRelit, texteConseil, texteQuestions } from '../.claude/hooks/harnais-securite.mjs';
+import { PIECES, accepterPiece, excepterPiece, lignesConception, mettreEnService } from '../.claude/hooks/harnais-conception.mjs';
+import { cloturer as cloreVersion, fichesCloses, lignesVersion, refusCloture, ticketsAFiger } from '../.claude/hooks/harnais-version.mjs';
+import { retardsPlan } from '../.claude/hooks/harnais-plan.mjs';
+import { ajoutsSousMandat, autonomie, lignesAutonomie, sousMandat } from '../.claude/hooks/harnais-autonomie.mjs';
 import { dossierEtat, masquer } from '../.claude/hooks/garde-commun.mjs';
 import { lignesBilan, noterEvenement } from '../.claude/hooks/harnais-bilan.mjs';
 
@@ -59,9 +82,10 @@ function options(argv) {
   const [action, ...reste] = argv;
   if (!Object.hasOwn(ACTIONS, action || '')) refuser(`action attendue : ${Object.keys(ACTIONS).join(', ')} (usage en tête de outils/revue.mjs)`);
   const o = { action };
-  const permises = ['--ticket', '--agent', '--fichiers', '--sans-rouge', '--fichier', '--ajouter', '--raison', '--retirer', '--id', '--acceptes'];
+  const permises = ['--ticket', '--agent', '--fichiers', '--sans-rouge', '--fichier', '--ajouter', '--raison', '--retirer', '--id', '--acceptes', '--dossier', '--commit', '--reponses', '--piece', '--origine', '--version'];
   for (let i = 0; i < reste.length; i++) {
     if (reste[i] === '--figer') o.figer = true;
+    else if (reste[i] === '--projet') o.projet = true;
     else if (permises.includes(reste[i]) && i + 1 < reste.length) o[reste[i].slice(2).replace('-', '_')] = reste[++i];
     else refuser(`option inconnue ou sans valeur : ${reste[i]}`);
   }
@@ -95,6 +119,8 @@ function reglages() {
   const manque = ['commande_tests', 'commande_controles', 'sensibles', 'contenu'].filter((k) => c[k] === null || c[k] === undefined);
   if (manque.length) refuser(`configuration/harnais.json pas encore réglé (${manque.join(', ')}) : Piloto le remplit en fin de phase 3, avec l'accord de Fef`);
   if (!c.commande_tests.includes('{fichiers}')) refuser('commande_tests doit contenir {fichiers}');
+  const points = attentionARegler(reglagesSecurite(RACINE));
+  if (points.length) refuser(`points d'attention sans fichiers dans configuration/harnais.json (securite.attention) : ${points.join(' ; ')}. Piloto écrit leurs motifs, avec l'accord de Fef ; sans eux, Securo ne relirait rien`);
   return c;
 }
 
@@ -103,13 +129,69 @@ function propre(wt, ...o) {
   if (reste) refuser(`tout doit être commité dans le worktree ; il reste :\n${reste.split('\n').slice(0, 8).join('\n')}`);
 }
 
-/** Lance une commande par lancer.mjs (dossier temporaire, durée bornée) ; un seul lancement à la fois. */
-function lancer(c, role, wt, commande) {
+/** Lance une commande par lancer.mjs (dossier temporaire, durée bornée) ; un seul lancement à la fois. Rend son code. */
+function executer(role, wt, commande, duree, stdio = 'inherit') {
   // Hérité d'un lancement de node --test, il ferait sauter les tests, comptés verts à tort.
   const { NODE_TEST_CONTEXT, ...env } = process.env;
-  const r = avecVerrou(RACINE, 'tests', () => spawnSync(process.execPath, [path.join(RACINE, 'outils', 'lancer.mjs'), '--agent', role, '--dans', wt, '--duree', String(c.duree_max_minutes), '--lignes', '25', '--', commande], { cwd: RACINE, env, stdio: ['ignore', 'inherit', 'inherit'] }), { attente: 1000, age: (c.duree_max_minutes + 1) * 60000 });
-  if (r.status === 124) refuser(`arrêté après ${c.duree_max_minutes} min : réduis les tests du ticket (duree_max_minutes de configuration/harnais.json)`);
-  return r.status;
+  return avecVerrou(RACINE, 'tests', () => spawnSync(process.execPath, [path.join(RACINE, 'outils', 'lancer.mjs'), '--agent', role, '--dans', wt, '--duree', String(duree), '--lignes', '25', '--', commande], { cwd: RACINE, env, stdio: ['ignore', stdio, stdio] }), { attente: 1000, age: (duree + 1) * 60000 }).status;
+}
+function lancer(c, role, wt, commande, duree = c.duree_max_minutes, conseil = 'réduis les tests du ticket (duree_max_minutes de configuration/harnais.json)') {
+  const code = executer(role, wt, commande, duree);
+  if (code === 124) refuser(`arrêté après ${duree} min : ${conseil}`);
+  return code;
+}
+
+// --- Tests voisins (ClaudeUI, T59-d mergé avec cinq fichiers de tests rouges, 2026-12-23) ---
+
+const TEST_LANCABLE = /(^|\/)test_[^/]*\.py$|_test\.\w+$|\.(test|spec)\.\w+$/;
+const GENERIQUE = /^(index|main|__init__|__main__|mod|utils?|types|config)\.\w+$/i;
+const pourMotif = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Un texte de test cite-t-il ce fichier : par son nom, ou par le module Python ? */
+function cite(texte, f) {
+  const base = path.posix.basename(f);
+  // « index.js » ne dit rien seul : son dossier doit suivre.
+  const nom = GENERIQUE.test(base) ? f.split('/').slice(-2).join('/') : base;
+  if (new RegExp(`(?<![\\w-])${pourMotif(nom)}(?!\\w)`).test(texte)) return true;
+  if (!f.endsWith('.py')) return false;
+  const [module, ...parents] = f.slice(0, -3).split('/').reverse();
+  const paquet = parents.reverse().join('.');
+  return new RegExp(`\\b${pourMotif([paquet, module].filter(Boolean).join('.'))}\\b`).test(texte) || (!!paquet && new RegExp(`from\\s+${pourMotif(paquet)}\\s+import[^\\n]*\\b${pourMotif(module)}\\b`).test(texte));
+}
+
+/** Tests suivis, pas enregistrés pour ce ticket, qui ont changé avec lui ou qui citent un fichier qu'il change ; les plus concernés d'abord. */
+function testsVoisins(wt, touches, enregistres) {
+  const produits = touches.filter((f) => !TEST_LANCABLE.test(f) && !/\.(md|txt)$/i.test(f));
+  return (git(wt, '-c', 'core.quotepath=off', 'ls-files') || '').split(/\r?\n/).filter((f) => TEST_LANCABLE.test(f) && !enregistres.includes(f) && fs.existsSync(path.join(wt, f))).map((f) => {
+    const texte = fs.readFileSync(path.join(wt, f), 'utf8');
+    return { f, n: (touches.includes(f) ? 1000 : 0) + produits.filter((x) => cite(texte, x)).length };
+  }).filter((x) => x.n).sort((a, b) => b.n - a.n || a.f.localeCompare(b.f)).map((x) => x.f);
+}
+
+/**
+ * Lance les tests voisins avant d'ouvrir la revue. Un rouge arrête le ticket s'il est vert sur la branche de
+ * développement ; déjà rouge là-bas, il est signalé aux relecteurs. Rend ce que la fiche en garde.
+ */
+function verifierVoisins(c, o, wt, touches, enregistres) {
+  const tous = testsVoisins(wt, touches, enregistres);
+  const liste = tous.slice(0, c.voisins_max);
+  if (!liste.length) return null;
+  const commande = (l) => c.commande_tests.replace('{fichiers}', () => citer(l));
+  const dev = brancheDeveloppement(RACINE);
+  const reste = tous.length - liste.length;
+  dire(`▶ ${liste.length} fichier(s) de tests voisins, qui citent ce que le ticket change${reste ? ` (${reste} autre(s) laissé(s) à la suite complète)` : ''} : ${liste.join(', ')}`);
+  const code = executer(o.agent, wt, commande(liste), c.duree_max_minutes);
+  if (code === 0) return { lances: liste };
+  if (code === 124) {
+    dire(`  ⚠ tests voisins arrêtés après ${c.duree_max_minutes} min, rien n'est prouvé pour eux : la suite complète les lancera.`);
+    return { lances: [], inacheves: liste };
+  }
+  // Un par un, pour dire lesquels, et s'ils l'étaient déjà.
+  const rouges = liste.filter((f) => executer(o.agent, wt, commande([f]), c.duree_max_minutes, 'ignore') !== 0);
+  const avant = rouges.filter((f) => fs.existsSync(path.join(RACINE, f)) && executer(o.agent, RACINE, commande([f]), c.duree_max_minutes, 'ignore') !== 0);
+  const siens = rouges.filter((f) => !avant.includes(f));
+  if (siens.length) rouge(`tests voisins rouges à cause de ce ticket (verts sur ${dev}) : ${siens.join(', ')}. Corrige le code, ou fais adapter ces tests par Testo s'ils sont périmés (il les enregistre)`);
+  if (avant.length) dire(`  ⚠ tests voisins déjà rouges sur ${dev}, avant ce ticket : ${avant.join(', ')}. À signaler à Piloto : un ticket à part.`);
+  return { lances: liste, deja_rouges: avant };
 }
 
 /** Fichiers donnés à la commande de tests : protégés s'ils portent autre chose que des lettres simples. */
@@ -153,10 +235,16 @@ function tests(o) {
   dire(`✔ ${t.Id} : ${fichiers.length} fichier(s) de tests ${code !== null ? 'vus rouges' : `enregistrés sans rouge (${o.sans_rouge})`} sur ${tete.slice(0, 7)}. Codo peut coder.`);
 }
 
+/** Sécurité en vigueur ; un projet d'avant doit avoir un niveau lisible. */
+function securiteEnVigueur() {
+  const s = reglagesSecurite(RACINE);
+  if (s.ancien && !s.niveau) refuser('niveau de sécurité illisible dans configuration/projet.md : aucun, léger ou complet, seul dans la cellule');
+  return s;
+}
+
 /** Relecteurs du tour, d'après les fichiers réellement modifiés (et le marquage du plan). */
 function relecteurs(c, t, f, wt, tete) {
-  const niveau = (/^\|\s*Niveau de sécurité\s*\|([^|]*)\|/m.exec(fs.readFileSync(path.join(RACINE, 'configuration', 'projet.md'), 'utf8'))?.[1] || '').replace(/[*`]/g, '').trim().toLowerCase();
-  if (!['aucun', 'léger', 'complet'].includes(niveau)) refuser(`niveau de sécurité illisible dans configuration/projet.md (« ${niveau} ») : aucun, léger ou complet, seul dans la cellule`);
+  const securite = securiteEnVigueur();
   // Commit du tour précédent introuvable (historique refait) : comparaison entière, comme au premier tour.
   const premier = !f.tour || git(wt, 'cat-file', '-e', `${f.commit}^{commit}`) === null;
   // --no-renames : un fichier sorti d'un dossier sensible compte sous ses deux noms.
@@ -165,8 +253,10 @@ function relecteurs(c, t, f, wt, tete) {
   const demandeurs = premier ? [] : f.annule ? f.relecteurs : Object.entries(f.verdicts).filter(([, v]) => graves(v.defauts).length).map(([r]) => r);
   const r = new Set(['testo', ...demandeurs]);
   const groupe = ticketsDeBranche(RACINE, t.Branche);
-  const marque = [t, ...groupe].some((x) => estSensible(x) || (lireFiche(RACINE, 'perimetre')?.sensibles || []).includes(x.Id));
-  if (niveau === 'complet' && (correspond2(touches, c.sensibles) || ((premier || groupe.length > 1) && marque))) r.add('securo');
+  const p = lireFiche(RACINE, 'perimetre');
+  // Le marquage vaut au premier tour ; ensuite, seulement si la branche porte plusieurs tickets.
+  const marque = (est, liste) => (premier || groupe.length > 1) && [t, ...groupe].some((x) => est(x) || (p?.[liste] || []).includes(x.Id));
+  if (securoRelit(securite, c, touches, horsRevueRefuses(c, touches).length > 0, { sensible: marque(estSensible, 'sensibles'), attention: marque(estAttention, 'attention') })) r.add('securo');
   if (correspond2(touches, c.contenu)) r.add('concepto');
   return { liste: ['testo', 'securo', 'concepto'].filter((x) => r.has(x)), touches };
 }
@@ -196,11 +286,23 @@ function demander(o) {
     }
   }
   if (fichiersTests.length && lancer(c, o.agent, wt, c.commande_tests.replace('{fichiers}', () => citer(fichiersTests))) !== 0) rouge('les tests du ticket ne passent pas');
+  const change = fichiersEntre(wt, dev, tete, '--no-renames', '--merge-base');
+  if (o.agent === 'testo') {
+    // Ticket qui ne change que des tests (ClaudeUI, T61) : pas de Codo à lancer pour une seule commande.
+    const code = horsRevueRefuses(c, change).filter((x) => !correspond(x, TESTS_USUELS));
+    if (code.length) refuser(`ce ticket change aussi ${code.slice(0, 4).join(', ')} : c'est à Codo de demander la revue`);
+  }
+  const voisins = verifierVoisins(c, o, wt, change, fichiersTests);
   if (c.commande_controles && lancer(c, o.agent, wt, c.commande_controles) !== 0) rouge('les contrôles automatiques ne passent pas');
   if (git(wt, 'rev-parse', 'HEAD') !== tete) refuser('la branche a bougé pendant les tests : recommence');
-  const { liste } = relecteurs(c, t, f, wt, tete);
+  const { liste: prevus } = relecteurs(c, t, f, wt, tete);
+  // Testo ne relit pas ses propres tests : Concepto les compare aux spécifications.
+  const liste = o.agent === 'testo' ? ['concepto', ...prevus.filter((r) => r === 'securo')] : prevus;
   if (f.tour && !f.annule) f.historique.push({ tour: f.tour, commit: f.commit, relecteurs: f.relecteurs, verdicts: f.verdicts, demande: f.demande });
   Object.assign(f, { etat: 'revue', tour: f.tour + 1, commit: tete, relecteurs: liste, verdicts: {}, demande: maintenant(), contenu_nouveau: nouveaux.length });
+  const s = securiteEnVigueur();
+  f.regles_securite = s.ancien ? null : { corriger: s.corriger, tours: s.tours };
+  f.voisins = voisins;
   delete f.derogation;
   delete f.annule;
   ecrireFiche(RACINE, t.Id, f);
@@ -210,7 +312,8 @@ function demander(o) {
   if (vides.length) dire(`  ⚠ Motifs de configuration/harnais.json qui ne désignent aucun fichier : ${vides.join(', ')}.`);
 }
 
-function lireDefauts(fichier) {
+/** `securite` : règles selon lesquelles Securo classe ses défauts ; null = gravité donnée telle quelle. */
+function lireDefauts(fichier, { recette = false, securite = null, tours = 0 } = {}) {
   const p = path.resolve(RACINE, fichier || '');
   if (!fichier || !p.startsWith(path.join(RACINE, '.tmp') + path.sep)) refuser('--fichier attend un fichier JSON de .tmp/');
   let v;
@@ -219,25 +322,13 @@ function lireDefauts(fichier) {
   } catch (e) {
     refuser(`verdict illisible : ${e.message}`);
   }
-  if (!Array.isArray(v?.defauts)) refuser('le verdict attend « defauts », une liste (vide = accepté)');
-  return v.defauts.map((d, i) => {
-    const manque = (m) => refuser(`défaut ${i + 1} : ${m}`);
-    if (!GRAVITES.includes(d?.gravite)) manque(`gravite attendue : ${GRAVITES.join(', ')}`);
-    if (!CAUSES.includes(d.cause)) manque(`cause attendue : ${CAUSES.join(', ')}`);
-    for (const k of ['fichier', 'constat', 'correction']) if (typeof d[k] !== 'string' || !d[k].trim()) manque(`« ${k} » est obligatoire`);
-    if (d.gravite !== 'mineur' && !String(d.test || '').trim() && !String(d.non_automatisable || '').trim()) manque('« test » (ce que le test ou le contrôle vérifiera) ou « non_automatisable » (raison) est obligatoire');
-    const r = { gravite: d.gravite, cause: d.cause, fichier: d.fichier, constat: d.constat, correction: d.correction };
-    if (String(d.test || '').trim()) r.test = String(d.test);
-    else if (String(d.non_automatisable || '').trim()) r.non_automatisable = String(d.non_automatisable);
-    // Ces textes partent dans des fichiers versionnés, et sont la consigne de Codo : jamais de secret, et jamais
-    // de texte changé en silence. Le relecteur voit ce qui serait caché et reformule.
-    for (const [k, x] of Object.entries(r)) if (masquer(x) !== x) manque(`« ${k} » contient ce qui ressemble à un secret (caché ici : ${masquer(x).replace(/\s+/g, ' ').slice(0, 300)}). Cite l'emplacement, jamais la valeur, puis relance ; si ce n'en est pas un, écris-le autrement`);
-    return r;
-  });
+  return validerDefauts(v, { recette, tours, securite });
 }
 
 function verdict(o) {
-  const defauts = lireDefauts(o.fichier);
+  // Règles figées à l'ouverture du tour : un changement de sévérité ne vaut que pour le suivant.
+  const ouverte = o.agent === 'securo' ? lire(o) : null;
+  const defauts = lireDefauts(o.fichier, { securite: ouverte?.regles_securite || null, tours: (ouverte?.historique || []).filter((x) => x.verdicts.securo).length });
   avecVerrou(RACINE, `fiche-${verifierNom(o.ticket)}`, () => {
     const { t, wt, tete } = situer(o);
     const f = lire(o);
@@ -296,9 +387,9 @@ function mineurs(o) {
 
 /** Périmètre de la version (tickets du plan) et point de départ du contrôle de la branche de développement. */
 function fixerPerimetre() {
-  const plan = ticketsDuPlan(RACINE);
-  if (!plan.length) refuser('aucun ticket dans le plan');
-  ecrireFiche(RACINE, 'perimetre', { tickets: plan.map((t) => t.Id), sensibles: plan.filter(estSensible).map((t) => t.Id), fixe: maintenant(), ajouts: [] });
+  if (!ticketsDuPlan(RACINE).length) refuser('aucun ticket dans le plan');
+  const plan = ticketsAFiger(RACINE);
+  ecrireFiche(RACINE, 'perimetre', { tickets: plan.map((t) => t.Id), sensibles: plan.filter(estSensible).map((t) => t.Id), attention: plan.filter(estAttention).map((t) => t.Id), fixe: maintenant(), ajouts: [] });
   const branche = brancheDeveloppement(RACINE);
   if (!lireFiche(RACINE, 'dev')) ecrireFiche(RACINE, 'dev', { branche, base: git(RACINE, 'rev-parse', `refs/heads/${branche}`), acceptes: [] });
   return plan.length;
@@ -328,6 +419,8 @@ function propositions(c) {
     else if (/node --test/.test(scripts.test || '')) p.commande_tests = 'node --test {fichiers}';
     else if (a('pytest.ini') || a('pyproject.toml') || a('tests/conftest.py') || a('requirements.txt')) p.commande_tests = `${python ? python.replaceAll('/', path.sep) : 'python'} -m pytest {fichiers}`;
   }
+  const suiteUsuelle = scripts.test ? 'npm test' : (c.commande_tests || p.commande_tests)?.includes('pytest') ? (c.commande_tests || p.commande_tests).replace(/\s*\{fichiers\}/, '') : null;
+  if (suiteUsuelle && (c.commande_suite === null || c.commande_suite === undefined)) p.commande_suite = suiteUsuelle;
   if (c.commande_controles === null || c.commande_controles === undefined) p.commande_controles = scripts.lint ? 'npm run lint' : '';
   return p;
 }
@@ -355,12 +448,16 @@ function decrire(ouverts) {
   }
 }
 
+/** En route : un périmètre, ou entre deux versions (le contrôle de la branche de développement continue). */
+const enRoute = () => !!lireHarnais(RACINE)?.actif && !!(lireFiche(RACINE, 'perimetre') || lireFiche(RACINE, 'dev'));
+
 function preparer(o) {
   const c = lireHarnais(RACINE) || {};
-  if (c.actif && lireFiche(RACINE, 'perimetre')) return dire('Le harnais est déjà en route sur ce projet.');
+  if (enRoute()) return dire('Le harnais est déjà en route sur ce projet.');
   const p = propositions(c);
   dire('Réglages de configuration/harnais.json (à valider par Fef) :');
   for (const k of ['commande_tests', 'commande_controles', 'sensibles', 'contenu']) dire(`  ${k} : ${c[k] !== null && c[k] !== undefined ? `${JSON.stringify(c[k])} (réglé)` : k in p ? `proposé ${JSON.stringify(p[k])}` : 'à remplir'}`);
+  for (const k of ['commande_suite', 'interface']) dire(`  ${k} (avant la première bêta) : ${c[k] !== null && c[k] !== undefined ? `${JSON.stringify(c[k])} (réglé)` : k in p ? `proposé ${JSON.stringify(p[k])}` : 'à remplir'}`);
   dire(`  agents_paralleles : ${c.agents_paralleles ?? 1}`);
   const ouverts = ticketsOuverts(listeAcceptes(o));
   dire(`Tickets ouverts : ${ouverts.length}`);
@@ -371,9 +468,11 @@ function preparer(o) {
 
 /** Met le harnais en route sur un projet déjà commencé : rien n'est refait, rien n'est perdu. */
 function adopter(o) {
-  const reprise = !!lireFiche(RACINE, 'perimetre');
-  if (reprise && lireHarnais(RACINE)?.actif) refuser('le harnais est déjà en route sur ce projet');
+  const reprise = !!(lireFiche(RACINE, 'perimetre') || lireFiche(RACINE, 'dev'));
+  if (enRoute()) refuser('le harnais est déjà en route sur ce projet');
   reglages();
+  // Lue avant toute écriture : une demande refusée laisse le projet comme il était.
+  const changement = o.fichier ? lireDemande(RACINE, o.fichier) : null;
   const acceptes = listeAcceptes(o);
   const ouverts = ticketsOuverts(acceptes);
   const inconnus = acceptes.filter((x) => !ouverts.some((y) => y.t.Id === x || y.avec.includes(x)));
@@ -393,6 +492,10 @@ function adopter(o) {
   const fichier = path.join(RACINE, 'configuration', 'harnais.json');
   fs.writeFileSync(fichier, JSON.stringify({ ...JSON.parse(fs.readFileSync(fichier, 'utf8')), actif: true }, null, 2) + '\n');
   dire(`✔ harnais en route : ${n} tickets dans la version, ${ouverts.length} ouvert(s).`);
+  if (changement) {
+    appliquerSecurite(RACINE, changement.apres);
+    dire(`✔ sécurité du projet : ${changement.apres.severite}.`);
+  }
   dire('  Commite maintenant configuration/harnais.json et journaux/harnais/ : tant qu\'ils ne le sont pas, un git stash remettrait le harnais à l\'arrêt.');
   decrire(ouverts);
 }
@@ -403,17 +506,42 @@ function perimetre(o) {
   const sensibles = ticketsDuPlan(RACINE).filter(estSensible).map((t) => t.Id);
   if (o.figer) {
     if (p) refuser('le périmètre est déjà fixé : --ajouter <ticket> --raison "…"');
+    const bloque = refusPerimetre(RACINE);
+    if (bloque) refuser(bloque);
     return dire(`✔ périmètre fixé : ${fixerPerimetre()} tickets.`);
   }
   if (!p) refuser('fixe d\'abord le périmètre : --figer');
-  if (!ids.includes(o.ajouter)) refuser(`${o.ajouter} n'est pas dans le plan`);
-  if (p.tickets.includes(o.ajouter)) refuser(`${o.ajouter} est déjà dans le périmètre`);
+  // Plusieurs tickets, une seule question à Fef ; tous ou aucun.
+  const nouveaux = [...new Set((o.ajouter || '').split(',').map((x) => x.trim()).filter(Boolean))];
+  if (!nouveaux.length) refuser('--ajouter attend un ou plusieurs tickets, séparés par des virgules');
+  for (const id of nouveaux) {
+    if (!ids.includes(id)) refuser(`${id} n'est pas dans le plan`);
+    if (p.tickets.includes(id)) refuser(`${id} est déjà dans le périmètre`);
+  }
   if (!o.raison) refuser('--raison est obligatoire');
-  p.tickets.push(o.ajouter);
-  if (sensibles.includes(o.ajouter)) p.sensibles = [...(p.sensibles || []), o.ajouter];
-  p.ajouts.push({ ticket: o.ajouter, raison: o.raison, quand: maintenant() });
+  const bloque = refusPerimetre(RACINE, o.ajouter);
+  if (bloque) refuser(bloque);
+  const mandat = sousMandat(RACINE, nouveaux, o.origine);
+  const marquesAttention = ticketsDuPlan(RACINE).filter(estAttention).map((t) => t.Id);
+  for (const id of nouveaux) {
+    p.tickets.push(id);
+    if (sensibles.includes(id)) p.sensibles = [...(p.sensibles || []), id];
+    if (marquesAttention.includes(id)) p.attention = [...(p.attention || []), id];
+    p.ajouts.push({ ticket: id, raison: o.raison, ...(o.origine ? { origine: o.origine } : {}), ...(mandat ? { mandat: true } : {}), quand: maintenant() });
+  }
   ecrireFiche(RACINE, 'perimetre', p);
-  dire(`✔ ${o.ajouter} ajouté au périmètre (${p.ajouts.length} ajout(s) depuis qu'il est fixé).`);
+  const s = nouveaux.length > 1 ? 's' : '';
+  dire(`✔ ${nouveaux.join(', ')} ajouté${s} au périmètre (${p.ajouts.length} ajout(s) depuis qu'il est fixé)${mandat ? `, sous mandat de Fef : corrections nées de ${o.origine}, ${ajoutsSousMandat(p).length} sur ${autonomie(RACINE).corrections_max}. Dis-le-lui à son retour` : ''}.`);
+}
+
+/** Version terminée : ses fiches sont rangées, le périmètre de la suivante peut être fixé. */
+function cloturer(o) {
+  const bloque = refusCloture(RACINE, o.version);
+  if (bloque) refuser(bloque);
+  const { faits, reportes, gardees } = cloreVersion(RACINE, o.version);
+  dire(`✔ version ${o.version} close : ${faits.length} ticket(s) fait(s), ${reportes.length} reporté(s) ; fiches rangées dans ${DOSSIER_FICHES}/${o.version}/.`);
+  if (gardees.length) dire(`  ${gardees.join(', ')} : commencé(s), pas mergé(s) ; fiche gardée, le travail reprendra où il en est.`);
+  dire(`  Commite maintenant ${DOSSIER_FICHES}/, puis suis « Passer à la version suivante » de tes consignes.`);
 }
 
 function deroger(o) {
@@ -465,6 +593,117 @@ function signaler(o) {
   dire('✔ blocage à tort noté.');
 }
 
+// --- Recette : ce qu'une bêta doit prouver (harnais-recette.mjs) --------------
+
+/** Fichiers qui feraient tourner la suite sur autre chose que le commit. Une image ou un document posé à la racine n'y change rien. */
+function pasCommites(c, nouveaux) {
+  const l = (...a) => (git(RACINE, '-c', 'core.quotepath=off', ...a) || '').split(/\r?\n/).filter(Boolean);
+  const inconnus = nouveaux ? l('ls-files', '--others', '--exclude-standard').filter((x) => !/^[^/]+\.(jpe?g|png|gif|webp|pdf|md|txt|docx?)$/i.test(x)) : [];
+  return horsRevueRefuses(c, [...l('diff', '--name-only', 'HEAD'), ...inconnus]);
+}
+
+function suite(o) {
+  const c = lireHarnais(RACINE) || refuser('configuration/harnais.json absent');
+  const commandes = commandesSuite(c);
+  if (!commandes.length) refuser("commande_suite n'est pas réglée dans configuration/harnais.json : la commande de la suite complète, parcours de bout en bout compris, ou une liste de commandes (accord de Fef)");
+  const tete = git(RACINE, 'rev-parse', 'HEAD');
+  const s0 = lireFiche(RACINE, 'recette')?.suite;
+  const reprise = s0 && JSON.stringify(s0.commandes) === JSON.stringify(commandes) && codeChange(RACINE, c, s0.commit, tete)?.length === 0;
+  if (reprise && s0.ok) return dire(`✔ suite complète déjà verte sur ce code (${s0.commit.slice(0, 7)}, ${s0.quand}).`);
+  const sales = pasCommites(c, !(reprise && s0.faites.length));
+  if (sales.length) refuser(`la suite prouve un commit, et du code n'est pas commité : ${sales.slice(0, 8).join(', ')}. Commite-le par un ticket, retire-le, ou ajoute-le à .gitignore`);
+  const s = reprise ? s0 : { commit: tete, commandes, faites: [], echecs: 0, ok: false };
+  const garder = () => modifierRecette(RACINE, (f) => {
+    f.suite = { ...s, quand: maintenant() };
+  });
+  garder();
+  for (let i = s.faites.length; i < commandes.length; i++) {
+    dire(`▶ suite complète, partie ${i + 1} sur ${commandes.length}`);
+    const t0 = Date.now();
+    const code = lancer(c, o.agent, RACINE, commandes[i], c.duree_suite_minutes, 'découpe commande_suite en plusieurs commandes, ou augmente duree_suite_minutes et laisse Piloto la lancer en tâche de fond');
+    const bouge = [...(codeChange(RACINE, c, tete, 'HEAD') || ['historique réécrit']), ...pasCommites(c, false)];
+    if (git(RACINE, 'rev-parse', 'HEAD') !== tete && !bouge.length) dire('  (des documents ont été commités entre-temps : sans effet)');
+    if (bouge.length) refuser(`le code a changé pendant la suite (${bouge.slice(0, 5).join(', ')}) : cette partie ne prouve rien, relance`);
+    if (code !== 0) {
+      s.echecs += 1;
+      garder();
+      rouge(`suite complète rouge, partie ${i + 1} sur ${commandes.length}. Corrige par un ticket ; la relance reprend à cette partie si le code n'a pas changé`);
+    }
+    s.faites.push({ commande: commandes[i], ms: Date.now() - t0, quand: maintenant() });
+    s.ok = s.faites.length === commandes.length;
+    garder();
+  }
+  dire(`✔ suite complète verte sur ${tete.slice(0, 7)}, ${commandes.length} partie(s).`);
+}
+
+const compterDefauts = (l) => GRAVITES.map((g) => `${l.filter((d) => d.gravite === g).length} ${g}(s)`).join(', ');
+
+function captures(o) {
+  const images = verifierCaptures(RACINE, o.dossier);
+  const defauts = lireDefauts(o.fichier, { recette: true });
+  enregistrerJugement(RACINE, 'captures', { defauts, commit: git(RACINE, 'rev-parse', 'HEAD'), par: o.agent, dossier: o.dossier });
+  dire(`✔ jugement de ${images.length} capture(s) enregistré : ${compterDefauts(defauts)}.`);
+}
+
+function audit(o) {
+  const sha = o.commit && /^[0-9a-f]{7,40}$/i.test(o.commit) && git(RACINE, 'rev-parse', '--verify', '--quiet', `${o.commit}^{commit}`);
+  if (!sha || git(RACINE, 'merge-base', '--is-ancestor', sha, 'HEAD') === null) refuser(`--commit attend le commit de ${brancheDeveloppement(RACINE)} que tu as audité (git rev-parse HEAD, lu au début de l'audit)`);
+  const s = securiteEnVigueur();
+  const defauts = lireDefauts(o.fichier, { recette: true, securite: s.ancien ? null : s });
+  enregistrerJugement(RACINE, 'audit', { defauts, commit: sha, par: o.agent, severite: s.severite });
+  dire(`✔ audit enregistré sur ${sha.slice(0, 7)} : ${compterDefauts(defauts)}.`);
+}
+
+/** Pièce de conception jugée par un autre que son auteur ; sans elles, aucun ticket ne s'ouvre. */
+function accepter(o) {
+  if (PIECES[o.piece]?.role !== o.agent) refuser(`--piece attend ${Object.entries(PIECES).map(([k, p]) => `${k} (${p.role})`).join(', ')}`);
+  const defauts = lireDefauts(o.fichier, { recette: true });
+  const { construites } = JSON.parse(fs.readFileSync(path.resolve(RACINE, o.fichier), 'utf8'));
+  const refuses = accepterPiece(RACINE, o.piece, defauts, maintenant(), construites);
+  const { titre, pluriel } = PIECES[o.piece];
+  dire(`✔ ${titre} : ${refuses ? 'refusée' : 'acceptée'}${pluriel ? 's' : ''}${refuses ? `, ${refuses} à corriger` : ''}${defauts.length - refuses ? `, ${defauts.length - refuses} mineur(s) noté(s)` : ''}.`);
+}
+
+function excepter(o) {
+  if (!o.raison) refuser('--raison est obligatoire');
+  if (o.piece) {
+    if (!Object.hasOwn(PIECES, o.piece)) refuser(`--piece attend ${Object.keys(PIECES).join(', ')}`);
+    excepterPiece(RACINE, o.piece, o.raison, maintenant());
+    return dire(`✔ exception de Fef notée pour : ${PIECES[o.piece].titre}. Elle ne vaut que pour cette pièce, telle qu'elle est maintenant.`);
+  }
+  const commit = git(RACINE, 'rev-parse', 'HEAD');
+  const m = manquesRecette(RACINE, commit);
+  if (!m.refus.length) refuser('rien à excepter : aucune preuve ne manque');
+  modifierRecette(RACINE, (f) => {
+    // Celles déjà accordées sur ce code restent.
+    f.exceptions = [...(f.exceptions || []), { commit, cles: [...(m.exception?.cles || []), ...m.refus.map((r) => r.cle)], raison: o.raison, manques: texteManques({ ...m, questions: [] }), quand: maintenant() }];
+  });
+  dire(`✔ exception de Fef notée sur ${commit.slice(0, 7)} : ${o.raison}. Elle ne vaut que pour ce code et ce qui manquait.`);
+}
+
+/** Les cinq questions, ou la sévérité conseillée ; `--projet` : d'abord l'état des lieux d'un projet commencé. N'écrit rien. */
+function conseil(o) {
+  if (o.projet) {
+    dire('État des lieux de la sécurité (rien n\'est écrit) :');
+    etatDesLieux(RACINE, o.reponses && lireReponses(o.reponses)).forEach(dire);
+  }
+  if (!o.reponses) {
+    dire('Cinq questions à poser à Fef, dans ses mots (« inconnu » s\'il ne sait pas) :');
+    texteQuestions().forEach(dire);
+    return dire('Ensuite : node outils/revue.mjs conseil --reponses "usage=…,internet=…,apports=…,garde=…,perte=…"');
+  }
+  texteConseil(lireReponses(o.reponses)).forEach(dire);
+  dire('Pour l\'appliquer : node outils/revue.mjs securite --fichier .tmp/piloto/securite.json (accord de Fef).');
+}
+
+function securite(o) {
+  const { apres, lignes } = lireDemande(RACINE, o.fichier);
+  appliquerSecurite(RACINE, apres);
+  dire(`✔ sécurité du projet : ${apres.severite}.`);
+  lignes.forEach((l) => dire(`  ${l}`));
+  dire('  Vaut pour les prochains tours de revue ; une revue ouverte se termine comme elle a commencé. Commite configuration/.');
+}
+
 function bilan(o) {
   for (const l of lignesBilan(RACINE, o.ticket)) dire(l);
 }
@@ -476,8 +715,14 @@ function etat(o) {
   dire(`Agents en parallèle : ${actifs} au travail sur ${c.agents_paralleles} autorisé${c.agents_paralleles > 1 ? 's' : ''}.`);
   const suspecte = controleDev(RACINE);
   if (suspecte) dire(`⚠ ${suspecte}`);
+  if (!o.ticket) for (const r of retardsPlan(RACINE)) dire(`⚠ À écrire avant tout lancement : ${r}`);
   const p = lireFiche(RACINE, 'perimetre');
   dire(p ? `Périmètre : ${p.tickets.length} tickets, dont ${p.ajouts.length} ajouté(s) depuis.` : 'Périmètre : pas encore fixé.');
+  if (!o.ticket) lignesVersion(RACINE).forEach(dire);
+  if (!o.ticket) lignesAutonomie(RACINE).forEach(dire);
+  if (!o.ticket) lignesConception(RACINE).forEach(dire);
+  if (!o.ticket) lignesSecurite(RACINE).forEach(dire);
+  if (p && !o.ticket) lignesRecette(RACINE, 'HEAD').forEach(dire);
   for (const f of lireFiches(RACINE).filter((x) => !o.ticket || x.ticket === o.ticket)) {
     const alerte = f.integrite === 'sans-copie' ? ' (copie de contrôle absente)' : '';
     if (f.etat === 'revue') {
@@ -492,7 +737,8 @@ function etat(o) {
 
 /** Fourchette tirée des durées mesurées : quart et trois quarts des tickets déjà acceptés. */
 function estimer() {
-  const durees = lireFiches(RACINE).filter((f) => f.etat === 'accepte' && f.debut && f.accepte && !f.derogation).map((f) => ({ min: (Date.parse(f.accepte) - Date.parse(f.debut)) / 60000, tour: f.tour }));
+  // Versions closes comprises : l'équipe et le projet sont les mêmes.
+  const durees = [...fichesCloses(RACINE), ...lireFiches(RACINE)].filter((f) => f.etat === 'accepte' && f.debut && f.accepte && !f.derogation).map((f) => ({ min: (Date.parse(f.accepte) - Date.parse(f.debut)) / 60000, tour: f.tour }));
   const p = lireFiche(RACINE, 'perimetre');
   const reste = p ? ticketsDuPlan(RACINE).filter((t) => p.tickets.includes(t.Id) && !estFait(t)).length : null;
   if (reste === null) refuser('périmètre pas encore fixé');
@@ -510,6 +756,14 @@ const id = `${debut}-${process.pid}`;
 const compter = (ok, texte, rouge) => {
   if (o && !ACTIONS[o.action].libre && o.action !== 'signaler') noterEvenement(RACINE, { type: 'outil', id, action: o.action, ok, ...(rouge ? { rouge } : {}), ms: Date.now() - debut, agent: o.agent || null, ticket: o.ticket || null, ...(texte ? { texte: texte.replace(/\s+/g, ' ').slice(0, 160) } : {}) });
 };
+if (process.argv.length < 3 || /^(--?aide|aide|--help|-h)$/.test(process.argv[2])) {
+  // L'usage est l'en-tête de ce fichier.
+  const lignes = fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split(/\r?\n/);
+  const debutUsage = lignes.findIndex((l) => /^\/\/\s+node outils\/revue\.mjs/.test(l));
+  dire('Usage de outils/revue.mjs (seul sur la ligne ; `cd <projet> &&` devant et `| tail -N` derrière sont admis) :');
+  for (const l of lignes.slice(debutUsage, lignes.findIndex((x, i) => i > debutUsage && !x.startsWith('//')))) dire(l.replace(/^\/\/ ?/, ''));
+  process.exit(0);
+}
 try {
   o = options(process.argv.slice(2));
   const regle = ACTIONS[o.action];
@@ -522,9 +776,20 @@ try {
     if (cible !== null) verifierNom(o.ticket);
     if (!consommerJeton(RACINE, o.action, cible, o.agent, process.argv.slice(2))) refuser('appel non reconnu par le garde-fou : lance l\'outil seul sur la ligne, écrit en clair, depuis la racine du projet, en ton propre nom. Si une autre commande est partie entre-temps, ou si la branche visée a bougé, relance l\'appel, seul');
   }
+  // Branche partagée par plusieurs tickets : une seule fiche, à laquelle mène chacun d'eux.
+  if (o.ticket) {
+    const branche = (ticketsDuPlan(RACINE).find((x) => x.Id === o.ticket)?.Branche || '').trim();
+    const porteur = branche && !/^[—–-]$/.test(branche) ? ticketDeBranche(RACINE, branche)?.Id : null;
+    if (porteur && porteur !== o.ticket) {
+      dire(`  ${o.ticket} partage ${branche} avec ${porteur}, qui porte la fiche de la branche : c'est elle qui sert.`);
+      o.ticket = porteur;
+    }
+  }
   // Un lancement de tests peut être arrêté par le délai du shell : son début est noté.
-  if (['tests', 'demander'].includes(o.action)) noterEvenement(RACINE, { type: 'debut', id, action: o.action, agent: o.agent, ticket: o.ticket });
-  ({ tests, demander, verdict, mineurs, perimetre, deroger, rouvrir, regulariser, liberer, preparer, adopter, signaler, bilan, etat, estimer })[o.action](o);
+  if (['tests', 'demander', 'suite'].includes(o.action)) noterEvenement(RACINE, { type: 'debut', id, action: o.action, agent: o.agent, ticket: o.ticket });
+  ({ tests, demander, verdict, mineurs, perimetre, cloturer, deroger, rouvrir, regulariser, liberer, preparer, adopter, signaler, suite, captures, audit, accepter, excepter, securite, conseil, bilan, etat, estimer })[o.action](o);
+  const service = ACTIONS[o.action].libre ? null : mettreEnService(RACINE);
+  if (service) dire(`✔ ${service}`);
   compter(true);
 } catch (e) {
   compter(false, e.message, e.rouge);

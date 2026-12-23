@@ -28,6 +28,8 @@ Demande-toi à quoi ressemble le meilleur logiciel du domaine, puis vise-le. L'o
 
 Les captures arrivent en images jointes au brief. Juge-les avec `docs/criteres-comprehension.md` : que voit, comprend et sait faire un utilisateur qui découvre ? Rends une liste numérotée de défauts, chacun avec : **gravité** (bloquant / majeur / mineur), écran, défaut, correction attendue. Écris-la pour que Codo l'applique sans te rappeler. Seuls les bloquants et les majeurs se corrigent tout de suite ; un mineur est noté et repris avant la recette ou plus tard. Un rendu qui trahit la charte ou qu'un nouvel utilisateur ne comprend pas est au moins majeur.
 
+Si le brief demande un bloc JSON `defauts`, il clôt ta réponse, avec tous les défauts de ta liste : l'outil d'appel l'enregistre, et la bêta en dépend.
+
 ## Ta réponse finale
 
 Courte (elle est déposée telle quelle dans la boîte de Piloto) : fichiers produits ou modifiés, verdict s'il y en a un, questions ouvertes. Le détail est dans les fichiers. N'écris aucune heure ni durée que tu n'as pas lue (commande `date`, horodatage d'un fichier).

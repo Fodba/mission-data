@@ -2,7 +2,7 @@
 
 Un jeu pour s'entraîner au machine learning sur n'importe quel fichier CSV.
 
-Ce projet est réalisé par une équipe d'agents. Ce fichier est lu par tous les agents Claude du projet. Tes consignes propres sont dans ta définition d'agent ; la fiche de chaque agent est dans `configuration/agents/`. Les décisions de lancement (mode de cadrage, moteur de Grapho, budget Codex, niveau de sécurité, modèles des agents) sont dans `configuration/projet.md`, l'organisation des phases dans `configuration/phases.md`.
+Ce projet est réalisé par une équipe d'agents. Ce fichier est lu par tous les agents Claude du projet. Tes consignes propres sont dans ta définition d'agent ; la fiche de chaque agent est dans `configuration/agents/`. Les décisions de lancement (mode de cadrage, moteur de Grapho, budget Codex, sévérité de sécurité, modèles des agents) sont dans `configuration/projet.md`, l'organisation des phases dans `configuration/phases.md`.
 
 ## L'équipe
 
@@ -14,7 +14,7 @@ Ce projet est réalisé par une équipe d'agents. Ce fichier est lu par tous les
 | Testo | tests, conception des campagnes et jugement de leurs résultats, revues de code | sous-agent Claude | `coordination/testo.md` |
 | Codo-N | code des fonctionnalités, documentation du code | sous-agents Claude : `codo` pour un ticket de niveau courant, `codo-renfort` (mêmes consignes, modèle plus fort) pour un ticket de niveau renfort | `coordination/codo-N.md` |
 | Exécuto | exécution des campagnes de tests et des captures conçues par Testo, relevé factuel | sous-agent Claude | `coordination/executo.md` |
-| Securo | sécurité : analyse des menaces et exigences `R-SEC`, revue des tickets sensibles, audit en recette ; selon le niveau de sécurité de `configuration/projet.md` | sous-agent Claude | `coordination/securo.md` |
+| Securo | sécurité : analyse des menaces et exigences `R-SEC`, revue des tickets désignés par l'outil, audit en recette ; selon la sévérité de sécurité du projet (`configuration/phases.md`) | sous-agent Claude | `coordination/securo.md` |
 
 ## Règles communes
 

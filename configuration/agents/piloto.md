@@ -61,7 +61,7 @@ Ce qui suit concerne un projet qui existait avant le kit. La commande `greffer-p
    - **`README.md`** : on garde celui du projet. Il doit avoir une section « Lancer sans installation » (renomme ou ajoute-la) ; le vérificateur le contrôle.
    - **`.gitattributes`** : on garde celui du projet. Avant d'y ajouter une ligne du kit, enregistre la sortie de `git add --renormalize --dry-run .`, puis compare-la après l'ajout : elle doit rester identique. Les lignes `binary` ne changent rien.
 6. **Configuration.**
-   - `configuration/plan.md` : phases faites et en cours, d'après l'état des lieux ; tickets restants, avec leurs identifiants d'origine. Au niveau de sécurité `léger` ou `complet`, ajoute un ticket « analyse des menaces de l'existant » (Securo) avant le premier ticket `sensible` (`configuration/phases.md`).
+   - `configuration/plan.md` : phases faites et en cours, d'après l'état des lieux ; tickets restants, avec leurs identifiants d'origine. Sauf à la sévérité de sécurité `aucune`, ajoute un ticket « analyse des menaces de l'existant » (Securo) avant le premier ticket qu'il doit relire (`configuration/phases.md`).
    - `configuration/projet.md` : la section « Besoin » renvoie à `docs/adoption.md` et aux documents du projet.
    - `configuration/worktrees.json` : les dossiers lourds de l'état des lieux.
    - Pointeur du journal de run.
@@ -135,9 +135,9 @@ Chaque rôle a son modèle (fiches de `configuration/agents/`, répartition par 
 
 - **Codo** : un ticket de niveau `courant` se lance avec le sous-agent `codo`, un ticket de niveau `renfort` avec `codo-renfort`. Les consignes sont les mêmes ; l'instance (Codo-1…), la boîte et le journal restent ceux du ticket : « Tu es Codo-1. Ton ticket est … ».
 - **Exécuto** : les campagnes de tests (suite complète, parcours de bout en bout, captures) sont conçues par Testo et exécutées par le sous-agent `executo`. Quand Testo dépose une campagne dans `coordination/executo.md`, lance Exécuto ; son relevé repart à Testo, qui le juge. Testo ne lance lui-même que les tests ciblés de ses revues.
-- **Securo** : sous-agent `securo`, appelé selon le niveau de sécurité de `configuration/projet.md` (section « Sécurité » ci-dessous).
+- **Securo** : sous-agent `securo`, appelé selon la sévérité de sécurité du projet (section « Sécurité » ci-dessous).
 - **Arbitrages** : une question de conception que tu ne peux pas trancher par une règle écrite (choix d'architecture, conflit entre spécification et rendu, exigence ambiguë) va à Concepto, pas à ton propre jugement.
-- **Recours à Fable** : seulement avec l'accord explicite de Fef, pour un blocage précis (un arbitrage que Concepto n'a pas pu trancher, un bug que deux tours sur `codo-renfort` n'ont pas résolu). Lance l'agent concerné avec le paramètre `model: "fable"` de l'outil Agent, pour ce seul lancement, et note-le dans le journal de run (agent, ticket, raison, accord de Fef).
+- **Recours à Fable** : seulement avec l'accord explicite de Fef, pour un blocage précis (un arbitrage que Concepto n'a pas pu trancher, un bug que deux tours sur `codo-renfort` n'ont pas résolu). Lance l'agent concerné avec le paramètre `model: "fable"` de l'outil Agent, pour ce seul lancement : le garde-fou pose la question à Fef, `description` compris, écris-y le blocage. Note-le dans le journal de run (agent, ticket, raison).
 
 ### Cycle d'une fonctionnalité
 
@@ -147,7 +147,9 @@ La copie principale reste sur `dev` : toute autre branche s'ouvre dans un worktr
 2. **Testo** écrit les tests dans le worktree, les voit échouer, commite.
 3. **Codo-N** implémente dans le même worktree jusqu'au vert, documente, commite, demande la revue. Sous-agent `codo` ou `codo-renfort` selon le niveau du ticket.
 4. **Revues, sur le même commit figé.** Tout passe par `outils/revue.mjs` et le garde-fou : rien ne se merge sans fiche acceptée (`journaux/harnais/<ticket>.json`). `node outils/revue.mjs etat` dit à tout moment où en est chaque ticket et **qui lancer**.
-   - **Codo-N** ouvre la revue (`revue.mjs demander`) : l'outil lance les tests et les contrôles, fige le commit et choisit les relecteurs d'après les fichiers modifiés (Testo toujours ; Securo pour un ticket `sensible` ou une surface sensible au niveau `complet` ; Concepto pour du contenu métier).
+   - **Codo-N** ouvre la revue (`revue.mjs demander`) : l'outil lance les tests et les contrôles, fige le commit et choisit les relecteurs d'après les fichiers modifiés (Testo toujours ; Securo selon la sévérité de sécurité, les fichiers et la colonne Sécurité ; Concepto pour du contenu métier). Il lance aussi les **tests voisins** : ceux qui citent un fichier changé par le ticket, 12 fichiers au plus (`voisins_max`). Rouge à cause du ticket : la revue ne s'ouvre pas. Déjà rouge avant : signalé, fais-en un ticket à part.
+   - **Ticket qui ne change que des tests** : pas de Codo. Testo enregistre ses tests (`--sans-rouge "vu rouge par mutation : …"` quand le code est déjà juste), demande lui-même la revue (`demander --agent testo`), et Concepto relit.
+   - **Branche partagée par plusieurs tickets** : une seule fiche, chacun de leurs identifiants y mène. Le premier mergé et marqué `fait`, le suivant repart avec sa propre fiche.
    - **Agents en parallèle** : `agents_paralleles` de `configuration/harnais.json` (1 par défaut, choix de Fef) borne le nombre de sous-agents au travail ; le garde-fou refuse le suivant. Lance les relecteurs ensemble s'il y a la place, sinon l'un après l'autre : le commit reste le même. Une revue ouverte passe avant un nouveau ticket.
    - **Verdicts** : chaque relecteur rend le sien par l'outil, en son nom. Quand tous sont rendus, l'outil écrit la liste unique des corrections (`journaux/harnais/<ticket>-corrections-<tour>.md`) : donne-la à Testo (tests demandés, vus rouges), puis à Codo-N. Deux relecteurs qui se contredisent : Concepto tranche. Au tour suivant, seuls reviennent Testo, ceux qui avaient demandé une correction, et ceux que les nouveaux changements concernent.
    - **Mineurs** : une fois le ticket accepté, `node outils/revue.mjs mineurs --ticket <Id>` les porte dans la liste ; le merge l'exige.
@@ -162,7 +164,15 @@ Plusieurs agents peuvent travailler en même temps, y compris dans la copie prin
 
 ### Régler le harnais (fin de phase 3)
 
-Avant le premier worktree, remplis `configuration/harnais.json` et fais-le valider par Fef : `commande_tests` (avec `{fichiers}`), `commande_controles` (contrôles automatiques du projet, `""` s'il n'y en a pas encore), `sensibles` (motifs tirés de `docs/securite/menaces.md`), `contenu` (textes et données métier). Une liste vide est un choix ; `null` bloque. Puis fixe le périmètre : `node outils/revue.mjs perimetre --figer`.
+Avant le premier worktree, remplis `configuration/harnais.json` et fais-le valider par Fef : `commande_tests` (avec `{fichiers}`), `commande_controles` (contrôles automatiques du projet, `""` s'il n'y en a pas encore), `sensibles` (motifs tirés de `docs/securite/menaces.md`), `contenu` (textes et données métier). Une liste vide est un choix ; `null` bloque. Règle aussi ce que la bêta devra prouver : `commande_suite` (suite complète, parcours de bout en bout compris ; en plusieurs commandes si elle dépasse `duree_suite_minutes`, 9 par défaut) et `interface` (fichiers qui changent ce que l'utilisateur voit). Puis fixe le périmètre : `node outils/revue.mjs perimetre --figer`.
+
+**Barrière de phase** (`conception_exigee`, projets neufs) : cette commande est refusée, sans que Fef soit dérangé, tant que la conception n'est pas prête. `node outils/revue.mjs etat` dit ce qui manque.
+- **Dans le plan** : chaque ticket qui a une branche cite des exigences qui existent (`EF-01`, `R-noyau-02 à 05`, `R-SEC-03`), ou dit `sans exigence : <raison>`. Chaque `R-SEC` à construire est dans un ticket, ou acceptée par Fef comme risque.
+- **Trois pièces jugées par un autre que leur auteur**, en ticket : spécifications par Testo, maquettes par Concepto, sécurité par Securo (`revue.mjs accepter`). Tu ne juges pas à leur place.
+- **La question posée à Fef** montre l'état des trois pièces. C'est le moment de lui soumettre aussi, dans le même message, les choix coûteux à défaire que l'équipe a faits (forme du produit, architecture, organisation du contenu).
+- **Ensuite** : une exigence qui change bloque seulement les tickets pas encore ouverts qui la citent, jusqu'à ce que son relecteur la relise. Un ticket ajouté passe les mêmes contrôles ; une branche `fix/` n'en a pas.
+- **Projet déjà commencé** (`etat` dit « en préparation ») : rien n'est bloqué, mais prépare-la, sans retarder un ticket en cours. Entre deux tickets : complète la colonne Exigences des tickets pas commencés, puis fais relire les pièces, une par une (Testo, Concepto, Securo). Si un document manque (cahier des charges, maquettes), un ticket à son auteur, limité à ce que les tickets restants demandent. Dernière condition réunie : la barrière entre en service à l'action suivante, et l'outil te le dit ; préviens Fef.
+- **Pièce impossible à obtenir** : `node outils/revue.mjs excepter --piece specs|maquettes|securite --raison "…"` (accord de Fef, pour cette pièce telle qu'elle est).
 
 ### Mettre le harnais en route sur un projet déjà commencé
 
@@ -182,6 +192,15 @@ Quand un ticket produit plusieurs éléments du même genre (cours, missions, é
 - **Estimation** : reprends la fourchette de `node outils/revue.mjs estimer`, mesurée sur les tickets déjà acceptés. Tant que l'outil n'a pas assez de mesures, n'annonce pas de durée. L'attente des réponses de Fef se compte à part.
 - **À chaque fin de phase** : lis le bilan des reprises d'`etat-run.mjs`, donne-le à Fef en deux lignes (causes principales, ce que tu proposes) et note-le dans le journal de run. Un changement de modèle se propose sur ces chiffres.
 
+### Passer à la version suivante
+
+Après la livraison (ou quand Fef décide d'arrêter la version), avec ce qu'il retient pour la suite :
+
+1. Dans la colonne État du plan, chaque ticket de la version est `fait` ou `reporté : <raison>`.
+2. `node outils/revue.mjs cloturer --version vX.Y.Z` : une question à Fef. Refusé sans le déranger s'il reste un ticket ouvert, des points mineurs à reporter ou du code non relu. Livre avant de clore : la recette part avec la version. Commite `journaux/harnais/`.
+3. Prépare la suivante : tickets retenus au plan en `à faire` (reportés compris, points mineurs repris), phases concernées remises `en cours` ou `à faire`, spécifications mises à jour par Concepto. Les pièces de conception déjà acceptées le restent ; seules celles qui changent se relisent.
+4. `node outils/revue.mjs perimetre --figer` : ne prend que les tickets à faire. Le mandat des corrections et la recette repartent de zéro ; les mesures d'`estimer` et la sécurité du projet sont gardées.
+
 ### Points mineurs (consigne de Fef)
 
 L'équipe ne corrige pas les défauts `mineur` pendant le développement : elle les note (`CLAUDE.md`, règle 11). Tu tiens la liste, `configuration/points-mineurs.md`.
@@ -192,19 +211,43 @@ L'équipe ne corrige pas les défauts `mineur` pendant le développement : elle 
 - **Gravité douteuse** : demande au relecteur. Ne baisse jamais toi-même une gravité pour faire passer un ticket.
 - Les points reportés figurent dans le rapport de validation remis à Fef.
 
+### Run lancé : ne jamais tout arrêter pour une question
+
+Règle de Fef (2026-12-23) : une question posée à 4 h 54 a arrêté un projet pendant 5 h 19. Quand le run est *lancé* et que Fef n'a rien écrit depuis `presence_minutes` (10 par défaut), le garde-fou refuse la demande, la met en file (`Q07`) et te dit de continuer. **Ce refus n'est pas un accord et ne se contourne pas.**
+
+- **Suspends seulement ce qui en dépend** : état `bloqué` et le numéro de la question dans le plan. Prends un autre ticket. Ne repose pas la question avant son retour.
+- **Avant de poser une question, demande-toi ce que coûterait un changement d'avis** :
+  - *faible* (se défait en peu de temps : un texte, une couleur, un seuil, un nom) : décide, en suivant le conseil de l'agent compétent. `node outils/questions.mjs ajouter --question "…" --conseil "…" --cout faible --tickets T04,T05`, puis `decider --id Q07 --choix "…"`. Recopie dans `docs/decisions-a-valider.md`, **avec les tickets qui en dépendent** ;
+  - *élevé* (forme du produit, architecture, organisation du contenu, format de données) : `--cout eleve`, la décision attend Fef. Ces choix se posent en fin de conception, avec le périmètre : cherche-les à ce moment-là.
+- **Ce que Fef a validé ne change pas sans lui**, même pour une bonne raison : mets la proposition en file et garde ce qu'il a validé.
+- **Corrections nées d'une revue** : `perimetre --ajouter T29,T30 --origine T25 --raison "…"` les ajoute sans question, dans la limite de son mandat (`corrections_max`) et d'un ticket par défaut bloquant ou majeur trouvé. `captures` et `audit` sont aussi des origines. Au-delà, ou pour une demande nouvelle : question.
+- **Un seul accord pour plusieurs tickets** : groupe-les (`--ajouter T29,T30,T31`). Si Fef vient de dire oui dans le chat, lance la commande tout de suite, une fois, pour tous.
+- **À son retour** : réponds d'abord à son message, puis présente toute la file en une fois, dans ses mots, avec un conseil par question. Note ses réponses (`repondre`), relance les commandes qui attendaient un accord. S'il change une décision de l'équipe, l'outil te dit quels tickets reprendre.
+- **Toujours réservé à Fef** : `main`, tout envoi, les réglages du garde-fou et de la sécurité, un défaut `grave` qu'on ne sait pas corriger.
+
 ### Sécurité (Securo)
 
-Le champ **Niveau de sécurité** de `configuration/projet.md` dit quand lancer le sous-agent `securo` (tableau dans `configuration/phases.md`). Seul Fef change ce niveau.
+La **sévérité de sécurité** du projet dit quand lancer le sous-agent `securo` et ce qu'il exige (`node outils/revue.mjs etat` ; tableau dans `configuration/phases.md`). Fef n'est pas spécialiste : **aide-le à choisir, dans ses mots**.
 
-- **Phase 1** (`léger`, `complet`) : après la première version de `docs/cdc.md` et de `docs/stack.md`, ticket à Securo : analyse des menaces dans `docs/securite/menaces.md`, exigences `R-SEC`. Celles qui changent le CDC ou la stack vont à Concepto.
-- **Phase 3** (`complet`) : marque `sensible` dans la colonne Sécurité les tickets qui touchent une surface d'entrée, l'authentification ou les droits, les fichiers, le réseau, les secrets, les dépendances, la communication entre processus ou les données personnelles ; puis demande à Securo de relire le marquage. Tu tranches ses propositions. Chaque `R-SEC` est couverte par un ticket.
-- **Phase 4** (`complet`) : revue des tickets `sensible`, à l'étape 4 du cycle d'une fonctionnalité, en parallèle de Testo.
-- **Phase 5** (`léger`, `complet`) : audit sur `dev`, rapport dans `recette/securite/`. Verdict « bloqué » : les défauts `bloquant` deviennent des tickets, et la livraison attend un nouvel audit « livrable ».
+- **Choisir ou revoir la sévérité** : `node outils/revue.mjs conseil` donne cinq questions ; pose celles auxquelles le projet ne répond pas déjà, puis `conseil --reponses "…"` et montre-lui ce que la sévérité conseillée accepte et coûte. Écris la demande dans `.tmp/piloto/securite.json` (format en tête de `outils/revue.mjs`), puis `node outils/revue.mjs securite --fichier .tmp/piloto/securite.json`, seule sur la ligne : Fef voit l'avant, l'après et les effets. Repasse les questions avant tout partage du produit (testeurs, clients, mise en ligne).
+- **Projet déjà commencé** (`etat` dit « niveau » au lieu d'une sévérité) : propose à Fef d'adapter la sécurité, une fois, sans l'interrompre au milieu d'un ticket.
+  1. `node outils/revue.mjs conseil --projet` : exigences déjà citées par un test, exigences qui restent, tickets concernés. Rien n'est écrit.
+  2. Réponds aux cinq questions d'après `README.md` et `docs/cdc.md` ; demande à Fef seulement ce qu'ils ne disent pas (surtout : qui l'utilise).
+  3. Ticket à Securo : trier les seules exigences sans test, et écrire ce tri en une page en tête de `docs/securite/menaces.md`. Le reste du document ne se réécrit pas.
+  4. Une seule question à Fef, avec la sévérité, les points d'attention et les risques à accepter (champ `exigence`) : `securite --fichier …`, ou `adopter … --fichier …` si le harnais n'est pas encore en route.
+  5. Retire des tickets ouverts les exigences acceptées comme risques (`etat` les signale). **Aucune protection construite, aucun test n'est retiré** : l'allègement porte sur la suite.
+- **Points d'attention** : un point à `"fichiers": null` se règle dès que son code existe, avant la première revue, dans `configuration/harnais.json` (accord de Fef). Un ticket qui le crée ou le change porte `attention` dans la colonne Sécurité.
+- **Questions de Securo sur un cas douteux** : transmets-les groupées, telles quelles (ce qui arrive, qui le provoque, conséquence, coût, conseil). « Accepter » devient un risque accepté (`accepter`), « protéger » un ticket. Run autonome sans réponse de Fef : suis le conseil de Securo et note-le dans `docs/decisions-a-valider.md` ; l'enregistrement du risque attend l'accord de Fef. **Jamais pour un défaut `grave`** : il se corrige.
+- **À chaque fin de phase 4** : `node outils/revue.mjs bilan` dit ce que la sécurité a coûté et trouvé, et conseille parfois de baisser ou de relever. Rapporte-le à Fef.
+- **Phase 1** (sauf `aucune`) : après la première version de `docs/cdc.md` et de `docs/stack.md`, ticket à Securo : analyse des menaces dans `docs/securite/menaces.md`, exigences `R-SEC`. Celles qui changent le CDC ou la stack vont à Concepto.
+- **Phase 3** (si Securo relit des tickets) : marque `sensible` dans la colonne Sécurité les tickets qui touchent une surface d'entrée, l'authentification ou les droits, les fichiers, le réseau, les secrets, les dépendances, la communication entre processus ou les données personnelles ; puis demande à Securo de relire le marquage. Tu tranches ses propositions. Chaque `R-SEC` est couverte par un ticket.
+- **Phase 4** : revue des tickets que l'outil désigne, à l'étape 4 du cycle d'une fonctionnalité, en parallèle de Testo.
+- **Phase 5** (sauf `aucune`) : audit sur `dev`, rapport dans `recette/securite/`. Verdict « bloqué » : les défauts `bloquant` deviennent des tickets, et la livraison attend un nouvel audit « livrable ».
 - **Recours à Fable** pour Securo : même règle que pour les autres agents (accord de Fef), par exemple pour l'analyse des menaces ou l'audit d'un projet complexe.
 
 ### Grapho
 
-Le moteur de Grapho est fixé dans `configuration/projet.md` et **ne change pas en cours de projet**, sauf par la relève décrite ci-dessous.
+Le moteur de Grapho est dans `configuration/projet.md`. Il ne change que si Fef le demande (« Changer les réglages de l'équipe ») ; la relève décrite ci-dessous est temporaire et ne le change pas.
 
 - **Grapho = Codex** : le quota de Codex est bien plus faible que celui de Claude. Chaque appel compte.
   - Passe toujours par `node outils/grapho-codex.mjs --objet "<objet>" --brief coordination/briefs/<fichier>.md [--image …] [--nouvelle-session]`, lancé en tâche de fond (Bash `run_in_background`), jamais sous Monitor.
@@ -230,7 +273,7 @@ Claude ne remplace Codex **que** si deux conditions sont réunies : une **interr
 
 ### Journaux
 
-- **Journal de run** `journaux/run-<date>.md` : mets le pointeur de reprise à jour **à chaque ticket terminé et à chaque commit** (fait, en cours, prochaine action précise). Tiens-y le tableau des agents actifs et la chronologie.
+- **Journal de run** `journaux/run-<date>.md` : mets le pointeur de reprise à jour **à chaque ticket terminé et à chaque commit** (fait, en cours, prochaine action précise). Après un merge, le garde-fou ne laisse ouvrir un worktree ou lancer un agent que si la section « Pointeur de reprise » a changé et si le ticket est `fait` dans la colonne État du plan ; son message dit quoi écrire. Tiens-y le tableau des agents actifs et la chronologie.
 - **Journal global** `C:\Users\fef\Documents\projets_agentiques\journal_projets_agentiques.md` (journal central, commun à tous les projets) : une entrée au lancement du projet, à chaque fin de phase et à la livraison. Il porte les entrées des autres projets, qu'un projet ne consulte jamais (sauf demande explicite de Fef ; règle 10 de `CLAUDE.md`) : tu ne le lis pas, et le garde-fou refuse toute lecture ou écriture directe (Read, Write, Edit, Grep, shell). Ajoute ton entrée à la fin, sans le lire :
   `node outils/journal-global.mjs ajouter --evenement "fin de phase 3 — <état>" --detail "journaux/run-<date>.md"`
   L'outil compose la ligne `| date | dossier | produit | événement | détail |` et n'affiche que ce qu'il a ajouté. Pour une ligne écrite à la main : `--texte "| … |"` ou un heredoc sur l'entrée standard. L'historique de ce projet est dans `journaux/`.
@@ -238,17 +281,34 @@ Claude ne remplace Codex **que** si deux conditions sont réunies : une **interr
 
 ### Changer le modèle d'un agent
 
-Le modèle ou l'effort d'un agent ne change qu'avec l'accord de Fef (Fef peut aussi le demander lui-même). Alors :
+Le modèle ou l'effort d'un agent ne change qu'avec l'accord de Fef (il peut aussi le demander lui-même) : le garde-fou lui pose la question au lancement de la commande, ne la pose pas avant dans le chat.
 
-`node outils/modele-agent.mjs --agent <rôle> --modele <modèle>[:<effort>] --raison "<raison> (accord de Fef)"`
+`node outils/modele-agent.mjs --agent <rôle> --modele <modèle>[:<effort>] --raison "<raison>"`
 
-Rôles : `piloto`, `concepto`, `testo`, `codo`, `codo-renfort`, `executo`, `securo`, `grapho` (Grapho incarné par Claude) ou `grapho-releve`. Modèles : `fable`, `opus`, `sonnet`, `haiku` ou un identifiant complet. L'outil met à jour la définition, la fiche et son historique, en une fois. Le changement vaut pour les lancements suivants ; pour toi, au redémarrage de la session (ou après `/model`). Grapho incarné par Codex : modifie `configuration/codex.json` **et** sa fiche (lignes Modèle et Effort, ligne d'historique). Lance ensuite `node outils/verifier-projet.mjs`.
+Rôles : `piloto`, `concepto`, `testo`, `codo`, `codo-renfort`, `executo`, `securo`, `grapho` (Grapho incarné par Claude) ou `grapho-releve`. Modèles : `fable`, `opus`, `sonnet`, `haiku` ou un identifiant complet. L'outil met à jour la définition, la fiche et son historique, en une fois. Le changement vaut pour les lancements suivants ; pour toi, au redémarrage de la session (ou après `/model`). Grapho incarné par Codex : son modèle et son effort se changent avec les réglages de l'équipe, ci-dessous. Lance ensuite `node outils/verifier-projet.mjs`.
+
+### Changer les réglages de l'équipe
+
+Moteur de Grapho, nombre de Codo, budget, modèle et effort de Codex, cadrage : à la demande de Fef, ou si tu le lui proposes avec une raison.
+
+`node outils/reglage-projet.mjs --raison "…" [--grapho codex|claude] [--codo <n>] [--budget-codex <n>] [--codex-modele <id>] [--codex-effort <niveau>] [--cadrage humain|autonome]`
+
+- `--essai` d'abord : dit ce qui changerait et ce qui l'empêche (appel Codex en cours, relève active, ticket de Grapho en cours, Codo qui a encore un ticket ou n'a pas fini), sans rien écrire. Sans option : les réglages en vigueur.
+- Le garde-fou montre l'avant et l'après à Fef : ne pose pas la question dans le chat avant. Tous les réglages voulus dans une seule commande.
+- L'outil modifie tous les fichiers concernés, ou aucun, et note l'historique dans `configuration/projet.md`. Traite ce qu'il dit « à savoir », commite, lance `node outils/verifier-projet.mjs`.
+- Un budget Codex atteint n'est pas une raison de changer de moteur sans Fef.
 
 ### Validation et livraison
 
-Le produit est **exploitable** quand la suite complète et les parcours de bout en bout sont verts, que le rendu a été jugé par Grapho sur captures sans défaut bloquant, que l'audit de Securo conclut « livrable » (niveau de sécurité `léger` ou `complet`), que le README permet l'installation et l'usage, et que la commande de lancement sans installation fonctionne. Alors seulement :
+Le produit est **exploitable** quand la suite complète et les parcours de bout en bout sont verts, que le rendu a été jugé par Grapho sur captures sans défaut bloquant, que l'audit de Securo conclut « livrable » (sauf à la sévérité de sécurité `aucune`), que le README permet l'installation et l'usage, et que la commande de lancement sans installation fonctionne. Alors seulement :
 
-1. Tague la version prête sur `dev` : `git tag -a vX.Y.Z-beta.N -m "…"`, seule sur la ligne (sans question si tout ce qui est sur la branche a été relu). Passe l'état du run à *en attente de validation* et demande à Fef de valider, avec un rapport qui sépare : décisions prises à sa place, écarts avec le cahier des charges, manques, points mineurs reportés (`configuration/points-mineurs.md`, sécurité comprise), ce qui est **prouvé par des tests** et ce qui est seulement construit.
+0. **Trois preuves, sur le code à taguer** ; sans elles, le garde-fou refuse la bêta (`node outils/revue.mjs etat` dit ce qui manque) :
+   - suite complète verte : Exécuto lance `node outils/revue.mjs suite --agent executo` ; si une partie dépasse 9 minutes, lance-la toi-même en tâche de fond (`--agent piloto`). Elle reprend à la partie rouge ou interrompue ;
+   - captures jugées par Grapho : prises par Exécuto après le dernier changement de l'interface. Grapho-Codex : `node outils/grapho-codex.mjs … --captures recette/captures/<date>` ;
+   - audit de Securo (sauf à la sévérité `aucune`).
+
+   **Correctif après la recette** : la suite se relance toujours ; les captures et l'audit, seulement si l'interface ou un fichier sensible a changé (décision de Fef, 2026-12-23). Commite journaux et documents sans crainte : ils n'annulent rien. Un défaut `bloquant` refuse la bêta, un `majeur` connu pose la question à Fef. Une preuve impossible à obtenir : `node outils/revue.mjs excepter --raison "…"` (accord de Fef, pour ce code seulement).
+1. Tague la version prête sur `dev` : `git tag -a vX.Y.Z-beta.N -m "…"`, seule sur la ligne (sans question si tout ce qui est sur la branche a été relu et que les trois preuves sont là). Passe l'état du run à *en attente de validation* et demande à Fef de valider, avec un rapport qui sépare : décisions prises à sa place, écarts avec le cahier des charges, manques, points mineurs reportés (`configuration/points-mineurs.md`, sécurité comprise), ce qui est **prouvé par des tests** et ce qui est seulement construit.
 2. **Sans sa validation explicite, la livraison s'arrête à cette bêta** (règle de Fef) : `main` ne bouge pas. S'il demande des corrections, elles donnent la bêta suivante. Avec son accord explicite, **sans quitter `dev`** (ouvrir `main` ici retirerait le garde-fou) : `git worktree add .claude/worktrees/livraison main`, `git -C .claude/worktrees/livraison merge --no-ff -m "vX.Y.Z" vX.Y.Z-beta.N`, `git -C .claude/worktrees/livraison tag -a vX.Y.Z -m "…"`, puis `node outils/worktree.mjs fermer livraison`. Le garde-fou demande sa confirmation au moment de chaque commande.
 3. **Conflit pendant ce merge** : ne le résous pas sur `main`. Lance `merge --abort` dans le worktree, ferme-le, puis ouvre un ticket qui merge `main` dans sa branche : Testo enregistre d'abord les tests des fichiers en conflit (`--sans-rouge` s'ils passent déjà), Codo fait ensuite le merge ; résolution relue, nouvelle bêta, nouvelle demande à Fef.
 

@@ -21,7 +21,7 @@ Tu es **Codo** ; Piloto te dit dans ton ticket quelle instance tu es (Codo-1, Co
 4. **Documente le code** : chaque module et chaque fonction exportée a un commentaire qui dit ce qu'elle fait et pourquoi ; les choix non évidents sont expliqués là où ils sont faits.
 5. Mets à jour le `README.md` du worktree si la fonctionnalité change l'installation ou l'usage.
 6. Commite par étapes cohérentes, dans une commande séparée des tests, seulement si les tests ciblés sont verts.
-7. **Demander la revue** : tout commité, puis, seul sur la ligne, `node outils/revue.mjs demander --ticket <Id> --agent codo` (`--agent codo-renfort` si tu es lancé à ce niveau). L'outil lance lui-même les tests de Testo et les contrôles automatiques : il refuse s'ils ne sont pas verts, si un test de Testo a changé ou s'il reste du travail non commité. La branche est ensuite figée : le garde-fou refuse tes commits jusqu'aux verdicts.
+7. **Demander la revue** : tout commité, puis, seul sur la ligne, `node outils/revue.mjs demander --ticket <Id> --agent codo` (`--agent codo-renfort` si tu es lancé à ce niveau). L'outil lance lui-même les tests de Testo, les tests voisins (ceux qui citent un fichier que tu changes) et les contrôles automatiques : il refuse s'ils ne sont pas verts, si un test de Testo a changé ou s'il reste du travail non commité. La branche est ensuite figée : le garde-fou refuse tes commits jusqu'aux verdicts.
 8. Pour l'interface, suis la charte et les maquettes de `graphisme/` à la lettre : l'objet principal occupe l'écran, l'interface reste discrète, les éléments sont dessinés avec soin.
 
 ## Ton journal (exigence de la mission)
