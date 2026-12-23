@@ -1478,3 +1478,15 @@ Commit fc5e94a dans `feature/erreurs-expliquees` :
 - `tests/test_barre_haut.py` : les trois tests T24 tombaient en mode strict, parce que l'accueil a maintenant plusieurs `.lien-barre`. Ils visent le premier lien. Défaut de mes tests, présent aussi sur dev. Ils passent.
 - **test_barre_haut : 16/17 vert.** Reste rouge `test_t20_nom_de_client_long_s_abrege_sans_chasser_le_reste[900]` : « titre de la page disparu ». Selon Codo-1, il est rouge aussi sur dev ; je ne l'ai pas relancé sur dev. Cause probable : l'onglet « Cours » ajouté par T09 dans la barre d'une partie. **majeur** (exigence de la revue T20 non tenue), antérieur à la fusion : il ne bloque pas le merge de T16, mais il faut un ticket pour Codo.
 Ensuite : T26, dès que dev est fusionné dans `feature/import-durci`.
+
+### 2026-12-23 01:34 · Testo → Piloto · T26 : tests rouges commités (047d98d)
+Statut : nouveau
+
+`feature/import-durci`, `tests/test_import_durci.py`, **58 tests** (le message du commit dit 57/17 : c'est une erreur de compte, les bons chiffres sont ici). Le worktree n'a pas encore T16 : je les ai lancés sur une copie de 5adddbe extraite par `git show` dans `.tmp/testo/t16`. **18 rouges, 40 verts**, chaque rouge pour la bonne raison :
+- R-SEC-06 (5 rouges) : `serveur.PLAFOND_IMPORT` absent (fixé à 100 × 1024 × 1024, soit les « 100 Mo » que montre l'explorateur Windows) ; 100 Mo + 1 octet passe jusqu'à l'analyse ; limite exacte au plafond baissé ; un envoi par morceaux (appel ASGI direct, avec ou sans longueur déclarée) est pris en entier avant le refus. Le test exige un arrêt au plus un bloc après le plafond : avec `UploadFile`, Starlette met tout l'envoi dans un fichier temporaire (M-05, disque rempli). **À faire trancher par Securo** si cette lecture de R-SEC-06 lui paraît trop stricte.
+- R-SEC-07 (9 rouges) : un second import du même nom écrase le premier ; `CON.csv`, `nul.txt`, `Com1.tsv`, `LPT9.csv`, `aux.csv`, `PRN.csv`, `con.data.csv` donnent 404 (l'écriture part vers le périphérique) ; un nom de 300 caractères donne une `OSError`.
+- `verif.erreur_de` (4 rouges) : le chemin absolu passe dans `message` (FileNotFoundError, PermissionError, OSError, ValueError).
+- Verts : 33 identifiants forgés × 3 routes, déjà refusés par T16. Ce sont des tests de non-régression : un CSV lisible est posé là où chaque identifiant mène, et un témoin montre que l'espion voit une vraie lecture. Restent verts aussi les noms avec dossiers ou lecteur, le nom montré au joueur (`nom` de l'analyse = nom de son fichier) et le témoin de l'envoi par morceaux.
+- Mémoire : le test des 100 Mo + 1 envoie un corps de 100 Mo (~0,3 Go au plus).
+Une fois dev fusionné dans la branche, je relance dans le worktree. Ticket sensible : Securo relira le code de Codo.
+À commiter par toi : coordination, journaux/testo.md.

@@ -127,3 +127,8 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 23:32 · diagnostic : démarrage du serveur 71 s à froid (import de serveur : sklearn, pandas ; 25,6 s à chaud, -X importtime), au-delà des 60 s de la fixture : cause = charge et cache disque, pas le code ; relance de test_page_reseau à chaud
 - 23:37 · test_page_reseau 6/6 verts (199 s) ; commits d1d2db6 (aide.js) et f5ceb5a (D-47) ; messages à Testo et Piloto, statuts des 2 messages passés à traité
 - 23:37 · FIN : T14 corrections faites (d1d2db6, f5ceb5a) ; 4 tests de test_aide_bac attendent l'entrée de dev dans la branche (Piloto) puis relecture de Testo
+- 01:21 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 01:21 · lecture du ticket T27 (2 tests barre du haut rouges, test cours instable)
+- 01:22 · lancement des tests ciblés test_barre_haut (t20 nom long, t24 quitter) pour voir les rouges
+- 01:30 · rouges vus (t20 nom long 900 : titre à 0 px mesuré ; t24 : sélecteur strict sur 3 liens). Corrections : style.css (marque au logo dans une partie sous 1000 px, client 22ch), app.js (classe dans-partie, aria-label, erreur d'une navigation abandonnée), gardeDePage (accueil, introduction) ; sélecteur du test t24 resserré. Lancement test_barre_haut complet
+- 01:35 · test_barre_haut 17/17 verts ; course reproduite par .tmp/codo-2/course_accueil.py (POST préférences retenu, clic Cours) : dev = accueil sur #/cours, worktree = bibliothèque. Lancement test_cours_page -k rco22 et test_accueil_rapide

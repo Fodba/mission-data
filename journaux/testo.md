@@ -242,3 +242,5 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 01:25 · T25 : c29a0bb, 25 tests (3 rouges missions, 22 verts) ; message à Piloto ; suite : relecture ee7930a
 - 01:30 · Relecture ee7930a : Python et JS de fusion relus ; test_barre_haut strict mode corrigé (.first) ; test R-ER-04 écrit (test_erreurs_lexique.py) ; lancement
 - 01:31 · ee7930a acceptée ; fc5e94a (test_erreurs_lexique 4 verts, test_barre_haut 16/17, t20[900] rouge préexistant) ; messages Piloto, Codo-1
+- 01:34 · T26 : 047d98d, 58 tests (18 rouges, 40 verts) vus sur la copie de T16 ; message à Piloto (erreur de compte dans le message de commit signalée)
+- 01:34 · FIN : T25 rouges c29a0bb (3/25), ee7930a acceptée (fc5e94a), T26 rouges 047d98d (18/58, vus sur la copie de T16) ; prochaine action : relancer test_import_durci dans le worktree après la fusion de dev par Piloto

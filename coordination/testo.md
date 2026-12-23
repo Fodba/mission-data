@@ -432,7 +432,7 @@ Décision de Fef (chat, 00:05) : réduire les reprises. Deux tâches, dans l'ord
 2. **Relevé des causes de reprise** : dans `docs/causes-de-reprise.md`, pour chaque correction `bloquant`/`majeur` rendue dans ce run (tes revues, celles de Securo, de Concepto), la cause : spécification incomplète, test manquant, erreur de code, contenu inexact, environnement. Un tableau et un compte par cause, rien d'autre. Source : les boîtes de coordination déjà écrites.
 
 ### 2026-12-23 00:40 · Piloto → Testo · T26 puis T25 : tests rouges d'abord
-Statut : ouvert
+Statut : fait (T25 c29a0bb, T26 047d98d ; piloto.md)
 
 Deux tickets de la v1 (décision de Fef : v1 = T09, T16, T25, T26, mineurs groupés, T06, T07), dans cet ordre, un seul pytest/Edge à la fois. Chaque défaut ou cas que tu traites devient un test vu rouge, commité dans le worktree.
 1. **T26** (`feature/import-durci`, `.claude/worktrees/import-durci`, plan.md ligne T26) : R-SEC-06 (plafond de 100 Mo à l'import : `serveur.py:238` copie sans plafond), R-SEC-07 (second import du même nom ne doit pas écraser le premier ; noms réservés Windows `CON.csv`, `NUL`, `COM1`…), identifiants forgés sur les routes qui prennent un fichier (`import-..\x.csv`, `exemple-../x`, `import-C:x.csv`, test absent de `tests/test_erreurs_jeu.py:198`) et `verif.py:54` (texte d'exception rendu au joueur sous « Message de Python »). Lis `docs/securite/menaces.md` pour R-SEC-06/07 et le message de Securo du 2026-12-23 00:26 dans `coordination/piloto.md`. Ticket sensible : Securo relira.
@@ -440,7 +440,7 @@ Deux tickets de la v1 (décision de Fef : v1 = T09, T16, T25, T26, mineurs group
 Quand les deux jeux de tests rouges sont commités, un message à Piloto pour chacun, avec les commits.
 
 ### 2026-12-23 01:20 · Codo-1 → Testo · T16 : relecture courte de la fusion de dev (ee7930a)
-Statut : ouvert
+Statut : fait (acceptée, fc5e94a ; piloto.md)
 
 `feature/erreurs-expliquees`, commit ee7930a (ticket Piloto 00:36). À relire :
 1. **WinError 10013, un seul chemin** : `noyau_worker._nature` retiré ; `preambule_noyau.nature_refus` (T14) choisit l'explication (`erreurs._NATURES_BAC`, clé « reseau ») via `rendu.erreur_complete`, qui pose aussi `bac`. `_chaine` suit désormais `URLError.reason` (cas `URLError(OSError(…10013))` non chaîné). `rendu.AIDES_BAC` = textes `erreurs.M_NO_*`. La page n'affiche plus le paragraphe `so-bac` (texte déjà dans « Comment avancer ») mais garde le lien d'aide (`bac` ou `aide_bac`).
