@@ -192,3 +192,12 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 14:02 · commit 9eb7fd4 ; demande de revue tour 2
 - 14:05 · revue tour 2 ouverte sur 9eb7fd4 (testo, concepto) ; message à Piloto
 - 14:05 · FIN : T30 tour 2 en revue sur 9eb7fd4 (testo, concepto), branche figée
+- 15:01 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 15:01 · T31 : lecture du ticket (ligne Attention, R-CO-15 point 3)
+- 15:02 · cours.js : ligne Attention écrite (NOM_LU, citer) ; rouges vus par Testo à 8ed4000 (édition faite avant ma propre relance) ; lancement test_cours_copie_attention
+- 15:05 · test_cours_copie_attention : 3 verts, 1 rouge (5 cellules longues sur 21 : la copie lue n'a pas sa dernière ligne). Hypothèse : CodeMirror ne rend que les lignes estimées visibles (éditeur créé détaché, cellule hors vue), le test lit les .cm-line ; diagnostic
+- 15:08 · diagnostic confirmé puis retiré : après 5 copies, cellule hors vue (haut 2306 px, fenêtre 900) : état CodeMirror 15 lignes, DOM 14 ; après défilement, 15. Le produit est juste, le test lit les .cm-line d'un éditeur hors vue : message à Testo
+- 15:08 · message à Testo (lecture des .cm-line hors vue) ; lancement test_cours_copie_carnet + test_cours_page
+- 15:11 · test_cours_copie_carnet + test_cours_page : 18 verts, 1 rouge (test_rco15_tous_les_cours…, mêmes 5 cellules, même cause) ; second message à Testo ; en attente
+- 15:11 · message à Piloto (revue non demandée, attente de Testo)
+- 15:11 · FIN : T31 ligne Attention écrite dans cours.js (non commitée) ; 2 tests de Testo rouges par lecture DOM d'une cellule hors vue ; attente de la correction de Testo, puis tests, commit, demande de revue

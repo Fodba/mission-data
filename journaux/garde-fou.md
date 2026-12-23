@@ -105,3 +105,4 @@
 - 2026-12-23 14:34 · ✋ concepto · harnais : Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Glob, Write, ou un message à Piloto.
 - 2026-12-23 14:38 · ✋ concepto · harnais : Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Glob, Write, ou un message à Piloto.
 - 2026-12-23 14:38 · ✋ concepto · harnais : Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Glob, Write, ou un message à Piloto.
+- 2026-12-23 15:10 · ✋ codo · hors-projet : Commande refusée : C:\Users\fef\AppData\Local\Temp\claude\d396aaa47c9419c3\c1114c8b-3c1a-4cb9-b503-99c3e4d42507\tasks\bd0wu52h5.output est en lecture seule (sorties de Claude Code, skills) : seuls les

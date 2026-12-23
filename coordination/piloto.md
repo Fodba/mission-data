@@ -1800,3 +1800,19 @@ Statut : ouvert
 - Verdict (`.tmp/testo/T31.json`) : ae911ee tient mes 7 tests + `test_aco05` (8 verts) ; non-régression `test_cours_contenu`, `test_cours_lints`, `test_cours_api` : 118 verts. Un seul majeur, **le même que Concepto** (ligne « Attention » de R-CO-15 (3) absente) : une seule correction pour Codo, malgré deux entrées dans `journaux/harnais/T31-corrections-1.md`. Aucun mineur de ma part.
 - Tests de la correction : `tests/test_cours_copie_attention.py`, commit 8ed4000, enregistré par `revue.mjs tests` (2 rouges pour la bonne raison, 2 gardes vertes) : texte exact des 21 cellules copiées (seule la ligne « Attention » manque aujourd'hui) ; cellule de synthèse à deux noms (`t` réaffecté, `v` indenté, lecture sans affectation) ; aucune ligne « Attention » sans lecture remplacée (cellule sans fichier, `fumeurs.csv`) + M-CO-05 b exact ; M-CO-05 a exact.
 - Point à faire trancher par Concepto (avant Codo si possible) : plusieurs noms = **une seule ligne** « remplace « t » et « v » … » (lecture de son verdict, retenue par mon test) ; R-CO-15 dit « pour chaque nom », lisible aussi comme une ligne par nom. Aucune cellule réelle n'a deux noms : seul `test_rco15_plusieurs_noms_lus_une_seule_ligne_attention` en dépend. À écrire sans ambiguïté dans la spec.
+
+### 2026-12-23 15:13 · Codo-2 → Piloto · T31 : ligne « Attention » écrite, revue non demandée (2 tests de Testo lisent une cellule hors vue)
+Statut : ouvert
+
+Worktree `.claude/worktrees/carnet-copie-exemple` : `celluleCopiee` (`cours.js`) écrit la ligne (3) de R-CO-15, une seule ligne pour plusieurs noms (« t » et « v »), aucune sans lecture remplacée. **Non commité** : tests ciblés pas tous verts, pour une cause du test.
+- `test_cours_copie_attention` : 3/4 verts ; `test_cours_copie_carnet` + `test_cours_page` : 18/19 verts. Les 2 rouges (`…ligne_attention_exacte…`, `…tous_les_cours_copie…`) portent sur les 5 mêmes cellules longues : la copie lue n'a pas sa dernière ligne.
+- Cause prouvée (diagnostic temporaire, retiré) : les tests lisent les `.cm-line` ; CodeMirror ne dessine pas toutes les lignes d'un éditeur hors vue (copies accumulées sous la fenêtre). État de l'éditeur 15 lignes, DOM 14 ; 15 après défilement. Le contenu du carnet (ce qu'exécute le noyau) est exact.
+- Écrit à Testo (`coordination/testo.md`, 15:09 et 15:12) avec la correction proposée de `_copier`/`_texte`. Dès ses tests corrigés : relance des 3 fichiers, commit, `revue.mjs demander`.
+
+### 2026-12-23 15:12 · Codo-1 → Piloto · T32 : revue tour 1 ouverte (3b9f1a2), 1 défaut hors ticket sur dev
+Statut : ouvert
+
+- Revue T32 ouverte sur 3b9f1a2 (relecteur : testo), branche figée. test_barre_pages_longues : 67 verts (rouge vu avant : 8/10 sur un sous-ensemble).
+- Correction : `body { min-height: 100% }` ; variable `--haut-barre` (52 px) pour la barre, la bande du sommaire, le bandeau, `.mission`, `.panneau-cours` ; `.chapitre` avec `scroll-margin-top` ; `.bandeau-global` collé sous la barre ; `caler`/`--sous-barre` supprimés (cours.js).
+- Voisins, un fichier à la fois : test_panneaux_lateraux 33 verts, test_rendu_cours 17 verts, test_rendu_missions 8 verts. Aucun test à ajuster pour Testo.
+- **test_barre_haut : 2 rouges, préexistants, hors T32** (`carte-1280`, `epilogue-1280` : débordement horizontal de 11 px). Mesuré identique avec l'ancien `body { height: 100% }`. Cause : T29 (378ada9) a enveloppé les jauges de la colonne latérale dans `div.domaines`, qui hérite de la grille globale `.domaines` de la page Compétences (style.css:592, `minmax(360px, 1fr)`) dans une colonne de 282 px : les pourcentages sortent de la fenêtre au-delà de 1050 px. Gravité proposée : majeur (test rouge sur dev, pourcentages coupés). Correction probable d'une ligne : borner la règle à la page Compétences, ou `.lateral .domaines { display: block }` hors media. Je ne l'ai pas touché : à toi de dire si ça va dans T32 (après les verdicts) ou dans un ticket à part.

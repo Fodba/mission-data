@@ -309,3 +309,10 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 14:53 · correction : body min-height, --haut-barre, scroll-margin des chapitres, bandeau sous la barre, caler supprimé ; lancement de test_barre_pages_longues
 - 14:56 · test_barre_pages_longues : 67 verts ; lancement de test_barre_haut
 - 14:58 · test_barre_haut : 2 échecs (carte et epilogue à 1280 : débordement horizontal de la page) ; diagnostic
+- 15:01 · diagnostic : débordement préexistant (identique avec body height 100 %) : .domaines global (grille minmax 360 px, style.css:592) hérité par la colonne latérale depuis T29 (378ada9, div.domaines) ; hors ticket, signalé à Piloto ; lancement de test_panneaux_lateraux
+- 15:02 · test_panneaux_lateraux : 33 verts ; lancement de test_rendu_cours
+- 15:05 · test_rendu_cours : 17 verts ; lancement de test_rendu_missions
+- 15:06 · test_rendu_missions : 8 verts ; diagnostic temporaire supprimé ; commit
+- 15:06 · commit 3b9f1a2 ; demande de revue
+- 15:12 · revue T32 tour 1 ouverte (3b9f1a2, testo) ; message à Piloto (revue + débordement préexistant de T29)
+- 15:12 · FIN : T32 en revue (3b9f1a2), branche figée jusqu'aux verdicts ; test_barre_haut 2 rouges préexistants signalés
