@@ -73,3 +73,4 @@
 {"quand":"2026-12-23T12:39:52.614Z","type":"accord","agent":"piloto","ticket":"T32","regle":"harnais"}
 {"quand":"2026-12-23T12:40:13.902Z","type":"debut","id":"1798029613727-2836","action":"demander","agent":"codo","ticket":"T29"}
 {"quand":"2026-12-23T12:40:21.010Z","type":"outil","id":"1798029620497-4268","action":"verdict","ok":true,"ms":512,"agent":"concepto","ticket":"T30"}
+{"quand":"2026-12-23T12:43:20.712Z","type":"outil","id":"1798029613727-2836","action":"demander","ok":true,"ms":186985,"agent":"codo","ticket":"T29"}

@@ -305,3 +305,5 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 13:31 · T29 : 2 tests écrits (tuile indisponible désactivée, groupes du guide) ; lancement ciblé
 - 13:33 · T29 : 2 tests verts, commit 431d7ea, enregistrés sans rouge ; message à Piloto
 - 13:33 · FIN : T29 tests des corrections du tour 1 enregistrés (431d7ea) ; prochaine action : revue tour 2 à la demande de Piloto
+- 13:41 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 13:42 · T30 revue tour 1 (0f4fbed) : début

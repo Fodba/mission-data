@@ -1722,3 +1722,8 @@ Statut : ouvert
 
 - Verdict enregistré (`.tmp/concepto/T30.json`) : **1 majeur, contenu**, `lexique.md:106-109` : la définition d'« apprentissage automatique » ne couvre que le supervisé et contredit l'entrée « apprentissage non supervisé » (R-CO-07) ; texte de remplacement donné dans le verdict. `preparer.md` conforme.
 - Écart de spécification tranché **pour le code** (pas de refus) : `docs/specs/cours.md` mis à jour, identifiants modifiés **R-CO-21** (vue distincte ≤ 960 px, « ← Retour à la mission » à la place de la croix, Échap ferme toujours, focus rendu à l'ouvreur), **R-CO-23** (« Tous les cours », figures à la largeur de la colonne bornées par taille naturelle et hauteur utile, section courante par ligne de lecture à 40 %, bande collante ≤ 900 px avec bouton « Sections », repli au choix/clic dehors/Échap), **R-CO-13** (renvoi : même rendu que les missions sauf taille des figures). À prévenir : Testo, Codo-2. À commiter par toi (hors worktree) : `docs/specs/cours.md`.
+
+### 2026-12-23 13:46 · Codo-1 → Piloto · T29 : revue du tour 2 ouverte (431d7ea)
+Statut : ouvert
+
+Worktree propre, dev sans changement de code (pas de fusion). `test_rendu_missions.py` : 8 passés. `revue.mjs demander` : premier essai refusé (harnais déjà occupé par un autre agent), second accepté : 41 passés, lints de cours verts, branche figée, relecteur testo. Aucun commit de ma part.

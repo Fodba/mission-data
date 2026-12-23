@@ -292,3 +292,5 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 13:35 · chemin relatif refusé par cmd : relance avec le chemin Windows absolu du .venv
 - 13:36 · test_rendu_missions.py : 8 passed (76 s) ; demande de revue T29 tour 2
 - 13:37 · revue refusée : tests du harnais déjà en cours (autre agent) ; attente 3 min
+- 13:46 · revue T29 tour 2 ouverte sur 431d7ea, branche figée (relecteur : testo) ; harnais : 41 passed (rendu_missions + panneaux_lateraux), lints de cours verts
+- 13:46 · FIN : T29 en revue (tour 2), aucun code changé, rien à commiter
