@@ -1,7 +1,7 @@
 // Guide des erreurs (R-ER-10, maquette `erreurs.html`) : une fiche par erreur ou avertissement du catalogue, avec un
 // exemple de code qui échoue, le bloc tel que le joueur le voit et comment l'éviter. Le serveur calcule les fiches
 // depuis le catalogue (`erreurs.guide`) : ce fichier ne contient aucun texte d'explication.
-import { api, esc } from "./outils.js";
+import { api, esc, collerSansCouper } from "./outils.js";
 import { majBarre } from "./app.js";
 import { brancherSorties, explication, lienCours } from "./sorties.js";
 
@@ -42,6 +42,7 @@ export async function pageGuideErreurs(app, ident) {
         <h3>Ce que vous voyez</h3>${blocDeLaFiche(choisie)}
         <h3>Comment l'éviter</h3><p>${explication(choisie.que_faire)}</p>
         ${lienCours(choisie.cours)}</article></div></div>`;
+  collerSansCouper(app.querySelector(".guide > aside"));
   const champ = app.querySelector("input[type=search]");
   champ.addEventListener("input", () => {
     const q = simple(champ.value.trim());

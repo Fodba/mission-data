@@ -1,7 +1,7 @@
 // Cadrage (EF-03, R-SC-09) : découvrir les colonnes et choisir avec Inès ce que le client veut prévoir.
 // Pour un exemple, la cible de son dossier est suggérée (encadrée) et le sens de chaque colonne s'affiche en
 // infobulle (R-SC-15) ; le choix reste libre. Valider ouvre l'ordre de mission (R-SC-10).
-import { api, esc, enLigne, nombre, miniGraphique, GENRES, toast, avatar, infobulle, blocJeu, montrerErreur } from "./outils.js";
+import { api, esc, enLigne, nombre, miniGraphique, GENRES, toast, avatar, infobulle, blocJeu, montrerErreur, collerSansCouper } from "./outils.js";
 import { majBarre } from "./app.js";
 import { ficheEnCours } from "./recit.js";
 
@@ -75,6 +75,7 @@ export async function pageCadrage(app, chemin) {
         </div>
         ${panneau}
       </div></div>`;
+    collerSansCouper(app.querySelector(".panneau-cible"));
     app.querySelectorAll(".colonne").forEach((c) => c.addEventListener("click", (e) => {
       if (e.target.closest(".infobulle")) return;  // lire le sens d'une colonne ne la choisit pas
       if (!a.taches[c.dataset.col]) {

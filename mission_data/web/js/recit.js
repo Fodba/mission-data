@@ -3,7 +3,7 @@
 // Maquettes : graphisme/maquettes/introduction.html, accueil-dossier.html, carte-recit.html.
 // Les textes viennent du serveur (`recit.py`) ; tout ce qui en vient, ou que le joueur a saisi, est échappé ici
 // (R-SEC-09) : aucun texte du dossier n'est jamais interprété comme du HTML.
-import { api, esc, el, enLigne, nombre, avatar, toast, ROLES_JURY, SessionExpiree, gardeDePage, montrerErreur } from "./outils.js";
+import { api, esc, el, enLigne, nombre, avatar, toast, ROLES_JURY, SessionExpiree, gardeDePage, montrerErreur, collerSansCouper } from "./outils.js";
 import { majBarre } from "./app.js";
 
 const INES = { nom: "Inès Garnier", demandeur: "cheffe" };
@@ -255,6 +255,7 @@ export async function pageLettre(app, chemin) {
       ${importe ? `<a class="btn" href="#/fiche?chemin=${encodeURIComponent(chemin)}">Modifier la fiche</a>` : ""}
       <p>Vous pourrez relire ce courrier et l'ordre de mission depuis la carte.</p></aside>
   </div></div>`;
+  collerSansCouper(app.querySelector(".cote"));
   app.querySelector("[data-cadrage]").addEventListener("click", () => {
     location.hash = `#/cadrage?chemin=${encodeURIComponent(chemin)}`;
   });
@@ -272,6 +273,7 @@ export async function pageLettrePartie(app, pid) {
       <a class="btn" href="#/p/${esc(pid)}/ordre">Ordre de mission</a>
       ${c.fiche !== null ? `<button type="button" class="btn" data-fiche>Modifier la fiche</button>` : ""}</aside>
   </div></div>`;
+  collerSansCouper(app.querySelector(".cote"));
   app.querySelector("[data-fiche]")?.addEventListener("click", () => modifierFiche(pid, c.fiche, () => pageLettrePartie(app, pid)));
 }
 
