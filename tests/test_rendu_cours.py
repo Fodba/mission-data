@@ -466,3 +466,247 @@ def test_t30_5_cours_depuis_la_mission_ne_masque_ni_l_enonce_ni_le_carnet(jeu, n
         expect(cellules).to_have_count(n_avant)
     finally:
         contexte.close()
+
+
+# ---------------------------------------------------------------------------
+# Revue du tour 1 (Testo) : comportements nouveaux de R-CO-21 et R-CO-23 mis à jour par Concepto (T30)
+# ---------------------------------------------------------------------------
+POINT_NEUTRE = """() => {
+  const nav = document.querySelector('#app nav.sommaire');
+  const larg = document.documentElement.clientWidth;
+  for (let y = innerHeight - 30; y > innerHeight / 2; y -= 20) {
+    for (const x of [larg - 40, larg - 120, larg - 200]) {
+      const e = document.elementFromPoint(x, y);
+      if (e && !nav.contains(e)
+          && !e.closest('a, button, input, textarea, select, summary, [tabindex], [contenteditable], .cm-editor, img'))
+        return { x, y, cible: e.tagName.toLowerCase() + '.' + e.className };
+    }
+  }
+  return null;
+}"""
+"""Point de la fenêtre hors du sommaire et sur rien d'actif (texte du cours) : un clic n'y fait rien d'autre."""
+
+EST_FOCUS = "(e) => e === document.activeElement"
+FOCUS = "() => { const e = document.activeElement; return e ? e.outerHTML.slice(0, 90) : 'rien'; }"
+
+
+def test_t30_bouton_sections_porte_la_section_lue_et_se_replie(jeu, navigateur):
+    """R-CO-23, fenêtre de 900 px ou moins : le bouton « Sections » porte le nom de la section courante et déplie la
+    liste (`aria-expanded`) ; elle se replie par un clic hors du sommaire, par `Échap` (le focus revient au bouton)
+    et au choix d'une section, dont le titre s'arrête sous la bande et dont le nom passe sur le bouton."""
+    from playwright.sync_api import expect
+
+    cid, ancre = LECTURE
+    sections = lire_cours(cid).sections
+    i = next(k for k, s in enumerate(sections) if s.ancre == ancre)
+    autre = sections[i + 1]
+    contexte, page = _page(navigateur, 900, 700)
+    try:
+        _ouvrir(page, jeu, f"#/cours/{cid}/{ancre}")
+        bouton = page.locator("#app nav button").filter(has_text=re.compile("sections", re.I))
+        expect(bouton).to_have_count(1)
+        expect(bouton).to_be_visible()
+        liens = page.locator(f'#app nav a[href*="/cours/{cid}/"]')
+
+        def vus() -> int:
+            return sum(liens.nth(k).evaluate(VISIBLE) == "" for k in range(liens.count()))
+
+        def replie(quand: str) -> None:
+            page.wait_for_timeout(200)
+            assert bouton.get_attribute("aria-expanded") == "false", f"{quand} : aria-expanded n'est pas « false »"
+            assert vus() == 0, f"{quand} : {vus()} lien(s) de section encore visible(s)"
+
+        def deplier() -> None:
+            bouton.click()
+            page.wait_for_timeout(200)
+            assert bouton.get_attribute("aria-expanded") == "true", "bouton activé : aria-expanded n'est pas « true »"
+            assert vus() >= 2, f"bouton activé : {vus()} lien(s) de section visible(s), la liste ne se déplie pas"
+
+        assert oc.normaliser(sections[i].titre) in oc.normaliser(bouton.inner_text()), \
+            f"à l'arrivée sur « {sections[i].titre} », le bouton porte « {bouton.inner_text()} »"
+        replie("à l'arrivée")
+
+        deplier()
+        point = page.evaluate(POINT_NEUTRE)
+        assert point, "témoin : aucun point neutre hors du sommaire pour le clic"
+        page.mouse.click(point["x"], point["y"])
+        replie(f"clic hors du sommaire (sur {point['cible']})")
+
+        deplier()
+        page.keyboard.press("Escape")
+        replie("Échap")
+        assert bouton.evaluate(EST_FOCUS), f"après Échap, le focus est sur {page.evaluate(FOCUS)}, pas sur le bouton"
+
+        deplier()
+        page.locator(f'#app nav a[href$="/cours/{cid}/{autre.ancre}"]').click()
+        replie(f"choix de « {autre.titre} »")
+        page.wait_for_timeout(300)
+        assert page.url.endswith(f"/cours/{cid}/{autre.ancre}"), f"adresse après le choix : {page.url}"
+        actifs = page.locator("#app nav a[aria-current]")
+        assert [actifs.nth(k).get_attribute("href").rsplit("/", 1)[-1] for k in range(actifs.count())] == [autre.ancre]
+        assert oc.normaliser(autre.titre) in oc.normaliser(bouton.inner_text()), \
+            f"après le choix de « {autre.titre} », le bouton porte « {bouton.inner_text()} »"
+        titre = page.locator(f'[id="section-{autre.ancre}"] > h2')
+        bas_bande = page.locator("#app nav.sommaire").evaluate("(n) => n.getBoundingClientRect().bottom")
+        haut_titre = titre.evaluate("(h) => h.getBoundingClientRect().top")
+        assert haut_titre >= bas_bande - 1, f"titre atteint à {haut_titre:.0f} px, sous la bande qui finit à {bas_bande:.0f}"
+        raison = titre.evaluate(VISIBLE)
+        assert raison == "", f"titre de « {autre.titre} » atteint par le sommaire : {raison}"
+    finally:
+        contexte.close()
+
+
+@pytest.mark.parametrize("largeur, vue_distincte", ((960, True), (961, False)), ids=("960px", "961px"))
+def test_t30_panneau_du_cours_forme_selon_la_largeur_et_focus_rendu(jeu, navigateur, partie, largeur, vue_distincte):
+    """R-CO-21 : jusqu'à 960 px, vue distincte sous la barre avec « ← Retour à la mission » et sans croix ; au-delà,
+    panneau latéral avec la croix et sans retour. Deux fermetures par largeur (retour ou croix, puis `Échap`) : le
+    focus revient au bouton « Cours » qui a ouvert le cours (ouvert au clavier), adresse et cellules intactes."""
+    from playwright.sync_api import expect
+
+    contexte, page = _page(navigateur, largeur, 700)
+    try:
+        _ouvrir(page, jeu, f"#/p/{partie}/m/{MISSION}")
+        attendre_noyau_pret(page, partie)
+        page.wait_for_selector(".mission .brief", timeout=DELAI_PARTIE)
+        cellules = page.locator(".travail .liste-cellules").first.locator(".cellule")
+        expect(cellules.first).to_be_visible()
+        n_avant, adresse = cellules.count(), page.url
+        ouvrant = page.locator('.brief [data-cours="pd.lecture"]').first
+        panneau = page.get_by_role("complementary", name=re.compile(r"^\s*Cours"))
+        croix = panneau.get_by_role("button", name="Fermer le cours")
+        retour = panneau.get_by_role("button", name=re.compile(r"retour.*mission", re.I))
+        for fermeture in ("retour" if vue_distincte else "croix", "Échap"):
+            ouvrant.focus()
+            page.keyboard.press("Enter")
+            expect(panneau).to_be_visible()
+            page.wait_for_timeout(300)
+            forme = page.evaluate(RECOUVREMENT, [panneau.element_handle(), {}])
+            if vue_distincte:
+                assert forme["pleine"], f"{largeur} px : le panneau {forme['panneau']} n'occupe pas la fenêtre sous la barre"
+                expect(retour).to_be_visible()
+                expect(croix).to_be_hidden()
+            else:
+                assert not forme["pleine"], f"{largeur} px : le panneau occupe toute la fenêtre au lieu de la colonne"
+                expect(croix).to_be_visible()
+                expect(retour).to_be_hidden()
+            if fermeture == "Échap":
+                page.keyboard.press("Escape")
+            else:
+                (retour if fermeture == "retour" else croix).click()
+            expect(panneau).to_be_hidden()
+            assert ouvrant.evaluate(EST_FOCUS), \
+                f"{largeur} px, fermeture par {fermeture} : focus sur {page.evaluate(FOCUS)}, pas sur le bouton « Cours »"
+            assert page.url == adresse, f"{largeur} px, fermeture par {fermeture} : adresse changée ({page.url})"
+            expect(cellules).to_have_count(n_avant)
+    finally:
+        contexte.close()
+
+
+LUE = """() => {
+  const y = innerHeight * 0.4;
+  const s = [...document.querySelectorAll('#app .section-cours')].find((x) => {
+    const r = x.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
+  return s ? s.id.replace(/^section-/, '') : null;
+}"""
+"""Section que traverse la ligne de lecture (40 % de la fenêtre), ou null."""
+
+
+def _actifs(page) -> list[str]:
+    actifs = page.locator("#app nav a[aria-current]")
+    return [actifs.nth(k).get_attribute("href").rsplit("/", 1)[-1] for k in range(actifs.count())]
+
+
+def test_t30_repere_ligne_a_40_pourcent_et_section_designee_tant_que_rien_ne_defile(jeu, navigateur):
+    """R-CO-23 : (a) la section courante change quand son haut passe la ligne de 40 % de la fenêtre (20 px de part
+    et d'autre : section précédente, puis elle) ; (b) la dernière section, trop courte pour que la ligne la traverse,
+    reste marquée quand on y arrive par l'adresse ou par le sommaire, jusqu'au premier défilement."""
+    cid = "preparer"
+    sections = lire_cours(cid).sections
+    derniere = sections[-1].ancre
+    contexte, page = _page(navigateur, 1280, 720)
+    defauts = []
+    try:
+        _ouvrir(page, jeu, f"#/cours/{cid}/{derniere}")
+        lue = page.evaluate(LUE)
+        assert lue != derniere, f"témoin : la ligne de lecture traverse « {derniere} » à l'arrivée, le cas (b) ne prouve rien"
+        if _actifs(page) != [derniere]:
+            defauts.append(f"arrivée par l'adresse sur « {derniere} » : sommaire actif {_actifs(page)}")
+
+        for k in (2, 3, 4):
+            s, avant = sections[k], sections[k - 1]
+            for decalage, attendue in ((20, avant.ancre), (-20, s.ancre)):
+                page.evaluate("""([a, d]) => { const r = document.getElementById('section-' + a).getBoundingClientRect();
+                  scrollTo(0, scrollY + r.top - (innerHeight * 0.4 + d)); }""", [s.ancre, decalage])
+                page.wait_for_timeout(300)
+                if _actifs(page) != [attendue]:
+                    defauts.append(f"haut de « {s.ancre} » à {decalage:+d} px de la ligne de 40 % : sommaire actif "
+                                   f"{_actifs(page)}, attendu [{attendue}]")
+
+        page.locator(f'#app nav a[href$="/cours/{cid}/{derniere}"]').click()
+        page.wait_for_timeout(400)
+        if _actifs(page) != [derniere]:
+            defauts.append(f"choix de « {derniere} » dans le sommaire : sommaire actif {_actifs(page)}")
+        page.mouse.move(640, 500)
+        page.mouse.wheel(0, -200)
+        page.wait_for_timeout(400)
+        lue = page.evaluate(LUE)
+        if _actifs(page) != [lue]:
+            defauts.append(f"premier défilement après le choix : ligne dans « {lue} », sommaire actif {_actifs(page)}")
+    finally:
+        contexte.close()
+    assert not defauts, "\n- " + "\n- ".join(defauts)
+
+
+HAUTEUR_LIMITE = 0.80
+"""Part de la hauteur utile au moins occupée par une figure qui ne prend pas la largeur de la colonne (bornée par la
+hauteur de la fenêtre, R-CO-23)."""
+
+
+@pytest.mark.parametrize("taille", ((1280, 720), (900, 600)), ids=lambda t: f"{t[0]}x{t[1]}")
+def test_t30_figures_des_cours_tiennent_dans_la_hauteur_utile(jeu, navigateur, taille):
+    """R-CO-23, C-10 : en fenêtre basse, chaque figure de chaque cours tient en entier dans la hauteur utile (fenêtre
+    moins la barre du haut et, jusqu'à 900 px, la bande du sommaire), sans dépasser sa largeur naturelle ; elle prend
+    la largeur de la colonne (90 %) sauf si la hauteur la borne (alors au moins 80 % de la hauteur utile), et ses
+    graduations restent d'au moins 10 px."""
+    from playwright.sync_api import expect
+
+    points = _taille_graduations_points()
+    contexte, page = _page(navigateur, *taille)
+    defauts, bornees = [], 0
+    try:
+        for cid, noms in _figures_des_cours().items():
+            _ouvrir(page, jeu, f"#/cours/{cid}")
+            images = page.locator("#app .cours-lecture .sortie-cours .so-figure img")
+            expect(images).to_have_count(len(noms))
+            for k in range(len(noms)):
+                img = images.nth(k)
+                img.scroll_into_view_if_needed()
+                page.wait_for_function("(e) => e.complete && e.naturalWidth > 0", arg=img.element_handle())
+                page.wait_for_timeout(150)
+                m = img.evaluate("""(e) => {
+                  const c = e.closest('.cours-lecture'), s = getComputedStyle(c), r = e.getBoundingClientRect();
+                  const barre = document.getElementById('barre'), nav = document.querySelector('#app nav.sommaire');
+                  const bande = matchMedia('(max-width: 900px)').matches && nav ? nav.offsetHeight : 0;
+                  return { affichee: r.width, haute: r.height, naturelle: e.naturalWidth, src: e.getAttribute('src'),
+                           utile: innerHeight - (barre ? barre.offsetHeight : 0) - bande,
+                           colonne: c.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) };
+                }""")
+                nom = f"{cid}/{m['src'].rsplit('/', 1)[-1]}"
+                if m["affichee"] > m["naturelle"] + 1:
+                    defauts.append(f"{nom} : agrandie à {m['affichee']:.0f} px pour {m['naturelle']} px naturels")
+                if m["haute"] > m["utile"] + 1:
+                    defauts.append(f"{nom} : {m['haute']:.0f} px de haut pour {m['utile']:.0f} px de hauteur utile")
+                large = m["affichee"] >= PART_LARGEUR * min(m["colonne"], m["naturelle"])
+                bornee = m["haute"] >= HAUTEUR_LIMITE * m["utile"]
+                bornees += bornee and not large
+                if not (large or bornee):
+                    defauts.append(f"{nom} : {m['affichee']:.0f} × {m['haute']:.0f} px, ni la largeur de la colonne "
+                                   f"({m['colonne']:.0f}) ni la hauteur utile ({m['utile']:.0f})")
+                px = graduation_px(points, _dpi_png(oc.SORTIES / nom), m["affichee"], m["naturelle"])
+                if px < GRADUATION_MIN:
+                    defauts.append(f"{nom} : graduations de {px:.2f} px (au moins {GRADUATION_MIN:.0f})")
+    finally:
+        contexte.close()
+    assert not defauts, f"{taille[0]}×{taille[1]} :\n- " + "\n- ".join(defauts)
+    if taille[1] <= 600:
+        assert bornees, "témoin : aucune figure bornée par la hauteur à 600 px de haut, la borne n'est pas exercée"
