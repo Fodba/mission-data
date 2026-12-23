@@ -52,3 +52,5 @@
 {"quand":"2026-12-23T11:33:23.735Z","type":"question","agent":"piloto","ticket":"T31","regle":"harnais","texte":"Harnais : « revue.mjs perimetre » fixe ou élargit le périmètre de la version en cours (T31 : Majeur 7 du jugement de Grapho (2026-12-23), accord de Fef dans le "}
 {"quand":"2026-12-23T11:33:27.311Z","type":"outil","id":"1798025606762-16392","action":"perimetre","ok":true,"ms":547,"agent":"piloto","ticket":null}
 {"quand":"2026-12-23T11:33:28.412Z","type":"accord","agent":"piloto","ticket":"T31","regle":"harnais"}
+{"quand":"2026-12-23T11:44:53.563Z","type":"debut","id":"1798026293021-4680","action":"tests","agent":"testo","ticket":"T29"}
+{"quand":"2026-12-23T11:48:02.935Z","type":"outil","id":"1798026293021-4680","action":"tests","ok":true,"ms":189913,"agent":"testo","ticket":"T29"}

@@ -286,3 +286,8 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 12:23 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 12:28 · Jugement des relevés panneaux (T25) et cours (T09) : panneaux écart (majeur .liste-guide, seconde barre déduite), cours conforme ; script de captures : mesure des descendants
 - 12:28 · FIN : jugement rendu (recette/campagnes/2026-12-23-jugement-testo.md), message à Piloto ; en attente du ticket pour le test des descendants
+- 12:33 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 12:34 · T29 : lecture du ticket, des jugements et du script de mesure
+- 12:40 · T29 : tests écrits (test_rendu_missions.py, mesure des descendants dans test_panneaux_lateraux.py) ; 1er lancement
+- 12:44 · T29 : vus rouges (missions 4/6 : aide 3 tailles + indisponibles ; guide 4/4, témoin vert) ; commit
+- 12:48 · FIN : T29 tests rouges enregistrés (98b60f1, 8 rouges / 31 verts) ; message à Piloto (seuil : deux premiers écrans, 4 tailles, à confirmer)

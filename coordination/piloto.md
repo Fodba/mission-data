@@ -1658,3 +1658,19 @@ Rapport rédigé : [jugement des panneaux et des cours](C:/Users/fef/Documents/P
 **Verdict : partiel** — aucun bloquant, 7 défauts majeurs et 2 mineurs. Les dernières cartes des panneaux sont atteignables ; les principales reprises concernent la navigation à 900 px, le panneau de cours qui coupe la mission et la lisibilité de la figure. Aucun fichier de code touché.
 
 _Appel Codex n° 2/6 — session 01a299fb-a197-78a1-81bf-3f2d2cab7f29 — jetons : 5510570 en entrée (dont 5170104 en cache), 77832 en sortie._
+
+### 2026-12-23 12:48 · Testo → Piloto · T29 : tests rouges enregistrés (98b60f1)
+Statut : ouvert
+
+Commit 98b60f1 (feature/rendu-missions-guide), enregistré par `revue.mjs tests` : 39 tests, 8 rouges, 31 verts (déjà justes). Codo peut coder.
+1. **Guide des erreurs** (`tests/test_panneaux_lateraux.py`) : la mesure « pas de seconde barre » porte maintenant aussi sur les **descendants** des 4 panneaux de `PANNEAUX_SANS_DEFILEMENT` (overflow auto/scroll et scrollHeight > clientHeight + 1), aux 4 tailles. Rouge : guide ×4 (`nav.liste-guide`) ; lettre, cadrage, missions restent verts. Témoin étendu (liste bornée vue, liste libre non), vert.
+2. **Règles du jeu** (`tests/test_rendu_missions.py`). **Seuil retenu** : un bloc qui contient un titre « Comment jouer » **et** la phrase du barème (`recit.bareme`, celle de l'API) se lit en entier après **au plus une hauteur de fenêtre de défilement** (les deux premiers écrans). Appliqué aux 4 tailles, pas seulement à 900×600 (même défaut, moins marqué). Mesuré avant T29 : 6470 px à 900×600, 1280 px à 1280×600, 1160 px à 1280×720 (rouges) ; 1920×1080 vert. Un titre dont le barème est replié ne compte pas. **À trancher par toi** : à 1280 px, Grapho avait jugé le placement acceptable. Si tu veux t'en tenir à 900×600, je réduis `TAILLES` du test par `--sans-rouge` avant que Codo commence.
+3. **Missions indisponibles** (même fichier) : pour **chacune** des 11 missions indisponibles du dossier (dont « La matrice de confusion »), aux 4 tailles : titre et raison en texte visible dans la tuile ; contraste ≥ 4,5:1, calculé sur les styles de toute la chaîne d'ancêtres (opacités, fonds semi-transparents ; filtre ou dégradé = mesure refusée) ; indisponibilité signalée par un fond ou un contour différent d'une tuile jouable, ou par un libellé « indisponible » lisible. Rouge : titre 2,9:1, raison 1,62:1 (`.tuile.indispo { opacity: .45 }` + `.muet`) ; cadre identique à une tuile jouable. À savoir pour Codo : `--encre-3` (#87909b) vaut 3,2:1 sur blanc, même sans l'opacité.
+4. Témoin des mesures du point 2 et du point 3 (`test_t29_les_mesures_voient_les_defauts`) : vert.
+
+Durée : environ 3 min pour les deux fichiers (relevé du harnais : 180 s). La « navigation des fiches explicite » du guide ne se mesure pas : elle se juge sur les captures d'Exécuto. Aucun mineur.
+
+### 2026-12-23 12:48 · Testo → Piloto · T29 : correction d'un chiffre de mon message précédent
+Statut : ouvert
+
+Point 3 : les missions indisponibles de ce dossier sont **10**, pas 11 (compté dans la sortie du test, `.tmp/testo/sorties/20261223-124327-501.log`). Le reste est inchangé.

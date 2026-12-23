@@ -1,0 +1,19 @@
+{
+  "ticket": "T29",
+  "branche": "feature/rendu-missions-guide",
+  "tour": 0,
+  "historique": [],
+  "debut": "2026-12-23T11:44:54.154Z",
+  "tests": {
+    "empreintes": {
+      "tests/test_rendu_missions.py": "0cf49e14b2265c7fd0b21b639cc5c8d7fbfb34a5",
+      "tests/test_panneaux_lateraux.py": "b7f51524e09622e8bd77d496543140d2a078adc2"
+    },
+    "commit": "98b60f1e9989815b25970cb9c827219dfce0cc6b",
+    "tour": 0,
+    "rouge": true,
+    "raison": null,
+    "quand": "2026-12-23T11:48:02.900Z"
+  },
+  "etat": "code"
+}
