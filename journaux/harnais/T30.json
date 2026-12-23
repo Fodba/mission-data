@@ -78,7 +78,7 @@
     "raison": "code déjà conforme (0f4fbed) ; les 6 cas ont été vus rouges sur le code de dev, copie du test dans .tmp/testo/rouge",
     "quand": "2026-12-23T12:57:23.380Z"
   },
-  "etat": "revue",
+  "etat": "accepte",
   "commit": "9eb7fd44e20bc9c0119e74bd479bf9c6be805b7a",
   "relecteurs": [
     "testo",
@@ -89,6 +89,11 @@
       "defauts": [],
       "commit": "9eb7fd44e20bc9c0119e74bd479bf9c6be805b7a",
       "quand": "2026-12-23T13:06:31.627Z"
+    },
+    "testo": {
+      "defauts": [],
+      "commit": "9eb7fd44e20bc9c0119e74bd479bf9c6be805b7a",
+      "quand": "2026-12-23T13:24:39.456Z"
     }
   },
   "demande": "2026-12-23T13:05:05.578Z",
@@ -99,5 +104,9 @@
       "tour": 1,
       "quand": "2026-12-23T12:57:23.380Z"
     }
+  ],
+  "accepte": "2026-12-23T13:24:39.461Z",
+  "acceptes": [
+    "9eb7fd44e20bc9c0119e74bd479bf9c6be805b7a"
   ]
 }

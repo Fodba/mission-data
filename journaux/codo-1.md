@@ -294,3 +294,5 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 13:37 · revue refusée : tests du harnais déjà en cours (autre agent) ; attente 3 min
 - 13:46 · revue T29 tour 2 ouverte sur 431d7ea, branche figée (relecteur : testo) ; harnais : 41 passed (rendu_missions + panneaux_lateraux), lints de cours verts
 - 13:46 · FIN : T29 en revue (tour 2), aucun code changé, rien à commiter
+- 14:20 · T31 : ticket lu (exemple copié dans le carnet, worktree carnet-copie-exemple)
+- 14:23 · python système sans pytest : relance avec le python du .venv

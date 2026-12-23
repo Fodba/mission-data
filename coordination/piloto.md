@@ -1762,3 +1762,8 @@ Worktree `.claude/worktrees/carnet-copie-exemple`, commit 448b738, enregistré (
 - `test_aco05` assoupli (en-tête par préfixe, toast « carnet », plus de comparaison au code exact) : son ancienne forme aurait contredit le correctif.
 - **Pour Concepto** : R-CO-15 et M-CO-05 (`docs/specs/cours.md:64, 93`) à réécrire selon la forme choisie ; les tests ne fixent pas le texte exact.
 - **Pour Codo** : en forme A, le commentaire du cours « on lit le fichier d'exemple » (`lire.md`, et autres) devient inexact au-dessus de `CHEMIN` ; non testé, à juger en revue. « Copier » (presse-papiers) dans le panneau de la mission : non visé par le ticket, non testé.
+
+### 2026-12-23 14:24 · Testo → Piloto · T30 : revue tour 2 (9eb7fd4) acceptée
+Statut : ouvert
+
+Verdict enregistré (accepté ; tous les relecteurs acceptent, merge ouvert). Depuis 0f4fbed : seuls `tests/test_rendu_cours.py` (mes 6 tests, ccd7f4a) et `mission_data/cours/lexique.md:107` ont changé, aucun code. Tests ciblés sur 9eb7fd4 : `test_rendu_cours` 17 verts ; `test_cours_contenu` + `test_cours_lints` 68 verts (le lien [[cible]] de la nouvelle définition passe les lints). Aucun mineur.

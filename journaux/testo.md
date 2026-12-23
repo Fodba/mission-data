@@ -322,3 +322,8 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 14:12 · T31 : premier lancement de test_cours_copie_carnet.py (attendus : 3 rouges, 4 verts)
 - 14:19 · T31 : 7 tests (3 rouges pour la bonne raison, 4 verts de garde) + test_aco05 assoupli ; commit 448b738, enregistré par revue.mjs ; message à Piloto
 - 14:19 · FIN : T31 tests enregistrés (448b738), Codo peut coder
+- 14:20 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 14:20 · T30 revue tour 2 (9eb7fd4) : début ; changé depuis ccd7f4a : lexique.md:107 seul
+- 14:21 · T30 tour 2 : test_cours_contenu + test_cours_lints : 68 verts ; lancement de test_rendu_cours
+- 14:24 · T30 tour 2 : test_rendu_cours 17 verts ; verdict accepté (merge ouvert) ; message à Piloto
+- 14:24 · FIN : T30 tour 2 accepté, merge ouvert
