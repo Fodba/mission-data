@@ -5,7 +5,7 @@
 // admis que vers un cours du jeu, une image que sous `/static/cours/figures/` (nom conforme), les autres s'affichent en
 // texte. Le jeu se joue sans cours (R-CO-24) : un cours illisible affiche M-CO-01, une sortie manquante M-CO-06.
 import { api, el, toast, SessionExpiree } from "./outils.js";
-import { rendreSorties, brancherSorties, ajusterFigures } from "./sorties.js";
+import { rendreSorties, brancherSorties } from "./sorties.js";
 import { creerLecteur } from "./editeur.js";
 import { majBarre } from "./app.js";
 
@@ -251,7 +251,12 @@ async function copier(texte) {
   }
 }
 
-/** Sorties pré-calculées d'une cellule : textes et valeurs par `rendreSorties`, figures en images du serveur. */
+/**
+ * Sorties pré-calculées d'une cellule : textes et valeurs par `rendreSorties`, figures en images du serveur.
+ * Les figures ne passent pas par `ajusterFigures` (carnet : moitié de la largeur naturelle, environ 430 px) : dans un
+ * cours, la figure est l'objet de la lecture, elle prend toute la largeur de la colonne (style `.sortie-cours`).
+ * Rendues à 144 dpi et 800 à 915 px de large, elles restent nettes et leurs graduations dépassent 10 px à l'écran.
+ */
 function rendreSortie(entree, cid) {
   const zone = document.createElement("div");
   zone.className = "sortie-cours";
@@ -269,7 +274,6 @@ function rendreSortie(entree, cid) {
     zone.append(fig);
   });
   brancherSorties(zone);
-  ajusterFigures(zone);
   return zone;
 }
 
@@ -412,15 +416,53 @@ function situer(biblio, cid) {
   return { etape: i >= 0 ? themes[i].etape : "", suivant: i >= 0 ? themes[i + 1] || null : null };
 }
 
+/**
+ * Marque `ancre` comme section courante du sommaire (`aria-current`, R-CO-23) et recopie son nom sur le bouton
+ * « Sections » qui replie le sommaire en fenêtre étroite : le lecteur voit où il est sans ouvrir la liste.
+ */
+function marquer(sommaire, ancre) {
+  if (!sommaire) return;
+  sommaire.querySelectorAll("a[data-ancre]").forEach((a) => {
+    if (a.dataset.ancre !== ancre) { a.removeAttribute("aria-current"); return; }
+    a.setAttribute("aria-current", "location");
+    const nom = sommaire.querySelector(".section-courante");
+    if (nom) nom.textContent = a.textContent;
+  });
+}
+
 /** Scrolle jusqu'à la section `ancre` (ou en haut) et marque le sommaire. */
 function aller(racine, ancre, sommaire) {
   const cible = ancre ? racine.querySelector(`#section-${CSS.escape(ancre)}`) : null;
   if (cible) cible.querySelector("h2")?.scrollIntoView({ block: "start" });
-  const courant = ancre || "intro";
-  sommaire?.querySelectorAll("a").forEach((a) => {
-    if (a.dataset.ancre === courant) a.setAttribute("aria-current", "location");
-    else a.removeAttribute("aria-current");
-  });
+  marquer(sommaire, ancre || "intro");
+}
+
+/** Hauteur de la ligne de lecture, en part de la fenêtre : la section lue est celle que cette ligne traverse. */
+const LIGNE_DE_LECTURE = 0.4;
+
+/**
+ * Sommaire de la lecture pleine page : « Tous les cours », puis les sections. En grande fenêtre, c'est la colonne
+ * collante de gauche ; jusqu'à 900 px, une bande collante sous la barre du haut (style `.sommaire`), où la liste se
+ * replie derrière le bouton « Sections » qui porte le nom de la section lue (Grapho, défaut 4 du 2026-12-23).
+ */
+function creerSommaire(cours, cid, pid) {
+  const sommaire = el(`<nav class="sommaire" aria-label="Sommaire"><a class="retour-cours">← Tous les cours</a>
+    <div class="sur-titre">Sommaire</div>
+    <button type="button" class="bouton-sections" aria-expanded="false" aria-controls="sections-du-cours">
+      <span class="etiquette-sections">Sections</span><span class="section-courante"></span>
+      <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="liste-sections" id="sections-du-cours"></div></nav>`);
+  sommaire.querySelector(".retour-cours").href = `${prefixe(pid)}/cours`;
+  const liste = sommaire.querySelector(".liste-sections");
+  for (const s of cours.sections) {
+    const a = document.createElement("a");
+    a.href = `${prefixe(pid)}/cours/${cid}/${s.ancre}`;
+    a.dataset.ancre = s.ancre;
+    a.textContent = s.ancre === "intro" ? "Ouverture" : s.titre;
+    liste.append(a);
+  }
+  return sommaire;
 }
 
 /** Page de lecture `#/cours/<id>[/<ancre>]` (R-CO-23) : sommaire, notebook, sorties, « Dans le jeu », navigation. */
@@ -439,20 +481,9 @@ export async function pageCours(app, cid, ancre, pid = null) {
   const ctx = { lexique, pid, niveaux: partie?.niveaux, navigation: true, ajouter: null };
   const lieu = biblio ? situer(biblio, cid) : { etape: "", suivant: null };
   const { cours, article } = rendreCours(donnees, ctx, lieu.etape);
-  const page = el(`<div class="cours-page"><nav class="sommaire" aria-label="Sommaire"><div class="sur-titre">Sommaire</div></nav></div>`);
-  const sommaire = page.querySelector(".sommaire");
-  const retour = document.createElement("a");
-  retour.className = "retour-cours";
-  retour.href = `${prefixe(pid)}/cours`;
-  retour.textContent = "← Tous les cours";
-  sommaire.prepend(retour);
-  for (const s of cours.sections) {
-    const a = document.createElement("a");
-    a.href = `${prefixe(pid)}/cours/${cid}/${s.ancre}`;
-    a.dataset.ancre = s.ancre;
-    a.textContent = s.ancre === "intro" ? "Ouverture" : s.titre;
-    sommaire.append(a);
-  }
+  const page = el(`<div class="cours-page"></div>`);
+  const sommaire = creerSommaire(cours, cid, pid);
+  page.append(sommaire);
   if (lieu.suivant) {
     const fin = el(`<div class="nav-sections fin"></div>`);
     const a = document.createElement("a");
@@ -465,6 +496,16 @@ export async function pageCours(app, cid, ancre, pid = null) {
   page.append(article);
   app.replaceChildren(page);
   aller(page, ancre, sommaire);
+  // Section désignée (adresse, sommaire) : elle reste marquée tant que la page n'a pas bougé depuis, même si elle est
+  // trop courte, ou trop près de la fin, pour que la ligne de lecture la traverse.
+  let visee = { ancre: ancre || "intro", y: scrollY };
+
+  const bouton = sommaire.querySelector(".bouton-sections");
+  const deplier = (oui) => {
+    sommaire.classList.toggle("ouvert", oui);
+    bouton.setAttribute("aria-expanded", String(oui));
+  };
+  bouton.addEventListener("click", () => deplier(!sommaire.classList.contains("ouvert")));
   // Le sommaire défile sans quitter la page : l'adresse suit la section, sans rejouer le routeur.
   sommaire.addEventListener("click", (e) => {
     const a = e.target.closest("a[data-ancre]");
@@ -472,49 +513,98 @@ export async function pageCours(app, cid, ancre, pid = null) {
     e.preventDefault();
     history.replaceState(null, "", a.getAttribute("href"));
     aller(page, a.dataset.ancre, sommaire);
+    visee = { ancre: a.dataset.ancre, y: scrollY };
+    deplier(false);
   });
-  const titres = [...page.querySelectorAll(".section-cours h2")];
-  const observateur = new IntersectionObserver((entrees) => {
-    const visibles = entrees.filter((x) => x.isIntersecting).sort((x, y) => x.boundingClientRect.top - y.boundingClientRect.top);
-    if (!visibles.length) return;
-    const id = visibles[0].target.parentElement.id.replace(/^section-/, "");
-    sommaire.querySelectorAll("a[data-ancre]").forEach((a) => {
-      if (a.dataset.ancre === id) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
-    });
-  }, { rootMargin: "-60px 0px -70% 0px" });
-  titres.forEach((t) => observateur.observe(t));
-  return () => observateur.disconnect();
+  const horsDuSommaire = (e) => { if (!sommaire.contains(e.target)) deplier(false); };
+  const replierSurEchap = (e) => {
+    if (e.key !== "Escape" || !sommaire.classList.contains("ouvert")) return;
+    deplier(false);
+    bouton.focus();
+  };
+  document.addEventListener("click", horsDuSommaire);
+  document.addEventListener("keydown", replierSurEchap);
+
+  // Repère actif (Grapho, mineur M-G2) : recalculé à chaque défilement, et non observé sur les titres
+  // (IntersectionObserver) ; un saut de défilement (barre, `Page suivante`) fait passer un titre par-dessus toute
+  // bande observée sans l'y arrêter, et le repère restait sur la section d'avant.
+  const sections = [...page.querySelectorAll(".section-cours")];
+  // La barre du haut est collante dans `body`, qui mesure une fenêtre de haut (`html, body { height: 100% }`) : après
+  // une fenêtre de défilement, elle sort du cadre. La bande du sommaire (900 px) se colle donc sous son bord réel
+  // (`--sous-barre`), sans laisser voir le texte par une fente de 52 px au-dessus d'elle.
+  const barre = document.getElementById("barre");
+  const caler = () => {
+    const bas = barre ? Math.max(0, Math.round(barre.getBoundingClientRect().bottom)) : 0;
+    sommaire.style.setProperty("--sous-barre", `${bas}px`);
+  };
+  let attente = 0;
+  const suivre = () => {
+    attente = 0;
+    caler();
+    if (visee && Math.abs(scrollY - visee.y) < 2) { marquer(sommaire, visee.ancre); return; }
+    visee = null;
+    const ligne = innerHeight * LIGNE_DE_LECTURE;
+    let lue = sections[0];
+    for (const s of sections) {
+      if (s.getBoundingClientRect().top > ligne) break;
+      lue = s;
+    }
+    if (lue) marquer(sommaire, lue.id.replace(/^section-/, ""));
+  };
+  const surDefilement = () => { attente ||= requestAnimationFrame(suivre); };
+  addEventListener("scroll", surDefilement, { passive: true });
+  addEventListener("resize", surDefilement);
+  caler();
+  return () => {
+    removeEventListener("scroll", surDefilement);
+    removeEventListener("resize", surDefilement);
+    document.removeEventListener("click", horsDuSommaire);
+    document.removeEventListener("keydown", replierSurEchap);
+    cancelAnimationFrame(attente);
+  };
 }
 
 // -- Panneau latéral (R-CO-21) -------------------------------------------------------------------------------------
 let panneauOuvert = null;
 let surEchap = null;
+/** Élément qui avait le focus à l'ouverture (le lien « Cours » de la fiche) : il le reprend à la fermeture. */
+let focusAvant = null;
 
 /** Ferme le panneau de cours, s'il est ouvert (carnet et noyau n'ont jamais été touchés). */
 export function fermerPanneauCours() {
+  const avant = panneauOuvert ? focusAvant : null;
   panneauOuvert?.remove();
   panneauOuvert = null;
+  focusAvant = null;
   if (surEchap) document.removeEventListener("keydown", surEchap);
   surEchap = null;
+  if (avant?.isConnected) avant.focus({ preventScroll: true });
 }
 
 /**
  * Ouvre le cours `cid` à la section `ancre` dans un panneau sur la colonne de droite, depuis une mission ou un
  * exercice. `ajouter(texte)` ajoute une cellule non exécutée au carnet (« Copier dans mon carnet », R-CO-15) ;
  * `Échap` ou la croix ferment le panneau, « Ouvrir en grand » mène à la lecture pleine page.
+ * Jusqu'à 960 px (énoncé de 400 px + panneau de 560 px), le panneau ne tient plus à côté de l'énoncé : il devient une
+ * vue distincte, sur toute la fenêtre sous la barre, et « Retour à la mission » y remplace la croix (style
+ * `.panneau-cours`, Grapho, défaut 5 du 2026-12-23). Le retour ferme le panneau : adresse et carnet restent intacts.
  */
 export async function ouvrirPanneauCours({ cid, ancre, pid, ajouter }) {
+  const origine = document.activeElement;
   fermerPanneauCours();
   const panneau = el(`<aside class="panneau-cours" role="complementary" aria-label="Cours" tabindex="-1">
-    <header><strong class="titre-panneau">Cours</strong>
+    <header><button type="button" class="btn petit retour-mission" data-a="retour">← Retour à la mission</button>
+      <strong class="titre-panneau">Cours</strong>
       <a class="btn petit" data-a="grand" href="${prefixe(pid)}/cours/${encodeURIComponent(cid)}">Ouvrir en grand</a>
       <button type="button" class="btn petit discret" data-a="fermer" aria-label="Fermer le cours">✕</button></header>
     <div class="corps-panneau" role="status">Chargement…</div></aside>`);
+  focusAvant = origine;
   document.body.appendChild(panneau);
   panneauOuvert = panneau;
   surEchap = (e) => { if (e.key === "Escape" && panneauOuvert === panneau) fermerPanneauCours(); };
   document.addEventListener("keydown", surEchap);
   panneau.querySelector("[data-a=fermer]").addEventListener("click", fermerPanneauCours);
+  panneau.querySelector("[data-a=retour]").addEventListener("click", fermerPanneauCours);
   panneau.focus();
   const corps = panneau.querySelector(".corps-panneau");
   const charger = async (id, section) => {

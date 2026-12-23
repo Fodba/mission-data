@@ -2,7 +2,7 @@
 
 ## Ouverture {#intro}
 ### De quoi parle ce cours
-Un modèle de machine learning est exigeant : il ne comprend que des nombres, refuse les trous et se laisse troubler par des colonnes d'échelles très différentes. La préparation consiste à transformer le fichier du client en un tableau que l'ordinateur sait lire. C'est souvent la partie la plus longue du travail, et celle qui influence le plus la qualité du résultat. Les exemples de ce cours portent sur les passagers du Titanic.
+Un modèle d'[[apprentissage automatique]] (en anglais, machine learning) est exigeant : il ne comprend que des nombres, refuse les trous et se laisse troubler par des colonnes d'échelles très différentes. La préparation consiste à transformer le fichier du client en un tableau que l'ordinateur sait lire. C'est souvent la partie la plus longue du travail, et celle qui influence le plus la qualité du résultat. Les exemples de ce cours portent sur les passagers du Titanic.
 
 ### Ce que vous saurez faire
 - Combler les cases vides avec une valeur raisonnée.
