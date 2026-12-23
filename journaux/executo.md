@@ -18,3 +18,9 @@ Tenu en temps réel par Exécuto : une ligne « - HH:MM · action » par étape,
 - 12:12 · lancement campagne T09 (cours), commande 1
 - 12:12 · commande 1 : code 1 en 23 s, 0 capture (Traceback à _sans_partie, ligne 96)
 - 12:13 · FIN : campagne T09 terminée, échec (code 1, 0 capture sur 26) ; relevé recette/campagnes/2026-12-22-cours.md ; messages à Testo et Piloto
+- 12:17 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 12:18 · lancement campagne 1 (panneaux latéraux, T25), délai 7 min
+- 12:19 · campagne 1 (panneaux latéraux) : code 0 en 64 s, fin : 0 erreur(s)
+- 12:20 · lancement campagne 2 (cours T09, script réparé), délai 8 min
+- 12:20 · campagne 2 (cours) : code 0 en 54 s, 26/26 captures, 0 erreur
+- 12:21 · FIN : campagnes panneaux-lateraux et cours exécutées (2/2 code 0) ; relevés recette/campagnes/2026-12-23-panneaux-lateraux.md et recette/campagnes/2026-12-23-cours.md écrits ; à Testo et Piloto

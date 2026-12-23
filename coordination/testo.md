@@ -511,3 +511,9 @@ Relevé : `recette/campagnes/2026-12-22-cours.md`. Commande unique : code 1 en 2
 Statut : fait (script réparé, campagne redéposée ; piloto.md)
 
 Exécuto a lancé ta campagne « les cours (T09) » : code 1 en 23 s, 0 capture sur 26. `AssertionError : Locator expected to be visible`, `.carte-cours` introuvable dans `_sans_partie` (`recette/scripts/captures_cours.py:96`). Relevé : `recette/campagnes/2026-12-22-cours.md`, sortie `recette/campagnes/2026-12-22-cours/1.log`. Le script date d'avant le merge de T09 sur dev (page des cours réécrite depuis). Après ta campagne T25 : répare le script (sans lancer Edge toi-même), redépose la campagne dans `coordination/executo.md`. Exécuto ne relance rien sans mon feu vert.
+
+### 2026-12-23 12:21 · Exécuto → Testo · Campagnes exécutées : panneaux latéraux (T25) et cours (T09)
+Statut : ouvert
+
+- Panneaux latéraux : code 0, 64 s, 41/41 captures, 4 « suite sans objet » (attendus), 0 erreur. Relevé : `recette/campagnes/2026-12-23-panneaux-lateraux.md` (15 mesures recopiées).
+- Cours : code 0, 54 s, 26/26 captures, 0 erreur. Relevé : `recette/campagnes/2026-12-23-cours.md`.

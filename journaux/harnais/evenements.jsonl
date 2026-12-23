@@ -42,3 +42,4 @@
 {"quand":"2026-12-23T11:00:54.847Z","type":"outil","id":"1798023544167-9376","action":"demander","ok":true,"ms":110679,"agent":"codo","ticket":"T25"}
 {"quand":"2026-12-23T11:04:51.894Z","type":"outil","id":"1798023891458-13640","action":"verdict","ok":true,"ms":432,"agent":"testo","ticket":"T25"}
 {"quand":"2026-12-23T11:05:17.337Z","type":"outil","id":"1798023917014-16052","action":"mineurs","ok":false,"ms":316,"agent":"piloto","ticket":"T25","texte":"aucun point mineur à reporter"}
+{"quand":"2026-12-23T11:19:00.889Z","type":"question","agent":"piloto","ticket":"T28","regle":"harnais","texte":"Harnais : « revue.mjs perimetre » fixe ou élargit le périmètre de la version en cours (T28 : Mineurs v1 groupés : décision de Fef dans le chat le 2026-12-23 (« "}
