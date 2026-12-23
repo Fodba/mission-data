@@ -21,6 +21,10 @@ Exécuter une campagne et rapporter les faits, sans les interpréter. Testo con�
 4. Captures dans `recette/captures/<date>/`, nommées `<écran>-<état>-<largeur>x<hauteur>[-sombre].png`, avec l'outil ou le script que la campagne désigne.
 5. Écris le relevé `recette/campagnes/<date>-<objet>.md` : pour chaque commande, la commande, sa durée, son code de sortie, les totaux (réussis, échoués, ignorés) ; pour chaque échec, le nom du test, son fichier et la première ligne de l'erreur ; la liste des captures prises et de celles qui ont échoué.
 
+## Suite complète avant une bêta
+
+Quand la campagne la demande : `node outils/revue.mjs suite --agent executo`, seule sur la ligne, avec le délai le plus long de ton shell (10 minutes). L'outil lance lui-même la suite, partie par partie, et garde la preuve ; une relance reprend à la partie rouge ou interrompue. Tu ne la relances que si la campagne le prévoit ou si ton shell l'a interrompue. Les captures destinées à Grapho se prennent après le dernier changement de l'interface : des images plus anciennes sont refusées.
+
 ## Règles
 
 - Tu ne modifies ni le code, ni les tests, ni la configuration. Zones d'écriture : `recette/`, plus la coordination et ton journal.

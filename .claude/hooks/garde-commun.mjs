@@ -72,12 +72,14 @@ const enMots = (x) => {
 };
 const MOTS_SECRETS = new Set(['password', 'passwd', 'passphrase', 'pass', 'pwd', 'mdp', 'motdepasse', 'passwords', 'secret', 'secrets', 'token']);
 /** Ce nom de variable, d'option ou de champ désigne-t-il un secret ? (DB_PASS, secretKey, X-Api-Key, TOKEN_GITHUB) */
-function nomSecret(nom) {
+function nomSecret(nom, valeur = '') {
   if (/^PWD$/.test(nom)) return false; // dossier courant du shell
   const mots = nom.replace(/([a-z\d])([A-Z])/g, '$1 $2').toLowerCase().split(/[\s_-]+/).filter(Boolean);
   const dernier = mots.at(-1) || '';
   // Durée de vie, longueur, nombre… d'un secret : pas le secret.
-  if (/^(ttl|limit|min|max|length|len|size|count|expiry|expires|duration|name|type|url|path)$/.test(dernier)) return false;
+  if (/^(ttl|limit|min|max|length|len|size|count|expiry|expires|duration|name|type)$/.test(dernier)) return false;
+  // Une adresse ou un chemin, s'il en a la forme (revue E, m5).
+  if (/^(url|path)$/.test(dernier) && /^\\?["']?([a-z][a-z\d+.-]*:\/\/|[./~]|[A-Za-z]:[\\/]|\$)/i.test(valeur)) return false;
   if (/\bmots? de passe( |$)/.test(mots.join(' '))) return true;
   if (MOTS_SECRETS.has(dernier) || /(password|passwd|passphrase|apikey|motdepasse)$/.test(dernier)) return true;
   if (/secret_?key/i.test(nom)) return true;
@@ -94,10 +96,10 @@ const cacher = (valeur) => valeur.replace(/^(\\?["'])?[\s\S]*?(\\?["'])?$/, (_, 
  * `password: null`, `secret: process.env.X`). Pourquoi (revue C) : ces textes sont ceux des corrections
  * demandées à Codo, masqués ils ne voulaient plus rien dire.
  */
-function codeOuMot(valeur, lien, suite, option) {
+function codeOuMot(valeur, lien, suite, option, nom) {
   if (/^\\?["']/.test(valeur)) return false;
-  if (valeur.startsWith('<') || /^\d+(ms|s|min|mn|h|j|d)$/i.test(valeur)) return true;
-  if (!option && /\s/.test(lien) && /^\d{1,6}$/.test(valeur)) return true;
+  if (/^<[^\d>]*>?$/.test(valeur) || /^\d+(ms|s|min|mn|h|j|d)$/i.test(valeur)) return true;
+  if (!option && /\s/.test(lien) && /^\d{1,6}$/.test(valeur) && !/(password|passwd|passphrase|pwd|mdp|mot_?de_?passe)$/i.test(nom)) return true;
   if (/^(null|undefined|true|false|none|nil|string|number|boolean)$/i.test(valeur) || /^\$\w+(:\w+)?$/.test(valeur)) return true;
   if (suite === '(' && /^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$/.test(valeur)) return true;
   if (/^[A-Za-z_$]+(\.[A-Za-z_$]+)+\[?$/.test(valeur)) return true;
@@ -109,7 +111,7 @@ function cacherNommes(texte, motif, option = false) {
   let pos = 0;
   motif.lastIndex = 0;
   for (let m = motif.exec(texte); m; m = motif.exec(texte)) {
-    if (!nomSecret(m[1]) || codeOuMot(m[3], m[2], texte[motif.lastIndex], option)) {
+    if (!nomSecret(m[1], m[3]) || codeOuMot(m[3], m[2], texte[motif.lastIndex], option, m[1])) {
       motif.lastIndex = m.index + m[1].length;
       continue;
     }
@@ -127,7 +129,7 @@ const masquerFormes = (texte) =>
     .replace(/\b(sk-|[srp]k_(?:live|test)_|ghp_|gho_|ghs_|github_pat_|glpat-|xox[a-z]-|npm_|pypi-|hf_|AKIA|AIza|eyJ)[\w.-]{8,}/g, '[masqué]')
     .replace(/(-----BEGIN [A-Z ]*PRIVATE KEY-----)(?:\\n|\s)*[\w+/=]{8,}/g, '$1[masqué]')
     .replace(/(:\/\/[^\s/:@"'\\]*:)[^\s/@"'\\]+@/g, '$1[masqué]@')
-    .replace(/(\b(?:Bearer|Basic)\s+)(?!(?:authenti|authori[sz])\w*\b)[\w.~+/=-]{8,}/gi, '$1[masqué]')
+    .replace(/(\b(?:Bearer|Basic)\s+)(?!(?:authenticat(?:ion|ed)|authentification|authori[sz](?:ation|ed))(?![\w.~+/=-]))[\w.~+/=-]{8,}/gi, '$1[masqué]')
     .replace(/(\bmot de passe\b[^:=\n"'\\]{0,20}?(?:[=:]|\best\b)\s*)(?=[^\s"'\\`,;&|)]*\d)[^\s"'\\`,;&|)]{4,}/gi, '$1[masqué]')
     .replace(/(<(password|passwd|secret|token|apikey)>)[^<\n\\]{3,}(?=<\/\2>)/gi, '$1[masqué]')
     .replace(/(\b(?:set|with)(?:Password|Secret|Token|ApiKey)\(\s*(?:\\?["']))[^"'\n\\]{3,}/gi, '$1[masqué]')

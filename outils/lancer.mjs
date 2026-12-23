@@ -10,7 +10,9 @@
 // Ce que fait l'outil :
 //   - TEMP, TMP et TMPDIR pointent vers .tmp/<agent>/tmp de la copie principale
 //     (même lancé depuis un worktree) ; les variables de configuration/lancer.json
-//     et de --env aussi, chemins relatifs résolus dans le projet, jamais en dehors ;
+//     et de --env aussi, chemins relatifs résolus dans le projet, jamais en dehors.
+//     pytest y range déjà ses dossiers : pas besoin de --basetemp (s'il en faut un, relatif au
+//     dossier de --dans, « .tmp/<agent>/pytest » : un chemin absolu est refusé) ;
 //   - durée bornée (--duree, en minutes, 9 par défaut : Bash s'arrête à 10) ; au-delà,
 //     le programme et ses enfants sont arrêtés par leur identifiant, code 124 ;
 //   - sortie complète dans .tmp/<agent>/sorties/<horodatage>.log ; seule la fin
@@ -170,6 +172,9 @@ const relSortie = path.relative(racine, fichierSortie).split(path.sep).join('/')
 const flux = fs.createWriteStream(fichierSortie);
 flux.write(`$ ${ligne}\n# dossier : ${dans}\n# TEMP : ${tmp}\n\n`);
 process.stdout.write(`▶ lancer : ${ligne}\n  dossier ${path.relative(racine, dans) || '.'} · durée max ${o.duree} min · temporaire .tmp/${o.agent}/tmp\n`);
+
+// Lancé depuis PowerShell, le PATH peut donner un Node trop ancien pour les tests (GMS-D : 18.3, node:test sans describe).
+if (Number(process.versions.node.split('.')[0]) < 20) process.stdout.write(`  ⚠ Node ${process.versions.node} (${process.execPath}) : le kit attend Node 20 ou plus. Lance depuis Git Bash, ou écris le chemin du bon Node.\n`);
 
 const fin = [];
 let reste = '';

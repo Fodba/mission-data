@@ -108,6 +108,18 @@ export function lireDefinition(racine, role) {
   return { modele: champ('model'), effort: champ('effort') };
 }
 
+/**
+ * Écrit d'un coup (temporaire puis renommage : un arrêt ne laisse pas un fichier tronqué), jamais à travers un lien :
+ * il ferait écrire hors du projet (Securo de ClaudeUI, 2026-12-22).
+ */
+export function ecrireFichier(fichier, texte) {
+  const s = fs.lstatSync(fichier);
+  if (s.isSymbolicLink() || s.nlink > 1) throw new ErreurModele(`${path.basename(fichier)} est un lien vers un autre fichier : rien n'est écrit`);
+  const temporaire = `${fichier}.tmp-${process.pid}`;
+  fs.writeFileSync(temporaire, texte);
+  fs.renameSync(temporaire, fichier);
+}
+
 /** Remplace model et effort dans l'en-tête, sans toucher au corps. */
 export function ecrireDefinition(racine, role, modele, effort) {
   const fichier = cheminDefinition(racine, role);
@@ -115,7 +127,8 @@ export function ecrireDefinition(racine, role, modele, effort) {
   const { entete } = decouperDefinition(texte);
   if (!/^model:/m.test(entete) || !/^effort:/m.test(entete)) throw new ErreurModele(`${path.basename(fichier)} : lignes model et effort attendues dans l'en-tête`);
   const nouvel = entete.replace(/^model:.*$/m, `model: ${modele}`).replace(/^effort:.*$/m, `effort: ${effort}`);
-  fs.writeFileSync(fichier, texte.replace(entete, nouvel));
+  // Fonction : « $& » ou « $' » écrits dans l'en-tête y seraient interprétés.
+  ecrireFichier(fichier, texte.replace(entete, () => nouvel));
 }
 
 // --- Fiche ------------------------------------------------------------------
@@ -139,24 +152,38 @@ export function lireFiche(racine, role) {
 /** Met à jour le modèle et l'effort de la fiche, puis ajoute une ligne d'historique. */
 export function ecrireFiche(racine, role, modele, effort, date, raison) {
   const fichier = cheminFiche(racine, role);
-  let t = fs.readFileSync(fichier, 'utf8');
+  ecrireFichier(fichier, ficheModifiee(fs.readFileSync(fichier, 'utf8'), role, modele, effort, date, raison, path.basename(fichier)));
+}
+
+/** Même changement sur le texte d'une fiche, sans rien écrire. */
+export function ficheModifiee(t, role, modele, effort, date, raison, fichier) {
   const { prefixe } = ROLES[role];
   if (prefixe) {
-    if (!motifLigne(prefixe).test(t)) throw new ErreurModele(`ligne « ${prefixe} » introuvable dans ${path.basename(fichier)}`);
+    if (!motifLigne(prefixe).test(t)) throw new ErreurModele(`ligne « ${prefixe} » introuvable dans ${fichier}`);
     t = t.replace(motifLigne(prefixe), `$1${modele}$3${effort}$5`);
   } else {
-    if (!/\*\*Modèle\*\* : `[^`]+`/.test(t) || !/\*\*Effort\*\* : `[^`]+`/.test(t)) throw new ErreurModele(`lignes Modèle et Effort introuvables dans ${path.basename(fichier)}`);
+    if (!/\*\*Modèle\*\* : `[^`]+`/.test(t) || !/\*\*Effort\*\* : `[^`]+`/.test(t)) throw new ErreurModele(`lignes Modèle et Effort introuvables dans ${fichier}`);
     t = t.replace(/(\*\*Modèle\*\* : `)[^`]+`/, `$1${modele}\``).replace(/(\*\*Effort\*\* : `)[^`]+`/, `$1${effort}\``);
   }
-  const texteRaison = prefixe ? `${role} : ${raison}` : raison;
-  fs.writeFileSync(fichier, ajouterHistorique(t, `| ${date} | \`${modele}\` | \`${effort}\` | ${texteRaison} |`, fichier));
+  // Une ligne, sans colonne : la fiche est lue par l'agent comme une consigne.
+  const propre = raison.replace(/[\s\p{Cc}]+/gu, ' ').replace(/\|/g, '/').trim();
+  const texteRaison = prefixe ? `${role} : ${propre}` : propre;
+  return ajouterHistorique(t, `| ${date} | \`${modele}\` | \`${effort}\` | ${texteRaison} |`, fichier);
+}
+
+/** Lignes du tableau « Historique des modèles », sans son en-tête. */
+export function lignesHistorique(texte) {
+  const l = texte.split(/\r?\n/);
+  const titre = l.findIndex((x) => /^#{2,3}\s+Historique des modèles/.test(x));
+  const suite = l.slice(titre + 1).filter((x) => x.startsWith('|'));
+  return titre === -1 ? [] : suite.slice(2);
 }
 
 /** Ajoute une ligne à la fin du tableau « Historique des modèles ». */
 function ajouterHistorique(texte, ligne, fichier) {
   const lignes = texte.split(/\r?\n/);
   const titre = lignes.findIndex((l) => /^#{2,3}\s+Historique des modèles/.test(l));
-  if (titre === -1) throw new ErreurModele(`section « Historique des modèles » introuvable dans ${path.basename(fichier)}`);
+  if (titre === -1) throw new ErreurModele(`section « Historique des modèles » introuvable dans ${fichier}`);
   let i = titre + 1;
   while (i < lignes.length && !lignes[i].startsWith('|')) i++;
   while (i < lignes.length && lignes[i].startsWith('|')) i++;

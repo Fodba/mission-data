@@ -3,7 +3,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Read|Write|Edit|NotebookEdit|Glob|Grep|Bash|PowerShell|Monitor|EnterWorktree|ExitWorktree|Agent|Task|SendMessage|mcp__.*",
+        "matcher": "Read|Write|Edit|NotebookEdit|Glob|Grep|Bash|PowerShell|Monitor|EnterWorktree|ExitWorktree|Agent|Task|SendMessage|AskUserQuestion|mcp__.*",
         "hooks": [
           {
             "type": "command",
@@ -26,7 +26,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Bash|PowerShell|Write|Edit|NotebookEdit",
+        "matcher": "Bash|PowerShell|Write|Edit|NotebookEdit|Agent|Task",
         "hooks": [
           {
             "type": "command",
@@ -134,6 +134,17 @@
         ]
       }
     ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/questions-en-file.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
@@ -155,6 +166,8 @@
       "Bash(node outils/worktree.mjs *)",
       "Bash(node outils/lancer.mjs *)",
       "Bash(node outils/revue.mjs *)",
+      "Bash(node outils/questions.mjs*)",
+      "Bash(node outils/reglage-projet.mjs*)",
       "Bash(node outils/grapho-codex.mjs *)",
       "Bash(node outils/releve-grapho.mjs *)",
       "Bash(node outils/journal-global.mjs ajouter*)",

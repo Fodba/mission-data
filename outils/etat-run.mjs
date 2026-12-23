@@ -15,7 +15,11 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { brancheDeveloppement } from './branches.mjs';
 import { journalAltere } from '../.claude/hooks/garde-commun.mjs';
-import { controleDev, estFait, graves, lireFiche, lireFiches, lireHarnais, mineursAReporter, tableau, toursDe } from '../.claude/hooks/harnais.mjs';
+import { controleDev, estFait, graves, lireFiches, lireHarnais, mineursAReporter, tableau, toursDe } from '../.claude/hooks/harnais.mjs';
+import { retardsPlan } from '../.claude/hooks/harnais-plan.mjs';
+import { lignesRecette } from '../.claude/hooks/harnais-recette.mjs';
+import { lignesSecurite } from '../.claude/hooks/harnais-securite.mjs';
+import { lignesConception } from '../.claude/hooks/harnais-conception.mjs';
 
 const EN_COURS = ['tests', 'code', 'sécurité', 'revue', 'corrections'];
 
@@ -148,12 +152,13 @@ function main() {
     const manque = ['commande_tests', 'commande_controles', 'sensibles', 'contenu'].filter((k) => harnais[k] === null || harnais[k] === undefined);
     if (harnais.actif && manque.length && Number(enCoursPhase?.Phase) >= 4) alerte(`harnais pas encore réglé (${manque.join(', ')} de configuration/harnais.json) : aucune revue ne peut s'ouvrir.`);
     if (!harnais.actif) alerte('harnais désactivé (configuration/harnais.json) : tests, revues et merges ne sont pas contrôlés. Pour l\'activer : node outils/revue.mjs preparer');
+    if (fs.existsSync(path.join(racine, 'configuration', 'projet.md'))) lignesSecurite(racine).forEach((l) => (l.trim().startsWith('⚠') ? alerte(l.trim().slice(2)) : ecrire(l)));
+    if (harnais.actif) lignesConception(racine).slice(0, 1).forEach((l) => ecrire(l.replace(/ quand seront réunis :$/, ' : node outils/revue.mjs etat dit ce qui manque.').replace(/ pour fixer le périmètre :$/, ' des pièces : node outils/revue.mjs etat.')));
+    if (harnais.actif && Number(enCoursPhase?.Phase) >= 5) lignesRecette(racine, 'HEAD').forEach((l) => ecrire(l));
     const fiches = lireFiches(racine);
     const suspecte = controleDev(racine);
     if (suspecte) alerte(suspecte);
-    const perimetre = lireFiche(racine, 'perimetre');
-    for (const f of [...fiches, ...(perimetre ? [{ ...perimetre, ticket: 'perimetre' }] : [])]) {
-    }
+    for (const r of retardsPlan(racine)) alerte(`À écrire avant tout lancement : ${r}`);
     for (const f of fiches) {
       for (const s of f.sans_rouge || []) ecrire(`${f.ticket} : tests enregistrés sans être vus rouges (${s.raison}).`);
       if (f.derogation) ecrire(`${f.ticket} : accepté par dérogation de Fef (${f.derogation.raison}).`);
@@ -212,15 +217,19 @@ function main() {
   // Tickets « fait » : la branche doit être dans la branche de développement.
   const merges = git(racine, 'log', dev, '--merges', '--format=%s') || '';
   // Une branche « — » (ou « - ») veut dire : ticket sans branche (remontée de vigie2, 2026-11-12).
-  for (const t of tickets.filter((x) => estFait(x) && x.Branche && !/^[—–-]$/.test(x.Branche.trim()))) {
+  // Vrais plans (ClaudeUI, 2026-12-23) : « Merge T07 : … », et le commit du merge noté dans la colonne État.
+  const citeTicket = (id) => merges.split('\n').some((l) => new RegExp(`(?<![\\w-])${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`).test(l));
+  const commitDansDev = (texte) => [...String(texte || '').matchAll(/\b(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b/g)].some(([sha]) => git(racine, 'merge-base', '--is-ancestor', sha, dev) !== null);
+  for (const t of tickets.filter((x) => estFait(x) && x.Branche && !/^[—–-](\s|$)/.test(x.Branche.trim()))) {
     const existe = git(racine, 'rev-parse', '--verify', '--quiet', `refs/heads/${t.Branche}`) !== null;
     const mergee = existe
       ? git(racine, 'merge-base', '--is-ancestor', t.Branche, dev) !== null
       : merges.includes(`'${t.Branche}'`) ||
         merges.includes(t.Branche) ||
         // Branche supprimée après un merge au message libre : le dernier commit noté au plan doit être dans dev (remontée de vigie2).
-        (/^[0-9a-f]{7,40}$/.test(t['Dernier commit'] || '') &&
-          git(racine, 'merge-base', '--is-ancestor', t['Dernier commit'], dev) !== null);
+        citeTicket(t.Id) ||
+        commitDansDev(t['Dernier commit']) ||
+        commitDansDev(t['État']);
     if (!mergee) alerte(`${t.Id} : marqué « fait » mais ${t.Branche} n'est pas mergée dans ${dev}.`);
   }
 

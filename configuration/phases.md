@@ -5,29 +5,49 @@ Chaque phase a un responsable, des entrées, des livrables et un critère de sor
 | # | Phase | Responsable | Livrables | Critère de sortie |
 |---|---|---|---|---|
 | 0 | Cadrage | Concepto (+ Fef en mode humain) | besoin clarifié dans `docs/cdc.md` (première version), `docs/decisions-a-valider.md` en mode autonome | périmètre, utilisateurs et critères d'acceptation écrits |
-| 1 | Conception | Concepto, Securo | `docs/cdc.md`, `docs/specs/`, `docs/uml/`, `docs/GLOSSAIRE.md`, `docs/adr/`, `docs/stack.md`, `docs/criteres-comprehension.md` ; Securo : `docs/securite/menaces.md` | chaque exigence a un identifiant et un critère vérifiable ; la commande de lancement sans installation est fixée ; niveau `léger` ou `complet` : exigences `R-SEC` écrites et reportées par Concepto si elles changent le CDC ou la stack |
+| 1 | Conception | Concepto, Securo | `docs/cdc.md`, `docs/specs/`, `docs/uml/`, `docs/GLOSSAIRE.md`, `docs/adr/`, `docs/stack.md`, `docs/criteres-comprehension.md` ; Securo : `docs/securite/menaces.md` | chaque exigence a un identifiant et un critère vérifiable ; la commande de lancement sans installation est fixée ; sauf sévérité `aucune` : exigences `R-SEC` écrites et reportées par Concepto si elles changent le CDC ou la stack |
 | 2 | Charte et maquettes | Grapho | `graphisme/charte.md`, `graphisme/tokens.css`, `graphisme/maquettes/`, `graphisme/visuels/` | chaque écran principal a une maquette, avec ses états (vide, chargement, erreur) |
-| 3 | Plan et tickets | Piloto, Securo | `configuration/plan.md` rempli : tickets, dépendances, répartition entre Codo, ordre, tickets `sensible` | chaque exigence (`R-SEC` comprises) est couverte par au moins un ticket ; niveau `complet` : marquage `sensible` relu par Securo ; `configuration/harnais.json` réglé et périmètre fixé, validés par Fef |
-| 4 | Développement | Testo, Codo-N, Securo, Piloto | fonctionnalités mergées dans `dev` (cycle : tests → code → revues sur un même commit → merge, contrôlé par `outils/revue.mjs`) | tous les tickets à l'état `fait` ; points mineurs triés (repris ou reportés) ; niveau `complet` : chaque ticket `sensible` accepté par Securo |
-| 5 | Recette | Testo, Exécuto, Grapho, Securo | `recette/rapport-<date>.md`, `recette/captures/<date>/`, verdict de Grapho ; Securo : `recette/securite/rapport-<date>.md` | suite complète et bout en bout verts ; aucun défaut bloquant de rendu ou d'UX ; niveau `léger` ou `complet` : audit de sécurité « livrable » |
+| 3 | Plan et tickets | Piloto, Securo | `configuration/plan.md` rempli : tickets, dépendances, répartition entre Codo, ordre, tickets `sensible` | chaque exigence (`R-SEC` comprises) est couverte par au moins un ticket ; si Securo relit des tickets : marquage de la colonne Sécurité relu par lui ; `configuration/harnais.json` réglé et périmètre fixé, validés par Fef |
+| 4 | Développement | Testo, Codo-N, Securo, Piloto | fonctionnalités mergées dans `dev` (cycle : tests → code → revues sur un même commit → merge, contrôlé par `outils/revue.mjs`) | tous les tickets à l'état `fait` ; points mineurs triés (repris ou reportés) ; chaque ticket que la sévérité désigne accepté par Securo |
+| 5 | Recette | Testo, Exécuto, Grapho, Securo | `recette/rapport-<date>.md`, `recette/captures/<date>/`, verdict de Grapho ; Securo : `recette/securite/rapport-<date>.md` | suite complète et bout en bout verts ; aucun défaut bloquant de rendu ou d'UX ; sauf sévérité `aucune` : audit de sécurité « livrable » ; les trois enregistrés par `outils/revue.mjs` (`suite`, `captures`, `audit`) |
 | 6 | Livraison | Piloto, Fef | README à jour, rapport de livraison, version prête taguée bêta ; merge sur `main` et tag final (avec l'accord de Fef) | Fef a validé |
 | 7 | Rétrospective | Piloto | `journaux/retrospective.md` | propositions d'amélioration du workflow écrites |
 
+**Barrière entre la conception et le code** (projets neufs, `conception_exigee` de `configuration/harnais.json`) : aucun ticket ne s'ouvre avant que le périmètre soit fixé, et il n'est soumis à Fef qu'une fois les pièces acceptées.
+
+| Pièce | Contrôle automatique | Jugée par | Exigée |
+|---|---|---|---|
+| spécifications | `docs/cdc.md` ; exigences citées par chaque ticket à coder | Testo : chaque règle est-elle vérifiable ? | toujours |
+| maquettes | au moins une dans `graphisme/maquettes/` | Concepto : chaque écran et chaque état des spécifications ; Fef aussi, si « Validation des maquettes par Fef » vaut `oui` | si le projet a une interface (`interface` non vide) |
+| sécurité | `docs/securite/menaces.md` ; chaque `R-SEC` à construire dans un ticket ou acceptée comme risque ; plafond de la sévérité | Securo : marquage de la colonne Sécurité, exigences bien réparties | sauf sévérité `aucune` |
+
+Un accord porte sur le contenu relu : ce qui change ensuite est à relire. **Projet déjà commencé** (`"auto"`, demande de Fef) : il s'y prépare sans être bloqué. Les mêmes pièces sont demandées, pour les seuls tickets pas encore commencés ; quand tout est réuni, la barrière entre en service d'elle-même et ne se retire plus seule. Les tickets commencés gardent leurs règles.
+
 ## Sécurité : quand Securo intervient
 
-Le niveau est fixé au lancement dans `configuration/projet.md` (champ « Niveau de sécurité ») ; seul Fef le change.
+Fef décrit le projet en cinq réponses (qui l'utilise, Internet, fichiers ou code venus d'ailleurs, ce qu'il garde, ce qu'on peut perdre) ; le kit conseille une **sévérité** et dit ce qu'elle accepte (`node outils/revue.mjs conseil`). Fef décide. Tout est dans la clé `securite` de `configuration/harnais.json` et ne change que par `node outils/revue.mjs securite`, avec son accord.
 
-| Niveau | Phase 1 : analyse des menaces | Phase 3 : tickets `sensible` | Phase 4 : revue des tickets `sensible` | Phase 5 : audit |
-|---|---|---|---|---|
-| `complet` (défaut) | oui | oui | oui | oui |
-| `léger` | oui | — | — | oui |
-| `aucun` | — | — | — | — |
+| Sévérité | Pour | Phase 1 : analyse | Exigences à construire, au plus | Phase 4 : tickets relus | Corrigé avant le merge | Phase 5 : audit | Audit à refaire si |
+|---|---|---|---|---|---|---|---|
+| `aucune` | jeu, essai jetable | — | 0 | aucun | — | — | — |
+| `essentielle` | outil pour soi | une page | 8 | points d'attention | `grave` | court | un fichier sensible change |
+| `équilibrée` (défaut sans réponses) | outil partagé, client | trois pages | 15 | sensibles et points d'attention | `grave`, `courant` (deux tours) | oui | un fichier sensible change |
+| `stricte` | public, Internet, données d'autrui, argent | selon le besoin | sans limite | tous ceux qui ont du code | `grave`, `courant`, `rare` | oui ; défaut majeur refusé en bêta | du code change |
+
+- **Classes** : `grave` = données détruites ou volées, secret exposé, accès à la machine ; `courant` = gêne en usage normal ; `rare` = attaquant décidé ou circonstances inhabituelles. Un `grave` se corrige toujours, sauf à `aucune`, où personne ne vérifie.
+- **Ajuster** un seul réglage sans changer de sévérité est possible (`reglages`), par exemple relire tous les tickets sensibles à `essentielle`.
+- **Risque accepté** (`RA-…`) : noté avec sa raison et son échéance, plus signalé comme défaut, rappelé à chaque livraison. Un défaut `grave` ne s'accepte pas.
+- **Changement** : il vaut pour les tours de revue suivants. Une sécurité allégée est rappelée à la bêta suivante ; une sévérité relevée fait refaire l'audit.
+- **L'usage change** (testeurs, clients, mise en ligne) : repasser les cinq questions avant de partager.
+- **Projet d'avant** (ligne « Niveau de sécurité » dans `configuration/projet.md`, pas de clé `securite`) : il garde son comportement, `complet` = phases 1, 3, 4 et 5, `léger` = phases 1 et 5, `aucun` = jamais, jusqu'à ce que Fef choisisse une sévérité. Dans la suite de cette page, `complet` se lit comme `équilibrée`.
+
+Selon la phase :
 
 - **Phase 1** : Securo travaille après la première version de `docs/cdc.md` et de `docs/stack.md`. Ses exigences `R-SEC` sont des règles comme les autres : Testo les cite dans ses tests. Si l'une d'elles change le CDC ou la stack, Piloto la transmet à Concepto.
-- **Projet greffé** (ligne « Origine » de `configuration/projet.md`), au niveau `léger` ou `complet` : la phase 1 est passée sans Securo. Tant que `docs/securite/menaces.md` n'existe pas, Piloto fait faire l'analyse des menaces par Securo, sur l'existant, **avant le prochain ticket `sensible`** ; au niveau `léger`, avant la phase 5 au plus tard (décision de Fef, 2026-12-18).
-- **Phase 3** : Piloto marque les tickets `sensible` (colonne Sécurité du plan), Securo relit le marquage et propose ses ajouts ou retraits ; Piloto tranche.
+- **Projet greffé** (ligne « Origine » de `configuration/projet.md`), sauf à la sévérité `aucune` : la phase 1 est passée sans Securo. Tant que `docs/securite/menaces.md` n'existe pas, Piloto fait faire l'analyse des menaces par Securo, sur l'existant, **avant le prochain ticket qu'il doit relire**, avant la phase 5 au plus tard (décision de Fef, 2026-12-18). L'analyse respecte la longueur et le plafond de la sévérité ; seuls les défauts `grave` de l'existant deviennent des tickets immédiats.
+- **Phase 3** : Piloto marque les tickets `sensible` ou `attention` (colonne Sécurité du plan), Securo relit le marquage et propose ses ajouts ou retraits ; Piloto tranche.
 - **Phase 4** : Securo relit le même commit que Testo, en parallèle si `agents_paralleles` le permet. Gravités `bloquant` et `majeur` : corrigées avant le merge ; Securo relit les corrections qu'il a demandées, et Testo vérifie que chacune a son test.
-- **Phase 5** : un audit « bloqué » (défaut `bloquant`) empêche la livraison, comme un défaut bloquant de rendu.
+- **Phase 5** : le tag bêta est refusé sans suite complète verte, captures jugées et audit, sur le code à taguer. Un audit « bloqué » (défaut `bloquant`) empêche la livraison, comme un défaut bloquant de rendu.
 
 ## Mode de cadrage
 

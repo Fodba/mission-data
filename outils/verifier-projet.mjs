@@ -20,8 +20,29 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { lireHarnais } from '../.claude/hooks/harnais.mjs';
+import { LIGNE_SEVERITE, niveauEcrit, reglagesSecurite } from '../.claude/hooks/harnais-securite.mjs';
 import { ROLES, decouperDefinition, lireDefauts, lireDefinition, lireFiche, rolesDuProjet } from './modeles.mjs';
+
+/**
+ * Fichiers du projet, chemins relatifs avec « / » : suivis, ou nouveaux et pas ignorés. Pourquoi git : parcourir
+ * les environnements Python et .tmp/ prenait plus de deux minutes chez ClaudeUI (2026-12-23). Sans dépôt git, parcours.
+ */
+function fichiersDuProjet(racine) {
+  const r = spawnSync('git', ['-C', racine, 'ls-files', '-z', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8', maxBuffer: 1e8 });
+  if (r.status === 0) return [...new Set(r.stdout.split('\0'))].filter((p) => p && !p.startsWith('.claude/worktrees/') && fs.statSync(path.join(racine, p), { throwIfNoEntry: false })?.isFile());
+  const res = [];
+  const parcourir = (rel) => {
+    for (const e of fs.readdirSync(path.join(racine, rel), { withFileTypes: true })) {
+      const p = rel ? `${rel}/${e.name}` : e.name;
+      if (!e.isDirectory()) res.push(p);
+      else if (!['.git', 'node_modules'].includes(e.name) && p !== '.claude/worktrees') parcourir(p);
+    }
+  };
+  parcourir('');
+  return res;
+}
 
 const DEFAUT_CODEX = 'défaut du CLI Codex';
 
@@ -110,12 +131,25 @@ function main() {
     'outils/attendre-fef.mjs',
     'outils/modeles.mjs',
     'outils/modele-agent.mjs',
+    'outils/reglages.mjs',
+    'outils/reglage-projet.mjs',
+    'outils/variantes-grapho.json',
     'outils/worktree.mjs',
     'outils/branches.mjs',
     'outils/lancer.mjs',
     'outils/journal-global.mjs',
     'outils/revue.mjs',
     '.claude/hooks/harnais.mjs',
+    '.claude/hooks/harnais-recette.mjs',
+    '.claude/hooks/harnais-securite.mjs',
+    '.claude/hooks/harnais-exigences.mjs',
+    '.claude/hooks/harnais-conception.mjs',
+    '.claude/hooks/harnais-autonomie.mjs',
+    '.claude/hooks/harnais-modeles.mjs',
+    '.claude/hooks/harnais-plan.mjs',
+    '.claude/hooks/harnais-version.mjs',
+    '.claude/hooks/questions-en-file.mjs',
+    'outils/questions.mjs',
     'configuration/harnais.json',
     'configuration/points-mineurs.md',
     ...(codex
@@ -127,23 +161,22 @@ function main() {
   if (!manquants.length) ok(`structure : ${obligatoires.length} fichiers obligatoires présents`);
 
   // Greffe sur un projet existant : les versions du kit posées à côté (<fichier>.kit) doivent être fusionnées puis supprimées.
-  const aFusionner = [];
-  const chercherKit = (rel) => {
-    for (const e of fs.readdirSync(path.join(R, rel), { withFileTypes: true })) {
-      const p = rel ? `${rel}/${e.name}` : e.name;
-      if (e.isDirectory()) {
-        if (!['.git', 'node_modules'].includes(e.name) && p !== '.claude/worktrees') chercherKit(p);
-      } else if (e.name.endsWith('.kit')) aFusionner.push(p);
-    }
-  };
-  chercherKit('');
+  const aFusionner = fichiersDuProjet(R).filter((p) => p.endsWith('.kit'));
   aFusionner.forEach((p) => ko(`greffe : ${p} à fusionner dans ${p.slice(0, -4)}, puis à supprimer`));
 
   if (!['codex', 'claude'].includes(moteur)) ko('configuration/projet.md : « Moteur de Grapho » doit valoir Codex ou Claude');
-  // Niveau de sécurité : il décide quand Piloto fait appel à Securo (configuration/phases.md).
-  const securite = valeur(projet, 'Niveau de sécurité');
-  if (['aucun', 'léger', 'complet'].includes(securite)) info(`niveau de sécurité : ${securite}`);
-  else ko('configuration/projet.md : « Niveau de sécurité » doit valoir aucun, léger ou complet');
+  // Sécurité : en vigueur dans harnais.json ; un projet d'avant garde son niveau (configuration/phases.md).
+  try {
+    const s = reglagesSecurite(R);
+    if (!s.ancien) {
+      const affichee = LIGNE_SEVERITE.exec(projet)?.[1].trim() || 'absente';
+      if (affichee.startsWith(`${s.severite} `) || affichee === s.severite) info(`sécurité : ${s.severite}${s.ajustee ? ', ajustée' : ''}, ${s.risques.length} risque(s) accepté(s)`);
+      else ko(`configuration/projet.md : « Sévérité de sécurité » affiche « ${affichee} », en vigueur : ${s.severite}`);
+    } else if (niveauEcrit(R)) info(`niveau de sécurité : ${s.niveau} (d'avant la sévérité ajustable : node outils/revue.mjs conseil)`);
+    else ko('configuration/projet.md : « Niveau de sécurité » doit valoir aucun, léger ou complet');
+  } catch (e) {
+    ko(`sécurité : ${e.message}`);
+  }
   if (!existe('journaux') || !fs.readdirSync(path.join(R, 'journaux')).some((f) => /^run-.*\.md$/.test(f))) {
     ko('manquant : journal de run (journaux/run-<date>.md)');
   }
@@ -291,21 +324,15 @@ function main() {
   if (concordants) ok(`modèles : fiches et définitions concordent (${concordants} agents)`);
 
   // --- Marqueurs oubliés ---------------------------------------------------
-  const ignores = new Set(['.git', 'node_modules', 'worktrees', 'sessions']);
-  const restes = [];
-  const parcourir = (dossier) => {
-    for (const e of fs.readdirSync(dossier, { withFileTypes: true })) {
-      if (ignores.has(e.name)) continue;
-      const p = path.join(dossier, e.name);
-      if (e.isDirectory()) parcourir(p);
-      else if (/\.(md|mjs|js|json|css|html|txt)$/i.test(e.name) || /\{\{/.test(e.name)) {
-        if (/\{\{[A-Z_]+\}\}/.test(e.name) || /\{\{[A-Z_]+\}\}/.test(fs.readFileSync(p, 'utf8'))) {
-          restes.push(path.relative(R, p).split(path.sep).join('/'));
-        }
-      }
-    }
-  };
-  parcourir(R);
+  const restes = fichiersDuProjet(R).filter((p) => {
+    if (/(^|\/)(worktrees|sessions)\//.test(p) || p === 'outils/variantes-grapho.json') return false; // les deux moteurs de Grapho, tels que le kit les livre
+    const nom = path.basename(p);
+    if (/\{\{[A-Z_]+\}\}/.test(nom)) return true;
+    if (!/\.(md|mjs|js|json|css|html|txt)$/i.test(nom)) return false;
+    // Documents écrits par le projet : un marqueur cité entre accents graves n'est pas un oubli (ClaudeUI).
+    const texte = fs.readFileSync(path.join(R, p), 'utf8');
+    return /\{\{[A-Z_]+\}\}/.test(/^(docs|journaux|coordination|recette|graphisme)\/.*\.md$/i.test(p) ? texte.replace(/`[^`\n]*`/g, '') : texte);
+  });
   restes.forEach((p) => ko(`marqueur du modèle non remplacé dans ${p}`));
   if (!restes.length) ok('aucun marqueur du modèle oublié');
 

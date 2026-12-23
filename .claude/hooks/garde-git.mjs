@@ -13,7 +13,10 @@ import path from 'node:path';
 import { affectationsLocales, appelLancer, argumentCd, brancheCourante, cibleCd, cle, commandeEffective, commandesDifferees, developper, gitLire, heredocs, LANCEURS, LECTURE, lireCommande, NOMMENT, nomVerbe, resoudre, suiviDossiers, textes, variableRestante, variablesReaffectees } from './garde-commun.mjs';
 // T23 (revue de Securo du lot B, n-10, n-11, n-14).
 import { cheminReel, dedans, JOURNAL_GARDE, relatif } from './garde-commun.mjs';
-import { APPEL, barriereBranche, barriereMerge, controleDev, lireFiche, lireFiches, horsRevueRefuses, lireHarnais, ticketDeBranche } from './harnais.mjs';
+import { fichesCloses } from './harnais-version.mjs';
+import { appelRevue, barriereBranche, barriereMerge, controleDev, lireFiche, lireFiches, horsRevueRefuses, lireHarnais, ticketDeBranche } from './harnais.mjs';
+import { manquesRecette, texteManques } from './harnais-recette.mjs';
+import { rappelLivraison, reglagesSecurite } from './harnais-securite.mjs';
 
 /**
  * Lanceurs de tests, lus au début de la commande effective d'un segment
@@ -136,7 +139,7 @@ const LONGUES_LUES = {
   clone: ['--upload-pack', '--template'],
   archive: ['--exec', '--remote'],
   worktree: ['--force'],
-  merge: ['--message', '--file', '--strategy', '--strategy-option'],
+  merge: ['--message', '--file', '--strategy', '--strategy-option', '--cleanup', '--into-name'],
   commit: ['--message', '--file', '--reuse-message', '--reedit-message', '--template', '--author', '--fixup', '--squash', '--trailer'],
   'cherry-pick': ['--mainline', '--strategy', '--strategy-option'],
 };
@@ -147,7 +150,7 @@ const LONGUES_A_VALEUR = {
   fetch: ['--upload-pack', '--depth', '--deepen', '--shallow-since', '--shallow-exclude', '--refmap', '--negotiation-tip', '--server-option', '--filter', '--jobs'],
   pull: ['--upload-pack', '--depth', '--deepen', '--shallow-since', '--shallow-exclude', '--refmap', '--negotiation-tip', '--server-option', '--strategy', '--strategy-option', '--jobs'],
   rebase: ['--exec', '--onto', '--strategy', '--strategy-option'],
-  merge: ['--message', '--file', '--strategy', '--strategy-option'],
+  merge: ['--message', '--file', '--strategy', '--strategy-option', '--cleanup', '--into-name'],
   commit: ['--message', '--file', '--reuse-message', '--reedit-message', '--template', '--author', '--date', '--fixup', '--squash', '--trailer'],
   'cherry-pick': ['--mainline', '--strategy', '--strategy-option'],
   revert: ['--mainline', '--strategy', '--strategy-option'],
@@ -278,7 +281,7 @@ function positionnels(sous, args) {
  * Piloto sur la branche de développement qui la change demande l'accord de
  * Fef (R-GARDE-29, décision D-10).
  */
-export const CONFIGURATION_PROTEGEE = /^(\.claude\/(hooks\/|agents\/|settings[^/]*\.json$)|outils\/(lancer|worktree|veille-coordination|attendre-fef|etat-run|verifier-projet|grapho-codex|releve-grapho|branches|modeles|journal-global|revue)\.mjs$|configuration\/harnais\.json$|\.mcp\.json$|CLAUDE\.md$)/i;
+export const CONFIGURATION_PROTEGEE = /^(\.claude\/(hooks\/|agents\/|settings[^/]*\.json$)|outils\/(lancer|worktree|veille-coordination|attendre-fef|etat-run|verifier-projet|grapho-codex|releve-grapho|branches|modeles|journal-global|revue|reglages|reglage-projet)\.mjs$|outils\/variantes-grapho\.json$|configuration\/harnais\.json$|\.mcp\.json$|CLAUDE\.md$)/i;
 
 /** Fichiers (relatifs au dépôt) changés par `git diff --name-only <args…>` dans `dossier`. */
 function fichiersChanges(dossier, ...args) {
@@ -636,11 +639,14 @@ const LIGNE_SIMPLE = /^[\w\s./:=@^~%+,;|>-]*$/;
  * Concepto n'a un shell que pour ses revues de contenu (revue C de Securo : relecteur obligatoire, il n'avait
  * aucun moyen de rendre son verdict) : lire l'historique par git, lire l'heure, lancer l'outil de revue.
  */
-export function shellDeConcepto(commande, genre) {
-  if (APPEL.test(commande)) return true; // seul sur la ligne ; la suite est jugée par harnais.mjs
+export function shellDeConcepto(commande, genre, racine) {
+  if (appelRevue(commande, racine)) return true; // seul sur la ligne ; la suite est jugée par harnais.mjs
   if (/^[ \t]*(date|Get-Date)([ \t]+[\w%:+"'. -]*)?[ \t]*$/.test(commande)) return true;
-  // Ligne de journal, telle que CLAUDE.md la donne (règle 12).
-  if (genre === 'Bash' && /^[ \t]*echo "[^"`$\\\n]*(\$\(date \+%H:%M\))?[^"`$\\\n]*" >> journaux\/concepto\.md[ \t]*$/.test(commande)) return true;
+  // Lecture d'un fichier nommé en clair, seule sur la ligne (essais du 2026-12-23) ; ses chemins sont jugés par les autres règles.
+  if (/^[ \t]*(tail|head|cat|wc)([ \t]+-[\w]+)*([ \t]+\d+)?([ \t]+[\w./@À-ÿ-]+)+[ \t]*$/.test(commande)) return true;
+  // Ligne de journal, telle que CLAUDE.md la donne (règle 12) ; une seule des commandes permises ici peut la suivre.
+  const journal = genre === 'Bash' && /^[ \t]*echo "[^"`$\\\n]*(\$\(date \+%H:%M\))?[^"`$\\\n]*" >> journaux\/concepto\.md[ \t]*(?:&&([^\n]*))?$/.exec(commande);
+  if (journal) return journal[2] === undefined || (!/^[ \t]*echo\b/.test(journal[2]) && shellDeConcepto(journal[2], genre, racine));
   // Accents, et barres inverses de PowerShell : écriture ordinaire d'un chemin ; les autres règles jugent la vraie ligne.
   const simple = commande.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe');
   const lue = genre === 'PowerShell' ? simple.replaceAll('\\', '/') : simple;
@@ -983,6 +989,24 @@ function examinerAppel(ctx, g, v, etat, profondeur = 0) {
   const archiveDistante = sous === 'archive' && args.some((x) => /^--remote(=|$)/.test(x));
   const envoi = ENVOIS.includes(sous) || archiveDistante || (sous === 'subtree' && args.includes('push')) || (sous === 'lfs' && args[0] === 'push') || (sous === 'svn' && ['dcommit', 'set-tree'].includes(args[0])) || (sous === 'p4' && args[0] === 'submit');
   const quoiEnvoi = ENVOIS.includes(sous) ? sous : archiveDistante ? 'archive --remote' : `${sous} ${args.find((x) => !x.startsWith('-'))}`;
+  // Harnais en route : la copie principale reste sur la branche de développement (revue D). Une autre branche peut
+  // porter un harnais arrêté ou un garde-fou plus ancien, et ses fiches ne sont pas celles du projet. Une seule
+  // règle pour toutes les formes qui changent de branche (revue E, m1).
+  const quitteDev = () => {
+    if (!lireHarnais(ctx.racine)?.actif || !gardeIci(ctx, dossier)) return false;
+    const locale = gitLire(dossier, 'rev-parse', '--verify', '--quiet', `refs/heads/${developpement}`);
+    refuser(`Harnais : git ${sous} refusé : la copie principale reste sur ${developpement}${locale ? '' : `, absente de ce clone (l'ouvrir : git switch ${developpement})`}. Un ticket s'ouvre par node outils/worktree.mjs ouvrir <sujet> ; pour toute autre branche ou un ancien commit : git worktree add .claude/worktrees/<sujet> <branche>, ou git worktree add --detach .claude/worktrees/<sujet> <commit>.`);
+    return true;
+  };
+  if (sous === 'rebase' && !a('--abort', '--quit', '--continue', '--skip')) {
+    const ouverte = positionnels('rebase', args).mots[a('--root') ? 0 : 1];
+    if (ouverte && !designe(ouverte, developpement)) quitteDev();
+  }
+  // Annuler une mise à jour du kit remettrait l'ancien garde-fou en service (revue E, m6).
+  if (sous === 'revert' && !a('--abort', '--quit', '--continue', '--skip') && gardeIci(ctx, dossier)) {
+    const vises = positionnels('revert', args).mots.flatMap((r) => (gitLire(dossier, 'diff', '--name-only', ...(r.includes('..') ? [r] : [`${r}^`, r]), '--', '.claude/hooks', '.claude/settings.json') || '').split(/\r?\n/).filter(Boolean));
+    if (vises.length) demander(`Harnais : git revert remettrait une version antérieure du garde-fou (.claude/hooks/, .claude/settings.json : ${vises.length} fichier${vises.length > 1 ? 's' : ''}). Accord de Fef requis.`);
+  }
   // Autres commandes qui réécrivent les fichiers de la copie principale (revue de Securo du 2026-12-23, m5).
   if (['rebase', 'read-tree', 'sparse-checkout', 'revert'].includes(sous) && !a('--abort', '--quit', '--continue', '--skip') && gardeIci(ctx, dossier)) {
     const { mots } = positionnels(sous, args);
@@ -1050,7 +1074,11 @@ function examinerAppel(ctx, g, v, etat, profondeur = 0) {
       const manque = args[iCree] === '--orphan' && gardeIci(ctx, dossier) ? 'absent' : sansGardeFou(ctx, dossier, visee, etat);
       if (manque === 'absent') {
         const adoption = '.claude/worktrees/adoption';
-        const suite = designe(visee, developpement)
+        // Clone neuf ouvert sur un kit plus ancien : `git switch <dev>` crée la branche depuis le dépôt distant.
+        const absente = designe(args[iCree + 1], developpement) && iCree !== -1 && !gitLire(dossier, 'rev-parse', '--verify', '--quiet', `refs/heads/${developpement}`);
+        const suite = absente
+          ? `${developpement} est absente de ce clone, l'ouvrir : git switch ${developpement}`
+          : designe(visee, developpement)
           ? `Le kit n'est pas encore sur ${developpement} : git worktree add ${adoption} ${developpement}, puis git -C ${adoption} merge --no-ff <branche du kit>, puis node outils/worktree.mjs fermer adoption, puis git switch ${developpement}`
           : designe(visee, principale)
             ? `Pour livrer : git worktree add .claude/worktrees/livraison ${principale}. Pour corriger une version livrée : node outils/worktree.mjs ouvrir <sujet> --correction`
@@ -1063,13 +1091,10 @@ function examinerAppel(ctx, g, v, etat, profondeur = 0) {
         refuser(`Harnais : git ${sous} refusé : « ${visee} » n'existe pas encore, ou change plus tôt sur la même ligne ; le garde-fou ne peut pas vérifier que ce commit le contient. Crée la branche, puis ouvre-la dans une commande séparée. Pour partir de ${principale}, passe par un worktree : node outils/worktree.mjs ouvrir <sujet> --correction`);
         break;
       }
-      // Harnais en route : la copie principale reste sur la branche de développement (revue D). Une autre branche
-      // peut porter un harnais arrêté ou un garde-fou plus ancien, et ses fiches ne sont pas celles du projet.
       const ailleurs = iCree !== -1 || a('--detach') || (sous === 'switch' && a('-d')) || (visee && !designe(visee, developpement) && (sous === 'switch' || estCommit(dossier, visee)));
-      if (ailleurs && !a('--') && lireHarnais(ctx.racine)?.actif && gardeIci(ctx, dossier)) {
-        refuser(`Harnais : git ${sous} refusé : la copie principale reste sur ${developpement}. Un ticket s'ouvre par node outils/worktree.mjs ouvrir <sujet> ; pour toute autre branche ou un ancien commit : git worktree add .claude/worktrees/<sujet> <branche>, ou git worktree add --detach .claude/worktrees/<sujet> <commit>.`);
-        break;
-      }
+      // `checkout -- <fichiers>` : pas un changement de branche, la règle des fichiers répond plus bas.
+      const surFichiers = sous === 'checkout' && a('--') && args.at(-1) !== '--';
+      if (ailleurs && !surFichiers && quitteDev()) break;
       if (iCree !== -1) {
         const nom = args[iCree + 1];
         if (['-B', '-C', '--force-create'].includes(args[iCree]) && (designe(nom, principale) || designe(nom, developpement))) {
@@ -1082,7 +1107,7 @@ function examinerAppel(ctx, g, v, etat, profondeur = 0) {
       if (sous === 'checkout') {
         const n = nonOptions(args);
         // -p (interactif) et --pathspec-from-file jettent aussi des modifications de fichiers.
-        if (a('--', '-p', '--patch') || args.some((x) => x.startsWith('--pathspec-from-file')) || n[0] === '.' || (n.length && !estCommit(dossier, n[0])) || n.length > 1) {
+        if (surFichiers || a('-p', '--patch') || args.some((x) => x.startsWith('--pathspec-from-file')) || n[0] === '.' || (n.length && !estCommit(dossier, n[0])) || n.length > 1) {
           refuser('git checkout de fichiers refusé : il jette les modifications en cours. Pour retirer un fichier de l\'index : git restore --staged.');
           break;
         }
@@ -1105,7 +1130,7 @@ function examinerAppel(ctx, g, v, etat, profondeur = 0) {
     case 'stash':
       if (['drop', 'clear'].includes(args[0])) refuser(`git stash ${args[0]} refusé : il supprime du travail mis de côté.`);
       // `stash branch` ouvre le commit d'où la remise est partie : avant le kit, il n'a pas de garde-fou (revue C).
-      if (args[0] === 'branch') {
+      if (args[0] === 'branch' && !quitteDev()) {
         const remise = nonOptions(args)[2] || '0';
         const depart = `${/^\d+$/.test(remise) ? `stash@{${remise}}` : remise}^1`;
         if (sansGardeFou(ctx, dossier, depart, etat) === 'absent' || /[$`%]/.test(remise)) refuser('Harnais : git stash branch refusé : la remise part d\'un commit sans garde-fou (.claude/hooks/garde.mjs), l\'ouvrir ici le retirerait du disque. Ouvre ce commit dans un worktree (git worktree add --detach .claude/worktrees/<sujet> <remise>^1), puis appliques-y la remise par git -C … stash apply.');
@@ -1197,6 +1222,10 @@ function examinerAppel(ctx, g, v, etat, profondeur = 0) {
     case 'tag':
       if (tagEcrit(args)) {
         const refus = raisonPasBeta(ctx, args, dossier, branche());
+        const manques = refus === null ? manquesRecette(ctx.racine, 'HEAD', args[1]) : null;
+        const quoi = manques && texteManques({ ...manques, questions: [] });
+        if (quoi) refuser(`Harnais : tag bêta refusé, preuves de recette manquantes : ${quoi}. État : node outils/revue.mjs etat. Sans elles : node outils/revue.mjs excepter --raison "…" (accord de Fef).`);
+        else if (manques?.questions.length) demander(`Harnais : bêta avec des points à connaître, accord de Fef requis : ${manques.questions.join(' · ')}.`);
         if (refus !== null) demander(`Création ou suppression d'un tag : il faut la validation de Fef.${refus}`);
       }
       break;
@@ -1249,7 +1278,11 @@ const NOM_BETA = /^v\d+\.\d+\.\d+-beta\.\d+$/;
  * contenu est prouvé. Rend null si c'est elle ; sinon la précision à ajouter à la question (ou '').
  */
 function raisonPasBeta(ctx, args, dossier, branche) {
-  if (!ctx.principal || args.length !== 4 || args[0] !== '-a' || !NOM_BETA.test(args[1]) || args[2] !== '-m') return '';
+  if (!ctx.principal || args.length !== 4 || args[0] !== '-a' || !NOM_BETA.test(args[1]) || args[2] !== '-m') {
+    if (args.some((x) => ['-d', '--delete'].includes(x)) || !args.some((x) => NOM_BETA.test(x)) || !lireHarnais(ctx.racine)?.actif) return '';
+    const m = texteManques(manquesRecette(ctx.racine, 'HEAD'));
+    return m ? ` Preuves de recette manquantes sur la branche ouverte : ${m}.` : '';
+  }
   if (!ctx.tagSeul || !memeBranche(branche, ctx.brancheDev)) return ` Une bêta se pose seule sur la ligne, sur ${ctx.brancheDev}.`;
   if (gitLire(dossier, 'rev-parse', '--verify', '--quiet', `refs/tags/${args[1]}`)) return ` ${args[1]} existe déjà : prends le numéro suivant.`;
   if (!lireHarnais(ctx.racine)?.actif || !lireFiche(ctx.racine, 'dev')) return ` Rien ne prouve le contenu de ${ctx.brancheDev} : harnais arrêté, ou périmètre pas encore fixé.`;
@@ -1271,7 +1304,7 @@ function apportEtranger(ctx, dossier, ref, id) {
   const siens = new Set(lire('--first-parent', ref, hors));
   const etrangers = new Set([...[...apportes].filter((c) => !siens.has(c)), ...lire('--first-parent', ctx.brancheDev, hors).filter((c) => apportes.has(c))]);
   const tickets = [];
-  for (const f of lireFiches(ctx.racine)) {
+  for (const f of [...lireFiches(ctx.racine), ...fichesCloses(ctx.racine)]) {
     const acceptes = (f.ticket && f.ticket !== id ? [f.commit, ...(f.acceptes || [])] : []).filter((c) => c && apportes.has(c));
     if (!acceptes.length) continue;
     tickets.push(f.ticket);
@@ -1294,7 +1327,14 @@ function etatVersion(ctx, dossier, refs) {
     const b = barriereMerge(ctx.racine, ctx.brancheDev, refs[0]);
     return b.decision === 'aucune' ? ` Correction ${t.Id} relue et acceptée, sans passer par une bêta.` : ` Attention, correction ${t.Id} : ${b.raison}`;
   }
-  return beta ? '' : ' Attention : aucune bêta (vX.Y.Z-beta.N) ne désigne ce commit.';
+  if (beta) {
+    if (!lireHarnais(ctx.racine)?.actif) return '';
+    // Bêta posée avec un accord, ou avant ces preuves : Fef le voit au moment de livrer.
+    const m = manquesRecette(ctx.racine, gitLire(dossier, 'rev-parse', `${refs[0]}^{commit}`));
+    const reste = texteManques(m);
+    return `${m.exception ? ` Bêta taguée avec une exception de Fef : ${m.exception.raison}.` : ''}${reste ? ` Attention, recette de cette version : ${reste}.` : ''}${rappelLivraison(reglagesSecurite(ctx.racine))}`;
+  }
+  return ' Attention : aucune bêta (vX.Y.Z-beta.N) ne désigne ce commit.';
 }
 
 /**
