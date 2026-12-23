@@ -245,3 +245,18 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 01:15 · les 2 mêmes rouges sur dev (déjà présents, pas de la fusion) ; lancement test_cours_page
 - 01:20 · commit ee7930a (fusion + liens cours + 10013 + R-ER-04) ; ciblés : erreurs_jeu+verdict 24, erreurs_cellules+sonde_reseau 70, erreurs_client+page_reseau 11, cours_page 12 (1 instable vert seul), barre_haut 15/17 (2 rouges déjà sur dev)
 - 01:20 · FIN : T16 fusion de dev commitée (ee7930a), ciblés verts sauf 2 rouges déjà sur dev ; relecture demandée à Testo, Piloto prévenu
+- 10:01 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 10:01 · reprise : ticket T26 (10:01) lu ; worktree import-durci propre à 00fb85a, aucun code T26 écrit ; lecture des tests de Testo
+- 10:03 · lancement de tests/test_import_durci.py avant code (rouge attendu)
+- 10:05 · avant code : 18 rouges, 40 verts (identifiants forgés déjà refusés par fichier_du_jeu) ; lecture de verif.py et des usages des imports
+- 10:09 · décisions : réception multipart par blocs écrite directement dans _imports/ (nouveau module reception.py, python_multipart), refus sur Content-Length > plafond + 64 Ko sans rien lire, sinon au premier bloc au-delà du plafond ; nom de stockage <8 hex>_<nom nettoyé> créé en exclusif, nom montré = sans le préfixe ; erreur_de : chemins absolus retirés de tous les textes ; accueil.js : M-ER-14 avant envoi si f.size > 100 Mo
+- 10:13 · code écrit : reception.py, serveur.py (PLAFOND_IMPORT, nom_de_stockage, nom_du_fichier, _ouvrir_import, route importer par blocs), partie.creer(fichier=), verif._sans_chemins, outils.js/accueil.js (M-ER-14 avant envoi) ; lancement test_import_durci
+- 10:15 · test_import_durci 58/58 verts ; non-régression test_erreurs_jeu + test_serveur + test_securite_api + test_recit
+- 10:25 · lot de 4 fichiers arrêté à 9 min (lancer.mjs) à 51 %, aucun échec ; README mis à jour (reception.py, import 100 Mo, nom préfixé) ; relance fichier par fichier
+- 10:32 · test_erreurs_jeu + test_serveur : 26 verts (343 s) ; serveur.py : import de reception unifié ; lancement test_securite_api
+- 10:39 · test_securite_api : 72 verts ; lancement test_import_durci + test_erreurs_verdict (après l'import unifié)
+- 10:41 · test_import_durci + test_erreurs_verdict : 59 verts ; lancement test_recit + test_partie
+- 10:52 · test_recit + test_partie : 46 verts, 1 rouge test_partie::test_score_indice_et_essai (gain 80 au lieu de 70 : la 1re soumission sans reponse n'est plus comptée depuis T16, M-ER-01) ; contrôle sur dev
+- 10:53 · même rouge sur dev (déjà présent, test périmé depuis T16) ; vérification navigateur (.tmp/codo-1/verif_t26.py)
+- 11:07 · vérification navigateur (Edge) : fichier annoncé à 100 Mo + 1 → M-ER-14 sous le dépôt, aucun envoi à /api/importer (capture .tmp/codo-1/captures/t26-trop-gros.png) ; import « mes ventes 2024.csv » → fiche, fil « mes ventes 2024.csv », stocké 9ced540f_mes ventes 2024.csv ; commit
+- 11:07 · commit bef5b42 (T26) ; demande de revue

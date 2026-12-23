@@ -1,0 +1,51 @@
+{
+  "_lisezmoi": "Harnais du cycle de développement : lu par outils/revue.mjs et par le garde-fou, qui refusent ce qui n'est pas prouvé. Toute modification demande l'accord de Fef. agents_paralleles : nombre de sous-agents qui peuvent travailler en même temps (1 par défaut), appliqué au lancement par le garde-fou ; Piloto et Codex ne comptent pas. commande_tests : lance les seuls fichiers donnés, « {fichiers} » est remplacé (ex. « node --test {fichiers} »). commande_controles : lance les contrôles automatiques du projet (« » = aucun pour l'instant). sensibles : fichiers dont la modification exige Securo au niveau de sécurité complet. contenu : textes et données métier, relus par Concepto ; au-delà de exemplaire_max fichiers nouveaux, un exemplaire doit avoir été accepté avant. hors_revue : seuls chemins que Piloto commite directement sur la branche de développement sans accord. Motifs : * dans un dossier, ** à travers les dossiers. null = pas encore réglé (fin de phase 3) : l'outil refuse de travailler.",
+  "actif": true,
+  "agents_paralleles": 2,
+  "commande_tests": ".venv\\Scripts\\python.exe -X utf8 -m pytest -q {fichiers}",
+  "commande_controles": ".venv\\Scripts\\python.exe -X utf8 -m pytest -q tests/test_cours_lints.py",
+  "duree_max_minutes": 8,
+  "sensibles": [
+    "mission_data/__main__.py",
+    "mission_data/serveur.py",
+    "mission_data/securite.py",
+    "mission_data/session.py",
+    "mission_data/noyau*.py",
+    "mission_data/preambule_noyau.py",
+    "mission_data/confinement.py",
+    "mission_data/bac_a_sable.py",
+    "mission_data/echange.py",
+    "mission_data/donnees.py",
+    "mission_data/partie.py",
+    "mission_data/contexte.py",
+    "mission_data/rendu.py",
+    "mission_data/web/js/outils.js",
+    "mission_data/web/js/sorties.js",
+    "outils/pare-feu-noyau.ps1",
+    "outils/cours/generer.py",
+    "lancer.bat",
+    "requirements*.txt"
+  ],
+  "contenu": [
+    "mission_data/cours/**",
+    "mission_data/missions/**",
+    "mission_data/dossiers/**",
+    "mission_data/recit.py"
+  ],
+  "exemplaire_max": 2,
+  "hors_revue": [
+    "docs/**",
+    "configuration/**",
+    "coordination/**",
+    "journaux/**",
+    "graphisme/**",
+    "recette/**",
+    "sessions/**",
+    "sessions-codex/**",
+    "README.md",
+    "CLAUDE.md",
+    "AGENTS.md",
+    ".gitignore",
+    ".claude/**"
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "ticket": "T27",
+  "branche": "feature/barre-haut-regressions",
+  "tour": 2,
+  "historique": [
+    {
+      "tour": 1,
+      "commit": "8977684cf301929e4e3b972704725a3765d4aed8",
+      "relecteurs": [
+        "testo",
+        "securo"
+      ],
+      "verdicts": {
+        "testo": {
+          "defauts": [
+            {
+              "gravite": "majeur",
+              "cause": "test",
+              "fichier": "tests/test_barre_haut.py:380",
+              "constat": "La correction de la course de test_rco22 (garde `gardeDePage` dans pageAccueil et pageIntroduction, erreur d'une navigation abandonnée ignorée par le routeur, app.js:115) n'est prouvée par aucun test de la suite : seule la reproduction .tmp/codo-2/course_accueil.py l'a montrée. Aucun changement de code demandé : le code de 8977684 est juste (tests ci-dessous verts).",
+              "correction": "Testo commite dans le worktree ses 5 tests prêts (.tmp/testo/t27/test_barre_haut.py : test_t27_accueil_tardif_ne_recouvre_pas_les_cours ×4 [/api/preferences|/api/accueil × réponse|échec] et test_t27_introduction_passee_puis_cours_avant_l_enregistrement), vus rouges sur 090e48f pour la bonne raison (accueil ou « Impossible d'afficher cette page » écrit sur les cours) et verts sur 8977684 ; il les enregistre par revue.mjs tests --sans-rouge (code déjà corrigé, rouge vu hors harnais) ; puis nouvelle demande de revue.",
+              "test": "Les 5 tests T27 : un appel de l'accueil ou l'enregistrement de « Passer l'introduction » est retenu par le navigateur, le joueur ouvre les cours, la réponse tardive (réussie ou en 500) ne recouvre ni la page des cours ni sa barre, l'adresse reste #/cours."
+            },
+            {
+              "gravite": "mineur",
+              "cause": "code",
+              "fichier": "mission_data/web/js/mission.js:424",
+              "constat": "La garde de page de T24 reste écrite à la main deux fois dans mission.js (:424 et :452, `location.hash !== page`) alors que T27 introduit `gardeDePage` (outils.js:20), dont le commentaire cite T24 : deux écritures de la même règle.",
+              "correction": "Remplacer les deux gardes de mission.js par `gardeDePage()`.",
+              "test": "Tests T24 de test_barre_haut.py verts ; grep : aucun `location.hash !== page` hors de outils.js.",
+              "reporte": true
+            }
+          ],
+          "commit": "8977684cf301929e4e3b972704725a3765d4aed8",
+          "quand": "2026-12-23T09:22:05.838Z"
+        },
+        "securo": {
+          "defauts": [],
+          "commit": "8977684cf301929e4e3b972704725a3765d4aed8",
+          "quand": "2026-12-23T09:26:20.961Z"
+        }
+      },
+      "demande": "2026-12-23T09:03:24.131Z"
+    }
+  ],
+  "relecteurs": [
+    "testo",
+    "securo",
+    "concepto"
+  ],
+  "verdicts": {
+    "testo": {
+      "defauts": [],
+      "commit": "6e893d25bdb0b0d448560a4bd540858f9b86c6bd",
+      "quand": "2026-12-23T10:01:36.664Z"
+    },
+    "securo": {
+      "defauts": [],
+      "commit": "6e893d25bdb0b0d448560a4bd540858f9b86c6bd",
+      "quand": "2026-12-23T10:05:01.422Z"
+    },
+    "concepto": {
+      "defauts": [],
+      "commit": "6e893d25bdb0b0d448560a4bd540858f9b86c6bd",
+      "quand": "2026-12-23T10:07:52.860Z"
+    }
+  },
+  "adopte": "2026-12-23T08:57:20.246Z",
+  "etat": "accepte",
+  "tests": {
+    "empreintes": {
+      "tests/test_barre_haut.py": "fad8049435220dcd88c2de3227b508405365b515"
+    },
+    "commit": "dc11bf7992bfd96ac4d9d7f20e6ec3d1893822bc",
+    "tour": 1,
+    "rouge": false,
+    "raison": "Code déjà corrigé en 8977684 ; les 5 tests T27 ont été vus rouges hors harnais sur 090e48f (copie .tmp/testo/t27-rouge : accueil ou page d'erreur écrits sur les cours), verts sur 8977684",
+    "quand": "2026-12-23T09:30:47.383Z"
+  },
+  "sans_rouge": [
+    {
+      "raison": "commencé avant le harnais",
+      "tour": 0,
+      "quand": "2026-12-23T08:57:20.384Z"
+    },
+    {
+      "raison": "Code déjà corrigé en 8977684 ; les 5 tests T27 ont été vus rouges hors harnais sur 090e48f (copie .tmp/testo/t27-rouge : accueil ou page d'erreur écrits sur les cours), verts sur 8977684",
+      "tour": 1,
+      "quand": "2026-12-23T09:30:47.383Z"
+    }
+  ],
+  "commit": "6e893d25bdb0b0d448560a4bd540858f9b86c6bd",
+  "demande": "2026-12-23T09:46:56.735Z",
+  "contenu_nouveau": 0,
+  "accepte": "2026-12-23T10:07:52.867Z",
+  "acceptes": [
+    "6e893d25bdb0b0d448560a4bd540858f9b86c6bd"
+  ]
+}

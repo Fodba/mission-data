@@ -1,0 +1,27 @@
+{
+  "ticket": "T25",
+  "branche": "feature/page-missions",
+  "tour": 0,
+  "historique": [],
+  "relecteurs": [],
+  "verdicts": {},
+  "adopte": "2026-12-23T08:57:20.406Z",
+  "etat": "code",
+  "tests": {
+    "empreintes": {
+      "tests/test_panneaux_lateraux.py": "b9b6126330a8379bb4fe121199ec413e23608ee8"
+    },
+    "commit": "ede4130d42df3d3328b7b881fae32124fb575c0f",
+    "tour": 0,
+    "rouge": false,
+    "raison": "commencé avant le harnais",
+    "quand": "2026-12-23T08:57:20.490Z"
+  },
+  "sans_rouge": [
+    {
+      "raison": "commencé avant le harnais",
+      "tour": 0,
+      "quand": "2026-12-23T08:57:20.490Z"
+    }
+  ]
+}

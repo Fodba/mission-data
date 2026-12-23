@@ -144,3 +144,23 @@ Ticket **T09** (cours dans le jeu), worktree `.claude/worktrees/cours`, branche 
 Statut : traité
 
 Ticket **T14** (sensible), worktree `.claude/worktrees/noyau-pare-feu`, diff `dev..feature/noyau-pare-feu` (commits 0350b0a, 7ae7d26). Points désignés par Codo-2 (message du 20:45 dans `coordination/piloto.md`, § 3) : `outils/pare-feu-noyau.ps1` (R-SEC-27 d, ne jamais le lancer pour de bon ni créer de règle réelle), `noyau.SONDE_IMPOSEE` (réglage de test : lu seulement dans `Noyau._demarrer` ? aucune route, variable ou option ne doit l'écrire), `lire_reseau`, M-NO-15 sur tout 10013. Mineurs : à me signaler avec fichier:ligne, pas à Codo. Message à Piloto.
+
+### 2026-12-23 10:24 · Piloto → Securo · T27 : revue de sécurité, tour 1 (8977684)
+Statut : traité
+
+Worktree `.claude/worktrees/barre-haut-regressions`, commit figé 8977684. Diff court : `style.css`, `app.js` (routeur : erreur d'une navigation abandonnée ignorée), `outils.js` (`gardeDePage`, surface sensible). Cherche seulement ce que ce diff change côté sécurité (rendu d'un texte venant du client, injection dans le DOM, erreurs masquées à tort). Verdict : `node outils/revue.mjs verdict --ticket T27 --agent securo --fichier .tmp/securo/T27.json` (seul sur la ligne). Testo a déjà rendu le sien.
+
+### 2026-12-23 11:02 · Piloto → Securo · T27 : revue de sécurité, tour 2 (6e893d2)
+Statut : traité
+
+Même worktree, commit figé 6e893d2 = ton tour 1 (8977684) + 5 tests de Testo + fusion de dev (4 conflits résolus par Codo-2). Regarde la résolution de `app.js` (routeur : navigation abandonnée ignorée avant le bloc d'erreur de dev) et celles de `accueil.js`, `recit.js` : l'échappement (`esc`) du message d'erreur est-il intact ? Verdict : `node outils/revue.mjs verdict --ticket T27 --agent securo --fichier .tmp/securo/T27-2.json` (seul sur la ligne). Testo a accepté.
+
+### 2026-12-23 11:27 · Piloto → Securo · T26 : revue de sécurité, tour 1 (bef5b42)
+Statut : traité
+
+Worktree `.claude/worktrees/import-durci`, commit figé bef5b42. Ticket sensible, c'est ton relevé d'origine : R-SEC-06 (plafond 100 Mo : 413 si la longueur annoncée dépasse plafond + 64 Ko, sinon arrêt au premier bloc dépassant ; écriture directe dans `_imports/`, fichier partiel supprimé à tout échec ; nouveau module `mission_data/reception.py`), R-SEC-07 (nom de stockage `<8 hex>_<nom nettoyé>`, création exclusive ; noms réservés Windows), `verif.erreur_de` (chemins absolus retirés), identifiants forgés. Cherche : contournements du plafond (Transfer-Encoding chunked, longueur absente ou fausse), course sur la création exclusive, traversée de chemin, fichier partiel laissé, fuite de chemin. Testo relit en parallèle. Verdict : `node outils/revue.mjs verdict --ticket T26 --agent securo --fichier .tmp/securo/T26.json` (seul sur la ligne).
+
+### 2026-12-23 11:36 · Piloto → Securo · T25 : revue tour 1 (038414c), exceptionnelle
+Statut : traité
+
+Le niveau de sécurité est passé à `léger` (Fef), mais Fef demande que tu relises T25 « pour cette fois ». Worktree `.claude/worktrees/page-missions`, commit figé 038414c : CSS et JS d'affichage seulement (`collerSansCouper` dans `outils.js`, `style.css`, `campagne.js`, `cadrage.js`, `recit.js`, `guide.js`). Cherche seulement ce que ce diff change côté sécurité (injection dans le DOM, valeurs venant du client). Diff court, relis à la main. Verdict : `node outils/revue.mjs verdict --ticket T25 --agent securo --fichier .tmp/securo/T25.json` (seul sur la ligne).

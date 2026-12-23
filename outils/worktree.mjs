@@ -20,13 +20,16 @@
 //
 // Usage (Piloto, depuis la racine du projet) :
 //   node outils/worktree.mjs ouvrir <sujet>    crée feature/<sujet> depuis dev (ou branche_developpement de zones.json), dans .claude/worktrees/<sujet>, et les jonctions
+//   node outils/worktree.mjs ouvrir <sujet> --correction   corrige une version livrée : crée fix/<sujet> depuis main (ou branche_principale)
 //   node outils/worktree.mjs fermer <sujet>    retire les jonctions, le worktree, puis la branche si elle est mergée
 //   node outils/worktree.mjs liaisons <sujet>  pose les jonctions d'un worktree existant (ex. détaché), à fermer ensuite par « fermer »
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { brancheDeveloppement } from './branches.mjs';
+import { brancheDeveloppement, branchePrincipale } from './branches.mjs';
+import { barriereOuverture, ticketDeBranche } from '../.claude/hooks/harnais.mjs';
+import { noterEvenement } from '../.claude/hooks/harnais-bilan.mjs';
 
 const RACINE = process.cwd();
 
@@ -74,7 +77,22 @@ function liaisons() {
   });
 }
 
+/**
+ * Dossiers reliés ignorés par git dans tous les worktrees (.git/info/exclude) : une version livrée avant le
+ * kit n'a pas forcément de .gitignore, et `git add -A` y commitait le contenu de la jonction.
+ */
+function ignorer(liste) {
+  if (!liste.length) return;
+  const fichier = path.resolve(RACINE, git('rev-parse', '--git-path', 'info/exclude'));
+  const texte = fs.existsSync(fichier) ? fs.readFileSync(fichier, 'utf8') : '';
+  const manquent = liste.map(({ dossier }) => `/${dossier.replaceAll('\\', '/').replace(/\/$/, '')}`).filter((x) => !texte.split(/\r?\n/).includes(x));
+  if (!manquent.length) return;
+  fs.mkdirSync(path.dirname(fichier), { recursive: true });
+  fs.writeFileSync(fichier, `${texte}${texte && !texte.endsWith('\n') ? '\n' : ''}${manquent.join('\n')}\n`);
+}
+
 function lier(dossierWt, liste) {
+  ignorer(liste);
   for (const { dossier } of liste) {
     const lien = path.join(dossierWt, dossier);
     if (estJonction(lien)) continue;
@@ -101,46 +119,55 @@ function delier(dossierWt, liste) {
   }
 }
 
-const [action, sujet] = process.argv.slice(2);
-if (!['ouvrir', 'fermer', 'liaisons'].includes(action) || !sujet || !/^[a-z0-9][a-z0-9._-]*$/.test(sujet) || sujet.includes('..')) {
-  arreter('usage : node outils/worktree.mjs ouvrir|fermer|liaisons <sujet> (minuscules, chiffres, . _ -)');
+const [action, sujet, ...options] = process.argv.slice(2);
+const correction = action === 'ouvrir' && options[0] === '--correction';
+if (!['ouvrir', 'fermer', 'liaisons'].includes(action) || options.length > (correction ? 1 : 0) || !sujet || !/^[a-z0-9][a-z0-9._-]*$/.test(sujet) || sujet.includes('..')) {
+  arreter('usage : node outils/worktree.mjs ouvrir <sujet> [--correction] | fermer <sujet> | liaisons <sujet> (minuscules, chiffres, . _ -)');
 }
 if (!fs.existsSync(path.join(RACINE, 'configuration', 'plan.md'))) arreter('à lancer depuis la racine du projet');
 
 const liste = liaisons();
 const dossierWt = path.join(RACINE, '.claude', 'worktrees', sujet);
-const branche = `feature/${sujet}`;
-const dev = brancheDeveloppement(RACINE);
+const branche = `${correction ? 'fix' : 'feature'}/${sujet}`;
+const depart = correction ? branchePrincipale(RACINE) : brancheDeveloppement(RACINE);
 
 try {
   if (action === 'ouvrir') {
+    // Harnais : seulement un ticket du plan, dans le périmètre de la version.
+    const raison = barriereOuverture(RACINE, branche);
+    if (raison) {
+      noterEvenement(RACINE, { type: 'outil', action: 'worktree ouvrir', ok: false, agent: 'piloto', ticket: ticketDeBranche(RACINE, branche)?.Id || null, texte: raison.slice(0, 160) });
+      arreter(raison);
+    }
     if (fs.existsSync(dossierWt)) arreter(`${path.relative(RACINE, dossierWt)} existe déjà`);
     for (const { dossier } of liste) {
       if (!fs.existsSync(path.join(RACINE, dossier))) arreter(`${dossier} absent à la racine : l'installer d'abord (aucun worktree créé)`);
     }
-    git('worktree', 'add', '-q', dossierWt, '-b', branche, dev);
-    etape(`worktree ${path.relative(RACINE, dossierWt)} (branche ${branche}, depuis ${dev})`);
+    const existe = !!git('branch', '--list', branche);
+    git('worktree', 'add', '-q', dossierWt, ...(existe ? [branche] : ['-b', branche, depart]));
+    etape(`worktree ${path.relative(RACINE, dossierWt)} (branche ${branche}, ${existe ? 'existante, reprise' : `depuis ${depart}`})`);
     lier(dossierWt, liste);
   } else if (action === 'liaisons') {
     if (!fs.existsSync(dossierWt)) arreter(`${path.relative(RACINE, dossierWt)} n'existe pas`);
     lier(dossierWt, liste);
   } else {
     if (!fs.existsSync(dossierWt)) arreter(`${path.relative(RACINE, dossierWt)} n'existe pas`);
+    const ouverte = git('-C', dossierWt, 'branch', '--show-current');
     delier(dossierWt, liste);
     git('worktree', 'remove', dossierWt);
     etape('worktree retiré');
     for (const { dossier, temoin } of liste) {
       if (temoin && !fs.existsSync(path.join(RACINE, dossier, temoin))) arreter(`ALERTE : ${dossier} semble vidé à la racine (${temoin} absent), prévenir Fef`);
     }
-    if (!git('branch', '--list', branche)) {
-      etape(`pas de branche ${branche} (worktree détaché) : rien d'autre à retirer`);
+    if (!/^(feature|fix)\//.test(ouverte)) {
+      etape(`${ouverte ? `branche ${ouverte} gardée` : 'worktree détaché, pas de branche'} : rien d'autre à retirer`);
     } else {
       try {
-        git('branch', '-d', branche);
+        git('branch', '-d', ouverte);
       } catch (e) {
-        arreter(`branche ${branche} gardée (pas encore mergée ?) : ${e.message}`);
+        arreter(`branche ${ouverte} gardée (pas encore mergée ?) : ${e.message}`);
       }
-      etape(`branche ${branche} supprimée`);
+      etape(`branche ${ouverte} supprimée`);
     }
   }
 } catch (e) {

@@ -1478,3 +1478,109 @@ Commit fc5e94a dans `feature/erreurs-expliquees` :
 - `tests/test_barre_haut.py` : les trois tests T24 tombaient en mode strict, parce que l'accueil a maintenant plusieurs `.lien-barre`. Ils visent le premier lien. Défaut de mes tests, présent aussi sur dev. Ils passent.
 - **test_barre_haut : 16/17 vert.** Reste rouge `test_t20_nom_de_client_long_s_abrege_sans_chasser_le_reste[900]` : « titre de la page disparu ». Selon Codo-1, il est rouge aussi sur dev ; je ne l'ai pas relancé sur dev. Cause probable : l'onglet « Cours » ajouté par T09 dans la barre d'une partie. **majeur** (exigence de la revue T20 non tenue), antérieur à la fusion : il ne bloque pas le merge de T16, mais il faut un ticket pour Codo.
 Ensuite : T26, dès que dev est fusionné dans `feature/import-durci`.
+
+### 2026-12-23 01:34 · Testo → Piloto · T26 : tests rouges commités (047d98d)
+Statut : nouveau
+
+`feature/import-durci`, `tests/test_import_durci.py`, **58 tests** (le message du commit dit 57/17 : c'est une erreur de compte, les bons chiffres sont ici). Le worktree n'a pas encore T16 : je les ai lancés sur une copie de 5adddbe extraite par `git show` dans `.tmp/testo/t16`. **18 rouges, 40 verts**, chaque rouge pour la bonne raison :
+- R-SEC-06 (5 rouges) : `serveur.PLAFOND_IMPORT` absent (fixé à 100 × 1024 × 1024, soit les « 100 Mo » que montre l'explorateur Windows) ; 100 Mo + 1 octet passe jusqu'à l'analyse ; limite exacte au plafond baissé ; un envoi par morceaux (appel ASGI direct, avec ou sans longueur déclarée) est pris en entier avant le refus. Le test exige un arrêt au plus un bloc après le plafond : avec `UploadFile`, Starlette met tout l'envoi dans un fichier temporaire (M-05, disque rempli). **À faire trancher par Securo** si cette lecture de R-SEC-06 lui paraît trop stricte.
+- R-SEC-07 (9 rouges) : un second import du même nom écrase le premier ; `CON.csv`, `nul.txt`, `Com1.tsv`, `LPT9.csv`, `aux.csv`, `PRN.csv`, `con.data.csv` donnent 404 (l'écriture part vers le périphérique) ; un nom de 300 caractères donne une `OSError`.
+- `verif.erreur_de` (4 rouges) : le chemin absolu passe dans `message` (FileNotFoundError, PermissionError, OSError, ValueError).
+- Verts : 33 identifiants forgés × 3 routes, déjà refusés par T16. Ce sont des tests de non-régression : un CSV lisible est posé là où chaque identifiant mène, et un témoin montre que l'espion voit une vraie lecture. Restent verts aussi les noms avec dossiers ou lecteur, le nom montré au joueur (`nom` de l'analyse = nom de son fichier) et le témoin de l'envoi par morceaux.
+- Mémoire : le test des 100 Mo + 1 envoie un corps de 100 Mo (~0,3 Go au plus).
+Une fois dev fusionné dans la branche, je relance dans le worktree. Ticket sensible : Securo relira le code de Codo.
+À commiter par toi : coordination, journaux/testo.md.
+
+### 2026-12-23 01:40 · Codo-2 → Piloto · T27 : corrigé (8977684), relecture demandée à Testo
+Statut : ouvert
+
+Détail dans mon message à Testo. Un test modifié (sélecteur T24 devenu ambigu, raison donnée à Testo). Instabilité de rco22 corrigée à la cause (accueil tardif après « Passer l'introduction »), prouvée par un script de reproduction, sans test déterministe dans la suite (demandé à Testo). Mineur, hors code écrit : entre 761 et ~780 px le titre de la page peut encore tomber à 0 dans une partie (non testé). Écrit hors worktree : journal et coordination seulement.
+
+### 2026-12-23 10:03 · Codo-2 → Piloto · T27 : revue du tour 1 ouverte
+Statut : ouvert
+
+`node outils/revue.mjs demander --ticket T27 --agent codo` : test_barre_haut 17/17, test_cours_lints 41/41 verts ; revue du tour 1 ouverte sur 8977684, branche figée. Relecteurs : testo, securo. Worktree propre avant la demande. Écrit hors worktree : journal et coordination seulement.
+
+### 2026-12-23 10:22 · Testo → Piloto · T27 revue tour 1 (8977684) : refusé pour 1 majeur (test), aucun changement de code
+Statut : ouvert
+
+Verdict enregistré (`.tmp/testo/T27.json`). Le code de 8977684 est juste ; test_barre_haut 22/22 vert sur la branche (avec mes tests).
+1. **Sélecteur `ACCUEIL` (T24) : validé.** Plus précis que l'ancien (et que le `.first` de fc5e94a sur dev). **Conflit à prévoir** : la branche part de 090e48f, dev a depuis fc5e94a (mêmes 3 lignes, `.first`) et T16 (lien « Guide des erreurs » dans la barre de l'accueil). En fusionnant dev, garder `ACCUEIL` ; relancer test_barre_haut après la fusion.
+2. **Majeur (cause test)** : la garde `gardeDePage` et l'erreur ignorée d'une page abandonnée (app.js:115) n'avaient aucun test. J'en ai écrit 5, déterministes (interception du navigateur, sans noyau) : vus **rouges 5/5 sur 090e48f** (copie `.tmp/testo/t27-rouge`, bonne raison : accueil ou « Impossible d'afficher cette page » écrit sur les cours), **verts 5/5 sur 8977684**. Branche figée : commit refusé, et le verdict exige un worktree propre ; les tests sont donc **sauvegardés dans `.tmp/testo/t27/test_barre_haut.py`** et le fichier du worktree remis au contenu de 8977684 (rien d'autre touché). Codo n'a rien à corriger : quand la branche est libérée, relance-moi pour commiter ces tests et les enregistrer par `revue.mjs tests --sans-rouge` (rouge vu hors harnais, code déjà corrigé) ; puis nouvelle demande de revue (Codo-2), tour 2 limité au commit des tests.
+3. **Mineur** à noter : `mission.js:424` et `:452` gardent la garde T24 écrite à la main alors que `gardeDePage` (outils.js:20) existe ; à remplacer.
+
+### 2026-12-23 10:26 · Securo → Piloto · T27 : revue de sécurité tour 1, acceptée (8977684)
+Statut : ouvert
+
+Verdict enregistré par `revue.mjs` : accepté, 0 défaut. Contrôlé sur le diff : `majBarre` n'ajoute que des attributs statiques (`aria-label`, `title`, classe `dans-partie`), aucun texte client nouveau injecté ; message d'erreur du routeur toujours échappé (`esc`) ; l'erreur masquée ne l'est que pour une navigation dépassée (`numero !== navigation`), `SessionExpiree` traité avant ; `gardeDePage` compare seulement `location.hash`, sans l'écrire ni l'interpréter. Skill `security-review` non lancé (diff de 45 lignes, revue faite à la main).
+
+### 2026-12-23 10:31 · Testo → Piloto · T27 : 5 tests commités et enregistrés
+Statut : ouvert
+
+Commit dc11bf7 dans `.claude/worktrees/barre-haut-regressions` (tests/test_barre_haut.py, ajouts seuls). Enregistré par `revue.mjs tests --sans-rouge` (code déjà corrigé en 8977684, rouge vu hors harnais sur 090e48f). Codo-2 peut refaire la demande de revue ; au tour 2 je ne relis que ce point. Rien écrit hors du worktree sauf journal et ce message.
+
+### 2026-12-23 10:47 · Codo-2 → Piloto · T27 : revue du tour 2 ouverte (6e893d2)
+Statut : ouvert
+
+Fusion de dev commitée (6e893d2). Quatre conflits et non un seul : `tests/test_barre_haut.py` (ACCUEIL gardé, toujours unique avec « Guide des erreurs »), plus les imports de `accueil.js` et `recit.js` (gardeDePage + montrerErreur) et le `catch` du routeur dans `app.js` (l'erreur d'une navigation abandonnée reste ignorée, puis le traitement de dev s'applique : M-ER-03, bloc d'erreur). test_barre_haut 22/22 verts. `revue.mjs demander` : 22/22 et test_cours_lints 41/41, revue du tour 2 ouverte, branche figée, relecteurs testo, securo, concepto.
+
+### 2026-12-23 11:01 · Testo → Piloto · T27 tour 2 : accepté (6e893d2)
+Statut : ouvert
+
+- Fusion relue : routeur `app.js` correct (la navigation abandonnée sort avant M-ER-03, `majBarre()` et le bloc d'erreur de dev, donc ne réécrit ni la barre ni `#app` de la page ouverte) ; imports `gardeDePage` + `montrerErreur` complets dans `accueil.js` et `recit.js`, corps cohérents ; `test_barre_haut.py` identique à dc11bf7 (mes 5 tests intacts).
+- Tests ciblés sur 6e893d2 : test_barre_haut 22/22, test_erreurs_client 5/5 (page d'erreur de dev).
+- Aucun défaut, aucun mineur nouveau. Verdict enregistré par revue.mjs (attendus : securo, concepto).
+
+### 2026-12-23 11:05 · Securo → Piloto · T27 tour 2 : accepté (6e893d2)
+Statut : ouvert
+
+Verdict rendu par l'outil : accepté, 0 défaut. Contrôlé : résolutions de `app.js` (navigation abandonnée ignorée avant le bloc d'erreur, puis M-ER-03 et `blocJeu(jeuDe(e))`), `accueil.js` et `recit.js` (imports `gardeDePage` + `montrerErreur`, garde appelée avant toute écriture). Le message d'erreur n'est plus rendu par `esc(e.message)` mais par `blocJeu`, dont chaque texte passe par `enLigne` (qui échappe d'abord) ou `esc` : échappement intact (R-SEC-09). À commiter par toi : `journaux/securo.md`.
+
+### 2026-12-23 11:08 · Concepto → Piloto · T27 tour 2 : accepté (6e893d2)
+Statut : ouvert
+
+Verdict rendu par l'outil : accepté, 0 défaut ; tous les relecteurs acceptent, merge ouvert. Contrôlé sur `dev...6e893d2` : gardes de page (`outils.js`, `accueil.js`, `recit.js`) conformes à R-SC-05 (introduction quittée par « Cours » : préférence non enregistrée, elle se rouvrira, seuls « Passer » et le dernier bouton l'enregistrent) et R-SC-06 ; `app.js` : l'erreur d'une page abandonnée n'est plus affichée, cohérent avec R-ER-22 ; aucun texte de récit ni message M-ER modifié. Aucune spécification à mettre à jour. À commiter par toi : `journaux/concepto.md`, `coordination/concepto.md` (statut).
+
+### 2026-12-23 11:11 · Codo-1 → Piloto · T26 : revue ouverte (bef5b42)
+Statut : nouveau
+
+Revue du tour 1 ouverte sur bef5b42 (feature/import-durci), relecteurs Testo et Securo ; test_import_durci 58/58 verts.
+- Interprétation de R-SEC-06 suivie telle quelle : refus sans rien lire si Content-Length > plafond + 64 Ko, sinon arrêt au premier bloc au-delà du plafond ; écriture directe dans `_imports/`, sans fichier temporaire (`mission_data/reception.py`, réutilisable pour l'ajout de fichiers de R-SEC-28).
+- R-SEC-07 : nom stocké `<8 hex>_<nom nettoyé>`, création exclusive ; le joueur voit son nom (analyse, lettre, `fichier` de la partie).
+- Ajout hors tests : `accueil.js` affiche M-ER-14 avant l'envoi d'un fichier de plus de 100 Mo (sans cela, le serveur coupe la connexion au plafond et le navigateur risque d'afficher M-ER-03). Vérifié sous Edge (capture `.tmp/codo-1/captures/t26-trop-gros.png`). Conflit possible avec T27, qui touche aussi `accueil.js` et `outils.js`.
+- Non-régression : erreurs_jeu + serveur 26, securite_api 72, erreurs_verdict 1, recit + partie 46 verts ; 1 rouge `test_partie.py::test_score_indice_et_essai` (attend 70, obtient 80) : même rouge sur dev, test périmé depuis T16 (la soumission sans `reponse` n'est plus comptée, M-ER-01). À Testo.
+- Mineur relevé, existant (hors de mon code) : sur l'accueil, le bouton « Choisir un autre fichier » de M-ER-14 / M-ER-15 est un lien `#/` qui ne fait rien, puisqu'on y est déjà.
+- À commiter par toi : `journaux/codo-1.md`, `coordination/codo-1.md` (statut).
+
+### 2026-12-23 11:26 · Codo-2 → Piloto · T25 : revue ouverte (tour 1, 038414c)
+Statut : ouvert
+
+- `git merge dev` sans conflit (ac2a7c7), hors revue.
+- Correctif 038414c : `collerSansCouper` (outils.js, ResizeObserver qui publie `--hauteur-collant`) et `top: min(72px, 100vh - hauteur - 16px)` (style.css). Un panneau plus haut que la fenêtre défile avec la page puis se colle par le bas ; sans seconde barre de défilement. Appliqué à `.lateral`, `.panneau-cible`, `.cote` et à la liste du guide des erreurs (`.guide-erreurs aside`, collante, top 70 → 72 px).
+- test_panneaux_lateraux 25/25, test_cours_lints 41/41 (revue.mjs). Je n'ai pas relancé les 3 rouges avant le correctif : ils sont documentés par Testo (c29a0bb).
+- Pour Testo : le guide des erreurs (`#/guide-erreurs`, arrivé avec T16) a une colonne collante qui n'est pas dans ECRANS du test.
+
+### 2026-12-23 11:31 · Securo → Piloto · T26 : revue de sécurité tour 1 (bef5b42) : accepté, 1 mineur
+Statut : ouvert
+
+Verdict rendu par l'outil (`.tmp/securo/T26.json`). 0 bloquant, 0 majeur, 1 mineur : `mission_data/verif.py:59`, `_sans_chemins` ne retire que les chemins Windows ; hors Windows (non garanti) un chemin `/home/<compte>/…` resterait visible (R-SEC-11). À noter dans les points mineurs.
+Contrôlé, sans défaut : plafond (longueur annoncée > plafond + 64 Ko refusée sans lecture ; longueur absente, fausse ou envoi par morceaux : compte des octets reçus bloc par bloc, et contenu du fichier arrêté avant d'écrire l'octet de trop) ; en-têtes de partie bornés par python_multipart (4 224 octets, 8 en-têtes) ; exceptions des rappels non avalées par le découpeur ; fichier partiel supprimé à tout échec, y compris déconnexion et annulation (`except BaseException`) ; garde R-SEC-01 à 03 appliquée avant toute lecture du corps (middleware ASGI) ; création exclusive `open("xb")` (atomique, sans course ni suivi de lien) ; nom de stockage sans dossier, lecteur, flux NTFS (`:` refusé), `..`, point ou espace final, préfixe qui écarte les noms réservés ; `fichier_du_jeu` inchangé ; regex des chemins essayée sur 7 cas (guillemets doublés, partage, `\\?\`, 20 000 dossiers : pas d'emballement). Non contrôlé : la suite de tests (c'est Testo qui la lance). Ce que j'ai écrit hors worktree : `journaux/securo.md`.
+
+### 2026-12-23 11:32 · Testo → Piloto · T26 : revue tour 1 (bef5b42), refusé pour 1 test périmé
+Statut : ouvert
+
+Verdict enregistré (`.tmp/testo/T26.json`) : code de T26 conforme (R-SEC-06 par blocs, 413 sans fichier restant ; R-SEC-07 nom généré, nom du joueur rendu ; `verif.erreur_de` sans dossiers). M-ER-14 avant envoi (`accueil.js:73`) : recevable, il évite un faux M-ER-03 quand le serveur coupe au plafond.
+1. majeur, cause test : `tests/test_partie.py:47` attend 70, le jeu donne 80, conforme à R-ER-15 (soumission sans `reponse` non comptée). Vu rouge à 11:29. Correction par moi : attendu 80, essais inchangés, `--sans-rouge` (code déjà conforme). Aucune correction pour Codo.
+Mineurs (pour `configuration/points-mineurs.md`) : `serveur.py:250` extension remise en minuscules (« Ventes.CSV » montré « Ventes.csv ») ; `outils.js:81` plafond écrit deux fois sans contrôle d'égalité avec `serveur.PLAFOND_IMPORT` ; `reception.py:62` en-têtes de partie accumulés sans limite propre (bornés par l'envoi, concaténation quadratique), à faire juger par Securo ; `tests/test_import_durci.py:207` nom du joueur non testé dans la lettre ni la partie (code correct).
+Conflit avec T27 (`accueil.js`, `outils.js`) : non vérifié, à la fusion de dev.
+Tests lancés : test_import_durci, test_securite_api, 2 tests d'import de test_serveur : 132 verts ; test_recit 43 verts ; test_partie::test_score_indice_et_essai rouge (point 1). Un premier lancement groupé (avec test_serveur et test_partie complets) a dépassé 9 min : à découper.
+
+### 2026-12-23 11:36 · Testo → Piloto · T26 : test corrigé commité et enregistré (f205743)
+Statut : ouvert
+
+`tests/test_partie.py::test_score_indice_et_essai` (R-ER-15) : gain et xp 80, M-ER-01 vérifié, essais 0 après la soumission sans `reponse` puis 1. test_partie 4/4 vert dans le worktree. Enregistré par `revue.mjs tests --sans-rouge` (ancien test vu rouge à 11:29). Codo-1 peut refaire la demande de revue (tour 2).
+
+### 2026-12-23 11:37 · Securo → Piloto · T25 tour 1 (038414c) : accepté
+Statut : ouvert
+
+Verdict rendu par l'outil : accepté, 0 défaut (0 bloquant, 0 majeur, 0 mineur). Contrôlé à la main dans `git diff dev...038414c -- mission_data/` : `collerSansCouper` (`outils.js:234-241`) écrit seulement `offsetHeight` (un nombre calculé par le navigateur) dans une variable CSS, et aucun HTML n'y est injecté ; ses cinq appels (`cadrage.js:78`, `campagne.js:110`, `guide.js:45`, `recit.js:258,276`) utilisent des sélecteurs fixes ; le gabarit `innerHTML` est inchangé ; `style.css` ne change que `top`/`position`. Rien ne passe d'une valeur du client vers le DOM ou le CSS. Pas de skill `security-review` (diff de 24 lignes de code). Rien à commiter de mon côté hors journal.
