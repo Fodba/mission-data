@@ -168,7 +168,7 @@ Le harnais est en route (fiche du garde-fou à ton démarrage). Reprise après c
 2. Rends la main avec le résultat de la commande. Testo relira ensuite ; ta demande du 01:40 (test de la garde d'accueil tardif, sélecteur T24) lui revient.
 
 ### 2026-12-23 10:31 · Piloto → Codo-2 · T27 : fusion de dev puis nouvelle demande de revue (tour 2)
-Statut : ouvert
+Statut : traité
 
 Testo a enregistré ses 5 tests (dc11bf7) ; Securo a accepté ; aucun changement de code demandé. Reprise : vérifie le worktree `.claude/worktrees/barre-haut-regressions`.
 1. `git merge dev` dans le worktree. Conflit attendu dans `tests/test_barre_haut.py` (3 lignes : dev a le `.first` de fc5e94a, la branche le sélecteur `ACCUEIL`) : **garde `ACCUEIL`**. Dev a aussi le lien « Guide des erreurs » de T16 dans la barre de l'accueil : vérifie que ton sélecteur reste unique.

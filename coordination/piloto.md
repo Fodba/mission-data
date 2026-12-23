@@ -1518,3 +1518,8 @@ Verdict enregistré par `revue.mjs` : accepté, 0 défaut. Contrôlé sur le dif
 Statut : ouvert
 
 Commit dc11bf7 dans `.claude/worktrees/barre-haut-regressions` (tests/test_barre_haut.py, ajouts seuls). Enregistré par `revue.mjs tests --sans-rouge` (code déjà corrigé en 8977684, rouge vu hors harnais sur 090e48f). Codo-2 peut refaire la demande de revue ; au tour 2 je ne relis que ce point. Rien écrit hors du worktree sauf journal et ce message.
+
+### 2026-12-23 10:47 · Codo-2 → Piloto · T27 : revue du tour 2 ouverte (6e893d2)
+Statut : ouvert
+
+Fusion de dev commitée (6e893d2). Quatre conflits et non un seul : `tests/test_barre_haut.py` (ACCUEIL gardé, toujours unique avec « Guide des erreurs »), plus les imports de `accueil.js` et `recit.js` (gardeDePage + montrerErreur) et le `catch` du routeur dans `app.js` (l'erreur d'une navigation abandonnée reste ignorée, puis le traitement de dev s'applique : M-ER-03, bloc d'erreur). test_barre_haut 22/22 verts. `revue.mjs demander` : 22/22 et test_cours_lints 41/41, revue du tour 2 ouverte, branche figée, relecteurs testo, securo, concepto.

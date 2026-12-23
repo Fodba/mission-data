@@ -253,3 +253,6 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 10:13 · code écrit : reception.py, serveur.py (PLAFOND_IMPORT, nom_de_stockage, nom_du_fichier, _ouvrir_import, route importer par blocs), partie.creer(fichier=), verif._sans_chemins, outils.js/accueil.js (M-ER-14 avant envoi) ; lancement test_import_durci
 - 10:15 · test_import_durci 58/58 verts ; non-régression test_erreurs_jeu + test_serveur + test_securite_api + test_recit
 - 10:25 · lot de 4 fichiers arrêté à 9 min (lancer.mjs) à 51 %, aucun échec ; README mis à jour (reception.py, import 100 Mo, nom préfixé) ; relance fichier par fichier
+- 10:32 · test_erreurs_jeu + test_serveur : 26 verts (343 s) ; serveur.py : import de reception unifié ; lancement test_securite_api
+- 10:39 · test_securite_api : 72 verts ; lancement test_import_durci + test_erreurs_verdict (après l'import unifié)
+- 10:41 · test_import_durci + test_erreurs_verdict : 59 verts ; lancement test_recit + test_partie

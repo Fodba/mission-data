@@ -141,3 +141,15 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 10:03 · revue.mjs : test_barre_haut 17/17 verts (142 s) ; test_cours_lints en cours (commande passée en fond par Claude Code, j'attends)
 - 10:03 · revue.mjs : test_cours_lints 41/41 verts ; revue du tour 1 ouverte sur 8977684, branche figée (relecteurs testo, securo) ; message à Piloto, statut du ticket passé à traité
 - 10:03 · FIN : T27 en revue (tour 1, 8977684), en attente des verdicts de Testo et Securo
+- 10:32 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 10:32 · lecture du ticket T27 tour 2 (fusion de dev, garder ACCUEIL, relancer test_barre_haut, redemander la revue)
+- 10:32 · git merge dev : 4 conflits (accueil.js, app.js, recit.js, test_barre_haut.py), plus qu'annoncé ; examen
+- 10:33 · conflits résolus (imports gardeDePage + montrerErreur ; router : navigation abandonnée puis M-ER-03 et bloc d'erreur de dev ; test : ACCUEIL gardé, unique malgré « Guide des erreurs ») ; lancement test_barre_haut
+- 10:37 · test_barre_haut en cours (commande passée en fond par Claude Code, j'attends)
+- 10:40 · test_barre_haut 22/22 verts (253 s) ; commit de la fusion
+- 10:40 · commit 6e893d2 (fusion de dev) ; lancement de revue.mjs demander T27 (tour 2)
+- 10:47 · revue.mjs : test_barre_haut 22/22, test_cours_lints 41/41 verts ; revue du tour 2 ouverte sur 6e893d2, branche figée (relecteurs testo, securo, concepto)
+- 10:47 · message à Piloto ; FIN : T27 en revue (tour 2, 6e893d2), en attente des verdicts
+- 10:48 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 10:48 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 10:48 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
