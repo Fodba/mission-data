@@ -98,3 +98,4 @@
 - 2026-12-23 13:37 · ✋ codo · harnais : Harnais : outils/revue.mjs se lance seule sur la ligne, écrite en clair (node outils/revue.mjs <action> …), ni dans un script, ni par un autre outil.
 - 2026-12-23 13:38 · ✋ concepto · harnais : Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Glob, Write, ou un message à Piloto.
 - 2026-12-23 13:39 · ✋ piloto · harnais : (accord de Fef demandé) Harnais : « revue.mjs perimetre » fixe ou élargit le périmètre de la version en cours (T32 : Défaut majeur relevé par Codo-2 à la revue de T30 (barre du haut qui disparaît sur les pages longues, style
+- 2026-12-23 13:56 · ✋ testo · harnais : Harnais : outils/revue.mjs se lance seule sur la ligne, écrite en clair (node outils/revue.mjs <action> …), ni dans un script, ni par un autre outil.

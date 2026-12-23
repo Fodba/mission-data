@@ -307,3 +307,6 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 13:33 · FIN : T29 tests des corrections du tour 1 enregistrés (431d7ea) ; prochaine action : revue tour 2 à la demande de Piloto
 - 13:41 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 13:42 · T30 revue tour 1 (0f4fbed) : début
+- 13:51 · T30 revue : 11 tests T30 verts, non-régression 45 + 81 verts sur 0f4fbed ; 5 tests de revue écrits (Sections, panneau 960/961 + focus, repère 40 %, figures en hauteur)
+- 13:57 · T30 revue tour 1 : refusé, 4 majeurs cause test ; 6 tests écrits, vus rouges sur dev, verts sur 0f4fbed, commit ccd7f4a, enregistrés sans rouge ; message à Piloto
+- 13:57 · FIN : T30 tour 1 rendu (refusé, tests de revue enregistrés sur ccd7f4a) ; prochaine action : tour 2 sur la correction du lexique

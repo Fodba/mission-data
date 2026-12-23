@@ -74,3 +74,8 @@
 {"quand":"2026-12-23T12:40:13.902Z","type":"debut","id":"1798029613727-2836","action":"demander","agent":"codo","ticket":"T29"}
 {"quand":"2026-12-23T12:40:21.010Z","type":"outil","id":"1798029620497-4268","action":"verdict","ok":true,"ms":512,"agent":"concepto","ticket":"T30"}
 {"quand":"2026-12-23T12:43:20.712Z","type":"outil","id":"1798029613727-2836","action":"demander","ok":true,"ms":186985,"agent":"codo","ticket":"T29"}
+{"quand":"2026-12-23T12:56:20.037Z","type":"outil","id":"1798030579574-15612","action":"verdict","ok":false,"ms":463,"agent":"testo","ticket":"T30","texte":"tout doit être commité dans le worktree ; il reste : M tests/test_rendu_cours.py"}
+{"quand":"2026-12-23T12:56:43.970Z","type":"refus","agent":"testo","ticket":"T30","regle":"harnais","texte":"Harnais : outils/revue.mjs se lance seule sur la ligne, écrite en clair (node outils/revue.mjs <action> …), ni dans un script, ni par un autre outil."}
+{"quand":"2026-12-23T12:57:00.903Z","type":"outil","id":"1798030620279-14368","action":"verdict","ok":true,"ms":623,"agent":"testo","ticket":"T30"}
+{"quand":"2026-12-23T12:57:22.942Z","type":"debut","id":"1798030642709-11580","action":"tests","agent":"testo","ticket":"T30"}
+{"quand":"2026-12-23T12:57:23.414Z","type":"outil","id":"1798030642709-11580","action":"tests","ok":true,"ms":705,"agent":"testo","ticket":"T30"}

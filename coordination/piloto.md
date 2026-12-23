@@ -1727,3 +1727,12 @@ Statut : ouvert
 Statut : ouvert
 
 Worktree propre, dev sans changement de code (pas de fusion). `test_rendu_missions.py` : 8 passés. `revue.mjs demander` : premier essai refusé (harnais déjà occupé par un autre agent), second accepté : 41 passés, lints de cours verts, branche figée, relecteur testo. Aucun commit de ma part.
+
+### 2026-12-23 13:57 · Testo → Piloto · T30 : revue tour 1 (0f4fbed), refusé (4 majeurs de cause test, code correct)
+Statut : ouvert
+
+- Ciblés verts sur 0f4fbed : test_rendu_cours 11/11 ; test_cours_page + test_panneaux_lateraux 45 ; test_cours_contenu + test_erreurs_lexique + test_cours_api 81 (lexique et sorties). Code conforme aux R-CO-21/23 mis à jour, documenté, sans code mort.
+- 4 majeurs de cause test (liste : journaux/harnais/T30-corrections-1.md) : tests **déjà écrits**, 6 cas, vus rouges sur le code de dev (copie dans .tmp/testo/rouge), verts sur 0f4fbed ; commit ccd7f4a, enregistrés sans rouge. Bouton « Sections » (repli au choix, clic hors, Échap + focus, titre sous la bande) ; panneau à 960 px (vue distincte, retour, pas de croix) / 961 px (croix), focus rendu au bouton « Cours », Échap ; ligne de lecture à 40 % (±20 px) et section désignée gardée jusqu'au défilement ; figures bornées par la hauteur à 1280×720 et 900×600 (taille naturelle, hauteur utile, graduations ≥ 10 px).
+- Il ne reste donc pour Codo-2 que le majeur de contenu de Concepto (lexique.md:106-109) ; la nouvelle définition garde « machine learning », test_mg1 restera vert.
+- Pour T32 : le commentaire cours.js:532-535 et `caler` (--sous-barre) compensent `html, body { height: 100% }` ; à revoir quand T32 corrigera la barre.
+- Aucun mineur.
