@@ -683,5 +683,5 @@ Statut : ouvert
 
 Objectif : écrire les tests de T34, les voir rouges, commiter et enregistrer dans un worktree dédié. Détail des tests attendus dans le message de Securo du 2026-12-24 00:07 (coordination/piloto.md, « Ticket B ») et la ligne T34 du plan : deux en-têtes exacts (CSP et nosniff) sur `/`, un fichier statique, une route `/api/*`, un 401 et un 404 ; parcours accueil, mission (éditeur, figure), cours sans violation CSP dans la console ; aucun paquet de test (pytest, httpx, playwright) dans requirements.txt, requirements-dev.txt présent.
 À lire : docs/securite/menaces.md (R-SEC-10, R-SEC-15), mission_data/securite.py:171-183, requirements*.txt. À surveiller : les tests Playwright gênés par la CSP (test_page_reseau.py:90, test_rendu_cours.py:313, 684, outils/captures_code.py:82) : on adapte le test, jamais la CSP.
-Worktree : .claude/worktrees/csp-dependances (feature/securite-csp-dependances) : je l'ouvre avant ton lancement. Ticket `attention` : Securo relit.
+Worktree : .claude/worktrees/securite-csp-dependances (feature/securite-csp-dependances) : je l'ouvre avant ton lancement. Ticket `attention` : Securo relit.
 Fini quand : tests rouges enregistrés, message à Piloto pour lancer Codo-2.
