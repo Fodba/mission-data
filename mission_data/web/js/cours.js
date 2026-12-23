@@ -571,18 +571,9 @@ export async function pageCours(app, cid, ancre, pid = null) {
   // (IntersectionObserver) ; un saut de défilement (barre, `Page suivante`) fait passer un titre par-dessus toute
   // bande observée sans l'y arrêter, et le repère restait sur la section d'avant.
   const sections = [...page.querySelectorAll(".section-cours")];
-  // La barre du haut est collante dans `body`, qui mesure une fenêtre de haut (`html, body { height: 100% }`) : après
-  // une fenêtre de défilement, elle sort du cadre. La bande du sommaire (900 px) se colle donc sous son bord réel
-  // (`--sous-barre`), sans laisser voir le texte par une fente de 52 px au-dessus d'elle.
-  const barre = document.getElementById("barre");
-  const caler = () => {
-    const bas = barre ? Math.max(0, Math.round(barre.getBoundingClientRect().bottom)) : 0;
-    sommaire.style.setProperty("--sous-barre", `${bas}px`);
-  };
   let attente = 0;
   const suivre = () => {
     attente = 0;
-    caler();
     if (visee && Math.abs(scrollY - visee.y) < 2) { marquer(sommaire, visee.ancre); return; }
     visee = null;
     const ligne = innerHeight * LIGNE_DE_LECTURE;
@@ -596,7 +587,6 @@ export async function pageCours(app, cid, ancre, pid = null) {
   const surDefilement = () => { attente ||= requestAnimationFrame(suivre); };
   addEventListener("scroll", surDefilement, { passive: true });
   addEventListener("resize", surDefilement);
-  caler();
   return () => {
     removeEventListener("scroll", surDefilement);
     removeEventListener("resize", surDefilement);
