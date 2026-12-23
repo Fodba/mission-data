@@ -22,19 +22,30 @@ function blocDeLaFiche(f) {
     <div><dt>Comment avancer</dt><dd>${explication(f.que_faire)}</dd></div></dl></div>`;
 }
 
+/** Groupe de la liste du guide : titre, nombre de fiches, liens. La liste entière reste dans le flux de la colonne
+ * (T29, majeur 3 de Grapho) : plus de fenêtre bornée à sa propre barre de défilement, qui cachait les entrées
+ * suivantes à 900 px ; les deux groupes nommés et comptés disent ce que contient la liste avant de la parcourir. */
+function groupeDeFiches(titre, fiches, choisie) {
+  if (!fiches.length) return "";
+  return `<div class="groupe-guide"><h4>${esc(titre)} <span>${fiches.length}</span></h4>
+    ${fiches.map((f) => `<a href="#/guide-erreurs/${esc(f.id)}" data-texte="${esc(simple(`${f.titre} ${f.exemple} ${f.id}`))}"
+      ${f.id === choisie.id ? 'aria-current="page"' : ""}>${esc(f.titre)}</a>`).join("")}</div>`;
+}
+
 /** Page `#/guide-erreurs[/<fiche>]` : liste cherchable à gauche, fiche choisie à droite (la première par défaut). */
 export async function pageGuideErreurs(app, ident) {
   majBarre({ etapes: ["Guide des erreurs"] });
   const { fiches } = await api("/api/guide-erreurs");
   const choisie = fiches.find((f) => f.id === ident) || fiches[0];
   const numero = fiches.indexOf(choisie) + 1;
+  const erreurs = fiches.filter((f) => !f.avertissement);
+  const avertissements = fiches.filter((f) => f.avertissement);
   app.innerHTML = `<div class="page guide-erreurs">
     <div class="sur-titre accent">Aide du jeu</div><h1 class="titre-page">Guide des erreurs</h1>
     <p class="chapo">Retrouvez la même explication que sous votre cellule, avec un exemple et une façon d'éviter l'erreur.</p>
     <div class="guide"><aside class="carte"><h3>Rechercher une erreur</h3>
       <input type="search" aria-label="Rechercher dans le guide" placeholder="Ex. colonne, syntaxe…">
-      <nav class="liste-guide" aria-label="Fiches du guide">${fiches.map((f) => `<a href="#/guide-erreurs/${esc(f.id)}" data-texte="${esc(simple(`${f.titre} ${f.exemple} ${f.id}`))}"
-        ${f.id === choisie.id ? 'aria-current="page"' : ""}>${esc(f.titre)}</a>`).join("")}</nav></aside>
+      <nav class="liste-guide" aria-label="Fiches du guide">${groupeDeFiches("Erreurs", erreurs, choisie)}${groupeDeFiches("Avertissements", avertissements, choisie)}</nav></aside>
       <article class="carte"><div class="sur-titre accent">Fiche ${String(numero).padStart(2, "0")} · ${choisie.avertissement ? "avertissement" : "erreur"}</div>
         <h2>${esc(choisie.titre)}</h2>
         <h3>Exemple de code ${choisie.avertissement ? "qui avertit" : "qui échoue"}</h3>
@@ -47,6 +58,12 @@ export async function pageGuideErreurs(app, ident) {
   champ.addEventListener("input", () => {
     const q = simple(champ.value.trim());
     app.querySelectorAll(".liste-guide a").forEach((a) => { a.hidden = q !== "" && !a.dataset.texte.includes(q); });
+    // Un groupe sans fiche retenue disparaît avec son titre ; son compte suit la recherche.
+    app.querySelectorAll(".groupe-guide").forEach((g) => {
+      const vus = g.querySelectorAll("a:not([hidden])").length;
+      g.hidden = vus === 0;
+      g.querySelector("h4 span").textContent = vus;
+    });
   });
   brancherSorties(app.querySelector("article"));  // lien de cours, infobulles du lexique
   return null;
