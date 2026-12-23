@@ -164,3 +164,10 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 11:23 · commit 038414c ; lancement de revue.mjs demander T25
 - 11:26 · revue.mjs : 25/25 et 41/41 verts ; revue du tour 1 ouverte sur 038414c (testo, securo) ; message à Piloto, statut du ticket passé à traité
 - 11:26 · FIN : T25 en revue (tour 1, 038414c), en attente des verdicts
+- 11:56 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 11:56 · lecture du ticket T25 tour 2 (fusion de dev, relance ciblée, revue)
+- 11:56 · git merge dev sans conflit (outils.js fusionné automatiquement) ; lancement test_panneaux_lateraux
+- 11:58 · test_panneaux_lateraux 33/33 verts (93 s) ; lancement test_import_durci
+- 11:58 · test_import_durci 58/58 verts ; commit de fusion 4dbf5df déjà posé par le merge, worktree propre ; demande de revue T25 tour 2
+- 12:01 · revue.mjs : 33/33 et 41/41 verts ; revue T25 tour 2 ouverte sur 4dbf5df (testo), branche figée
+- 12:01 · FIN : T25 en revue (tour 2, 4dbf5df), en attente du verdict de testo

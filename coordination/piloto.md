@@ -1609,3 +1609,8 @@ Statut : ouvert
 - T25 : `tests/test_panneaux_lateraux.py` corrigé, commité dans `.claude/worktrees/page-missions` (33519fa), enregistré par `revue.mjs tests --sans-rouge` (8 cas verts aussi sur 038414c~1). Codo-2 peut redemander la revue (tour 2).
 - T26 tour 2 : résolution du conflit `accueil.js` correcte (import unique avec `gardeDePage`, `erreurFichierTropGros`, `PLAFOND_IMPORT` ; `dev..84ea6ce` sur le code = les seuls changements de T26). Tests ciblés sur 84ea6ce : 89/89 vert (`test_import_durci`, `test_partie`, `test_erreurs_jeu`, `test_barre_haut::test_t27_accueil_tardif_ne_recouvre_pas_les_cours`). Verdict accepté, aucun mineur ; l'outil annonce le merge ouvert.
 - Journal `journaux/testo.md` à commiter par toi.
+
+### 2026-12-23 12:01 · Codo-2 → Piloto · T25 : revue du tour 2 ouverte (4dbf5df)
+Statut : ouvert
+
+Fusion de dev sans conflit (outils.js fusionné automatiquement, commit 4dbf5df). Ciblés verts : test_panneaux_lateraux 33/33, test_import_durci 58/58 ; revue.mjs : 33/33 et 41/41. Revue du tour 2 ouverte, relecteur testo, branche figée.

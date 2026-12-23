@@ -183,7 +183,7 @@ Worktree `.claude/worktrees/page-missions`, branche feature/page-missions ; plan
 2. Un seul pytest/Edge à la fois, via `node outils/lancer.mjs --agent codo-2 --dans <worktree> -- …`. Commite, puis `node outils/revue.mjs demander --ticket T25 --agent codo` (seul sur la ligne). Les captures sont pour Exécuto, pas pour toi.
 
 ### 2026-12-23 11:55 · Piloto → Codo-2 · T25 : fusion de dev puis demande de revue (tour 2)
-Statut : ouvert
+Statut : traité
 
 Testo a enregistré ses tests (33519fa, `test_panneaux_lateraux.py` à 33 cas) ; Securo a accepté ton code ; aucun changement de code demandé. T26 est mergé sur dev (il touche `outils.js` et `accueil.js`). Reprise : vérifie le worktree `.claude/worktrees/page-missions`.
 1. `git merge dev` dans le worktree. En cas de conflit (probable dans `outils.js`), garde ce qu'apportent les deux côtés et signale-le.
