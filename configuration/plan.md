@@ -58,14 +58,21 @@
 | `à faire` | pas commencé | — |
 | `tests` | Testo écrit les tests dans le worktree | Testo |
 | `code` | Codo implémente | Codo-N |
-| `sécurité` | revue de sécurité d'un ticket `sensible`, avant la revue de Testo | Securo |
-| `revue` | Testo relit | Testo |
-| `corrections` | Codo applique les corrections de la revue (de Securo ou de Testo) | Codo-N |
+| `revue` | les relecteurs relisent le même commit figé (`node outils/revue.mjs etat`) | Testo, et selon le ticket Securo, Concepto |
+| `corrections` | Codo applique la liste unique des corrections | Codo-N |
+| `sécurité` | Securo seul relit les corrections de sécurité d'un ticket `sensible` | Securo |
 | `fait` | mergé dans `dev` | — |
 | `bloqué` | en attente d'une décision ou d'un autre ticket ; la raison est dans le journal de run | — |
 
 Colonne **Niveau** : `courant` ou `renfort` ; elle décide du sous-agent qui code le ticket (`codo` ou `codo-renfort`, voir les consignes de Piloto). Les tickets sans code laissent la colonne vide.
 
-Colonne **Sécurité** : `sensible` pour un ticket qui touche une surface d'entrée, l'authentification ou les droits, les fichiers, le réseau, les secrets, les dépendances, la communication entre processus ou les données personnelles ; vide sinon. Au niveau de sécurité `complet`, un ticket `sensible` passe par l'état `sécurité` (Securo) avant la revue de Testo ; aux autres niveaux, la colonne reste vide.
+Colonne **Sécurité** : `sensible` pour un ticket qui touche une surface d'entrée, l'authentification ou les droits, les fichiers, le réseau, les secrets, les dépendances, la communication entre processus ou les données personnelles ; vide sinon. Au niveau de sécurité `complet`, un ticket `sensible` est relu par Securo en plus de Testo ; aux autres niveaux, la colonne reste vide.
 
-Colonne **Agent** : l'agent qui a la main maintenant (`Testo`, `Codo-1`…). Colonne **Branche** : `feature/<sujet>`, dont le worktree est `.claude/worktrees/<sujet>/`. Les tickets de conception ou de graphisme sans branche laissent la colonne vide.
+Colonne **Agent** : l'agent qui a la main maintenant (`Testo`, `Codo-1`…) ; pendant les revues, tous les relecteurs qui n'ont pas rendu leur verdict (`Testo, Securo`). Colonne **Branche** : `feature/<sujet>`, dont le worktree est `.claude/worktrees/<sujet>/`. Les tickets de conception ou de graphisme sans branche laissent la colonne vide.
+
+## Version suivante
+
+Demandes et idées arrivées pendant le développement, gardées pour après (consignes de Piloto, « Estimations et version suivante »). Elles ne comptent pas dans les tickets de la version en cours.
+
+| Demande | Origine | Raison du report |
+|---|---|---|

@@ -1,6 +1,6 @@
 # Securo — fiche
 
-- **Rôle** : sécurité du produit. Analyse des menaces et exigences de sécurité `R-SEC` en conception ; avis sur le marquage des tickets sensibles ; revue de sécurité des tickets sensibles avant la revue de Testo ; audit de sécurité en recette. Ne corrige pas le code et n'écrit pas de tests. Intervient selon le **Niveau de sécurité** de `configuration/projet.md` (`aucun`, `léger`, `complet`).
+- **Rôle** : sécurité du produit. Analyse des menaces et exigences de sécurité `R-SEC` en conception ; avis sur le marquage des tickets sensibles ; revue de sécurité des tickets sensibles en parallèle de Testo ; audit de sécurité en recette. Ne corrige pas le code et n'écrit pas de tests. Intervient selon le **Niveau de sécurité** de `configuration/projet.md` (`aucun`, `léger`, `complet`).
 - **Incarnation** : sous-agent Claude. Définition : `.claude/agents/securo.md`.
 - **Modèle** : `claude-opus-5-5`
 - **Effort** : `high`

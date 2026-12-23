@@ -15,6 +15,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { brancheDeveloppement } from './branches.mjs';
 import { journalAltere } from '../.claude/hooks/garde-commun.mjs';
+import { controleDev, estFait, graves, lireFiche, lireFiches, lireHarnais, mineursAReporter, tableau, toursDe } from '../.claude/hooks/harnais.mjs';
 
 const EN_COURS = ['tests', 'code', 'sécurité', 'revue', 'corrections'];
 
@@ -26,27 +27,6 @@ function options(argv) {
   }
   o.racine = path.resolve(o.racine);
   return o;
-}
-
-/** Lignes d'un tableau Markdown placé sous le titre `## <titre>`, en objets. */
-function tableau(contenu, titre) {
-  const lignes = contenu.split(/\r?\n/);
-  const debut = lignes.findIndex((l) => l.trim().toLowerCase() === `## ${titre}`.toLowerCase());
-  if (debut === -1) return [];
-  const rangs = [];
-  for (const l of lignes.slice(debut + 1)) {
-    if (/^\s*\|/.test(l)) rangs.push(l);
-    else if (rangs.length) break;
-  }
-  const cellules = (l) =>
-    l
-      .trim()
-      .replace(/^\||\|$/g, '')
-      .split('|')
-      .map((c) => c.trim().replace(/^`|`$/g, ''));
-  if (rangs.length < 2) return [];
-  const entetes = cellules(rangs[0]);
-  return rangs.slice(2).map((l) => Object.fromEntries(cellules(l).map((c, i) => [entetes[i], c])));
 }
 
 function git(racine, ...args) {
@@ -143,7 +123,7 @@ function main() {
   const etatDe = (t) => (t['État'] || '').toLowerCase();
   const compte = (pred) => tickets.filter(pred).length;
   ecrire(
-    `${pluriel(tickets.length, 'ticket', 'tickets')} : ${compte((t) => etatDe(t) === 'fait')} faits, ` +
+    `${pluriel(tickets.length, 'ticket', 'tickets')} : ${compte(estFait)} faits, ` +
       `${compte((t) => EN_COURS.includes(etatDe(t)))} en cours, ${compte((t) => etatDe(t) === 'à faire')} à faire, ` +
       `${compte((t) => etatDe(t) === 'bloqué')} bloqué`,
   );
@@ -159,6 +139,35 @@ function main() {
     if (aTrier && Number(enCoursPhase?.Phase) >= 5) {
       alerte(`${pluriel(aTrier, 'point mineur pas encore trié', 'points mineurs pas encore triés')} alors que la recette a commencé : reprends-les dans un ticket ou reporte-les (consignes de Piloto, « Points mineurs »).`);
     }
+  }
+
+  // Harnais (2026-12-23) : revues, causes de reprise et mineurs à reporter, lus dans les fiches des tickets.
+  const harnais = lireHarnais(racine);
+  if (harnais) {
+    ecrire(`Agents en parallèle : ${harnais.agents_paralleles} au plus (configuration/harnais.json).`);
+    const manque = ['commande_tests', 'commande_controles', 'sensibles', 'contenu'].filter((k) => harnais[k] === null || harnais[k] === undefined);
+    if (harnais.actif && manque.length && Number(enCoursPhase?.Phase) >= 4) alerte(`harnais pas encore réglé (${manque.join(', ')} de configuration/harnais.json) : aucune revue ne peut s'ouvrir.`);
+    if (!harnais.actif) alerte('harnais désactivé (configuration/harnais.json) : tests, revues et merges ne sont pas contrôlés. Pour l\'activer : node outils/revue.mjs preparer');
+    const fiches = lireFiches(racine);
+    const suspecte = controleDev(racine);
+    if (suspecte) alerte(suspecte);
+    const perimetre = lireFiche(racine, 'perimetre');
+    for (const f of [...fiches, ...(perimetre ? [{ ...perimetre, ticket: 'perimetre' }] : [])]) {
+    }
+    for (const f of fiches) {
+      for (const s of f.sans_rouge || []) ecrire(`${f.ticket} : tests enregistrés sans être vus rouges (${s.raison}).`);
+      if (f.derogation) ecrire(`${f.ticket} : accepté par dérogation de Fef (${f.derogation.raison}).`);
+      if (f.etat === 'accepte' && mineursAReporter(f).length) alerte(`${f.ticket} accepté, mineurs à reporter : node outils/revue.mjs mineurs --ticket ${f.ticket}`);
+    }
+    const refuses = fiches.flatMap((f) => toursDe(f).map((x) => ({ ticket: f.ticket, d: graves(Object.values(x.verdicts).flatMap((v) => v.defauts)) }))).filter((x) => x.d.length);
+    if (refuses.length) {
+      const parCause = new Map();
+      for (const x of refuses) for (const d of x.d) parCause.set(d.cause, (parCause.get(d.cause) || 0) + 1);
+      const causes = [...parCause].sort((a, b) => b[1] - a[1]).map(([c, n]) => `${c} ${n}`).join(', ');
+      ecrire(`Reprises : ${pluriel(refuses.length, 'tour refusé', 'tours refusés')} sur ${pluriel(new Set(refuses.map((x) => x.ticket)).size, 'ticket', 'tickets')} ; causes : ${causes}.`);
+    }
+    const acceptes = fiches.filter((f) => f.etat === 'accepte' && !f.derogation);
+    if (acceptes.length) ecrire(`Tickets acceptés au premier tour : ${acceptes.filter((f) => f.tour === 1).length} sur ${acceptes.length}.`);
   }
 
   const wts = worktrees(racine);
@@ -182,24 +191,28 @@ function main() {
           (modifs ? pluriel(modifs, 'fichier modifié non commité', 'fichiers modifiés non commités') : 'aucune modification non commitée'),
       );
     }
-    const j = derniereLigne(racine, agent);
-    if (j) ecrire(`   ${j.fichier} : ${j.ligne}`);
-    if (j && / · FIN\b/.test(j.ligne)) {
-      ecrire(`   → ${agent} a fini : lis son dernier message dans coordination/piloto.md, fais avancer le ticket et mets le plan à jour.`);
-    } else {
-      // Un Codo se relance avec le sous-agent du niveau du ticket (codo ou codo-renfort).
-      const niveau = (t.Niveau || '').toLowerCase();
-      const sousAgent = /^codo/i.test(agent) && niveau ? ` (sous-agent ${niveau === 'renfort' ? 'codo-renfort' : 'codo'}, niveau ${niveau})` : '';
-      ecrire(
-        `   → relancer ${agent || "l'agent"}${sousAgent} sur ${t.Id} : ${j ? 'il reprend depuis son journal' : "aucun journal, il repart du ticket"} et l'état du worktree (modifications non commitées comprises).`,
-      );
+    // Pendant les revues en parallèle, plusieurs relecteurs ont la main (« Testo, Securo ») : chacun est suivi à part.
+    const enMain = agent.split(/\s*[,+&]\s*/).filter(Boolean);
+    for (const a of enMain.length ? enMain : ['']) {
+      const j = derniereLigne(racine, a);
+      if (j) ecrire(`   ${j.fichier} : ${j.ligne}`);
+      if (j && / · FIN\b/.test(j.ligne)) {
+        ecrire(`   → ${a} a fini : lis son dernier message dans coordination/piloto.md, fais avancer le ticket et mets le plan à jour.`);
+      } else {
+        // Un Codo se relance avec le sous-agent du niveau du ticket (codo ou codo-renfort).
+        const niveau = (t.Niveau || '').toLowerCase();
+        const sousAgent = /^codo/i.test(a) && niveau ? ` (sous-agent ${niveau === 'renfort' ? 'codo-renfort' : 'codo'}, niveau ${niveau})` : '';
+        ecrire(
+          `   → relancer ${a || "l'agent"}${sousAgent} sur ${t.Id} : ${j ? 'il reprend depuis son journal' : "aucun journal, il repart du ticket"} et l'état du worktree (modifications non commitées comprises).`,
+        );
+      }
     }
   }
 
   // Tickets « fait » : la branche doit être dans la branche de développement.
   const merges = git(racine, 'log', dev, '--merges', '--format=%s') || '';
   // Une branche « — » (ou « - ») veut dire : ticket sans branche (remontée de vigie2, 2026-11-12).
-  for (const t of tickets.filter((x) => etatDe(x) === 'fait' && x.Branche && !/^[—–-]$/.test(x.Branche.trim()))) {
+  for (const t of tickets.filter((x) => estFait(x) && x.Branche && !/^[—–-]$/.test(x.Branche.trim()))) {
     const existe = git(racine, 'rev-parse', '--verify', '--quiet', `refs/heads/${t.Branche}`) !== null;
     const mergee = existe
       ? git(racine, 'merge-base', '--is-ancestor', t.Branche, dev) !== null
@@ -235,15 +248,19 @@ function main() {
     const z = (n) => String(n).padStart(2, '0');
     const jour = `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
     const lignes = fs.readFileSync(fichierGarde, 'utf8').split(/\r?\n/).filter((l) => l.startsWith(`- ${jour} `));
-    const refus = lignes.map((l) => /· ✋ (\S+) · (\S+) :/.exec(l)).filter(Boolean);
+    // Une question à Fef n'est pas un refus : comptée à part, sans alerte sur la fiche de l'agent.
+    const arrets = lignes.map((l) => /· ✋ (\S+) · (\S+) :( \(accord de Fef demandé\))?/.exec(l)).filter(Boolean);
+    const refus = arrets.filter((m) => !m[3]);
+    const questions = arrets.length - refus.length;
     const alertes = lignes.filter((l) => / · ⚠ /.test(l)).length;
     const traces = lignes.filter((l) => / · ℹ /.test(l)).length;
-    if (refus.length || alertes || traces) {
+    if (arrets.length || alertes || traces) {
       const compter = (cles) => cles.reduce((m, k) => m.set(k, (m.get(k) || 0) + 1), new Map());
       const parRegle = [...compter(refus.map((m) => m[2]))].sort((a, b) => b[1] - a[1]);
       ecrire(
         `Garde-fou aujourd'hui : ${pluriel(refus.length, 'refus', 'refus')}` +
           (parRegle.length ? ` (${parRegle.map(([r, n]) => `${r} ${n}`).join(', ')})` : '') +
+          (questions ? `, ${pluriel(questions, 'question', 'questions')} à Fef` : '') +
           `, ${pluriel(alertes, 'alerte', 'alertes')}, ${pluriel(traces, 'trace', 'traces')} (journaux/garde-fou.md).`,
       );
       for (const [cle, n] of compter(refus.map((m) => `${m[1]}\t${m[2]}`))) {
