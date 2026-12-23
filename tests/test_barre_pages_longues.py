@@ -23,7 +23,11 @@ Contrat fixé par ces tests :
      haut ») reste dans la fenêtre sous la barre pendant le défilement, sans la recouvrir : une fois `body` libéré,
      barre et bandeau, tous deux collés à `top: 0`, se superposeraient en permanence (le bandeau, au-dessus, masque
      déjà la barre entre 52 px et une fenêtre de défilement).
-Un témoin prouve que les mesures voient une barre sortie, une barre recouverte et un titre masqué.
+- (4) revue du tour 1 : aucune page ne déborde à droite, aucun contenu ne sort d'une carte ou d'une colonne latérale ;
+- (5) revue du tour 2 : les décalages réécrits sur `--haut-barre` (f60364c) gardent leurs valeurs d'avant, et les
+  grilles de jauges (page des compétences, carte « Compétences » de la page des missions) leur disposition.
+Un témoin prouve que les mesures voient une barre sortie, une barre recouverte et un titre masqué ; un autre par
+contrôle (4) et (5).
 
 Jeu lancé comme par `lancer.bat`, Edge du système sans fenêtre (même lancement que test_barre_haut et
 test_panneaux_lateraux). Partie créée une fois sur un dossier d'exemple, noyau démarré par la fixture.
@@ -498,5 +502,147 @@ def test_t32_4_la_mesure_voit_un_debordement(request, jeu, navigateur):
           b.style.overflowX = 'auto'; d.replaceWith(b); b.appendChild(d); }""")
         m2 = page.evaluate(DEBORDEMENTS)
         assert len(m2["fautes"]) == len(m["fautes"]) - 1, (m, m2)
+    finally:
+        contexte.close()
+
+
+REGLAGES = """() => {
+  const nombre = (v) => Math.round(parseFloat(v) * 10) / 10;
+  const releve = [];
+  const sels = ['.lateral', '.panneau-cible', '.cote', '.guide-erreurs aside', '.sommaire', '.section-cours',
+                '.section-cours > h2', '.terme-entree', '.chapitre', '.domaines', '.jauges-domaines'];
+  for (const sel of sels) {
+    for (const e of document.querySelectorAll('#app ' + sel)) {
+      const s = getComputedStyle(e);
+      if (s.display === 'none' || e.getBoundingClientRect().width < 1) continue;
+      releve.push({ sel, position: s.position, display: s.display, top: s.top, maxHeight: s.maxHeight,
+        marge: s.scrollMarginTop, hc: parseFloat(s.getPropertyValue('--hauteur-collant')) || 0,
+        colonnes: s.display.includes('grid') ? s.gridTemplateColumns.split(' ').map(nombre) : [],
+        ecartCol: parseFloat(s.columnGap) || 0, ecartLigne: parseFloat(s.rowGap) || 0,
+        largeur: nombre(e.getBoundingClientRect().width),
+        enfants: [...e.children].map((c) => nombre(c.getBoundingClientRect().width)) });
+    }
+  }
+  return { fenetre: innerHeight, releve };
+}"""
+"""Relève, pour chaque élément réglé sur la barre du haut ou portant une grille de jauges, ses valeurs calculées :
+position, `top`, `max-height`, `scroll-margin-top`, hauteur publiée du panneau collant, pistes et écarts de grille."""
+
+COLLANTS = (".lateral", ".panneau-cible", ".cote", ".guide-erreurs aside")
+"""Panneaux collés sous la barre (style.css, règle des colonnes latérales collantes de T25)."""
+REGLAGES_ECRANS = {
+    # écran : sélecteurs qui doivent y être mesurés (un écran sans eux rendrait le contrôle vide)
+    "missions": {".chapitre", ".jauges-domaines"},
+    "cadrage": set(),
+    "lettre": set(),
+    "guide-erreurs": set(),
+    "cours": {".sommaire", ".section-cours", ".section-cours > h2"},
+    "cours-partie": {".sommaire", ".section-cours", ".section-cours > h2"},
+    "lexique": {".terme-entree"},
+    "competences": {".domaines"},
+}
+COLLANT_DE = {"missions": ".lateral", "cadrage": ".panneau-cible", "lettre": ".cote", "guide-erreurs": ".guide-erreurs aside"}
+"""Panneau collant attendu, collé (`position: sticky`), sur chaque écran à 1280 px et au-delà."""
+
+
+def _grille(r: dict, minimum: float, ecart_col: float, ecart_ligne: float) -> list[str]:
+    """Écarts d'une grille `repeat(auto-fill, minmax(<minimum>, 1fr))` : pistes au moins `minimum`, autant qu'il en
+    tient, qui remplissent la largeur, écarts `ecart_col` × `ecart_ligne`."""
+    cols, w = r["colonnes"], r["largeur"]
+    if not cols:
+        return [f"{r['sel']} : pas une grille (display {r['display']})"]
+    defauts = []
+    n = len(cols)
+    if min(cols) < minimum - 0.5:
+        defauts.append(f"{r['sel']} : pistes {cols} sous {minimum} px")
+    if (n + 1) * minimum + n * ecart_col <= w + 0.5:
+        defauts.append(f"{r['sel']} : {n} pistes {cols} dans {w} px, il en tiendrait {n + 1}")
+    if abs(sum(cols) + (n - 1) * ecart_col - w) > 1:
+        defauts.append(f"{r['sel']} : pistes {cols} + écarts ne remplissent pas {w} px")
+    if (r["ecartCol"], r["ecartLigne"]) != (ecart_col, ecart_ligne):
+        defauts.append(f"{r['sel']} : écarts {r['ecartCol']} × {r['ecartLigne']} px, attendu {ecart_col} × {ecart_ligne}")
+    return defauts
+
+
+def _ecarts_reglages(ecran: str, taille, m: dict) -> list[str]:
+    """Compare les valeurs relevées par REGLAGES à celles d'avant f60364c (valeurs fixes de 110a6db) ; rend les écarts."""
+    largeur, _ = taille
+    h = m["fenetre"]
+    etroit = largeur <= 900
+    marges = {".section-cours": 118 if etroit else 70, ".section-cours > h2": 118 if etroit else 72,
+              ".terme-entree": 70, ".chapitre": 72}
+    defauts, vus = [], set()
+    for r in m["releve"]:
+        sel = r["sel"]
+        vus.add(sel)
+        if sel in COLLANTS and r["position"] == "sticky":
+            attendu = min(72, h - r["hc"] - 16)
+            vus.add("collant " + sel)
+            if abs(float(r["top"].removesuffix("px")) - attendu) > 0.5:
+                defauts.append(f"{sel} : top {r['top']}, attendu min(72 px, {h} - {r['hc']} - 16 px) = {attendu} px")
+        elif sel == ".sommaire" and not etroit:
+            if (r["top"], r["maxHeight"]) != ("76px", f"{h - 96}px"):
+                defauts.append(f".sommaire : top {r['top']}, max-height {r['maxHeight']} ; attendu 76px, {h - 96}px")
+        elif sel in marges and r["marge"] != f"{marges[sel]}px":
+            defauts.append(f"{sel} : scroll-margin-top {r['marge']}, attendu {marges[sel]}px")
+        elif sel == ".domaines":
+            defauts += _grille(r, 360, 16, 16)
+        elif sel == ".jauges-domaines":
+            if largeur <= 1050:
+                defauts += _grille(r, 180, 24, 0)
+            elif r["colonnes"] or any(abs(w - r["largeur"]) > 1 for w in r["enfants"]):
+                defauts.append(f".jauges-domaines : jauges sur {r['largeur']} px attendues l'une sous l'autre, pleine "
+                               f"largeur (display {r['display']}, pistes {r['colonnes']}, jauges {r['enfants'][:4]})")
+    manquants = REGLAGES_ECRANS[ecran] - vus
+    if largeur >= 1280 and ecran in COLLANT_DE:
+        manquants |= {"collant " + COLLANT_DE[ecran]} - vus
+    if manquants:
+        defauts.append(f"non mesurés (contrôle vide) : {sorted(manquants)}")
+    return defauts
+
+
+@pytest.mark.parametrize("taille", TAILLES, ids=lambda t: f"{t[0]}x{t[1]}")
+@pytest.mark.parametrize("ecran", sorted(REGLAGES_ECRANS))
+def test_t32_5_reglages_sous_la_barre_et_grilles_de_jauges_inchanges(request, jeu, navigateur, ecran, taille):
+    """T32 (5), revue du tour 2 (f60364c) : les valeurs fixes réécrites sur `--haut-barre` gardent leurs valeurs
+    calculées d'avant (110a6db) : panneaux collants `top: min(72px, 100vh - hauteur - 16px)`, sommaire `top: 76px`
+    et `max-height: 100vh - 96px` au-delà de 900 px, marges d'ancre des sections 70 px et des titres 72 px (118 px
+    jusqu'à 900 px), des termes du lexique 70 px, des chapitres 72 px ; la grille `.domaines` de la page des
+    compétences reste `minmax(360px, 1fr)`, écart 16 px ; les jauges de la carte « Compétences » de la page des
+    missions sont en colonnes de 180 px au moins (écart 0 × 24 px) jusqu'à 1050 px (T29), l'une sous l'autre
+    au-delà."""
+    contexte, page = _ouvrir(request, navigateur, jeu, ecran, taille)
+    try:
+        m = page.evaluate(REGLAGES)
+        defauts = _ecarts_reglages(ecran, taille, m)
+        assert not defauts, f"{ecran} {taille[0]}×{taille[1]} :\n- " + "\n- ".join(defauts)
+    finally:
+        contexte.close()
+
+
+def test_t32_5_la_mesure_voit_un_reglage_change(request, jeu, navigateur):
+    """Témoin du contrôle (5) : une barre de 60 px (`--haut-barre`) décale les marges d'ancre du cours ; une grille
+    `.domaines` à une piste, et des jauges de la carte « Compétences » remises en grille au-delà de 1050 px, sont
+    relevées."""
+    contexte, page = _ouvrir(request, navigateur, jeu, "cours", (1280, 720))
+    try:
+        assert not _ecarts_reglages("cours", (1280, 720), page.evaluate(REGLAGES))
+        page.add_style_tag(content=":root { --haut-barre: 60px; }")
+        d = _ecarts_reglages("cours", (1280, 720), page.evaluate(REGLAGES))
+        assert any("scroll-margin-top 78px" in x for x in d) and any(".sommaire : top 84px" in x for x in d), d
+    finally:
+        contexte.close()
+    contexte, page = _ouvrir(request, navigateur, jeu, "competences", (1280, 720))
+    try:
+        page.add_style_tag(content=".domaines { grid-template-columns: 1fr !important; }")
+        d = _ecarts_reglages("competences", (1280, 720), page.evaluate(REGLAGES))
+        assert any("il en tiendrait" in x for x in d), d
+    finally:
+        contexte.close()
+    contexte, page = _ouvrir(request, navigateur, jeu, "missions", (1280, 720))
+    try:
+        page.add_style_tag(content=".jauges-domaines { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }")
+        d = _ecarts_reglages("missions", (1280, 720), page.evaluate(REGLAGES))
+        assert any("l'une sous l'autre" in x for x in d), d
     finally:
         contexte.close()
