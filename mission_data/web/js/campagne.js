@@ -1,7 +1,7 @@
 // Carte de campagne (R-SC-11 à 14, maquette graphisme/maquettes/carte-recit.html) : en-tête du dossier client,
 // chapitres et missions avec leur phrase de récit, bulle d'Inès du chapitre en cours, retour du jury et épilogue
 // relisibles, maîtrise des compétences.
-import { api, esc, enLigne, nombre } from "./outils.js";
+import { api, esc, enLigne, nombre, collerSansCouper } from "./outils.js";
 import { majBarre } from "./app.js";
 import { bulleInes, bulleVue, montrerJury, modifierFiche, ouvrirModale } from "./recit.js";
 
@@ -107,6 +107,7 @@ export async function pageCampagne(app, pid) {
           <p>${enLigne(c.ordre.bareme)}</p></div></div>
       </aside>
     </div></div>`;
+  collerSansCouper(app.querySelector(".lateral"));
   app.querySelectorAll(".tuile").forEach((b) => b.addEventListener("click", () => {
     if (b.classList.contains("indispo")) return;
     location.hash = `#/p/${pid}/m/${b.dataset.id}`;

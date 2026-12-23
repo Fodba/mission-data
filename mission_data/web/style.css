@@ -187,7 +187,7 @@ a.btn:not(.primaire) { color: var(--encre); }
 .colonne .alerte { font-size: 12px; color: var(--ambre); margin-top: 6px; line-height: 1.35; }
 .colonne .suggere { position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 650; color: var(--accent); }
 .mini { display: block; width: 100%; height: 54px; }
-.panneau-cible { position: sticky; top: 72px; padding: 20px; }
+.panneau-cible { position: sticky; padding: 20px; }
 .panneau-cible h3 { font-size: 18px; margin-bottom: 4px; }
 .panneau-cible dl { margin: 14px 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; font-size: 14px; }
 .panneau-cible dt { color: var(--encre-3); }
@@ -223,7 +223,12 @@ a.btn:not(.primaire) { color: var(--encre); }
 .tuile.jury .haut { color: #b9c3cf; }
 .tuile.jury.reussie { background: linear-gradient(90deg, #1f3a2c, var(--nuit)); }
 .etoiles { color: var(--ambre); letter-spacing: 1px; font-size: 12px; }
-.lateral { position: sticky; top: 72px; display: flex; flex-direction: column; gap: 14px; }
+.lateral { position: sticky; display: flex; flex-direction: column; gap: 14px; }
+/* Colonnes latérales collantes (T25) : collées 72 px sous la barre du haut quand elles tiennent dans la fenêtre ;
+   plus hautes que la fenêtre, elles défilent avec la page jusqu'à montrer leur dernier bloc, puis se collent par
+   le bas (16 px de marge). `--hauteur-collant` est la hauteur du panneau, publiée par `collerSansCouper`
+   (outils.js) ; sans elle, le décalage reste celui d'un panneau qui tient dans la fenêtre. */
+.lateral, .panneau-cible, .cote, .guide-erreurs aside { top: min(72px, calc(100vh - var(--hauteur-collant, 0px) - 16px)); }
 .lateral .carte { padding: 18px; }
 .lateral h3 { font-size: 15px; margin-bottom: 12px; }
 .domaine { margin-bottom: 11px; }
@@ -675,7 +680,7 @@ table.donnees td.n { text-align: right; }
   padding: 18px 20px; margin-top: 28px; }
 .note-ines strong { display: block; margin-bottom: 6px; color: var(--accent-fonce); }
 .note-ines p { font-size: 15px; line-height: 1.6; margin: 0 0 6px; }
-.cote { padding: 18px; position: sticky; top: 72px; display: flex; flex-direction: column; gap: 8px; }
+.cote { padding: 18px; position: sticky; display: flex; flex-direction: column; gap: 8px; }
 .cote h3 { font-size: 16px; }
 .cote .btn { width: 100%; }
 .cote p { font-size: 13px; color: var(--encre-2); margin: 0; }
@@ -891,7 +896,7 @@ table.donnees th .ib-bulle { left: auto; right: -8px; }
 
 /* Guide des erreurs (R-ER-10) */
 .guide-erreurs .guide { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 18px; }
-.guide-erreurs aside { padding: 18px; position: sticky; top: 70px; }
+.guide-erreurs aside { padding: 18px; position: sticky; }
 .guide-erreurs aside h3 { margin: 0 0 10px; font-size: 15px; }
 .guide-erreurs aside input { width: 100%; padding: 8px 10px; border: 1px solid var(--trait); border-radius: 7px; font: inherit; margin-bottom: 8px; }
 .guide-erreurs .liste-guide { display: grid; max-height: 60vh; overflow: auto; }

@@ -222,6 +222,24 @@ export function el(html) {
   return t.content.firstElementChild;
 }
 
+/** Colonne latérale collante qui ne coupe jamais son contenu (T25) : publie la hauteur du panneau dans
+ * `--hauteur-collant`, que `style.css` utilise pour son décalage `top`. Un panneau qui tient dans la fenêtre reste
+ * collé sous la barre du haut ; un panneau plus haut que la fenêtre défile d'abord avec la page, comme une page
+ * ordinaire, puis se colle par le bas une fois son dernier bloc visible. Ce choix évite une seconde barre de
+ * défilement dans la colonne (le joueur fait défiler la page, rien d'autre) et ne repousse plus « Compétences » ou
+ * « Comment jouer » au bout de la colonne des chapitres.
+ * La hauteur est suivie par un `ResizeObserver` : un panneau grandit après coup (message d'erreur du cadrage,
+ * largeur de fenêtre qui fait passer les textes à la ligne). L'observateur se détache quand la page remplace le
+ * panneau (taille nulle hors du document) ; il n'a pas d'autre référence et part avec lui sinon. */
+export function collerSansCouper(panneau) {
+  if (!panneau) return;
+  const suivi = new ResizeObserver(() => {
+    if (!panneau.isConnected) { suivi.disconnect(); return; }
+    panneau.style.setProperty("--hauteur-collant", `${panneau.offsetHeight}px`);
+  });
+  suivi.observe(panneau);
+}
+
 export function nombre(v, dec = 2) {
   if (v === null || v === undefined || Number.isNaN(v)) return "—";
   const abs = Math.abs(v);
