@@ -134,3 +134,7 @@
 {"quand":"2026-12-23T15:17:50.867Z","type":"refus","agent":"piloto","ticket":"T32","regle":"harnais","texte":"Harnais : merge de T32 refusé, ses points mineurs ne sont pas dans la liste : node outils/revue.mjs mineurs --ticket T32. État : node outils/revue.mjs etat --ti"}
 {"quand":"2026-12-23T15:17:53.473Z","type":"outil","id":"1798039073190-17012","action":"mineurs","ok":true,"ms":277,"agent":"piloto","ticket":"T32"}
 {"quand":"2026-12-23T15:33:02.922Z","type":"refus","agent":"testo","ticket":null,"regle":"heures","texte":"Heure non lue : 2026-12-23 16:18, alors qu'il est 16:33 (2026-12-23). Une ligne de journal ou un titre de message porte l'heure de son écriture. Fais-la lire pa"}
+{"quand":"2026-12-23T19:49:57.364Z","type":"signale","agent":"piloto","ticket":null,"texte":"Harnais : le commit 0c21cfc de dev n'a pas été relu (merge non relu ou retouché)."}
+{"quand":"2026-12-23T19:52:38.537Z","type":"question","agent":"piloto","ticket":null,"regle":"harnais","texte":"Harnais : « revue.mjs regulariser » accepte sur la branche de développement du code sans revue (dev, 0c21cfc : mise à jour du kit en 0.6.0-beta.2, voulue par Fe"}
+{"quand":"2026-12-23T19:52:51.863Z","type":"outil","id":"1798055566682-6900","action":"regulariser","ok":true,"ms":5180,"agent":"piloto","ticket":null}
+{"quand":"2026-12-23T19:52:54.672Z","type":"accord","agent":"piloto","ticket":null,"regle":"harnais"}

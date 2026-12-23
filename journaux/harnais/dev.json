@@ -1,5 +1,11 @@
 {
   "branche": "dev",
   "base": "eae52c796afe821b16f37400c5f6e567765afa39",
-  "acceptes": []
+  "acceptes": [
+    {
+      "sha": "0c21cfccbf54bbc3a9831b54c4dcb5864bd63a70",
+      "raison": "mise à jour du kit en 0.6.0-beta.2, voulue par Fef",
+      "quand": "2026-12-23T19:52:51.772Z"
+    }
+  ]
 }
