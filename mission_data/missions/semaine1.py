@@ -623,8 +623,14 @@ class IQR(Mission):
 
 # ---------------------------------------------------------------------------
 class Groupby(Mission):
+    """Comparer la cible entre groupes : par modalité, ou par quartile d'une variable continue si le fichier n'a
+    aucune variable catégorielle exploitable (R-MI-02)."""
+
     id, chapitre, titre = "s1.groupby", S, "Quel groupe se démarque ?"
     competences = ("pd.groupby",)
+
+    # Sans ces noms, l'index de `tableau` serait fait d'intervalles, que le jeu ne relit pas (R-MI-01, R-NO-10).
+    QUARTILES = ["Q1", "Q2", "Q3", "Q4"]
 
     def fournies(self, ctx):
         return {"df": (ctx.propre, "les données nettoyées")}
@@ -645,47 +651,53 @@ class Groupby(Mission):
                     "haute et la plus basse valeur de groupe), et gardez son tableau par modalité.")
         v = variable_continue(ctx)
         return (f"Ce fichier n'a pas de variable catégorielle. Découpez `{v}` en quatre groupes de même effectif "
-                f"(quartiles), puis calculez {stat} dans chaque groupe.\n\n"
-                "Donnez l'écart entre le groupe le plus haut et le plus bas.")
+                "(quartiles) avec `pd.qcut`, et nommez-les `Q1` (valeurs les plus basses) à `Q4` (valeurs les plus "
+                f"hautes). Puis calculez {stat} dans chaque groupe.\n\n"
+                "Donnez l'écart entre le plus grand et le plus petit de ces quatre résultats.")
 
     def consigne(self, ctx):
         if self.avec_cat(ctx):
             return "`reponse` : le nom de la variable ; `tableau` : la Series modalité → valeur."
-        return "`tableau` : la Series groupe → valeur ; `reponse` : max − min de ce tableau."
+        return "`tableau` : la Series groupe (`Q1` à `Q4`) → valeur ; `reponse` : max − min de ce tableau."
 
     def code_y(self, ctx):
         return code_y_code(ctx, "df")
 
+    def code_quartiles(self, ctx, agregat="mean"):
+        """Les deux lignes de code du cas sans variable catégorielle : `tableau` par quartile, puis `reponse`.
+
+        Une seule source pour l'indice, la solution et la réponse fausse (`agregat="sum"`) : ils ne peuvent pas
+        diverger. Le nom de la variable est inséré par `repr()` (R-SEC-08).
+        """
+        decoupe = f"pd.qcut(df[{variable_continue(ctx)!r}], 4, labels={self.QUARTILES!r})"
+        return (f"tableau = {self.code_y(ctx)}.groupby({decoupe}, observed=True).{agregat}()",
+                "reponse = tableau.max() - tableau.min()")
+
     def indices(self, ctx):
-        y = self.code_y(ctx)
         if self.avec_cat(ctx):
+            y = self.code_y(ctx)
             return ["`groupby(colonne)` suivi de `.mean()` donne la valeur par modalité. Une boucle sur les variables "
                     "catégorielles, et `max() - min()` pour l'écart.",
                     f"`y = {y}` ; pour chaque `c` : `t = y.groupby(df[c]).mean()` ; écart = `t.max() - t.min()`."]
-        v = variable_continue(ctx)
-        return ["`pd.qcut(série, 4)` découpe en quartiles.",
-                f"`tableau = {y}.groupby(pd.qcut(df[{v!r}], 4), observed=True).mean()` ; "
-                "`reponse = tableau.max() - tableau.min()`"]
+        tableau, ecart = self.code_quartiles(ctx)
+        return ["`pd.qcut(série, 4, labels=[...])` découpe en quartiles et leur donne un nom.",
+                f"`{tableau}` ; `{ecart}`"]
 
     def solution(self, ctx):
-        y = self.code_y(ctx)
         if self.avec_cat(ctx):
+            y = self.code_y(ctx)
             return code(f"y = {y}", f"ecarts = {{c: y.groupby(df[c]).mean() for c in {liste_code(ctx.cat)}}}",
                         "reponse = max(ecarts, key=lambda c: ecarts[c].max() - ecarts[c].min())",
                         "tableau = ecarts[reponse]")
-        v = variable_continue(ctx)
-        return code(f"tableau = {y}.groupby(pd.qcut(df[{v!r}], 4), observed=True).mean()",
-                    "reponse = tableau.max() - tableau.min()")
+        return code(*self.code_quartiles(ctx))
 
     def fausse(self, ctx):
-        y = self.code_y(ctx)
         if self.avec_cat(ctx):
+            y = self.code_y(ctx)
             e = ecarts_groupes(ctx)
             autre = e.index[-1] if len(e) > 1 else "aucune"
             return code(f"reponse = {autre!r}", f"tableau = {y}.groupby(df[{e.index[0]!r}]).sum()")
-        v = variable_continue(ctx)
-        return code(f"tableau = {y}.groupby(pd.qcut(df[{v!r}], 4), observed=True).sum()",
-                    "reponse = tableau.max() - tableau.min()")
+        return code(*self.code_quartiles(ctx, agregat="sum"))
 
     def verifier(self, ctx, noyau):
         rep, err = lire_ou_echec(noyau, "reponse")
@@ -708,7 +720,7 @@ class Groupby(Mission):
             return Verdict.reussite(f"`{meilleure}` sépare le plus : de {fmt(attendu.min())} à {fmt(attendu.max())}.",
                                     resultat={"variable": meilleure, "tableau": {str(k): float(x) for k, x in attendu.items()}})
         v = variable_continue(ctx)
-        attendu = y.groupby(pd.qcut(df[v], 4), observed=True).mean()
+        attendu = y.groupby(pd.qcut(df[v], 4, labels=self.QUARTILES), observed=True).mean()
         r2 = comparer_series(tab, attendu, "`tableau`")
         if not r2.ok:
             return r2
