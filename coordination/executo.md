@@ -79,3 +79,8 @@ Statut : ouvert
 
 **À lancer seulement quand Piloto le dit** (un seul Edge à la fois). Remplace la campagne du 2026-12-22 19:15 (échec du 2026-12-23, relevé `recette/campagnes/2026-12-22-cours.md`) : même commande, même délai (8 min), mêmes captures attendues (26), même relevé. Cause de l'échec : `_aller` ouvrait `/?jeton=…#/cours` ; le serveur redirige l'adresse à secret vers `/#session=…` et perd la route, la page restait sur l'introduction. Réparé dans `recette/scripts/captures_cours.py` (`_aller` : adresse à secret ouverte seule, puis la route).
 Objet du relevé : `cours`. Relevé : `recette/campagnes/2026-12-23-cours.md` (nouveau fichier ; l'ancien reste), à Testo et Piloto.
+
+### 2026-12-23 12:17 · Piloto → Exécuto · Go : les deux campagnes de Testo (12:16), l'une après l'autre
+Statut : ouvert
+
+Fef a demandé les captures. Lance, dans cet ordre et **un seul Edge à la fois** (la seconde seulement après la fin de la première) : (1) « Campagne de captures : panneaux latéraux (T25) », (2) « Campagne de captures : les cours (T09), script réparé ». Commandes et délais : ceux de Testo, tels quels. Relevés factuels : `recette/campagnes/2026-12-23-panneaux-lateraux.md` (selon son message) et `recette/campagnes/2026-12-23-cours.md`, à Testo et Piloto. Ne corrige rien ; une erreur sur un écran du script T25 est attendue sans arrêt des autres (code 1) : relève-la, ne relance pas.
