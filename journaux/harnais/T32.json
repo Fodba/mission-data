@@ -26,7 +26,8 @@
               "fichier": "mission_data/web/style.css:34",
               "constat": "Le commentaire de `--haut-barre` dit que « l'arrivée sur une ancre » se règle sur cette valeur, mais seul `.chapitre` (style.css:207) l'utilise : les arrêts d'ancre et collages restent codés en dur à partir de 52 px (style.css:249 `72px`, 985 `top: 76px`, 996 et 1042 `70px`, 998 `72px`, 1093 `118px`). Changer la hauteur de la barre les décalerait sans prévenir.",
               "correction": "Exprimer ces valeurs depuis `--haut-barre` (calc), ou restreindre le commentaire à ce qui l'utilise vraiment.",
-              "test": "Contrôle : avec `--haut-barre` porté à 80 px, les titres de section de cours et les entrées du lexique amenés par une ancre ne sont pas masqués (MESURE_ANCRES de test_barre_pages_longues)."
+              "test": "Contrôle : avec `--haut-barre` porté à 80 px, les titres de section de cours et les entrées du lexique amenés par une ancre ne sont pas masqués (MESURE_ANCRES de test_barre_pages_longues).",
+              "reporte": true
             }
           ],
           "commit": "3b9f1a29a802897dabdbbd1de34d94d512c462af",
@@ -58,7 +59,8 @@
               "fichier": "mission_data/web/style.css:36",
               "constat": "Ligne de suite du commentaire de --haut-barre indentée de 3 espaces au lieu de 5 (« valeur, plus sa propre marge. »).",
               "correction": "Aligner la ligne sur les précédentes.",
-              "test": "aucun (mise en forme d'un commentaire)"
+              "test": "aucun (mise en forme d'un commentaire)",
+              "reporte": true
             }
           ],
           "commit": "f60364cb6a10f107a4d2b79caf55fe77ff7b6766",
