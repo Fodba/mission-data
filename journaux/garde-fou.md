@@ -83,3 +83,6 @@
 - 2026-12-23 09:57 · ✋ piloto · harnais : (accord de Fef demandé) Harnais : « revue.mjs adopter » met le harnais en route sur ce projet : tickets ouverts repris tels quels, périmètre fixé (détail : revue.mjs preparer) (état actuel). Accord de Fef requis.
 - 2026-12-23 09:59 · ✋ piloto · harnais : Harnais : outils/revue.mjs se lance seule sur la ligne, écrite en clair (node outils/revue.mjs <action> …), ni dans un script, ni par un autre outil.
 - 2026-12-23 10:00 · ✋ piloto · configuration-piloto : (accord de Fef demandé) Modification d'un fichier du kit (configuration/harnais.json : outil autorisé d'office, .mcp.json, CLAUDE.md ou définition d'un agent) : accord de Fef requis.
+- 2026-12-23 10:11 · ✋ testo · hors-projet,git-sous-agents : Commande refusée : elle vise C:\Users\fef\.tmp\testo\t27-rouge.tar, hors du dossier du projet (C:\Users\fef\Documents\Projets_Kit\mission-data). Écriture refusée : C:\Users\fef\.tmp\testo\t27-rouge.ta
+- 2026-12-23 10:20 · ✋ testo · harnais : Harnais : git commit refusé, la branche de T27 est figée sur 8977684 pendant la revue ; attends les verdicts (testo, securo).
+- 2026-12-23 10:22 · ✋ testo · heures : Heure non lue : 2026-12-23 10:04, alors qu'il est 10:22 (2026-12-23). Une ligne de journal ou un titre de message porte l'heure de son écriture. Fais-la lire par la commande : echo "- $(date +%H:%M) ·

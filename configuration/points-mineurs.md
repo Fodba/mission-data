@@ -12,7 +12,7 @@ Consigne de Fef : pendant le développement, seuls les défauts `bloquant` et `m
 | M-T14 | T14 | Testo, relecture finale | `mission_data/web/js/aide.js:32-33` | Le routeur de T24 protège le nettoyage, pas l affichage : si le joueur quitte l aide avant la réponse de `/api/aide/bac-a-sable`, elle s affiche par-dessus l écran d arrivée (rare, sans perte de données) ; démarrage du serveur à froid 71 s pour une fixture de 60 s (tests de page échouent sous charge) | Remettre la garde `location.hash !== adresse` après l await ; fixture à 120 s | Retarder la route de l aide, naviguer ailleurs, l écran d arrivée reste | noté |
 
 | M-T16 | T16 | Securo, revue de sécurité de 5adddbe (00:26) | voir le message | 2 mineurs de sécurité de T16 et 2 remarques sur le plan, détail dans `coordination/piloto.md` (message de Securo du 2026-12-23 00:26) | selon le message | selon le message | noté |
+| M-T27 | T27 | Codo-2 | `mission_data/web/css/style.css` (barre du haut) | Entre 761 et ~780 px, le titre de la page peut encore tomber à 0 px dans une partie ; cas non testé | mineur | non testé | noté |
+| M-T27b | T27 | Testo | `mission_data/web/js/mission.js:424` et `:452` | La garde de T24 est encore écrite à la main au lieu d'appeler `gardeDePage` (`outils.js:20`) | mineur | non testé | noté |
 
 Statuts : `noté` (à trier avant la recette), `repris : Txx` (ticket de reprise), `reporté : <phase ou version>`, `corrigé`.
-
-| M-T27 | T27 | Codo-2 | `mission_data/web/css/style.css` (barre du haut) | Entre 761 et ~780 px, le titre de la page peut encore tomber à 0 px dans une partie ; cas non testé | mineur | non testé | noté |

@@ -7,9 +7,37 @@
     "testo",
     "securo"
   ],
-  "verdicts": {},
+  "verdicts": {
+    "testo": {
+      "defauts": [
+        {
+          "gravite": "majeur",
+          "cause": "test",
+          "fichier": "tests/test_barre_haut.py:380",
+          "constat": "La correction de la course de test_rco22 (garde `gardeDePage` dans pageAccueil et pageIntroduction, erreur d'une navigation abandonnée ignorée par le routeur, app.js:115) n'est prouvée par aucun test de la suite : seule la reproduction .tmp/codo-2/course_accueil.py l'a montrée. Aucun changement de code demandé : le code de 8977684 est juste (tests ci-dessous verts).",
+          "correction": "Testo commite dans le worktree ses 5 tests prêts (.tmp/testo/t27/test_barre_haut.py : test_t27_accueil_tardif_ne_recouvre_pas_les_cours ×4 [/api/preferences|/api/accueil × réponse|échec] et test_t27_introduction_passee_puis_cours_avant_l_enregistrement), vus rouges sur 090e48f pour la bonne raison (accueil ou « Impossible d'afficher cette page » écrit sur les cours) et verts sur 8977684 ; il les enregistre par revue.mjs tests --sans-rouge (code déjà corrigé, rouge vu hors harnais) ; puis nouvelle demande de revue.",
+          "test": "Les 5 tests T27 : un appel de l'accueil ou l'enregistrement de « Passer l'introduction » est retenu par le navigateur, le joueur ouvre les cours, la réponse tardive (réussie ou en 500) ne recouvre ni la page des cours ni sa barre, l'adresse reste #/cours."
+        },
+        {
+          "gravite": "mineur",
+          "cause": "code",
+          "fichier": "mission_data/web/js/mission.js:424",
+          "constat": "La garde de page de T24 reste écrite à la main deux fois dans mission.js (:424 et :452, `location.hash !== page`) alors que T27 introduit `gardeDePage` (outils.js:20), dont le commentaire cite T24 : deux écritures de la même règle.",
+          "correction": "Remplacer les deux gardes de mission.js par `gardeDePage()`.",
+          "test": "Tests T24 de test_barre_haut.py verts ; grep : aucun `location.hash !== page` hors de outils.js."
+        }
+      ],
+      "commit": "8977684cf301929e4e3b972704725a3765d4aed8",
+      "quand": "2026-12-23T09:22:05.838Z"
+    },
+    "securo": {
+      "defauts": [],
+      "commit": "8977684cf301929e4e3b972704725a3765d4aed8",
+      "quand": "2026-12-23T09:26:20.961Z"
+    }
+  },
   "adopte": "2026-12-23T08:57:20.246Z",
-  "etat": "revue",
+  "etat": "corrections",
   "tests": {
     "empreintes": {
       "tests/test_barre_haut.py": "51457f4cea1964b5fbfa4adacae642042bae404d"

@@ -1500,3 +1500,16 @@ Détail dans mon message à Testo. Un test modifié (sélecteur T24 devenu ambig
 Statut : ouvert
 
 `node outils/revue.mjs demander --ticket T27 --agent codo` : test_barre_haut 17/17, test_cours_lints 41/41 verts ; revue du tour 1 ouverte sur 8977684, branche figée. Relecteurs : testo, securo. Worktree propre avant la demande. Écrit hors worktree : journal et coordination seulement.
+
+### 2026-12-23 10:22 · Testo → Piloto · T27 revue tour 1 (8977684) : refusé pour 1 majeur (test), aucun changement de code
+Statut : ouvert
+
+Verdict enregistré (`.tmp/testo/T27.json`). Le code de 8977684 est juste ; test_barre_haut 22/22 vert sur la branche (avec mes tests).
+1. **Sélecteur `ACCUEIL` (T24) : validé.** Plus précis que l'ancien (et que le `.first` de fc5e94a sur dev). **Conflit à prévoir** : la branche part de 090e48f, dev a depuis fc5e94a (mêmes 3 lignes, `.first`) et T16 (lien « Guide des erreurs » dans la barre de l'accueil). En fusionnant dev, garder `ACCUEIL` ; relancer test_barre_haut après la fusion.
+2. **Majeur (cause test)** : la garde `gardeDePage` et l'erreur ignorée d'une page abandonnée (app.js:115) n'avaient aucun test. J'en ai écrit 5, déterministes (interception du navigateur, sans noyau) : vus **rouges 5/5 sur 090e48f** (copie `.tmp/testo/t27-rouge`, bonne raison : accueil ou « Impossible d'afficher cette page » écrit sur les cours), **verts 5/5 sur 8977684**. Branche figée : commit refusé, et le verdict exige un worktree propre ; les tests sont donc **sauvegardés dans `.tmp/testo/t27/test_barre_haut.py`** et le fichier du worktree remis au contenu de 8977684 (rien d'autre touché). Codo n'a rien à corriger : quand la branche est libérée, relance-moi pour commiter ces tests et les enregistrer par `revue.mjs tests --sans-rouge` (rouge vu hors harnais, code déjà corrigé) ; puis nouvelle demande de revue (Codo-2), tour 2 limité au commit des tests.
+3. **Mineur** à noter : `mission.js:424` et `:452` gardent la garde T24 écrite à la main alors que `gardeDePage` (outils.js:20) existe ; à remplacer.
+
+### 2026-12-23 10:26 · Securo → Piloto · T27 : revue de sécurité tour 1, acceptée (8977684)
+Statut : ouvert
+
+Verdict enregistré par `revue.mjs` : accepté, 0 défaut. Contrôlé sur le diff : `majBarre` n'ajoute que des attributs statiques (`aria-label`, `title`, classe `dans-partie`), aucun texte client nouveau injecté ; message d'erreur du routeur toujours échappé (`esc`) ; l'erreur masquée ne l'est que pour une navigation dépassée (`numero !== navigation`), `SessionExpiree` traité avant ; `gardeDePage` compare seulement `location.hash`, sans l'écrire ni l'interpréter. Skill `security-review` non lancé (diff de 45 lignes, revue faite à la main).

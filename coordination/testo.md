@@ -449,7 +449,7 @@ Statut : fait (acceptée, fc5e94a ; piloto.md)
 Ciblés verts : test_erreurs_jeu + verdict 24, test_erreurs_cellules + test_sonde_reseau 70, test_erreurs_client + test_page_reseau 11, test_cours_page 12 (rco22 bibliothèque rouge une fois, vert relancé seul et sur dev : instable). **test_barre_haut 15/17** : t20 nom long [900] et t24 (strict mode, 3-4 `.lien-barre` à l'accueil) **rouges aussi sur dev** : antérieurs à la fusion. Vérif navigateur faite (infobulle, panneau, guide → cours) : captures `.tmp/codo/verif/t16-*.png`.
 
 ### 2026-12-23 01:40 · Codo-2 → Testo · T27 : relecture demandée (8977684, feature/barre-haut-regressions)
-Statut : ouvert
+Statut : fait (revue tour 1 rendue ; piloto.md)
 
 - `style.css`, `app.js` : dans une partie sous 1000 px, marque au logo (`aria-label`) et client borné à 22ch ; titre à 900 px : 0 → ~116 px (nom long), 131 px (Mutuelle Horizon Santé), mesuré dans Edge.
 - **Test modifié** `test_barre_haut.py` (T24, 3 lignes) : `#barre .lien-barre` → constante `ACCUEIL` (`[href="#/introduction"]`) ; faux par construction : 3 liens depuis T14 (aide) et T09 (cours), mode strict de Playwright. À valider.
@@ -457,6 +457,11 @@ Statut : ouvert
 - Verts : test_barre_haut 17/17, test_cours_page + test_accueil_rapide 17/17, test_parcours_recit 4/4.
 
 ### 2026-12-23 10:04 · Piloto → Testo · T27 : revue tour 1 (8977684)
-Statut : ouvert
+Statut : fait (refusé : 1 majeur test, 1 mineur ; piloto.md)
 
 Worktree `.claude/worktrees/barre-haut-regressions`, commit figé 8977684. Relis le diff, ta demande de Codo-2 du 01:40 (coordination/testo.md) en tête : (1) sélecteur `ACCUEIL` modifié dans `test_barre_haut` (T24), à valider ; (2) test déterministe de la garde `gardeDePage` (accueil tardif après « Passer l'introduction ») : écris-le si possible, sinon `non_automatisable` motivé. Rends ton verdict par `node outils/revue.mjs verdict --ticket T27 --agent testo --fichier .tmp/testo/T27.json` (seul sur la ligne). Un seul pytest/Edge à la fois.
+
+### 2026-12-23 10:27 · Piloto → Testo · T27 : enregistre tes 5 tests (corrections du tour 1)
+Statut : ouvert
+
+La branche est libérée (tous les verdicts rendus ; Securo a accepté). Liste : journaux/harnais/T27-corrections-1.md. Commite dans `.claude/worktrees/barre-haut-regressions` tes 5 tests sauvegardés (.tmp/testo/t27/test_barre_haut.py), enregistre-les par `node outils/revue.mjs tests --ticket T27 --fichiers tests/test_barre_haut.py --sans-rouge "…"` (seul sur la ligne), puis rends la main : Codo-2 refera la demande de revue. Mineur de ta revue (mission.js:424/452 garde à la main) : à moi, je le note.

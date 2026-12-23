@@ -248,3 +248,8 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 10:01 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 10:01 · reprise : ticket T26 (10:01) lu ; worktree import-durci propre à 00fb85a, aucun code T26 écrit ; lecture des tests de Testo
 - 10:03 · lancement de tests/test_import_durci.py avant code (rouge attendu)
+- 10:05 · avant code : 18 rouges, 40 verts (identifiants forgés déjà refusés par fichier_du_jeu) ; lecture de verif.py et des usages des imports
+- 10:09 · décisions : réception multipart par blocs écrite directement dans _imports/ (nouveau module reception.py, python_multipart), refus sur Content-Length > plafond + 64 Ko sans rien lire, sinon au premier bloc au-delà du plafond ; nom de stockage <8 hex>_<nom nettoyé> créé en exclusif, nom montré = sans le préfixe ; erreur_de : chemins absolus retirés de tous les textes ; accueil.js : M-ER-14 avant envoi si f.size > 100 Mo
+- 10:13 · code écrit : reception.py, serveur.py (PLAFOND_IMPORT, nom_de_stockage, nom_du_fichier, _ouvrir_import, route importer par blocs), partie.creer(fichier=), verif._sans_chemins, outils.js/accueil.js (M-ER-14 avant envoi) ; lancement test_import_durci
+- 10:15 · test_import_durci 58/58 verts ; non-régression test_erreurs_jeu + test_serveur + test_securite_api + test_recit
+- 10:25 · lot de 4 fichiers arrêté à 9 min (lancer.mjs) à 51 %, aucun échec ; README mis à jour (reception.py, import 100 Mo, nom préfixé) ; relance fichier par fichier
