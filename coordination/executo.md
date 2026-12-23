@@ -89,3 +89,8 @@ Fef a demandé les captures. Lance, dans cet ordre et **un seul Edge à la fois*
 Statut : ouvert
 
 **À lancer seulement quand Piloto le dit.** Campagne complète : `recette/campagnes/2026-12-23-jalon.md` (endroit, règles, 61 commandes dans l'ordre A01…A49, B1…B7, C1, C2, D1…D3, délai de chacune, captures attendues, ce qu'il faut relever). Un seul processus lourd à la fois ; aucun nouvel essai sauf les moitiés de secours prévues (A12, A34, code 124 seulement). Captures dans `recette/captures/2026-12-23-jalon/` ; D3 est un script neuf (`recette/scripts/captures_jalon.py`, jamais lancé : une erreur y est possible, relève-la sans corriger). Relevé : `recette/campagnes/2026-12-23-jalon-releve.md` et journaux dans `recette/campagnes/2026-12-23-jalon/`, à Testo et Piloto.
+
+### 2026-12-23 16:33 · Piloto → Exécuto · Go : campagne du jalon (`recette/campagnes/2026-12-23-jalon.md`)
+Statut : ouvert
+
+Lance la campagne **dans l'ordre A, B, C, D, une commande à la fois**, sur `dev` (commit courant lu par `git log -1`). Aucun autre agent ne travaille pendant ce temps : tu as toute la mémoire. Ne corrige rien. Si D3 (`captures_jalon.py`, script neuf jamais lancé) échoue, relève l'erreur telle quelle et continue le reste ; ne le répare pas. Même règle pour C1/C2 (anciens scripts). Relevé : `recette/campagnes/2026-12-23-jalon-releve.md`, journaux dans `recette/campagnes/2026-12-23-jalon/`. Estimation de Testo : ~1 h 45. Mets ton journal à jour au fil de l'eau (une ligne par fichier de tests), avec les heures lues.
