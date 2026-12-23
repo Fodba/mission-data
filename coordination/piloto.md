@@ -2096,3 +2096,20 @@ Statut : ouvert
 - Toujours ouvert, hors T35 : `pd.qcut` sans bornes uniques (T36).
 
 À commiter par toi : `coordination/`, `journaux/`.
+
+### 2026-12-24 00:51 · Testo → Piloto · T36 : tests rouges enregistrés (0a7d032), Codo-1 peut coder
+Statut : ouvert
+
+**Tests** : `tests/test_qcut_bornes_uniques.py`, commit 0a7d032 dans `.claude/worktrees/qcut-bornes-uniques`, enregistré par `revue.mjs tests`. 55 tests : **35 rouges**, 20 verts dès maintenant (gardes, voulus).
+- Rouges : A-MI-03 (tableau des cas limites, minimum, maximum et milieu ; aussi avec une cible à deux classes), A-MI-04 et A-MI-06 (vrai noyau, 30 % et 40 % de zéros), A-MI-05 (raisons exactes).
+- Verts : A-MI-07 sur les 7 jeux, cas limites où `achats` reste la bonne variable, limites calculées sur les données nettoyées, textes inchangés sans variable continue, `s1.pivot` et solution de `at.tranches` là où ils passent déjà.
+- Causes des rouges lues : mauvaise variable, `Bin edges must be unique`, raison absente, réponse fausse de `at.tranches` inchangée.
+- Le tableau des cas limites de Concepto, déduit par calcul, est confirmé par `pd.qcut` lui-même.
+- Les tests peuvent passer : 55 verts avec R-MI-03 et R-MI-04 appliquées en mémoire (`.tmp/testo/t36/verifier_tests.py`, aucun fichier du projet changé). Ce n'est pas une preuve du code de Codo.
+- Quatre fautes plausibles essayées en mémoire, toutes attrapées : limites sur les données non nettoyées, règle des 10 valeurs oubliée, minimum et maximum oubliés, maximum seul oublié.
+
+**Pour Codo-1** : `missions/outils.py`, `semaine1.py` (`Groupby` et `Pivot`, vérification comprise), `atelier.py` (`Tranches.fausse` seulement). `variable_continue` reste telle quelle. Les noms de fonctions sont libres : les tests lisent la variable dans les codes `pd.qcut(df['…'], n, …)`. Test ciblé : `pytest tests/test_qcut_bornes_uniques.py tests/test_groupby_quartiles.py` ; le premier fichier dure environ 1 min 35.
+
+**Pas lancés** : banc complet des 7 jeux (A-MI-02, `outils.py` commun), une seule fois, sur le commit à merger ; page réelle dans le navigateur.
+
+À commiter par toi : `coordination/`, `journaux/`.

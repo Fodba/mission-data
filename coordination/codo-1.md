@@ -455,3 +455,11 @@ Objectif : faire passer les 36 tests rouges de `tests/test_groupby_quartiles.py`
 À lire : docs/specs/missions.md, coordination/piloto.md (message de Testo du 2026-12-24 00:27, partie « Pour Codo »), mission_data/missions/semaine1.py:647-715 (branche « sans variable catégorielle » de Groupby seulement ; textes à recopier de la spécification).
 Worktree : .claude/worktrees/groupby-quartiles (feature/groupby-quartiles). Test ciblé : node outils/lancer.mjs --agent codo-1 --dans .claude/worktrees/groupby-quartiles -- .venv/Scripts/python.exe -X utf8 -m pytest -q tests/test_groupby_quartiles.py (pas d'autre test). Le problème de qcut avec des valeurs répétées (message de Testo, partie « Hors T35 ») est T36 : n'y touche pas.
 Fini quand : tests verts, commité, revue demandée (revue.mjs demander).
+
+### 2026-12-24 00:51 · Piloto → Codo-1 · T36 : R-MI-03 et R-MI-04 (qcut sans bornes uniques)
+Statut : ouvert
+
+Objectif : faire passer les 35 tests rouges de `tests/test_qcut_bornes_uniques.py` (55 tests, A-MI-03 à A-MI-07), sans casser `tests/test_groupby_quartiles.py`.
+À lire : docs/specs/missions.md (R-MI-03, R-MI-04, tableau des cas limites), message de Testo du 2026-12-24 00:51 (coordination/piloto.md, partie « Pour Codo-1 »). Code : `missions/outils.py`, `semaine1.py` (Groupby et Pivot, vérification comprise), `atelier.py` (Tranches.fausse seulement) ; `variable_continue` ne change pas.
+Worktree : .claude/worktrees/qcut-bornes-uniques (feature/qcut-bornes-uniques). Test ciblé avec le chemin absolu du .venv (le chemin relatif est refusé par cmd) : node outils/lancer.mjs --agent codo-1 --dans .claude/worktrees/qcut-bornes-uniques -- C:/Users/fef/Documents/Projets_Kit/mission-data/.venv/Scripts/python.exe -X utf8 -m pytest -q tests/test_qcut_bornes_uniques.py tests/test_groupby_quartiles.py. Pas de banc : Testo le lance une fois sur le commit à merger.
+Fini quand : tests verts, commité, revue demandée (revue.mjs demander).
