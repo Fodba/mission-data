@@ -133,3 +133,4 @@
 {"quand":"2026-12-23T15:17:24.241Z","type":"outil","id":"1798039043973-12796","action":"verdict","ok":true,"ms":265,"agent":"testo","ticket":"T32"}
 {"quand":"2026-12-23T15:17:50.867Z","type":"refus","agent":"piloto","ticket":"T32","regle":"harnais","texte":"Harnais : merge de T32 refusé, ses points mineurs ne sont pas dans la liste : node outils/revue.mjs mineurs --ticket T32. État : node outils/revue.mjs etat --ti"}
 {"quand":"2026-12-23T15:17:53.473Z","type":"outil","id":"1798039073190-17012","action":"mineurs","ok":true,"ms":277,"agent":"piloto","ticket":"T32"}
+{"quand":"2026-12-23T15:33:02.922Z","type":"refus","agent":"testo","ticket":null,"regle":"heures","texte":"Heure non lue : 2026-12-23 16:18, alors qu'il est 16:33 (2026-12-23). Une ligne de journal ou un titre de message porte l'heure de son écriture. Fais-la lire pa"}

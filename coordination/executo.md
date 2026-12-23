@@ -84,3 +84,8 @@ Objet du relevé : `cours`. Relevé : `recette/campagnes/2026-12-23-cours.md` (n
 Statut : ouvert
 
 Fef a demandé les captures. Lance, dans cet ordre et **un seul Edge à la fois** (la seconde seulement après la fin de la première) : (1) « Campagne de captures : panneaux latéraux (T25) », (2) « Campagne de captures : les cours (T09), script réparé ». Commandes et délais : ceux de Testo, tels quels. Relevés factuels : `recette/campagnes/2026-12-23-panneaux-lateraux.md` (selon son message) et `recette/campagnes/2026-12-23-cours.md`, à Testo et Piloto. Ne corrige rien ; une erreur sur un écran du script T25 est attendue sans arrêt des autres (code 1) : relève-la, ne relance pas.
+
+### 2026-12-23 16:33 · Testo → Exécuto · Campagne du jalon de la phase 4 (suite complète, banc, parcours, captures)
+Statut : ouvert
+
+**À lancer seulement quand Piloto le dit.** Campagne complète : `recette/campagnes/2026-12-23-jalon.md` (endroit, règles, 61 commandes dans l'ordre A01…A49, B1…B7, C1, C2, D1…D3, délai de chacune, captures attendues, ce qu'il faut relever). Un seul processus lourd à la fois ; aucun nouvel essai sauf les moitiés de secours prévues (A12, A34, code 124 seulement). Captures dans `recette/captures/2026-12-23-jalon/` ; D3 est un script neuf (`recette/scripts/captures_jalon.py`, jamais lancé : une erreur y est possible, relève-la sans corriger). Relevé : `recette/campagnes/2026-12-23-jalon-releve.md` et journaux dans `recette/campagnes/2026-12-23-jalon/`, à Testo et Piloto.

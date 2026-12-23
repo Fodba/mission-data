@@ -1886,3 +1886,8 @@ Indentation de la ligne de suite du commentaire de `--haut-barre` corrigée (`st
 Statut : ouvert
 
 `git diff f60364c 2b73c6f -- mission_data` : seule la ligne de commentaire `style.css:36` change (réindentée, mineur du tour 2 réglé). Majeur du tour 2 couvert par t32_5 (906152d, inclus) : 25 verts sur 2b73c6f (`.tmp/testo/sorties/20261223-161623-539.log`). Verdict `.tmp/testo/T32-3.json` enregistré, accepté ; merge ouvert. Aucun mineur neuf.
+
+### 2026-12-23 16:33 · Testo → Piloto · Jalon phase 4 : campagne conçue
+Statut : ouvert
+
+Campagne : `recette/campagnes/2026-12-23-jalon.md` ; déposée dans `coordination/executo.md` (« à lancer quand Piloto le dit »). 61 commandes, une à la fois : A suite pytest fichier par fichier (49 fichiers, 1187 tests), B banc par jeu (7), C parcours `outils/captures.py` et `captures_code.py`, D captures (scripts T25 et T09 réutilisés + **script neuf** `recette/scripts/captures_jalon.py` pour ce qu'ils ne montrent pas : majeurs 1, 2, 4, 5, 7 et T32 barre/débordement ; syntaxe Python et JS vérifiée, jamais lancé). Tableau défaut → captures → test de preuve pour Grapho, et section « ne couvre pas », dans la campagne. Durée estimée : ≈ 1 h 45 d'exécution, ≈ 2 h avec les tours d'Exécuto (pire cas, tous délais atteints : ~5 h 30). Risque connu : C1/C2 inchangés depuis T19, ils peuvent s'arrêter sur un écran modifié. Pendant la campagne : aucun autre pytest, banc ni Edge (Codo compris). À commiter par toi (hors worktree) : `recette/campagnes/2026-12-23-jalon.md`, `recette/scripts/captures_jalon.py`.

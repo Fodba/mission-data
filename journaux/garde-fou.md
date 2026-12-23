@@ -112,3 +112,4 @@
 - 2026-12-23 16:02 · ✋ testo · hors-projet,lancer : Par lancer : Commande refusée : elle vise C:\c\Users\fef\Documents\Projets_Kit\mission-data\.venv\Scripts\python.exe, hors du dossier du projet (C:\Users\fef\Documents\Projets_Kit\mission-data).
 - 2026-12-23 16:05 · ✋ testo · harnais : Harnais : git commit refusé, la branche de T32 est figée sur f60364c pendant la revue ; attends les verdicts (testo).
 - 2026-12-23 16:17 · ✋ piloto · harnais : Harnais : merge de T32 refusé, ses points mineurs ne sont pas dans la liste : node outils/revue.mjs mineurs --ticket T32. État : node outils/revue.mjs etat --ticket T32
+- 2026-12-23 16:33 · ✋ testo · heures : Heure non lue : 2026-12-23 16:18, alors qu'il est 16:33 (2026-12-23). Une ligne de journal ou un titre de message porte l'heure de son écriture. Fais-la lire par la commande : echo "- $(date +%H:%M) ·

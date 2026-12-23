@@ -370,3 +370,7 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 16:15 · T32 tour 3 (2b73c6f) : début, diff f60364c..2b73c6f
 - 16:17 · T32 tour 3 : diff = commentaire seul, t32_5 25 verts, verdict accepté, message à Piloto
 - 16:17 · FIN : T32 tour 3 accepté, merge ouvert ; rien en cours
+- 16:18 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 16:19 · Jalon phase 4 : conception de la campagne, début
+- 16:33 · Jalon : campagne écrite (recette/campagnes/2026-12-23-jalon.md, 61 commandes), script neuf recette/scripts/captures_jalon.py (syntaxe vérifiée), messages à Exécuto et Piloto
+- 16:33 · FIN : campagne du jalon conçue, en attente du go de Piloto à Exécuto ; rien en cours
