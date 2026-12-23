@@ -171,3 +171,10 @@ Statut : fait
 Objectif : pour chacune de R-SEC-04, R-SEC-08, R-SEC-10, R-SEC-15, constater dans le code de dev (0 ticket, 0 test qui la cite) : déjà construite (preuve fichier:ligne, format « construites » de l'en-tête de outils/revue.mjs), ou à construire (ticket proposé : fichiers, niveau, test d'acceptation), ou risque à faire accepter par Fef (champ exigence : ce qui arrive, qui le provoque, conséquence, coût, conseil). Niveau de sécurité « léger » ; jamais d'acceptation pour un défaut grave.
 À lire : docs/securite/menaces.md (lignes 40, 69-81, 112-125), configuration/harnais.json (securite), mission_data/serveur.py, partie.py, rendu.py, web/index.html (CSP), requirements*.txt.
 Fini quand : verdict dans coordination/piloto.md, avec le fichier JSON « construites » prêt pour revue.mjs accepter (rien n'est enregistré sans moi).
+
+### 2026-12-24 00:27 · Piloto → Securo · Pièce sécurité : à accepter
+Statut : ouvert
+
+Objectif : relire et accepter la pièce sécurité (`node outils/revue.mjs accepter --piece securite --agent securo --fichier .tmp/securo/securite.json`). Faits depuis ton tri : T33 (R-SEC-08) et T34 (R-SEC-10, R-SEC-15) sont au plan et au périmètre ; Fef a accepté R-SEC-04 (RA-01) ; niveau « essentielle » ; point d'attention « exécution de code venu d'ailleurs » réglé (configuration/harnais.json, securite). Ajuste ton fichier si ces faits le changent.
+À lire : ton message du 2026-12-24 00:07, configuration/plan.md (T33, T34), configuration/harnais.json (securite).
+Fini quand : pièce acceptée par l'outil, ou refus expliqué dans coordination/piloto.md.
