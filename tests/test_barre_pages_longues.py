@@ -435,3 +435,68 @@ def test_t32_les_mesures_voient_les_defauts(request, jeu, navigateur):
         assert m["vues"] >= 2 and any("#barre" in x for x in m["masquees"]), m
     finally:
         contexte.close()
+
+
+DEBORDEMENTS = """() => {
+  const largeur = document.documentElement.clientWidth;
+  const nom = (e) => e.tagName.toLowerCase() + (e.classList.length ? '.' + [...e.classList].join('.') : '');
+  const libre = (e, bord) => {
+    for (let p = e.parentElement; p && p !== bord; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (s.overflowX !== 'visible' || s.position === 'absolute' || s.position === 'fixed') return false;
+    }
+    return true;
+  };
+  const fautes = [], sortis = [];
+  for (const bloc of document.querySelectorAll('#app .carte, #app .lateral, #app .cote, #app aside')) {
+    const c = bloc.getBoundingClientRect();
+    if (c.width < 1 || c.height < 1) continue;
+    for (const e of bloc.querySelectorAll('*')) {
+      const s = getComputedStyle(e);
+      if (s.position === 'absolute' || s.position === 'fixed' || s.display === 'none' || s.visibility === 'hidden') continue;
+      const r = e.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1 || (r.right <= c.right + 1 && r.left >= c.left - 1) || !libre(e, bloc)) continue;
+      if (sortis.some((x) => x.contains(e))) continue;
+      sortis.push(e);
+      const f = `${nom(e)} dans ${nom(bloc)} : ${Math.round(r.left - c.left)} à ${Math.round(r.right - c.left)} px pour ${Math.round(c.width)} px`;
+      if (!fautes.includes(f)) fautes.push(f);
+    }
+  }
+  return { page: document.documentElement.scrollWidth - largeur, fautes: fautes.slice(0, 8) };
+}"""
+"""Relève le débordement horizontal de la page (px) et, dans chaque carte et colonne latérale de `#app`, les éléments
+qui en sortent à gauche ou à droite (le plus extérieur seulement ; ceux qu'un parent rogne ou fait défiler, et les
+bulles en position absolue, sont exclus)."""
+
+
+@pytest.mark.parametrize("taille", TAILLES, ids=lambda t: f"{t[0]}x{t[1]}")
+@pytest.mark.parametrize("ecran", sorted(ECRANS))
+def test_t32_4_aucun_debordement_horizontal_de_la_page_ni_des_cartes(request, jeu, navigateur, ecran, taille):
+    """T32 (4), revue du tour 1 (régression de T29, `test_barre_haut` carte-1280) : aucune page ne déborde à droite
+    de la fenêtre, et aucun contenu ne sort d'une carte ou d'une colonne latérale. Le contrôle est appliqué à chaque
+    écran et à chaque taille, 1920 px compris : à cette largeur la page ne déborde plus (la colonne latérale est loin
+    du bord), mais la grille `.domaines` sort toujours de sa carte."""
+    contexte, page = _ouvrir(request, navigateur, jeu, ecran, taille)
+    try:
+        m = page.evaluate(DEBORDEMENTS)
+        defauts = ([f"la page déborde de {m['page']} px à droite"] if m["page"] > 0 else []) + m["fautes"]
+        assert not defauts, f"{ecran} {taille[0]}×{taille[1]} :\n- " + "\n- ".join(defauts)
+    finally:
+        contexte.close()
+
+
+def test_t32_4_la_mesure_voit_un_debordement(request, jeu, navigateur):
+    """Témoin du contrôle (4) : un bloc de 2000 px posé dans une carte de la page des missions est relevé (dans la
+    carte et pour la page) ; le même dans un parent qui le fait défiler n'est pas relevé."""
+    contexte, page = _ouvrir(request, navigateur, jeu, "missions", (1280, 720))
+    try:
+        page.evaluate("""() => { const d = document.createElement('div'); d.id = 'temoin-large'; d.style.width = '2000px';
+          d.style.height = '4px'; document.querySelector('#app .carte').appendChild(d); }""")
+        m = page.evaluate(DEBORDEMENTS)
+        assert m["page"] > 0 and any("temoin-large" in f or "div dans" in f for f in m["fautes"]), m
+        page.evaluate("""() => { const d = document.getElementById('temoin-large'); const b = document.createElement('div');
+          b.style.overflowX = 'auto'; d.replaceWith(b); b.appendChild(d); }""")
+        m2 = page.evaluate(DEBORDEMENTS)
+        assert len(m2["fautes"]) == len(m["fautes"]) - 1, (m, m2)
+    finally:
+        contexte.close()
