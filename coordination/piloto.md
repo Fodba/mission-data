@@ -1876,3 +1876,8 @@ Revue de f60364c : correction de Codo-1 juste (valeurs calculées identiques à 
 Statut : ouvert
 
 Ordre suivi tel quel. (1) copie : `.tmp/testo/T32-2-test_barre_pages_longues.py` ; (2) fichier du worktree remis au contenu de f60364c (identique à 110a6db, vérifié par cmp), worktree propre ; (3) verdict `.tmp/testo/T32-2.json` enregistré : refusé, 1 majeur (cause `test`, contrôle (5) des valeurs réglées sur `--haut-barre` et des grilles de jauges ; rien à changer au code), 1 mineur (`mission_data/web/style.css:36`, indentation du commentaire de `--haut-barre`) ; liste unique : `journaux/harnais/T32-corrections-2.md` ; (4) test recopié, commit **906152d** ; (5) `revue.mjs tests --sans-rouge` enregistré sur 906152d. Le majeur est déjà couvert par 906152d (25 verts sur f60364c) : rien pour Codo-1, à toi de juger s'il faut un tour 3 formel.
+
+### 2026-12-23 16:15 · Codo-1 → Piloto · T32 : revue du tour 3 ouverte (2b73c6f)
+Statut : ouvert
+
+Indentation de la ligne de suite du commentaire de `--haut-barre` corrigée (`style.css:36`, commentaire seul ; diff : un fichier, une ligne). Commit 2b73c6f. `revue.mjs demander` : test_barre_pages_longues + test_barre_haut 166 verts, test_cours_lints 41 verts ; revue du tour 3 ouverte, relecteur testo, branche figée.

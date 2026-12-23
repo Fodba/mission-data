@@ -329,3 +329,8 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 15:52 · commit f60364c ; demande de revue
 - 15:59 · revue T32 tour 2 ouverte (f60364c, testo) ; message à Piloto
 - 15:59 · FIN : T32 en revue tour 2 (f60364c), branche figée jusqu'aux verdicts
+- 16:08 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 16:08 · lecture du ticket T32 tour 3 (indentation du commentaire style.css:36)
+- 16:08 · indentation corrigée, diff un fichier une ligne ; commit 2b73c6f ; demande de revue
+- 16:15 · revue T32 tour 3 ouverte (2b73c6f, testo ; 166 + 41 verts) ; message à Piloto
+- 16:15 · FIN : T32 en revue tour 3 (2b73c6f), branche figée jusqu'aux verdicts
