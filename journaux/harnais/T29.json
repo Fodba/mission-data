@@ -6,14 +6,14 @@
   "debut": "2026-12-23T11:44:54.154Z",
   "tests": {
     "empreintes": {
-      "tests/test_rendu_missions.py": "0cf49e14b2265c7fd0b21b639cc5c8d7fbfb34a5",
+      "tests/test_rendu_missions.py": "18e1068e79fa2af48e9e8cff501a8d8a059c843f",
       "tests/test_panneaux_lateraux.py": "b7f51524e09622e8bd77d496543140d2a078adc2"
     },
-    "commit": "98b60f1e9989815b25970cb9c827219dfce0cc6b",
-    "tour": 0,
-    "rouge": true,
-    "raison": null,
-    "quand": "2026-12-23T11:48:02.900Z"
+    "commit": "431d7ea1f5da0aa7aa15d4252dfa47787c302b6a",
+    "tour": 1,
+    "rouge": false,
+    "raison": "code déjà conforme",
+    "quand": "2026-12-23T12:33:33.372Z"
   },
   "etat": "corrections",
   "commit": "378ada9ba1a4d541f573ae418f62f5710c33e462",
@@ -45,5 +45,12 @@
     }
   },
   "demande": "2026-12-23T12:20:26.445Z",
-  "contenu_nouveau": 0
+  "contenu_nouveau": 0,
+  "sans_rouge": [
+    {
+      "raison": "code déjà conforme",
+      "tour": 1,
+      "quand": "2026-12-23T12:33:33.372Z"
+    }
+  ]
 }

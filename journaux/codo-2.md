@@ -178,3 +178,5 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 13:19 · test_rendu_cours 11/11 verts (93 s) ; recherche des tests voisins à relancer
 - 13:22 · cours contenu/api/lints/generer, erreurs_lexique, figures : 169 verts ; lancement test_cours_page
 - 13:25 · test_cours_page 12/12 et test_panneaux_lateraux 33/33 verts
+- 13:30 · captures de contrôle : barre du haut sortie du cadre après une fenêtre de défilement (body height 100 %, défaut préexistant) laisse une fente de 52 px au-dessus de la bande ; bande calée sur le bord réel de la barre (--sous-barre) ; nouvelles captures
+- 13:33 · après calage de la bande : test_rendu_cours + test_cours_page 23/23 verts ; relance test_panneaux_lateraux

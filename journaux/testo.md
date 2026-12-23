@@ -300,3 +300,8 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 13:21 · T29 revue tour 1 (378ada9) : début
 - 13:28 · T29 revue tour 1 : 43 tests ciblés verts sur 378ada9 ; verdict refusé, 2 majeurs de cause test (compteur du guide, tuile indisponible désactivée) ; message à Piloto
 - 13:28 · FIN : T29 tour 1 refusé (2 majeurs cause test, code correct) ; prochaine action : écrire les 2 tests et les enregistrer en --sans-rouge à la demande de Piloto
+- 13:29 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 13:29 · T29 tests des corrections du tour 1 : lecture du code (guide.js, campagne.js) et de test_rendu_missions.py
+- 13:31 · T29 : 2 tests écrits (tuile indisponible désactivée, groupes du guide) ; lancement ciblé
+- 13:33 · T29 : 2 tests verts, commit 431d7ea, enregistrés sans rouge ; message à Piloto
+- 13:33 · FIN : T29 tests des corrections du tour 1 enregistrés (431d7ea) ; prochaine action : revue tour 2 à la demande de Piloto

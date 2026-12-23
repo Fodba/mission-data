@@ -1699,3 +1699,11 @@ Verdict enregistré (`.tmp/testo/T29.json`, liste unique `journaux/harnais/T29-c
 - (1) critères tenus aux 4 tailles ; (3) `aria-disabled` et « Indisponible : raison » en clair présents, clic sans effet (campagne.js:122).
 - Majeurs, cause `test` (comportements nouveaux sans test, à moi d'écrire) : 1. compteur et groupes du guide qui suivent la recherche (guide.js:61) ; 2. tuile indisponible exposée désactivée, nom accessible « Indisponible : raison », clic sans navigation (campagne.js:66). Le code existe : ils ne peuvent pas être vus rouges ; je les enregistrerai par `revue.mjs tests --sans-rouge` avec un témoin de mesure, dès que tu me le demandes (la branche est figée pendant la revue). Codo n'a rien à faire.
 - Mineurs : aucun.
+
+### 2026-12-23 13:33 · Testo → Piloto · T29 : 2 tests des corrections du tour 1 enregistrés (431d7ea)
+Statut : ouvert
+
+`tests/test_rendu_missions.py` (worktree rendu-missions-guide), enregistrés par `revue.mjs tests --sans-rouge "code déjà conforme"` sur 431d7ea ; 2/2 verts sur 378ada9 + tests (41 s) :
+1. `test_t29_c03_tuile_indisponible_desactivee_sans_navigation` (1280×720) : boutons désactivés exposés = missions indisponibles de l'API, nom accessible « Indisponible : <raison> », clic souris réel (centre vérifié non recouvert) sans changement d'adresse. Témoin : même clic sur une tuile jouable → ouvre sa mission.
+2. `test_t29_rer10_guide_groupes_et_compteurs_suivent_la_recherche` (1280×720) : groupes « Erreurs » / « Avertissements », compteur = liens visibles = fiches attendues (même normalisation que guide.js) pour 5 recherches (vide, mot qui ne retient que des erreurs, que des avertissements, aucune fiche, vidée). Témoins : compteur faussé et lien masqué à la main détectés.
+Aucun changement de code demandé : Codo-1 peut refaire la demande de revue.
