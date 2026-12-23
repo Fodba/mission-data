@@ -97,7 +97,15 @@
     "attention": [
       {
         "nom": "exécution de code venu d'ailleurs",
-        "fichiers": null
+        "fichiers": [
+          "mission_data/noyau*.py",
+          "mission_data/preambule_noyau.py",
+          "mission_data/confinement.py",
+          "mission_data/bac_a_sable.py",
+          "mission_data/echange.py",
+          "mission_data/contexte.py",
+          "outils/pare-feu-noyau.ps1"
+        ]
       }
     ],
     "risques": [
