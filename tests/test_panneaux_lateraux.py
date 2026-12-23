@@ -20,7 +20,10 @@ Contrat fixé par ces tests, pour chaque écran et chaque taille de fenêtre :
   fenêtre, qui défile avec la page ou qui défile lui-même passe ; un panneau collant plus haut que la fenêtre,
   non ;
 - les panneaux collés par `collerSansCouper` (`PANNEAUX_SANS_DEFILEMENT`) n'ont pas leur propre barre de défilement :
-  le joueur fait défiler la page, rien d'autre (critère de rendu de Piloto, revue T25).
+  le joueur fait défiler la page, rien d'autre (critère de rendu de Piloto, revue T25) ; aucune zone qu'ils contiennent
+  ne défile non plus en elle-même (`overflow` `auto` ou `scroll` avec un contenu plus haut qu'elle) : T29, majeur 3 de
+  Grapho (`graphisme/jugements/2026-12-23-panneaux-et-cours.md`), liste `.liste-guide` du guide des erreurs bornée à
+  60vh avec sa propre barre, à toutes les tailles.
 
 Écrans à colonne latérale (relevé de style.css et des routes de app.js, revue T25 du 2026-12-23) :
 - lettre du client avant le cadrage `#/lettre` et relue depuis la partie `#/p/<pid>/lettre` : `.cote` (collant) ;
@@ -141,6 +144,10 @@ MESURE = """(selecteur) => {
   return {
     absent: false, blocs: blocs.length, inatteignables, tardifs,
     defileLuiMeme: panneaux.some((p) => getComputedStyle(p).overflowY !== 'visible'),
+    // T29 : zones contenues dans le panneau qui défilent en elles-mêmes (liste bornée du guide…) : seconde barre.
+    barresInternes: panneaux.flatMap((p) => [...p.querySelectorAll('*')]).filter((x) => /(auto|scroll)/.test(getComputedStyle(x).overflowY)
+      && x.scrollHeight > x.clientHeight + 1 && x.getBoundingClientRect().height >= 1)
+      .map((x) => x.tagName.toLowerCase() + (x.classList.length ? '.' + [...x.classList].join('.') : '')),
     position: getComputedStyle(p0).position,
     hauteurPanneau: Math.round(p0.getBoundingClientRect().height), fenetre: window.innerHeight,
   };
@@ -287,6 +294,9 @@ def test_t25_chaque_bloc_du_panneau_lateral_est_atteignable(request, jeu, naviga
                 assert not m["defileLuiMeme"], (
                     f"{ecran} {largeur}×{hauteur} : {selecteur} coupe ou fait défiler son contenu (overflow) : "
                     "seconde barre de défilement")
+                assert not m["barresInternes"], (
+                    f"{ecran} {largeur}×{hauteur} : {selecteur} contient une zone qui défile en elle-même "
+                    f"({m['barresInternes']}) : seconde barre de défilement (T29, majeur 3 de Grapho)")
     finally:
         contexte.close()
 
@@ -318,5 +328,14 @@ def test_t25_la_mesure_trouve_un_bloc_coupe(jeu, navigateur):
         page.evaluate("() => { document.querySelector('.temoin').style.position = 'static'; }")
         m = page.evaluate(MESURE, ".temoin")
         assert not m["inatteignables"] and not m["tardifs"], m
+        assert not m["barresInternes"], m
+        # T29 : une liste bornée dans le panneau, plus courte que son contenu, défile en elle-même (`.liste-guide`).
+        page.evaluate("""() => { const b = document.querySelector('.temoin').lastElementChild;
+          b.style.cssText = 'height:auto;max-height:100px;overflow:auto'; b.innerHTML = '<div style="height:400px">liste</div>'; }""")
+        m = page.evaluate(MESURE, ".temoin")
+        assert m["barresInternes"] == ["div"] and not m["defileLuiMeme"], m
+        page.evaluate("() => { document.querySelector('.temoin').lastElementChild.style.maxHeight = 'none'; }")
+        m = page.evaluate(MESURE, ".temoin")
+        assert not m["barresInternes"], m
     finally:
         contexte.close()
