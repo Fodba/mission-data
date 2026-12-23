@@ -57,7 +57,7 @@ Ce qui suit concerne un projet qui existait avant le kit. La commande `greffer-p
    - celle de `git branch -a` et de `git tag`.
 4. **État des lieux par Concepto** (sous-agent `concepto`). Brief : « État des lieux d'adoption, consignes de ta définition, résultat dans `docs/adoption.md` ». Il ne pose pas de question à Fef : il les liste.
 5. **Fusions, par toi.** Pour chaque `<fichier>.kit`, garde l'existant, intègre ce qui sert, puis **supprime le `.kit`** :
-   - **`CLAUDE.md`** : on part de la version du kit et on y ajoute une section « Spécificités de <Produit> (projet greffé le <date>) ». Elle renvoie à `docs/adoption.md` et reprend les règles de l'ancien `CLAUDE.md`. Si la branche principale n'est pas `main` (voir `branche_principale` dans `.claude/hooks/zones.json`), corrige la règle 4 avec son vrai nom.
+   - **`CLAUDE.md`** : on part de la version du kit et on y ajoute une section « Spécificités de <Produit> (projet greffé le <date>) ». Elle renvoie à `docs/adoption.md` et reprend les règles de l'ancien `CLAUDE.md`. La branche principale y est déjà nommée (`main`).
    - **`README.md`** : on garde celui du projet. Il doit avoir une section « Lancer sans installation » (renomme ou ajoute-la) ; le vérificateur le contrôle.
    - **`.gitattributes`** : on garde celui du projet. Avant d'y ajouter une ligne du kit, enregistre la sortie de `git add --renormalize --dry-run .`, puis compare-la après l'ajout : elle doit rester identique. Les lignes `binary` ne changent rien.
 6. **Configuration.**
@@ -69,12 +69,12 @@ Ce qui suit concerne un projet qui existait avant le kit. La commande `greffer-p
 7. **Vérification.**
    - `node outils/verifier-projet.mjs` : aucune ligne ✗.
    - `node outils/etat-run.mjs` : plus de ligne « Adoption à faire ».
-   - Si des liaisons sont déclarées : `node outils/worktree.mjs ouvrir essai-adoption`, puis `fermer essai-adoption`.
+   - Si des liaisons sont déclarées : `git worktree add --detach .claude/worktrees/essai-adoption`, `node outils/worktree.mjs liaisons essai-adoption`, puis `node outils/worktree.mjs fermer essai-adoption`.
 8. **Commit et validation.**
    - Commite sur `feature/adoption-kit` (fusions, décisions prises à la place de Fef).
    - Passe l'état du run à *en préparation*.
    - Montre à Fef ce qui a été fusionné, les décisions à valider et les questions de `docs/adoption.md`.
-   - **Avec son accord** : `git switch dev`, puis `git merge --no-ff feature/adoption-kit -m "Merge feature/adoption-kit : adoption par le kit agentique"`, puis `git branch -d feature/adoption-kit`.
+   - **Avec son accord** : dans cet ordre, une commande à la fois (ouvrir `dev` avant ce merge retirerait le garde-fou du disque) : `git worktree add .claude/worktrees/adoption dev`, `git -C .claude/worktrees/adoption merge --no-ff -m "Merge feature/adoption-kit : adoption par le kit agentique" feature/adoption-kit`, `node outils/worktree.mjs fermer adoption`, `git switch dev`, `git branch -d feature/adoption-kit`.
 9. **Consommation (demande de Fef : tout doit être visible dans la jauge).**
    - Toute l'adoption se fait dans cette session et ses sous-agents. La jauge compte leurs transcriptions sous ce projet, et chiffre la tâche à partir du message « Merge feature/adoption-kit ».
    - Ne lance pas Claude ailleurs : ni `claude -p` depuis un autre dossier, ni `CLAUDE_CONFIG_DIR`, ni `--no-session-persistence`.
@@ -141,17 +141,46 @@ Chaque rôle a son modèle (fiches de `configuration/agents/`, répartition par 
 
 ### Cycle d'une fonctionnalité
 
+La copie principale reste sur `dev` : toute autre branche s'ouvre dans un worktree (le garde-fou refuse le reste).
+
 1. `node outils/worktree.mjs ouvrir <sujet>` : crée `feature/<sujet>` depuis `dev` dans `.claude/worktrees/<sujet>/`, et relie les dossiers lourds déclarés dans `configuration/worktrees.json` (`node_modules`…) par des jonctions. **Ne supprime jamais un worktree récursivement** : tu viderais la cible des jonctions.
 2. **Testo** écrit les tests dans le worktree, les voit échouer, commite.
 3. **Codo-N** implémente dans le même worktree jusqu'au vert, documente, commite, demande la revue. Sous-agent `codo` ou `codo-renfort` selon le niveau du ticket.
-   - **Puis Securo**, seulement pour un ticket `sensible` au niveau de sécurité `complet` : état `sécurité`, revue de sécurité du diff. Les corrections `bloquant` et `majeur` repartent à Codo-N (état `corrections`), puis reviennent à Securo jusqu'à « accepté » ; les tests qu'il demande vont à Testo avec la revue. Un point `mineur` va dans la liste (« Points mineurs » ci-dessous), jamais à Codo-N.
-4. **Testo** relit et rend son verdict. S'il y a des corrections `bloquant` ou `majeur`, elles repartent à Codo-N, puis reviennent à Testo ; ses points `mineur` vont dans la liste, et le ticket est accepté. **Escalade** : un ticket de niveau `courant` refusé deux fois en revue passe au niveau `renfort` (plan mis à jour, ligne dans le journal de run) ; les corrections suivantes vont à `codo-renfort`, avec la même instance Codo-N.
+4. **Revues, sur le même commit figé.** Tout passe par `outils/revue.mjs` et le garde-fou : rien ne se merge sans fiche acceptée (`journaux/harnais/<ticket>.json`). `node outils/revue.mjs etat` dit à tout moment où en est chaque ticket et **qui lancer**.
+   - **Codo-N** ouvre la revue (`revue.mjs demander`) : l'outil lance les tests et les contrôles, fige le commit et choisit les relecteurs d'après les fichiers modifiés (Testo toujours ; Securo pour un ticket `sensible` ou une surface sensible au niveau `complet` ; Concepto pour du contenu métier).
+   - **Agents en parallèle** : `agents_paralleles` de `configuration/harnais.json` (1 par défaut, choix de Fef) borne le nombre de sous-agents au travail ; le garde-fou refuse le suivant. Lance les relecteurs ensemble s'il y a la place, sinon l'un après l'autre : le commit reste le même. Une revue ouverte passe avant un nouveau ticket.
+   - **Verdicts** : chaque relecteur rend le sien par l'outil, en son nom. Quand tous sont rendus, l'outil écrit la liste unique des corrections (`journaux/harnais/<ticket>-corrections-<tour>.md`) : donne-la à Testo (tests demandés, vus rouges), puis à Codo-N. Deux relecteurs qui se contredisent : Concepto tranche. Au tour suivant, seuls reviennent Testo, ceux qui avaient demandé une correction, et ceux que les nouveaux changements concernent.
+   - **Mineurs** : une fois le ticket accepté, `node outils/revue.mjs mineurs --ticket <Id>` les porte dans la liste ; le merge l'exige.
+   - **Blocage** : un ticket que le harnais ne peut pas faire avancer se débloque par `revue.mjs deroger --ticket <Id> --raison "…"`, avec l'accord de Fef. Ne cherche pas d'autre voie. Revue coincée (branche déplacée) : `revue.mjs rouvrir`. Code arrivé sur `dev` sans revue : `revue.mjs regulariser`, avec l'accord de Fef. Place d'un agent mort : `revue.mjs liberer`.
+   - **Escalade** : un ticket de niveau `courant` refusé deux fois en revue passe au niveau `renfort` (plan mis à jour, ligne dans le journal de run) ; les corrections suivantes vont à `codo-renfort`, avec la même instance Codo-N. Si les reprises viennent de la spécification ou du contenu, un modèle plus fort ne les évitera pas : Concepto reprend la spécification.
 5. Accepté : sur `dev`, dans la copie principale, `git merge --no-ff feature/<sujet>`, puis `node outils/worktree.mjs fermer <sujet>` (jonctions retirées une à une, worktree, branche mergée).
-6. Commits hors fonctionnalité (journaux, coordination) : directement sur `dev`, puis rebase des branches de fonctionnalité ouvertes sur `dev`, **seulement quand leur agent est à l'arrêt**.
+6. Commits hors fonctionnalité (journaux, coordination) : directement sur `dev`. Ne rebase pas une branche de ticket : ses commits relus et ses tests enregistrés seraient remplacés (le garde-fou le refuse). Si elle doit suivre `dev`, `git merge dev` dans son worktree, hors revue ; un merge sans retouche ne demande pas de nouvelle revue. Exception : une branche `fix/` pas encore livrée (« Corriger une version livrée »).
 
-Deux Codo travaillent en parallèle sur deux fonctionnalités indépendantes, jamais sur la même. Quand deux fonctionnalités touchent les mêmes fichiers, elles se font l'une après l'autre.
+Quand `agents_paralleles` le permet, deux Codo travaillent sur deux fonctionnalités indépendantes, jamais sur la même. Quand deux fonctionnalités touchent les mêmes fichiers, elles se font l'une après l'autre.
 
 Plusieurs agents peuvent travailler en même temps, y compris dans la copie principale (Concepto dans `docs/`, Grapho dans `graphisme/`, Exécuto dans `recette/`), et tu peux commiter ou merger sur `dev` pendant ce temps : le garde-fou n'impute pas à un agent ce qu'un autre agent actif a écrit dans sa propre zone. Quand l'auteur n'est pas certain, il écrit une ligne `ℹ` dans `journaux/garde-fou.md`, sans alerte : aucune action de ta part.
+
+### Régler le harnais (fin de phase 3)
+
+Avant le premier worktree, remplis `configuration/harnais.json` et fais-le valider par Fef : `commande_tests` (avec `{fichiers}`), `commande_controles` (contrôles automatiques du projet, `""` s'il n'y en a pas encore), `sensibles` (motifs tirés de `docs/securite/menaces.md`), `contenu` (textes et données métier). Une liste vide est un choix ; `null` bloque. Puis fixe le périmètre : `node outils/revue.mjs perimetre --figer`.
+
+### Mettre le harnais en route sur un projet déjà commencé
+
+Quand `etat-run.mjs` dit le harnais désactivé et que Fef veut l'activer :
+
+1. `node outils/revue.mjs preparer` : réglages proposés d'après le projet, tickets ouverts et ce qu'ils deviennent. Rien n'est modifié.
+2. Remplis `configuration/harnais.json` (sans toucher à `actif`) et relève dans les boîtes les tickets que tous leurs relecteurs ont déjà acceptés.
+3. Montre le résultat à Fef, puis `node outils/revue.mjs adopter --acceptes <Id>,<Id>` : une seule question. Les tickets acceptés restent mergeables ; ceux qui sont commencés gardent leur code et leurs tests, et passent une revue avant le merge ; le travail non commité n'est pas touché.
+
+### Séries : un exemplaire d'abord
+
+Quand un ticket produit plusieurs éléments du même genre (cours, missions, écrans, fiches), fais-en deux tickets : **l'exemplaire** (un ou deux éléments, dont un difficile), qui passe toutes les revues et est accepté, puis **la série**, qui en dépend. Les défauts trouvés sur l'exemplaire corrigent la spécification et deviennent des contrôles avant que la série commence. Le harnais refuse la revue d'un ticket qui ajoute plus de `exemplaire_max` fichiers de `contenu` tant qu'aucun exemplaire n'est accepté.
+
+### Estimations et version suivante
+
+- **Nouvelle demande ou idée** arrivée pendant la phase 4 : elle va par défaut dans « Version suivante » de `configuration/plan.md`. Elle n'entre dans la version en cours que si elle répare un défaut `bloquant` ou `majeur`, ou si Fef le décide ; dis-lui alors ce que cela retarde. Un ticket ajouté après coup n'ouvre pas de worktree sans `node outils/revue.mjs perimetre --ajouter <Id> --raison "…"` (accord de Fef).
+- **Estimation** : reprends la fourchette de `node outils/revue.mjs estimer`, mesurée sur les tickets déjà acceptés. Tant que l'outil n'a pas assez de mesures, n'annonce pas de durée. L'attente des réponses de Fef se compte à part.
+- **À chaque fin de phase** : lis le bilan des reprises d'`etat-run.mjs`, donne-le à Fef en deux lignes (causes principales, ce que tu proposes) et note-le dans le journal de run. Un changement de modèle se propose sur ces chiffres.
 
 ### Points mineurs (consigne de Fef)
 
@@ -169,7 +198,7 @@ Le champ **Niveau de sécurité** de `configuration/projet.md` dit quand lancer 
 
 - **Phase 1** (`léger`, `complet`) : après la première version de `docs/cdc.md` et de `docs/stack.md`, ticket à Securo : analyse des menaces dans `docs/securite/menaces.md`, exigences `R-SEC`. Celles qui changent le CDC ou la stack vont à Concepto.
 - **Phase 3** (`complet`) : marque `sensible` dans la colonne Sécurité les tickets qui touchent une surface d'entrée, l'authentification ou les droits, les fichiers, le réseau, les secrets, les dépendances, la communication entre processus ou les données personnelles ; puis demande à Securo de relire le marquage. Tu tranches ses propositions. Chaque `R-SEC` est couverte par un ticket.
-- **Phase 4** (`complet`) : revue des tickets `sensible`, à l'étape 3 du cycle d'une fonctionnalité.
+- **Phase 4** (`complet`) : revue des tickets `sensible`, à l'étape 4 du cycle d'une fonctionnalité, en parallèle de Testo.
 - **Phase 5** (`léger`, `complet`) : audit sur `dev`, rapport dans `recette/securite/`. Verdict « bloqué » : les défauts `bloquant` deviennent des tickets, et la livraison attend un nouvel audit « livrable ».
 - **Recours à Fable** pour Securo : même règle que pour les autres agents (accord de Fef), par exemple pour l'analyse des menaces ou l'audit d'un projet complexe.
 
@@ -219,8 +248,23 @@ Rôles : `piloto`, `concepto`, `testo`, `codo`, `codo-renfort`, `executo`, `secu
 
 Le produit est **exploitable** quand la suite complète et les parcours de bout en bout sont verts, que le rendu a été jugé par Grapho sur captures sans défaut bloquant, que l'audit de Securo conclut « livrable » (niveau de sécurité `léger` ou `complet`), que le README permet l'installation et l'usage, et que la commande de lancement sans installation fonctionne. Alors seulement :
 
-1. Passe l'état du run à *en attente de validation* et demande à Fef de valider, avec un rapport qui sépare : décisions prises à sa place, écarts avec le cahier des charges, manques, points mineurs reportés (`configuration/points-mineurs.md`, sécurité comprise), ce qui est **prouvé par des tests** et ce qui est seulement construit.
-2. Avec son accord explicite : `git switch main`, `git merge --no-ff dev`, `git tag -a vX.Y.Z -m "…"`. Le garde-fou demande sa confirmation au moment de chaque commande.
+1. Tague la version prête sur `dev` : `git tag -a vX.Y.Z-beta.N -m "…"`, seule sur la ligne (sans question si tout ce qui est sur la branche a été relu). Passe l'état du run à *en attente de validation* et demande à Fef de valider, avec un rapport qui sépare : décisions prises à sa place, écarts avec le cahier des charges, manques, points mineurs reportés (`configuration/points-mineurs.md`, sécurité comprise), ce qui est **prouvé par des tests** et ce qui est seulement construit.
+2. **Sans sa validation explicite, la livraison s'arrête à cette bêta** (règle de Fef) : `main` ne bouge pas. S'il demande des corrections, elles donnent la bêta suivante. Avec son accord explicite, **sans quitter `dev`** (ouvrir `main` ici retirerait le garde-fou) : `git worktree add .claude/worktrees/livraison main`, `git -C .claude/worktrees/livraison merge --no-ff -m "vX.Y.Z" vX.Y.Z-beta.N`, `git -C .claude/worktrees/livraison tag -a vX.Y.Z -m "…"`, puis `node outils/worktree.mjs fermer livraison`. Le garde-fou demande sa confirmation au moment de chaque commande.
+3. **Conflit pendant ce merge** : ne le résous pas sur `main`. Lance `merge --abort` dans le worktree, ferme-le, puis ouvre un ticket qui merge `main` dans sa branche : Testo enregistre d'abord les tests des fichiers en conflit (`--sans-rouge` s'ils passent déjà), Codo fait ensuite le merge ; résolution relue, nouvelle bêta, nouvelle demande à Fef.
+
+### Corriger une version livrée
+
+Pour un défaut urgent de la version livrée, sans attendre la suivante :
+
+1. Écris le ticket au plan, avec la branche `fix/<sujet>`. Si le périmètre est fixé : `node outils/revue.mjs perimetre --ajouter <Id> --raison "…"` (accord de Fef).
+2. `node outils/worktree.mjs ouvrir <sujet> --correction` : la branche part de `main`. N'y merge ni `dev` ni une branche `feature/` avant la livraison : leur contenu partirait sur `main` (la question posée à Fef le dirait).
+3. Cycle normal : tests vus rouges, code, revue, mineurs.
+4. Avec l'accord explicite de Fef : `git worktree add .claude/worktrees/livraison main`, `git -C .claude/worktrees/livraison merge --no-ff -m "vX.Y.Z" fix/<sujet>`, `git -C .claude/worktrees/livraison tag -a vX.Y.Z -m "…"`, puis `node outils/worktree.mjs fermer livraison`. Sans son accord, passe à l'étape 5 : la correction partira avec la prochaine version.
+5. Reporte-la sur `dev` : `git merge --no-ff fix/<sujet>`, puis `node outils/worktree.mjs fermer <sujet>`.
+
+### Bilan du harnais
+
+`node outils/revue.mjs bilan` : refus, questions à Fef et réponses, tours et temps par ticket, blocages répétés. Tout est compté sans toi, sauf un jugement : quand Fef ou toi estimez qu'un blocage était injustifié, note-le par `revue.mjs signaler --ticket <Id> --raison "…"`. À chaque fin de phase, donne le bilan à Fef et reporte les blocages répétés ou à tort dans `journaux/pour-le-kit.md`.
 
 ### Rétrospective
 

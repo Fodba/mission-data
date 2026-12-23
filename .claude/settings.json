@@ -3,7 +3,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Read|Write|Edit|NotebookEdit|Glob|Grep|Bash|PowerShell|Monitor|EnterWorktree|ExitWorktree|Agent|Task|mcp__.*",
+        "matcher": "Read|Write|Edit|NotebookEdit|Glob|Grep|Bash|PowerShell|Monitor|EnterWorktree|ExitWorktree|Agent|Task|SendMessage|mcp__.*",
         "hooks": [
           {
             "type": "command",
@@ -70,7 +70,7 @@
     ],
     "SubagentStart": [
       {
-        "matcher": "^(concepto|testo|codo|codo-renfort|executo|securo|grapho|grapho-releve)$",
+        "matcher": ".*",
         "hooks": [
           {
             "type": "command",
@@ -92,7 +92,7 @@
     ],
     "SubagentStop": [
       {
-        "matcher": "^(concepto|testo|codo|codo-renfort|executo|securo|grapho|grapho-releve)$",
+        "matcher": ".*",
         "hooks": [
           {
             "type": "command",
@@ -154,6 +154,7 @@
       "Bash(node outils/attendre-fef.mjs *)",
       "Bash(node outils/worktree.mjs *)",
       "Bash(node outils/lancer.mjs *)",
+      "Bash(node outils/revue.mjs *)",
       "Bash(node outils/grapho-codex.mjs *)",
       "Bash(node outils/releve-grapho.mjs *)",
       "Bash(node outils/journal-global.mjs ajouter*)",
@@ -164,6 +165,7 @@
       "Bash(git branch -a*)",
       "Bash(git branch --list*)",
       "Bash(git branch -d *)",
+      "Bash(git tag -a v*-beta.* -m *)",
       "Bash(git worktree list*)"
     ]
   }

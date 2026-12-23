@@ -13,6 +13,7 @@ import path from 'node:path';
 import { affectationsLocales, appelLancer, argumentCd, brancheCourante, cibleCd, cle, commandeEffective, commandesDifferees, developper, gitLire, heredocs, LANCEURS, LECTURE, lireCommande, NOMMENT, nomVerbe, resoudre, suiviDossiers, textes, variableRestante, variablesReaffectees } from './garde-commun.mjs';
 // T23 (revue de Securo du lot B, n-10, n-11, n-14).
 import { cheminReel, dedans, JOURNAL_GARDE, relatif } from './garde-commun.mjs';
+import { APPEL, barriereBranche, barriereMerge, controleDev, lireFiche, lireFiches, horsRevueRefuses, lireHarnais, ticketDeBranche } from './harnais.mjs';
 
 /**
  * Lanceurs de tests, lus au début de la commande effective d'un segment
@@ -277,11 +278,11 @@ function positionnels(sous, args) {
  * Piloto sur la branche de développement qui la change demande l'accord de
  * Fef (R-GARDE-29, décision D-10).
  */
-export const CONFIGURATION_PROTEGEE = /^(\.claude\/(hooks\/|agents\/|settings[^/]*\.json$)|outils\/(lancer|worktree|veille-coordination|attendre-fef|etat-run|verifier-projet|grapho-codex|releve-grapho|branches|modeles|journal-global)\.mjs$|\.mcp\.json$|CLAUDE\.md$)/i;
+export const CONFIGURATION_PROTEGEE = /^(\.claude\/(hooks\/|agents\/|settings[^/]*\.json$)|outils\/(lancer|worktree|veille-coordination|attendre-fef|etat-run|verifier-projet|grapho-codex|releve-grapho|branches|modeles|journal-global|revue)\.mjs$|configuration\/harnais\.json$|\.mcp\.json$|CLAUDE\.md$)/i;
 
 /** Fichiers (relatifs au dépôt) changés par `git diff --name-only <args…>` dans `dossier`. */
 function fichiersChanges(dossier, ...args) {
-  const sortie = gitLire(dossier, 'diff', '--name-only', ...args);
+  const sortie = gitLire(dossier, '-c', 'core.quotepath=off', 'diff', '--name-only', ...args);
   return sortie ? sortie.split(/\r?\n/).filter(Boolean) : [];
 }
 
@@ -311,7 +312,7 @@ function fichiersApportes(sous, args, dossier) {
         return fichiersChanges(dossier, de || 'HEAD', vers || 'HEAD');
       }
       if (!estCommit(dossier, c)) return [];
-      const sortie = gitLire(dossier, 'diff-tree', '--no-commit-id', '--name-only', '-r', '--root', c);
+      const sortie = gitLire(dossier, '-c', 'core.quotepath=off', 'diff-tree', '--no-commit-id', '--name-only', '-r', '--root', c);
       return sortie ? sortie.split(/\r?\n/).filter(Boolean) : [];
     });
   }
@@ -396,7 +397,8 @@ export function dossierProtege(rel) {
   const r = rel.replace(/\/+$/, '');
   if (r === '' || /^journaux$/i.test(r)) return { journal: 'journal' };
   if (/^coordination$/i.test(r)) return { journal: 'boites' };
-  if (/^(\.claude(\/(hooks|agents))?|outils)$/i.test(r)) return { kit: true, worktree: false };
+  // configuration/ : harnais.json y tient les réglages du harnais (revue C).
+  if (/^(\.claude(\/(hooks|agents))?|outils|configuration)$/i.test(r)) return { kit: true, worktree: false };
   if (/^\.claude\/worktrees$/i.test(r)) return { kit: true, worktree: true };
   const wt = /^\.claude\/worktrees\/[^/]+(?:\/(.*))?$/i.exec(r);
   if (wt && (!wt[1] || /^(\.claude(\/(hooks|agents))?|outils)$/i.test(wt[1]))) return { kit: true, worktree: true };
@@ -609,6 +611,81 @@ function definitionAlias(ctx, dossier, nom) {
   return d === undefined ? null : d;
 }
 
+/** Sous-commandes de git qui ne font que lire l'historique ou l'état des fichiers. */
+const LECTURES_GIT = new Set(['log', 'diff', 'show', 'status', 'blame', 'ls-files', 'ls-tree']);
+/** Autres sous-commandes admises sur la même ligne : elles n'exécutent pas ce qu'une lecture a produit. */
+const VOISINES_GIT = new Set([...LECTURES_GIT, 'branch', 'worktree', 'rev-parse']);
+/** Programmes qui ne font qu'afficher ce qu'ils reçoivent d'un tube. */
+const FILTRES_LECTURE = new Set(['head', 'tail', 'wc', 'cat', 'grep']);
+/** Autres commandes admises sur la même ligne. */
+const VOISINES = new Set(['echo', 'pwd', 'date', 'ls', 'cd', 'Get-Date', 'Write-Output']);
+/**
+ * Mot dont le texte écrit est exactement ce que le programme reçoit : ni variable, ni substitution,
+ * ni accolades, ni joker, ni échappement. PowerShell : un mot nu, une chaîne, ou option="chaîne",
+ * sans rien après le guillemet fermant (il en ferait deux arguments), en ASCII, sans \ ni guillemet
+ * intérieur (mal transmis aux programmes), sans virgule (tableau).
+ */
+const MOT_EN_CLAIR = {
+  Bash: /^(?:[\w./:=@^~%+,-]|"[^"$\\`]*"|'[^'"]*')+$/,
+  PowerShell: /^(?!--%)[\w./:=~%^+-]*(?:"[ !#%&-[\]^_a-z{|}~]*"|'[ !#-&(-[\]-~]*')?$/,
+};
+/** Ce qui reste d'une ligne admise, une fois ôtés les chaînes, 2>&1 et && : ni groupe, ni fonction, ni &, ni <. */
+const LIGNE_SIMPLE = /^[\w\s./:=@^~%+,;|>-]*$/;
+
+/**
+ * Concepto n'a un shell que pour ses revues de contenu (revue C de Securo : relecteur obligatoire, il n'avait
+ * aucun moyen de rendre son verdict) : lire l'historique par git, lire l'heure, lancer l'outil de revue.
+ */
+export function shellDeConcepto(commande, genre) {
+  if (APPEL.test(commande)) return true; // seul sur la ligne ; la suite est jugée par harnais.mjs
+  if (/^[ \t]*(date|Get-Date)([ \t]+[\w%:+"'. -]*)?[ \t]*$/.test(commande)) return true;
+  // Ligne de journal, telle que CLAUDE.md la donne (règle 12).
+  if (genre === 'Bash' && /^[ \t]*echo "[^"`$\\\n]*(\$\(date \+%H:%M\))?[^"`$\\\n]*" >> journaux\/concepto\.md[ \t]*$/.test(commande)) return true;
+  // Accents, et barres inverses de PowerShell : écriture ordinaire d'un chemin ; les autres règles jugent la vraie ligne.
+  const simple = commande.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe');
+  const lue = genre === 'PowerShell' ? simple.replaceAll('\\', '/') : simple;
+  return lecturesGit(lireCommande(lue, genre), lue, genre).size > 0;
+}
+
+/**
+ * Segments de la commande qui sont, en clair, une lecture par git (demande de Fef du
+ * 2026-12-22 : Piloto consulte l'historique du garde-fou sans demander son accord).
+ *
+ * Liste fermée, sur la ligne ENTIÈRE : les deux revues de Securo du 2026-12-22 ont montré que
+ * chercher les formes dangereuses (git apply au bout d'un tube, git redéfini…) en oublie toujours.
+ * Un seul élément inconnu, et la règle ordinaire s'applique à toute la ligne :
+ *   - la ligne est simple (LIGNE_SIMPLE) et chaque mot écrit en clair (MOT_EN_CLAIR) ;
+ *   - chaque segment commence par git (sous-commandes ci-dessus), une commande voisine ou un
+ *     filtre ; un tube ne mène qu'à un filtre ;
+ *   - git : seulement --no-pager et -C <dossier> avant la sous-commande ; pas de --output.
+ */
+export function lecturesGit(segs, commande, genre) {
+  const clair = MOT_EN_CLAIR[genre];
+  const reste = commande.replace(/"[^"$\\`]*"|'[^']*'/g, 'Q').replace(/2>&1|&&/g, ' ; ');
+  if (!clair || !LIGNE_SIMPLE.test(reste)) return new Set();
+  // --% de PowerShell, même entre guillemets ("--%", --"%") : la suite part brute, les chaînes sont coupées.
+  if (genre === 'PowerShell' && commande.replace(/["']/g, '').includes('--%')) return new Set();
+  const lectures = new Set();
+  for (const s of segs) {
+    const bruts = s.mots.map((w) => w.brut ?? '');
+    // Mot vide : PowerShell 5.1 le supprime, et git lirait une autre sous-commande.
+    if (!bruts.length || s.mots.some((w) => !w.texte) || s.substitutions.length || !bruts.every((x) => clair.test(x))) return new Set();
+    if (s.avant === '|') {
+      if (FILTRES_LECTURE.has(bruts[0])) continue;
+      if (genre === 'PowerShell' && /^Select-Object -(First|Last) \d+$/i.test(bruts.join(' '))) continue;
+      return new Set();
+    }
+    if (VOISINES.has(bruts[0]) || FILTRES_LECTURE.has(bruts[0])) continue;
+    if (!/^git(\.exe)?$/.test(bruts[0])) return new Set();
+    const m = s.mots.map((w) => w.texte);
+    let i = 1;
+    while (m[i] === '--no-pager' || m[i] === '-C') i += m[i] === '-C' ? 2 : 1;
+    if (!VOISINES_GIT.has(m[i]) || m.some((x) => /^--o(u(t(p(ut?)?)?)?)?(=|$)/.test(x))) return new Set();
+    if (LECTURES_GIT.has(m[i])) lectures.add(s);
+  }
+  return lectures;
+}
+
 function appelGit(motsBruts, cwd, ctx) {
   // git en position de commande, une fois sautés les affectations VAR=…, les
   // lanceurs (env, timeout, xargs, find -exec…) et les marques de sous-shell
@@ -682,6 +759,39 @@ const nonOptions = (args) => args.filter((x) => !x.startsWith('-'));
 function estCommit(dossier, x) {
   return gitLire(dossier, 'rev-parse', '--verify', '--quiet', `${x}^{commit}`) !== null;
 }
+
+const GARDE = '.claude/hooks/garde.mjs';
+
+/**
+ * `dossier` est-il dans la copie principale, là où le hook est lu ? Chemins réels comparés : un projet
+ * ouvert par une jonction est le même projet. Faux si le kit n'y est pas commité.
+ */
+function gardeIci(ctx, dossier) {
+  const sommet = gitLire(dossier, 'rev-parse', '--show-toplevel');
+  return !!sommet && cle(cheminReel(sommet)) === cle(cheminReel(ctx.racine)) && gitLire(dossier, 'cat-file', '-e', `HEAD:${GARDE}`) !== null;
+}
+
+/**
+ * Ouvrir `cible` dans la copie principale retirerait-il le garde-fou du disque ? Pourquoi (revues de
+ * Securo) : main n'a que le commit initial avant la première livraison ; une fois ouverte, le hook était
+ * introuvable, et le merge de la version passait sans l'accord de Fef. Une version antérieure des hooks fait
+ * de même en deux temps : c'est elle qui jugerait la suite (revue D). Rend 'absent' (commit sans le
+ * garde-fou en service ; la branche de développement, où il vit, n'a qu'à l'avoir), 'inconnu' (la cible n'existe pas encore, ou bouge plus tôt sur la même ligne), ou null.
+ */
+function sansGardeFou(ctx, dossier, cible, etat) {
+  if (!cible || !gardeIci(ctx, dossier)) return null;
+  const nom = cible.replace(/^(refs\/)?heads\//, '');
+  if (/[$`%]/.test(cible) || etat.deplacees.some((x) => x.includes('*') || memeBranche(x, nom))) return 'inconnu';
+  const distante = () => (gitLire(dossier, 'for-each-ref', '--format=%(refname)', `refs/remotes/*/${nom}`) || '').split(/\r?\n/)[0];
+  const ref = estCommit(dossier, cible === '-' ? '@{-1}' : cible) ? (cible === '-' ? '@{-1}' : cible) : distante();
+  if (!ref) return 'inconnu';
+  if (gitLire(dossier, 'cat-file', '-e', `${ref}:${GARDE}`) === null) return 'absent';
+  const hooks = (c) => gitLire(dossier, 'rev-parse', '--verify', '--quiet', `${c}:.claude/hooks`);
+  return !memeBranche(nom, ctx.brancheDev) && hooks(ref) !== hooks('HEAD') ? 'absent' : null;
+}
+
+/** Ces commits (ou intervalles), une fois annulés, retireraient-ils le garde-fou ? */
+const ajoutentLeGarde = (dossier, refs) => refs.some((r) => gitLire(dossier, 'diff', '--name-only', '--diff-filter=A', ...(r.includes('..') ? [r] : [`${r}^`, r]), '--', GARDE) !== '');
 
 /** Options de git tag qui créent, signent ou suppriment un tag. */
 const TAG_ECRIT = new Set(['-a', '--annotate', '-s', '--sign', '-u', '--local-user', '-f', '--force', '-d', '--delete', '-m', '--message', '-F', '--file', '-e', '--edit', '--trailer', '--cleanup', '--create-reflog']);
@@ -873,6 +983,18 @@ function examinerAppel(ctx, g, v, etat, profondeur = 0) {
   const archiveDistante = sous === 'archive' && args.some((x) => /^--remote(=|$)/.test(x));
   const envoi = ENVOIS.includes(sous) || archiveDistante || (sous === 'subtree' && args.includes('push')) || (sous === 'lfs' && args[0] === 'push') || (sous === 'svn' && ['dcommit', 'set-tree'].includes(args[0])) || (sous === 'p4' && args[0] === 'submit');
   const quoiEnvoi = ENVOIS.includes(sous) ? sous : archiveDistante ? 'archive --remote' : `${sous} ${args.find((x) => !x.startsWith('-'))}`;
+  // Autres commandes qui réécrivent les fichiers de la copie principale (revue de Securo du 2026-12-23, m5).
+  if (['rebase', 'read-tree', 'sparse-checkout', 'revert'].includes(sous) && !a('--abort', '--quit', '--continue', '--skip') && gardeIci(ctx, dossier)) {
+    const { mots } = positionnels(sous, args);
+    const iOnto = args.indexOf('--onto');
+    const base = iOnto !== -1 ? args[iOnto + 1] : args.find((x) => x.startsWith('--onto='))?.slice(7) ?? mots[0];
+    if (
+      (sous === 'rebase' && sansGardeFou(ctx, dossier, base, etat)) ||
+      (sous === 'read-tree' && args.some((x) => /^-[a-z]*u/.test(x)) && mots.some((x) => sansGardeFou(ctx, dossier, x, etat))) ||
+      (sous === 'sparse-checkout' && !['list', 'disable'].includes(args[0])) ||
+      (sous === 'revert' && ajoutentLeGarde(dossier, mots))
+    ) refuser(`Harnais : git ${sous} refusé dans la copie principale : il retirerait le garde-fou (.claude/hooks/garde.mjs) du disque, ou n'aurait pas le garde-fou en service. Fais-le dans un worktree.`);
+  }
   if (envoi) demander(`git ${quoiEnvoi} : envoi vers un dépôt distant ou échange réseau ; aucun envoi sans l'accord de Fef.`);
   // n-10, n-11 : git rm et git mv d'un dossier qui contient des fichiers du kit, le journal du garde-fou ou les boîtes.
   if (sous === 'rm' || sous === 'mv') verifierRetraitGit(ctx, sous, args, dossierReel(ctx, dossier), v);
@@ -886,6 +1008,8 @@ function examinerAppel(ctx, g, v, etat, profondeur = 0) {
       break;
     case 'reset':
       if (a('--hard', '--merge', '--keep')) refuser(`git reset ${args.find((x) => ['--hard', '--merge', '--keep'].includes(x))} refusé : il peut détruire du travail.`);
+      // reset puis stash remplacerait les fichiers par ceux du commit visé.
+      else if (sansGardeFou(ctx, dossier, nonOptions(args)[0], etat) === 'absent') refuser('Harnais : git reset refusé : le commit visé n\'a pas le garde-fou en service (.claude/hooks/garde.mjs absent ou d\'une autre version). Pour travailler à partir de ce commit, ouvre-le dans un worktree.');
       else if (memeBranche(branche(), principale)) refuser(`git reset refusé sur ${principale} : l'historique de la branche principale ne se réécrit pas.`);
       break;
     case 'clean':
@@ -920,6 +1044,32 @@ function examinerAppel(ctx, g, v, etat, profondeur = 0) {
         break;
       }
       const iCree = args.findIndex((x) => ['-b', '-B', '-c', '-C', '--create', '--force-create', '--orphan'].includes(x));
+      // La cible se lit avant ou après l'option de création : git accepte `switch main -c x` (revue B).
+      const visee = args.filter((x, i) => (iCree === -1 || (i !== iCree && i !== iCree + 1)) && (x === '-' || !x.startsWith('-')))
+        .map((x) => (x === '-' && gitLire(dossier, 'rev-parse', '--abbrev-ref', '@{-1}')) || x)[0];
+      const manque = args[iCree] === '--orphan' && gardeIci(ctx, dossier) ? 'absent' : sansGardeFou(ctx, dossier, visee, etat);
+      if (manque === 'absent') {
+        const adoption = '.claude/worktrees/adoption';
+        const suite = designe(visee, developpement)
+          ? `Le kit n'est pas encore sur ${developpement} : git worktree add ${adoption} ${developpement}, puis git -C ${adoption} merge --no-ff <branche du kit>, puis node outils/worktree.mjs fermer adoption, puis git switch ${developpement}`
+          : designe(visee, principale)
+            ? `Pour livrer : git worktree add .claude/worktrees/livraison ${principale}. Pour corriger une version livrée : node outils/worktree.mjs ouvrir <sujet> --correction`
+            : `Ouvre-le dans un worktree : git worktree add .claude/worktrees/<sujet> ${visee || '<branche>'}`;
+        refuser(`Harnais : git ${sous} refusé : le commit visé n'a pas le garde-fou en service (.claude/hooks/garde.mjs absent ou d'une autre version), l'ouvrir ici le retirerait du disque et ses règles ne s'appliqueraient plus. ${suite}`);
+        break;
+      }
+      // checkout d'un nom inconnu : peut-être un fichier, la règle des fichiers répond plus bas.
+      if (manque && (sous === 'switch' || iCree !== -1 || estCommit(dossier, visee) || etat.deplacees.length || /[$`%]/.test(visee))) {
+        refuser(`Harnais : git ${sous} refusé : « ${visee} » n'existe pas encore, ou change plus tôt sur la même ligne ; le garde-fou ne peut pas vérifier que ce commit le contient. Crée la branche, puis ouvre-la dans une commande séparée. Pour partir de ${principale}, passe par un worktree : node outils/worktree.mjs ouvrir <sujet> --correction`);
+        break;
+      }
+      // Harnais en route : la copie principale reste sur la branche de développement (revue D). Une autre branche
+      // peut porter un harnais arrêté ou un garde-fou plus ancien, et ses fiches ne sont pas celles du projet.
+      const ailleurs = iCree !== -1 || a('--detach') || (sous === 'switch' && a('-d')) || (visee && !designe(visee, developpement) && (sous === 'switch' || estCommit(dossier, visee)));
+      if (ailleurs && !a('--') && lireHarnais(ctx.racine)?.actif && gardeIci(ctx, dossier)) {
+        refuser(`Harnais : git ${sous} refusé : la copie principale reste sur ${developpement}. Un ticket s'ouvre par node outils/worktree.mjs ouvrir <sujet> ; pour toute autre branche ou un ancien commit : git worktree add .claude/worktrees/<sujet> <branche>, ou git worktree add --detach .claude/worktrees/<sujet> <commit>.`);
+        break;
+      }
       if (iCree !== -1) {
         const nom = args[iCree + 1];
         if (['-B', '-C', '--force-create'].includes(args[iCree]) && (designe(nom, principale) || designe(nom, developpement))) {
@@ -943,6 +1093,9 @@ function examinerAppel(ctx, g, v, etat, profondeur = 0) {
       break;
     }
     case 'bisect':
+      if (args[0] && !['log', 'visualize', 'view', 'terms', 'help'].includes(args[0]) && !(args[0] === 'reset' && args.length === 1) && gardeIci(ctx, dossier)) {
+        refuser('Harnais : git bisect refusé dans la copie principale : une étape ouvrirait un commit sans garde-fou. Fais la recherche dans un worktree : git worktree add --detach .claude/worktrees/bissection, puis git -C .claude/worktrees/bissection bisect start');
+      }
       // Chaque étape extrait un commit, `bisect reset <x>` extrait x : la branche courante n'est plus lue (G-05).
       if (args[0] && !['log', 'visualize', 'view', 'terms', 'help'].includes(args[0])) changerBranche(BRANCHE_INCONNUE);
       break;
@@ -951,6 +1104,12 @@ function examinerAppel(ctx, g, v, etat, profondeur = 0) {
       break;
     case 'stash':
       if (['drop', 'clear'].includes(args[0])) refuser(`git stash ${args[0]} refusé : il supprime du travail mis de côté.`);
+      // `stash branch` ouvre le commit d'où la remise est partie : avant le kit, il n'a pas de garde-fou (revue C).
+      if (args[0] === 'branch') {
+        const remise = nonOptions(args)[2] || '0';
+        const depart = `${/^\d+$/.test(remise) ? `stash@{${remise}}` : remise}^1`;
+        if (sansGardeFou(ctx, dossier, depart, etat) === 'absent' || /[$`%]/.test(remise)) refuser('Harnais : git stash branch refusé : la remise part d\'un commit sans garde-fou (.claude/hooks/garde.mjs), l\'ouvrir ici le retirerait du disque. Ouvre ce commit dans un worktree (git worktree add --detach .claude/worktrees/<sujet> <remise>^1), puis appliques-y la remise par git -C … stash apply.');
+      }
       break;
     case 'worktree':
       // Fermeture par l'outil : il retire les jonctions une à une avant le worktree
@@ -1036,7 +1195,10 @@ function examinerAppel(ctx, g, v, etat, profondeur = 0) {
       // un sous-agent est déjà arrêté par sa liste blanche.
       break;
     case 'tag':
-      if (tagEcrit(args)) demander("Création ou suppression d'un tag : il faut la validation de Fef.");
+      if (tagEcrit(args)) {
+        const refus = raisonPasBeta(ctx, args, dossier, branche());
+        if (refus !== null) demander(`Création ou suppression d'un tag : il faut la validation de Fef.${refus}`);
+      }
       break;
     default:
       break;
@@ -1052,8 +1214,15 @@ function examinerAppel(ctx, g, v, etat, profondeur = 0) {
     else refuser(`git ${sous} refusé sur une branche inconnue : la commande change de branche par une forme que le garde-fou ne suit pas. Change de branche dans une commande séparée.`);
   }
   if (ECRIT_BRANCHE.has(sous) && sous !== 'reset' && !basculeVers && !a('--abort', '--quit', '--continue', '--skip') && memeBranche(branche(), principale)) {
-    if (sous === 'merge' || sous === 'pull') demander(`${sous === 'pull' ? 'git pull (un merge)' : 'Merge'} sur ${principale} : il faut la validation explicite de Fef.`);
+    if (sous === 'merge' || sous === 'pull') demander(`${sous === 'pull' ? 'git pull (un merge)' : 'Merge'} sur ${principale} : il faut la validation explicite de Fef.${sous === 'merge' ? sansBeta(ctx, dossier, positionnels(sous, args).mots) : ''}`);
     else refuser(`git ${sous} refusé sur ${principale} : on ne commite jamais directement sur la branche principale. Travaille sur ${developpement} ou une branche feature/.`);
+  }
+  // La résolution d'un conflit de livraison est écrite à la main : Fef a accepté la version, pas ce texte.
+  if (sous === 'merge' && a('--continue') && memeBranche(branche(), principale)) {
+    demander(`Harnais : git merge --continue termine à la main un merge sur ${principale}, personne n'a relu sa résolution. Accord de Fef requis. Plutôt : merge --abort, puis un ticket qui merge ${principale} dans sa branche, relu, et une nouvelle bêta.`);
+  }
+  if (sous === 'subtree' && ['add', 'merge', 'pull'].includes(nonOptions(args)[0]) && [principale, developpement].some((b) => memeBranche(branche(), b))) {
+    demander(`Harnais : git subtree apporte sur ${branche()} du contenu qu'aucune revue n'a accepté. Accord de Fef requis.`);
   }
   // --- Configuration protégée qui arrive sur la branche de développement (R-GARDE-29, D-10) ---
   if (piloto && ['merge', 'pull', 'cherry-pick', 'commit'].includes(sous) && !a('--abort', '--quit', '--continue', '--skip') && memeBranche(branche(), developpement)) {
@@ -1061,9 +1230,140 @@ function examinerAppel(ctx, g, v, etat, profondeur = 0) {
     const liste = touches.slice(0, 3).join(', ') + (touches.length > 3 ? '…' : '');
     if (touches.length) demander(`git ${sous} sur ${developpement} change la configuration des agents ou du garde-fou (${liste}) : accord de Fef requis.`);
   }
+  verifierHarnais(ctx, sous, args, dossier, branche(), v);
   // rebase <amont> <branche> laisse le dépôt sur <branche> : les segments suivants y sont.
   if (basculeVers) changerBranche(basculeVers);
   if (sous === 'commit') etat.commit = true;
+  // Branches créées ou déplacées sur cette ligne : ce que le garde-fou en lit maintenant ne vaudra plus.
+  const lecture = sous === 'branch' && args.some((x) => /^(-l|-a|-r|--(list|all|remotes|(no-)?contains|(no-)?merged|points-at|show-current))(=|$)/.test(x));
+  const noms = nonOptions(args);
+  const ecrites = lecture ? [] : sous === 'branch' ? (a('-m', '-M', '--move', '-c', '-C', '--copy') ? noms : noms.slice(0, 1)) : sous === 'update-ref' ? noms.slice(0, 1) : refsEcrites(sous, args).map(({ ref }) => ref);
+  etat.deplacees.push(...ecrites.map((x) => x.replace(/^(refs\/)?heads\//, '')));
+}
+
+const NOM_BETA = /^v\d+\.\d+\.\d+-beta\.\d+$/;
+/**
+ * Tag bêta que Piloto pose seul (règle de Fef, 2026-12-23 : sans sa validation, la livraison reste sur la
+ * version prête à être mergée, taguée bêta). Forme unique, seule à agir sur la ligne :
+ * git tag -a vX.Y.Z-beta.N -m "…", nom nouveau, sur la tête de la branche de développement, dont tout le
+ * contenu est prouvé. Rend null si c'est elle ; sinon la précision à ajouter à la question (ou '').
+ */
+function raisonPasBeta(ctx, args, dossier, branche) {
+  if (!ctx.principal || args.length !== 4 || args[0] !== '-a' || !NOM_BETA.test(args[1]) || args[2] !== '-m') return '';
+  if (!ctx.tagSeul || !memeBranche(branche, ctx.brancheDev)) return ` Une bêta se pose seule sur la ligne, sur ${ctx.brancheDev}.`;
+  if (gitLire(dossier, 'rev-parse', '--verify', '--quiet', `refs/tags/${args[1]}`)) return ` ${args[1]} existe déjà : prends le numéro suivant.`;
+  if (!lireHarnais(ctx.racine)?.actif || !lireFiche(ctx.racine, 'dev')) return ` Rien ne prouve le contenu de ${ctx.brancheDev} : harnais arrêté, ou périmètre pas encore fixé.`;
+  const suspecte = controleDev(ctx.racine);
+  return suspecte ? ` ${suspecte}` : null;
+}
+
+/**
+ * Commits que la correction `ref` (ticket `id`) apporterait sur la branche principale sans qu'ils soient les
+ * siens, et tickets reconnus parmi eux. Pourquoi (revues B et C de Securo) : une correction qui avait repris
+ * dev ou une fonctionnalité les livrait aussi, et la question disait seulement « relue et acceptée ».
+ * Étrangers : tout ce qui est venu par un merge, ce qui est sur la première lignée de dev, et ce que porte
+ * le commit accepté d'un autre ticket (seul indice après une avance rapide).
+ */
+function apportEtranger(ctx, dossier, ref, id) {
+  const lire = (...a) => (gitLire(dossier, 'rev-list', ...a, '--') || '').split(/\r?\n/).filter(Boolean);
+  const hors = `^${ctx.branchePrincipale}`;
+  const apportes = new Set(lire(ref, hors));
+  const siens = new Set(lire('--first-parent', ref, hors));
+  const etrangers = new Set([...[...apportes].filter((c) => !siens.has(c)), ...lire('--first-parent', ctx.brancheDev, hors).filter((c) => apportes.has(c))]);
+  const tickets = [];
+  for (const f of lireFiches(ctx.racine)) {
+    const acceptes = (f.ticket && f.ticket !== id ? [f.commit, ...(f.acceptes || [])] : []).filter((c) => c && apportes.has(c));
+    if (!acceptes.length) continue;
+    tickets.push(f.ticket);
+    for (const c of acceptes) for (const y of lire(c, hors)) etrangers.add(y);
+  }
+  return { nombre: etrangers.size, tickets: [...new Set(tickets)] };
+}
+
+/** Précision pour Fef quand la version à livrer n'a pas été taguée bêta : pour une correction (fix/), l'état de sa revue. */
+function sansBeta(ctx, dossier, refs) {
+  const retard = refs.length === 1 ? Number(gitLire(dossier, 'rev-list', '--count', '--no-merges', '--right-only', '--cherry-pick', `${refs[0]}...${ctx.branchePrincipale}`, '--')) || 0 : 0;
+  return etatVersion(ctx, dossier, refs) + (retard ? ` Attention : ${ctx.branchePrincipale} contient ${retard} commit${retard > 1 ? 's' : ''} absent${retard > 1 ? 's' : ''} de cette version (correction livrée, pas reportée sur ${ctx.brancheDev} ?) : l'ensemble n'a jamais été testé.` : '');
+}
+function etatVersion(ctx, dossier, refs) {
+  const beta = refs.length && refs.every((r) => (gitLire(dossier, 'tag', '--points-at', `${r}^{commit}`) || '').split(/\r?\n/).some((x) => NOM_BETA.test(x)));
+  const t = !beta && refs.length === 1 && lireHarnais(ctx.racine)?.actif ? ticketDeBranche(ctx.racine, refs[0].replace(/^(refs\/)?heads\//, '')) : null;
+  if (t) {
+    const { nombre: n, tickets } = apportEtranger(ctx, dossier, refs[0], t.Id);
+    if (n) return ` Attention : ${refs[0]} n'est pas une correction isolée, cette branche contient aussi ${n} commit${n > 1 ? 's' : ''} venu${n > 1 ? 's' : ''} d'ailleurs (${tickets.length ? `tickets ${tickets.join(', ')}` : ctx.brancheDev}) et jamais livré${n > 1 ? 's' : ''}, sans bêta. Tout partirait sur ${ctx.branchePrincipale}.`;
+    const b = barriereMerge(ctx.racine, ctx.brancheDev, refs[0]);
+    return b.decision === 'aucune' ? ` Correction ${t.Id} relue et acceptée, sans passer par une bêta.` : ` Attention, correction ${t.Id} : ${b.raison}`;
+  }
+  return beta ? '' : ' Attention : aucune bêta (vX.Y.Z-beta.N) ne désigne ce commit.';
+}
+
+/**
+ * Barrières du harnais (harnais.mjs, demande de Fef du 2026-12-23) : sur la branche de
+ * développement, Piloto ne merge qu'un commit accepté par ses relecteurs et n'y met pas de code
+ * directement ; un sous-agent ne commite pas dans une branche figée par une revue.
+ */
+function verifierHarnais(ctx, sous, args, dossier, branche, v) {
+  if (['rm', 'mv'].includes(sous) && lireHarnais(ctx.racine) && args.some((x) => /^(\.\/)?journaux(\/harnais(\/.*)?)?\/?$/i.test(x.replace(/\\/g, '/')))) {
+    v.ajouter('deny', `Harnais : git ${sous} refusé sur journaux/harnais/, tenu par outils/revue.mjs seul.`);
+  }
+  if (args.some((x) => ['--abort', '--quit', '--skip'].includes(x))) return;
+  const c = lireHarnais(ctx.racine);
+  if (!c?.actif) return;
+  const dev = ctx.brancheDev;
+  const ecrites = refsEcrites(sous, args).map(({ ref }) => ref.replace(/^(refs\/)?heads\//, ''));
+  // Branche d'un ticket : figée pendant sa revue, et jamais rebasée une fois sa fiche ouverte.
+  const cible = sous === 'rebase' && ecrites.length ? ecrites[0] : branche;
+  if (ECRIT_BRANCHE.has(sous) && !memeBranche(cible, dev)) {
+    const raison = barriereBranche(ctx.racine, cible, sous, ctx.type);
+    if (raison) v.ajouter('deny', `Harnais : git ${sous} refusé, ${raison}.`);
+  }
+  if (!ctx.principal) return;
+  // Retenu pour l'accord de Fef : il ne vaut que pour une commande qui déplace la branche (harnais.mjs, noterCommande).
+  if ((ECRIT_BRANCHE.has(sous) && memeBranche(branche, dev)) || ecrites.some((x) => memeBranche(x, dev))) v.deplaceDev = true;
+  if (sous === 'worktree' && args[0] === 'add' && args.some((x) => x === '-b' || x === '-B')) {
+    v.ajouter('deny', 'Harnais : le worktree d\'un ticket s\'ouvre par « node outils/worktree.mjs ouvrir <sujet> » (périmètre de la version, jonctions), avec --correction pour partir de la version livrée.');
+  }
+  if (ecrites.some((x) => memeBranche(x, dev))) {
+    v.ajouter('ask', `Harnais : git ${sous} écrit ${dev} sans passer par un merge contrôlé. Accord de Fef requis.`);
+  }
+  if (!memeBranche(branche, dev)) return;
+  const { mots } = positionnels(sous, args);
+  const tete = gitLire(dossier, 'rev-parse', 'HEAD');
+  if ((sous === 'rebase' && !ecrites.length) || (sous === 'reset' && mots[0] && estCommit(dossier, mots[0]) && gitLire(dossier, 'rev-parse', `${mots[0]}^{commit}`) !== tete)) {
+    v.ajouter('ask', `Harnais : git ${sous} déplace ${dev} vers un autre historique. Accord de Fef requis.`);
+    return;
+  }
+  if (sous === 'merge' && args.includes('--continue')) {
+    v.ajouter('ask', `Harnais : git merge --continue termine à la main un merge sur ${dev}, sa résolution n'a pas été relue. Accord de Fef requis.`);
+    return;
+  }
+  if (sous === 'merge' && mots.length > 1) {
+    v.ajouter('deny', `Harnais : merge de plusieurs branches refusé sur ${dev} : une branche à la fois, chaque commit de merge prouve ce qui a été relu.`);
+    return;
+  }
+  if (sous === 'merge' || (sous === 'pull' && mots[0] === '.')) {
+    for (const ref of sous === 'merge' ? mots : mots.slice(1)) {
+      const b = barriereMerge(ctx.racine, dev, ref);
+      if (b.decision !== 'aucune') v.ajouter(b.decision, b.raison);
+      else if (sous === 'merge' && !args.includes('--no-ff')) v.ajouter('deny', "Harnais : le merge d'un ticket s'écrit avec --no-ff : son commit de merge prouve ce qui a été relu.");
+    }
+  } else if (['pull', 'cherry-pick', 'am', 'apply', 'revert'].includes(sous)) {
+    v.ajouter('ask', `Harnais : git ${sous} apporte sur ${dev} du code qu'aucune revue n'a accepté. Accord de Fef requis.`);
+  } else if (['commit', 'add', 'stage'].includes(sous)) {
+    const fichiers = sous === 'commit' ? fichiersApportes('commit', args, dossier) : aAjouter(args, dossier);
+    const refuses = [...new Set(horsRevueRefuses(c, fichiers))];
+    const enMerge = sous === 'commit' && gitLire(dossier, 'rev-parse', '--verify', '--quiet', 'MERGE_HEAD');
+    if (enMerge) v.ajouter('ask', `Harnais : ce commit termine à la main un merge sur ${dev}, sa résolution n'a pas été relue. Merge plutôt ${dev} dans la branche du ticket, puis fais-la relire. Accord de Fef requis.`);
+    else if (refuses.length) v.ajouter('ask', `Harnais : git ${sous} met directement sur ${dev} des fichiers qui passent par un ticket et une revue (${refuses.slice(0, 3).join(', ')}${refuses.length > 3 ? '…' : ''}). Accord de Fef requis.`);
+  }
+}
+
+/** Fichiers changés que « git add » préparerait (tout, sans chemin). */
+function aAjouter(args, dossier) {
+  const { mots, chemins } = positionnels('add', args);
+  const vises = [...mots, ...chemins];
+  const sortie = gitLire(dossier, '-c', 'core.quotepath=off', 'status', '--porcelain', '--untracked-files=all', ...(vises.length ? ['--', ...vises] : []));
+  return sortie ? sortie.split(/\r?\n/).filter(Boolean).map((l) => l.replace(/^.{1,2} +/, '').replace(/^.* -> /, '').replace(/^"|"$/g, '')) : [];
 }
 
 /**
@@ -1441,7 +1741,8 @@ export function verifierGit(ctx, commandeBrute, v, outil = 'Bash') {
   const { commande } = outil === 'PowerShell' || outil === 'Cmd' ? { commande: commandeBrute } : heredocs(commandeBrute);
   // branches : branche suivie par dépôt (G-05) ; crees : worktrees créés par la commande ;
   // bascule : la commande change de branche ; ecritures : sous-commandes qui écrivent la branche courante.
-  const etat = { branches: new Map(), crees: [], bascule: false, ecritures: [], commit: false, tests: false };
+  const etat = { branches: new Map(), crees: [], deplacees: [], bascule: false, ecritures: [], commit: false, tests: false };
+  ctx.tagSeul = /^\s*git tag -a [\w.-]+ -m ("[^"$`\\]*"|'[^']*'|[\w.-]+)\s*$/.test(commandeBrute);
   examinerCommandeGit(ctx, commande, v, outil, etat, ctx.cwd);
   // Pour le contrôle croisé des shells de la même commande (verifierBasculesCroisees).
   if (ctx.lectures) {

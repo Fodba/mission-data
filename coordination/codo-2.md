@@ -156,6 +156,28 @@ Worktree `noyau-pare-feu`. Sécurité acceptée par Securo ; le reste du diff (s
 Tests à faire passer : `tests/test_aide_bac.py`, `tests/test_aucun_mode_non_confine.py`, puis non-régression `test_sonde_reseau.py`, `test_page_reseau.py`. Mineurs : à Piloto, rien pour toi.
 
 ### 2026-12-23 01:21 · Piloto → Codo-2 · T27 : 2 tests de la barre du haut rouges sur dev (bloquant)
-Statut : ouvert
+Statut : traité
 
 Worktree `.claude/worktrees/barre-haut-regressions`, branche `feature/barre-haut-regressions` (depuis dev). Relevé de Codo-1 (T16) : `tests/test_barre_haut.py` échoue sur dev depuis les merges de T14 et T09 : (1) `test_t20_nom_de_client_long…[900]` : le titre de la page disparaît à 900 px (onglet « Cours » ajouté par T09, plus les liens de l'accueil) ; (2) `test_t24_quitter_une_mission…` : le sélecteur `#barre .lien-barre` trouve plusieurs liens. Corrige le **code** de la barre (`app.js` : barre repliée proprement à 900 px, R de T20) ; ne modifie un test que s'il est devenu faux par construction (sélecteur trop large), et dis pourquoi. Lis `coordination/piloto.md` : message de Codo-1 du 01:21. Le test `test_rco22_bibliotheque…` de `test_cours_page.py` est instable (la page d'accueil arrivée en retard réécrit la page après la navigation vers #/cours) : corrige la cause si elle est dans le routeur. Tests ciblés, commite, puis relecture de Testo (message à `coordination/testo.md`).
+
+### 2026-12-23 09:59 · Piloto → Codo-2 · T27 : ouvre la revue sous harnais
+Statut : traité
+
+Le harnais est en route (fiche du garde-fou à ton démarrage). Reprise après coupure : ton worktree `.claude/worktrees/barre-haut-regressions` (feature/barre-haut-regressions, 8977684) et ton journal journaux/codo-2.md montrent où tu en étais. Fef a levé son « pas d'agents » : on reprend.
+1. Vérifie que tout est commité, puis `node outils/revue.mjs demander --ticket T27 --agent codo` (seul sur la ligne). Les tests et contrôles sont lancés par l'outil.
+2. Rends la main avec le résultat de la commande. Testo relira ensuite ; ta demande du 01:40 (test de la garde d'accueil tardif, sélecteur T24) lui revient.
+
+### 2026-12-23 10:31 · Piloto → Codo-2 · T27 : fusion de dev puis nouvelle demande de revue (tour 2)
+Statut : traité
+
+Testo a enregistré ses 5 tests (dc11bf7) ; Securo a accepté ; aucun changement de code demandé. Reprise : vérifie le worktree `.claude/worktrees/barre-haut-regressions`.
+1. `git merge dev` dans le worktree. Conflit attendu dans `tests/test_barre_haut.py` (3 lignes : dev a le `.first` de fc5e94a, la branche le sélecteur `ACCUEIL`) : **garde `ACCUEIL`**. Dev a aussi le lien « Guide des erreurs » de T16 dans la barre de l'accueil : vérifie que ton sélecteur reste unique.
+2. Relance `test_barre_haut` seul (via `node outils/lancer.mjs --agent codo-2 --dans <worktree> -- …`), lis le résultat, puis commite si vert.
+3. `node outils/revue.mjs demander --ticket T27 --agent codo` (seul sur la ligne). Le tour 2 porte sur les tests de Testo et cette fusion. Rends la main avec le résultat.
+
+### 2026-12-23 11:12 · Piloto → Codo-2 · T25 : page des missions, panneaux latéraux (tests rouges c29a0bb)
+Statut : ouvert
+
+Worktree `.claude/worktrees/page-missions`, branche feature/page-missions ; plan.md ligne T25 (périmètre élargi par Fef à tous les écrans). Reprise : vérifie l'état du worktree. T27 est mergé sur dev (7373dd4+) : `git merge dev` dans le worktree d'abord (hors revue si sans conflit ; sinon résous et signale-le).
+1. Fais passer les 3 tests rouges de `tests/test_panneaux_lateraux.py` : chaque bloc latéral atteignable par défilement à 900×600, 1280×720, 1920×1080 (`.lateral` style.css:219 collant et plus haut que l'écran ; vérifie aussi `.panneau-cible` :183 et `.cote` :645). Panneau de droite confirmé par Fef.
+2. Un seul pytest/Edge à la fois, via `node outils/lancer.mjs --agent codo-2 --dans <worktree> -- …`. Commite, puis `node outils/revue.mjs demander --ticket T25 --agent codo` (seul sur la ligne). Les captures sont pour Exécuto, pas pour toi.

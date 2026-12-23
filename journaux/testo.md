@@ -242,3 +242,19 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 01:25 · T25 : c29a0bb, 25 tests (3 rouges missions, 22 verts) ; message à Piloto ; suite : relecture ee7930a
 - 01:30 · Relecture ee7930a : Python et JS de fusion relus ; test_barre_haut strict mode corrigé (.first) ; test R-ER-04 écrit (test_erreurs_lexique.py) ; lancement
 - 01:31 · ee7930a acceptée ; fc5e94a (test_erreurs_lexique 4 verts, test_barre_haut 16/17, t20[900] rouge préexistant) ; messages Piloto, Codo-1
+- 01:34 · T26 : 047d98d, 58 tests (18 rouges, 40 verts) vus sur la copie de T16 ; message à Piloto (erreur de compte dans le message de commit signalée)
+- 01:34 · FIN : T25 rouges c29a0bb (3/25), ee7930a acceptée (fc5e94a), T26 rouges 047d98d (18/58, vus sur la copie de T16) ; prochaine action : relancer test_import_durci dans le worktree après la fusion de dev par Piloto
+- 10:04 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 10:05 · DÉBUT : T27 revue tour 1 (8977684)
+- 10:09 · T27 : diff relu ; 5 tests T27 ajoutés à test_barre_haut.py (accueil tardif ×4, introduction passée) ; lancement sur la branche
+- 10:15 · T27 : 5 tests vus rouges sur 090e48f (copie .tmp/testo/t27-rouge, bonne raison : accueil ou page d'erreur sur les cours), verts sur la branche ; lancement de test_barre_haut entier
+- 10:22 · T27 : test_barre_haut 22/22 vert ; commit refusé (branche figée) → tests sauvegardés .tmp/testo/t27/, worktree propre ; verdict refusé (1 majeur test, 1 mineur) ; message à Piloto
+- 10:22 · FIN : T27 tour 1 rendu (refusé : tests à commiter après libération de la branche) ; prochaine action : commiter .tmp/testo/t27/test_barre_haut.py et revue.mjs tests --sans-rouge
+- 10:28 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 10:31 · T27 : 5 tests commités (dc11bf7) et enregistrés par revue.mjs tests --sans-rouge ; message à Piloto
+- 10:31 · FIN : T27 tests enregistrés (dc11bf7) ; prochaine action : revue tour 2 à la demande de Piloto
+- 10:49 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 10:51 · T27 tour 2 : diff de fusion 6e893d2 relu (app.js routeur, accueil.js, recit.js, test_barre_haut inchangé depuis dc11bf7) ; lancement de test_barre_haut
+- 10:58 · T27 tour 2 : test_barre_haut 22/22 vert sur 6e893d2 ; lancement de test_erreurs_client (routeur M-ER-03 de dev)
+- 11:01 · T27 tour 2 : test_erreurs_client 5/5 ; verdict accepté enregistré ; message à Piloto
+- 11:02 · FIN : T27 tour 2 accepté (6e893d2) ; prochaine action : selon Piloto
