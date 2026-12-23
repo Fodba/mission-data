@@ -31,11 +31,18 @@
   --t-num: #a8681a;
   --ambre-texte: #5d3a0c;  /* petit texte sur --ambre-clair (charte) */
   --focus: #1d6b66;
+  /* Hauteur de la barre du haut, bordure comprise : tout ce qui se colle sous elle (bande du sommaire, bandeau d'état
+     global, panneau de cours, arrivée sur une ancre) se règle sur cette valeur. */
+  --haut-barre: 52px;
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
+/* `body` s'allonge avec la page (`min-height`, jamais `height`) : il est le bloc conteneur de la barre collante ;
+   borné à une fenêtre de haut, il l'emportait hors de l'écran dès une fenêtre de défilement (T32). */
+html { height: 100%; }
 body {
+  margin: 0;
+  min-height: 100%;
   font-family: var(--police);
   font-size: 15px;
   line-height: 1.5;
@@ -51,7 +58,7 @@ h1, h2, h3 { font-family: var(--police-titre); letter-spacing: -.01em; margin: 0
 
 /* -- Barre du haut ------------------------------------------------------- */
 .barre {
-  height: 52px; display: flex; align-items: center; gap: 18px; padding: 0 20px;
+  height: var(--haut-barre); display: flex; align-items: center; gap: 18px; padding: 0 20px;
   background: var(--carte); border-bottom: 1px solid var(--trait); position: sticky; top: 0; z-index: 20;
 }
 .marque { display: flex; align-items: center; gap: 9px; flex: none; white-space: nowrap; font-weight: 650; font-size: 15px; color: var(--encre); text-decoration: none; }
@@ -196,7 +203,8 @@ a.btn:not(.primaire) { color: var(--encre); }
 
 /* -- Carte de campagne ----------------------------------------------------- */
 .campagne { display: grid; grid-template-columns: 1fr 320px; gap: 28px; align-items: start; }
-.chapitre { margin-bottom: 30px; }
+/* Un chapitre amené en haut de la fenêtre (« Vu » sur la bulle d'Inès, campagne.js) s'arrête 20 px sous la barre. */
+.chapitre { margin-bottom: 30px; scroll-margin-top: calc(var(--haut-barre) + 20px); }
 .chapitre-tete { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
 .chapitre-tete .num { font-family: var(--police-titre); font-weight: 700; color: var(--accent); font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
 .chapitre-tete h2 { font-size: 19px; }
@@ -248,7 +256,7 @@ a.btn:not(.primaire) { color: var(--encre); }
 .jauge.ambre > i { background: var(--ambre); }
 
 /* -- Mission ------------------------------------------------------------- */
-.mission { display: grid; grid-template-columns: minmax(340px, 400px) 1fr; height: calc(100vh - 52px); }
+.mission { display: grid; grid-template-columns: minmax(340px, 400px) 1fr; height: calc(100vh - var(--haut-barre)); }
 .mission.avec-variables { grid-template-columns: minmax(340px, 400px) 1fr 280px; }
 .brief { border-right: 1px solid var(--trait); background: var(--carte); overflow-y: auto; padding: 22px 24px 40px; }
 .demandeur { display: flex; align-items: center; gap: 11px; margin-bottom: 16px; }
@@ -917,8 +925,9 @@ table.donnees th .ib-bulle { left: auto; right: -8px; }
 .verdict-erreur { margin-top: 12px; }
 @media (max-width: 700px) { .erreur-jeu dl { grid-template-columns: 1fr; gap: 2px; } .erreur-jeu dd { margin-bottom: 8px; } }
 
-/* Bandeau d'un état global : jeu injoignable (R-ER-22, M-ER-03) */
-.bandeau-global { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 16px; padding: 12px 22px;
+/* Bandeau d'un état global : jeu injoignable (R-ER-22, M-ER-03). Collé sous la barre, jamais par-dessus : la barre
+   (navigation, XP) reste utilisable pendant la panne. */
+.bandeau-global { position: sticky; top: var(--haut-barre); z-index: 60; display: flex; align-items: center; gap: 16px; padding: 12px 22px;
   background: var(--ambre-clair); color: var(--ambre-texte); border-bottom: 1px solid #e3cda9; }
 .bandeau-global strong { font-size: 16px; display: block; }
 .bandeau-global .btn { margin-left: auto; flex: none; }
@@ -1039,7 +1048,7 @@ table.donnees th .ib-bulle { left: auto; right: -8px; }
 .termes { margin: 0; }
 
 /* Panneau latéral : le cours à côté d'une mission, sans la quitter (R-CO-21). */
-.panneau-cours { position: fixed; top: 52px; right: 0; bottom: 0; width: min(560px, 92vw); background: var(--carte); border-left: 1px solid var(--trait-2);
+.panneau-cours { position: fixed; top: var(--haut-barre); right: 0; bottom: 0; width: min(560px, 92vw); background: var(--carte); border-left: 1px solid var(--trait-2);
   box-shadow: var(--ombre-forte); z-index: 30; display: flex; flex-direction: column; animation: apparition .15s; }
 .panneau-cours:focus { outline: none; }
 .panneau-cours > header { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--trait); }
@@ -1059,12 +1068,12 @@ table.donnees th .ib-bulle { left: auto; right: -8px; }
   .panneau-cours .corps-panneau { padding: 8px 28px 48px; }
   .panneau-cours .cours-lecture { margin: 0 auto; }
 }
-/* Fenêtre étroite : une colonne. Le sommaire devient une bande collante sous la barre du haut (49 px), qui garde
+/* Fenêtre étroite : une colonne. Le sommaire devient une bande collante (49 px) sous la barre du haut, qui garde
    « Tous les cours » et le bouton « Sections » à portée pendant toute la lecture ; la liste des sections s'y déplie
    par-dessus le texte (Grapho, défaut 4 du 2026-12-23). Les titres de section s'arrêtent sous la bande. */
 @media (max-width: 900px) {
   .cours-page { grid-template-columns: minmax(0, 1fr); }
-  .sommaire { top: var(--sous-barre, 52px); z-index: 15; flex-direction: row; align-items: center; gap: 10px; max-height: none; overflow: visible;
+  .sommaire { top: var(--haut-barre); z-index: 15; flex-direction: row; align-items: center; gap: 10px; max-height: none; overflow: visible;
     margin: -28px -28px 16px; padding: 7px 28px; background: var(--papier); border-bottom: 1px solid var(--trait); }
   .sommaire .retour-cours { margin: 0; flex: none; white-space: nowrap; }
   .sommaire .sur-titre { display: none; }
