@@ -257,6 +257,12 @@ class _Retenue:
         self.tenues.clear()
 
 
+ACCUEIL = '#barre .lien-barre[href="#/introduction"]'
+"""Lien propre à la barre de l'accueil (« Revoir l'introduction ») : signe que la barre est celle de l'accueil.
+`#barre .lien-barre` seul désigne aujourd'hui trois liens (introduction, aide du bac à sable de T14, cours de T09)
+et viole le mode strict de Playwright."""
+
+
 def _adresse_mission(page, pid: str) -> str:
     return page.url.split("#")[0] + f"#/p/{pid}/m/{MISSION}"
 
@@ -306,7 +312,7 @@ def test_t24_quitter_une_mission_en_chargement_ne_reecrit_ni_la_barre_ni_la_page
     retenue = None
     try:
         _ouvrir(page, jeu)
-        expect(page.locator("#barre .lien-barre")).to_be_visible()
+        expect(page.locator(ACCUEIL)).to_be_visible()
         retenue = _Retenue(page, f"/api/parties/{partie}", chemin_mission)
         page.goto(_adresse_mission(page, partie))
         for _ in range(50):
@@ -316,7 +322,7 @@ def test_t24_quitter_une_mission_en_chargement_ne_reecrit_ni_la_barre_ni_la_page
         assert len(retenue.tenues) == 2, f"partie et mission non demandées ensemble : {sorted(retenue.vus)}"
 
         page.locator("#barre .marque").click()
-        expect(page.locator("#barre .lien-barre")).to_be_visible()
+        expect(page.locator(ACCUEIL)).to_be_visible()
         expect(page.locator("#app [data-chemin]").first).to_be_visible()
 
         chemins = sorted(retenue.vus)
@@ -325,7 +331,7 @@ def test_t24_quitter_une_mission_en_chargement_ne_reecrit_ni_la_barre_ni_la_page
             retenue.relacher()
         page.wait_for_timeout(500)  # laisse au code de la page le temps de traiter les réponses tardives
         expect(page.locator("#barre .xp")).to_have_count(0)
-        expect(page.locator("#barre .lien-barre")).to_be_visible()
+        expect(page.locator(ACCUEIL)).to_be_visible()
         expect(page.locator("#app .mission")).to_have_count(0)
         expect(page.locator("#app [data-chemin]").first).to_be_visible()
     finally:

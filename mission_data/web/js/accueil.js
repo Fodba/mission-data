@@ -1,7 +1,7 @@
 // Accueil (R-SC-06, maquette graphisme/maquettes/accueil-dossier.html) : les exemples présentés en dossiers
 // clients, le dépôt « Apporter votre propre dossier », les parties en cours avec leur client et leur question.
 // Au premier lancement, l'introduction s'ouvre à sa place (R-SC-05).
-import { api, esc, nombre, anneau, toast } from "./outils.js";
+import { api, esc, nombre, anneau, toast, gardeDePage } from "./outils.js";
 import { majBarre } from "./app.js";
 import { pageIntroduction } from "./recit.js";
 
@@ -33,10 +33,15 @@ function carteDossier(x, k) {
 
 /** Page d'accueil ; au premier lancement, l'introduction s'affiche d'abord, puis l'accueil. */
 export async function pageAccueil(app) {
+  // L'accueil s'écrit après deux appels ; si le joueur est déjà ailleurs (lien « Cours » de la barre, cliqué
+  // pendant l'introduction ou le chargement), il n'écrase ni la barre ni la page de sa nouvelle destination.
+  const quitte = gardeDePage();
   const prefs = await api("/api/preferences");
+  if (quitte()) return;
   if (!prefs.introduction_vue) return pageIntroduction(app, () => pageAccueil(app));
   majBarre({ accueil: true });
   const d = await api("/api/accueil");
+  if (quitte()) return;
   const parties = d.parties.map(lignePartie).join("");
   const reprendre = d.parties.length
     ? `<div class="liste">${parties}</div><a class="btn" href="#/p/${esc(d.parties[0].id)}">Reprendre la dernière partie →</a>`

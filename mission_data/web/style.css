@@ -59,7 +59,7 @@ h1, h2, h3 { font-family: var(--police-titre); letter-spacing: -.01em; margin: 0
 /* Le fil d'Ariane est la seule partie élastique de la barre : tout le reste (marque, onglets, XP) garde sa taille
    et ne se replie jamais sur deux lignes. Quand la place manque, le titre de la page s'abrège d'abord (ellipse),
    puis le nom du client ; la cible reste lisible en entier. Le nom du client (saisi, jusqu'à 80 caractères) est borné à
-   26 caractères de large : au-delà, ellipse, pour ne jamais chasser la cible ni le titre. */
+   26 caractères de large (22 sous 1000 px) : au-delà, ellipse, pour ne jamais chasser la cible ni le titre. */
 .barre .fil { display: flex; align-items: center; gap: 8px; color: var(--encre-2); font-size: 14px; min-width: 0; flex: 0 1 auto; white-space: nowrap; overflow: hidden; }
 .barre .fil > * { flex: none; }
 .barre .fil .sep { color: var(--trait-2); }
@@ -76,10 +76,17 @@ h1, h2, h3 { font-family: var(--police-titre); letter-spacing: -.01em; margin: 0
 .xp { display: flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; font-weight: 650; font-size: 14px; color: var(--ambre); background: var(--ambre-clair); padding: 4px 10px; border-radius: 99px; }
 
 /* Fenêtre étroite : la marque se réduit au logo, la cible disparaît du fil (elle reste dans le titre de la page),
-   les onglets se resserrent. */
+   les onglets se resserrent.
+   Dès 1000 px, dans une partie, les quatre onglets (avec « Cours ») et l'XP laissent au fil environ 320 px à 900 px :
+   avec le nom « Mission Data », le client et la cible, il ne restait rien pour le titre de la page, coupé à zéro.
+   La marque se réduit donc au logo dans une partie (le logo reste le lien de l'accueil, nommé par son
+   `aria-label`) et le nom du client est borné plus court : le titre de la page garde une centaine de pixels. Hors
+   partie, la barre a de la place et garde le nom du jeu. */
 @media (max-width: 1000px) {
   .barre { gap: 12px; padding: 0 14px; }
   .onglets a { padding: 6px 9px; }
+  .barre.dans-partie .marque span { display: none; }
+  .barre .fil a { max-width: 22ch; }
 }
 @media (max-width: 760px) {
   .marque span { display: none; }

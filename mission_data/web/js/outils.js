@@ -13,6 +13,16 @@ export const ADRESSE_AIDE_BAC = "#/aide/bac-a-sable";
 export const TITRE_AIDE_BAC = "Ce que le bac à sable protège";
 
 /**
+ * Garde d'une page qui écrit après une attente : rend une fonction vraie dès que le joueur a quitté l'adresse
+ * courante (le fragment `#/…` a changé). Une page dont la réponse arrive après le départ du joueur ne doit écrire
+ * ni la barre du haut ni `#app`, qui appartiennent alors à la page ouverte entre-temps (T24, T27).
+ */
+export function gardeDePage() {
+  const page = location.hash;
+  return () => location.hash !== page;
+}
+
+/**
  * Appel de contrôle : vrai si le serveur accepte `jeton` comme jeton de session (avec le cookie du lancement).
  * Sert à ne ranger qu'un jeton valide. Un refus n'affiche pas l'écran « relancer le jeu » : c'est le jeton
  * déjà rangé, s'il y en a un, qui reste en usage. Une panne du réseau vaut refus.

@@ -41,7 +41,10 @@ export function majBarre({ partie = null, onglet = null, titre = null, xp = null
   const liens = (accueil ? `<a class="lien-barre" href="#/introduction">Revoir l'introduction</a>
     <a class="lien-barre" href="${ADRESSE_AIDE_BAC}">Aide : bac à sable</a>` : "")
     + (partie ? "" : `<a class="lien-barre${cours ? " actif" : ""}" href="#/cours">Cours</a>`);
-  barre.innerHTML = `<a class="marque" href="#/">${LOGO}<span>Mission Data</span></a>
+  // `dans-partie` laisse la feuille de style réduire la marque au logo quand la fenêtre est étroite (style.css) ;
+  // l'`aria-label` nomme alors le lien, son texte n'étant plus affiché.
+  barre.classList.toggle("dans-partie", Boolean(partie));
+  barre.innerHTML = `<a class="marque" href="#/" aria-label="Mission Data, accueil" title="Mission Data, accueil">${LOGO}<span>Mission Data</span></a>
     <div class="fil">${fil}</div><div class="espace"></div>${onglets}${liens}
     ${xp !== null ? `<div class="xp" title="Points d'expérience">★ ${xp} XP</div>` : ""}`;
 }
@@ -109,6 +112,7 @@ async function router() {
     else if (typeof suite === "function") { try { suite(); } catch { /* rien */ } }
   } catch (e) {
     if (e instanceof SessionExpiree) { app.innerHTML = ""; return; }  // l'écran « relancer le jeu » est affiché
+    if (numero !== navigation) return;  // l'erreur d'une page abandonnée ne recouvre pas la page ouverte depuis
     app.innerHTML = `<div class="page"><div class="carte" style="padding:24px"><h2>Impossible d'afficher cette page</h2>
       <p class="muet">${esc(e.message)}</p><a class="btn" href="#/">Revenir à l'accueil</a></div></div>`;
   }

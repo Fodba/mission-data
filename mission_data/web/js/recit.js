@@ -3,7 +3,7 @@
 // Maquettes : graphisme/maquettes/introduction.html, accueil-dossier.html, carte-recit.html.
 // Les textes viennent du serveur (`recit.py`) ; tout ce qui en vient, ou que le joueur a saisi, est échappé ici
 // (R-SEC-09) : aucun texte du dossier n'est jamais interprété comme du HTML.
-import { api, esc, el, enLigne, nombre, avatar, toast, ROLES_JURY, SessionExpiree } from "./outils.js";
+import { api, esc, el, enLigne, nombre, avatar, toast, ROLES_JURY, SessionExpiree, gardeDePage } from "./outils.js";
 import { majBarre } from "./app.js";
 
 const INES = { nom: "Inès Garnier", demandeur: "cheffe" };
@@ -75,8 +75,12 @@ function volets(b) {
  * « Passer l'introduction » et le dernier bouton enregistrent la préférence : elle ne s'ouvrira plus seule.
  */
 export async function pageIntroduction(app, apres = null) {
+  // La barre de l'introduction offre le lien « Cours » : le joueur peut partir pendant un appel, et l'introduction
+  // ne doit alors plus écrire la page ni enchaîner sur l'accueil par-dessus sa nouvelle destination.
+  const quitte = gardeDePage();
   majBarre({ etapes: ["Premier jour au cabinet"] });
   const { bareme } = await api("/api/accueil");
+  if (quitte()) return;
   const liste = volets(bareme);
   let n = 0;
   const terminer = async () => {
@@ -86,6 +90,7 @@ export async function pageIntroduction(app, apres = null) {
       if (e instanceof SessionExpiree) return;
       toast(e.message, 5000);
     }
+    if (quitte()) return;
     window.scrollTo(0, 0);
     if (apres) apres();
     else location.hash = "#/";
