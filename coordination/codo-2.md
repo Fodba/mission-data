@@ -166,3 +166,11 @@ Statut : traité
 Le harnais est en route (fiche du garde-fou à ton démarrage). Reprise après coupure : ton worktree `.claude/worktrees/barre-haut-regressions` (feature/barre-haut-regressions, 8977684) et ton journal journaux/codo-2.md montrent où tu en étais. Fef a levé son « pas d'agents » : on reprend.
 1. Vérifie que tout est commité, puis `node outils/revue.mjs demander --ticket T27 --agent codo` (seul sur la ligne). Les tests et contrôles sont lancés par l'outil.
 2. Rends la main avec le résultat de la commande. Testo relira ensuite ; ta demande du 01:40 (test de la garde d'accueil tardif, sélecteur T24) lui revient.
+
+### 2026-12-23 10:31 · Piloto → Codo-2 · T27 : fusion de dev puis nouvelle demande de revue (tour 2)
+Statut : ouvert
+
+Testo a enregistré ses 5 tests (dc11bf7) ; Securo a accepté ; aucun changement de code demandé. Reprise : vérifie le worktree `.claude/worktrees/barre-haut-regressions`.
+1. `git merge dev` dans le worktree. Conflit attendu dans `tests/test_barre_haut.py` (3 lignes : dev a le `.first` de fc5e94a, la branche le sélecteur `ACCUEIL`) : **garde `ACCUEIL`**. Dev a aussi le lien « Guide des erreurs » de T16 dans la barre de l'accueil : vérifie que ton sélecteur reste unique.
+2. Relance `test_barre_haut` seul (via `node outils/lancer.mjs --agent codo-2 --dans <worktree> -- …`), lis le résultat, puis commite si vert.
+3. `node outils/revue.mjs demander --ticket T27 --agent codo` (seul sur la ligne). Le tour 2 porte sur les tests de Testo et cette fusion. Rends la main avec le résultat.

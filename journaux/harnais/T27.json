@@ -40,19 +40,24 @@
   "etat": "corrections",
   "tests": {
     "empreintes": {
-      "tests/test_barre_haut.py": "51457f4cea1964b5fbfa4adacae642042bae404d"
+      "tests/test_barre_haut.py": "fad8049435220dcd88c2de3227b508405365b515"
     },
-    "commit": "8977684cf301929e4e3b972704725a3765d4aed8",
-    "tour": 0,
+    "commit": "dc11bf7992bfd96ac4d9d7f20e6ec3d1893822bc",
+    "tour": 1,
     "rouge": false,
-    "raison": "commencé avant le harnais",
-    "quand": "2026-12-23T08:57:20.384Z"
+    "raison": "Code déjà corrigé en 8977684 ; les 5 tests T27 ont été vus rouges hors harnais sur 090e48f (copie .tmp/testo/t27-rouge : accueil ou page d'erreur écrits sur les cours), verts sur 8977684",
+    "quand": "2026-12-23T09:30:47.383Z"
   },
   "sans_rouge": [
     {
       "raison": "commencé avant le harnais",
       "tour": 0,
       "quand": "2026-12-23T08:57:20.384Z"
+    },
+    {
+      "raison": "Code déjà corrigé en 8977684 ; les 5 tests T27 ont été vus rouges hors harnais sur 090e48f (copie .tmp/testo/t27-rouge : accueil ou page d'erreur écrits sur les cours), verts sur 8977684",
+      "tour": 1,
+      "quand": "2026-12-23T09:30:47.383Z"
     }
   ],
   "commit": "8977684cf301929e4e3b972704725a3765d4aed8",

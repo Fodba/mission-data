@@ -462,6 +462,6 @@ Statut : fait (refusé : 1 majeur test, 1 mineur ; piloto.md)
 Worktree `.claude/worktrees/barre-haut-regressions`, commit figé 8977684. Relis le diff, ta demande de Codo-2 du 01:40 (coordination/testo.md) en tête : (1) sélecteur `ACCUEIL` modifié dans `test_barre_haut` (T24), à valider ; (2) test déterministe de la garde `gardeDePage` (accueil tardif après « Passer l'introduction ») : écris-le si possible, sinon `non_automatisable` motivé. Rends ton verdict par `node outils/revue.mjs verdict --ticket T27 --agent testo --fichier .tmp/testo/T27.json` (seul sur la ligne). Un seul pytest/Edge à la fois.
 
 ### 2026-12-23 10:27 · Piloto → Testo · T27 : enregistre tes 5 tests (corrections du tour 1)
-Statut : ouvert
+Statut : fait
 
 La branche est libérée (tous les verdicts rendus ; Securo a accepté). Liste : journaux/harnais/T27-corrections-1.md. Commite dans `.claude/worktrees/barre-haut-regressions` tes 5 tests sauvegardés (.tmp/testo/t27/test_barre_haut.py), enregistre-les par `node outils/revue.mjs tests --ticket T27 --fichiers tests/test_barre_haut.py --sans-rouge "…"` (seul sur la ligne), puis rends la main : Codo-2 refera la demande de revue. Mineur de ta revue (mission.js:424/452 garde à la main) : à moi, je le note.

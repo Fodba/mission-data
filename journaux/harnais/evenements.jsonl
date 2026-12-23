@@ -10,3 +10,5 @@
 {"quand":"2026-12-23T09:22:05.939Z","type":"outil","id":"1798017724169-14996","action":"verdict","ok":true,"ms":1768,"agent":"testo","ticket":"T27"}
 {"quand":"2026-12-23T09:22:26.873Z","type":"refus","agent":"testo","ticket":null,"regle":"heures","texte":"Heure non lue : 2026-12-23 10:04, alors qu'il est 10:22 (2026-12-23). Une ligne de journal ou un titre de message porte l'heure de son écriture. Fais-la lire pa"}
 {"quand":"2026-12-23T09:26:21.182Z","type":"outil","id":"1798017980015-13984","action":"verdict","ok":true,"ms":1098,"agent":"securo","ticket":"T27"}
+{"quand":"2026-12-23T09:30:44.978Z","type":"debut","id":"1798018243992-7052","action":"tests","agent":"testo","ticket":"T27"}
+{"quand":"2026-12-23T09:30:47.589Z","type":"outil","id":"1798018243992-7052","action":"tests","ok":true,"ms":3594,"agent":"testo","ticket":"T27"}

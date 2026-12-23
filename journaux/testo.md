@@ -250,3 +250,6 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 10:15 · T27 : 5 tests vus rouges sur 090e48f (copie .tmp/testo/t27-rouge, bonne raison : accueil ou page d'erreur sur les cours), verts sur la branche ; lancement de test_barre_haut entier
 - 10:22 · T27 : test_barre_haut 22/22 vert ; commit refusé (branche figée) → tests sauvegardés .tmp/testo/t27/, worktree propre ; verdict refusé (1 majeur test, 1 mineur) ; message à Piloto
 - 10:22 · FIN : T27 tour 1 rendu (refusé : tests à commiter après libération de la branche) ; prochaine action : commiter .tmp/testo/t27/test_barre_haut.py et revue.mjs tests --sans-rouge
+- 10:28 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 10:31 · T27 : 5 tests commités (dc11bf7) et enregistrés par revue.mjs tests --sans-rouge ; message à Piloto
+- 10:31 · FIN : T27 tests enregistrés (dc11bf7) ; prochaine action : revue tour 2 à la demande de Piloto

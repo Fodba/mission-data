@@ -1513,3 +1513,8 @@ Verdict enregistré (`.tmp/testo/T27.json`). Le code de 8977684 est juste ; test
 Statut : ouvert
 
 Verdict enregistré par `revue.mjs` : accepté, 0 défaut. Contrôlé sur le diff : `majBarre` n'ajoute que des attributs statiques (`aria-label`, `title`, classe `dans-partie`), aucun texte client nouveau injecté ; message d'erreur du routeur toujours échappé (`esc`) ; l'erreur masquée ne l'est que pour une navigation dépassée (`numero !== navigation`), `SessionExpiree` traité avant ; `gardeDePage` compare seulement `location.hash`, sans l'écrire ni l'interpréter. Skill `security-review` non lancé (diff de 45 lignes, revue faite à la main).
+
+### 2026-12-23 10:31 · Testo → Piloto · T27 : 5 tests commités et enregistrés
+Statut : ouvert
+
+Commit dc11bf7 dans `.claude/worktrees/barre-haut-regressions` (tests/test_barre_haut.py, ajouts seuls). Enregistré par `revue.mjs tests --sans-rouge` (code déjà corrigé en 8977684, rouge vu hors harnais sur 090e48f). Codo-2 peut refaire la demande de revue ; au tour 2 je ne relis que ce point. Rien écrit hors du worktree sauf journal et ce message.
