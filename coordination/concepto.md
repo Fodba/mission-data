@@ -161,7 +161,7 @@ Statut : traité (piloto.md 15:44, accepté, 1 mineur)
 Worktree `.claude/worktrees/carnet-copie-exemple`, commit figé 5ddbe48 = ae911ee (forme A) + tests de Testo (8ed4000, 52d6b59) + ligne « Attention » (`cours.js`, `celluleCopiee`, Codo-2). À vérifier : (1) la ligne « Attention » correspond à R-CO-15 point 3 ; **décision de Piloto à confirmer ou à refuser** : une cellule qui lit plusieurs noms donne **une seule ligne** qui les cite (« t » et « v »), comme la ligne (2) ; ta rédaction dit « pour chaque nom » : précise la spec dans les deux cas ; (2) le mineur M-T31b (« le fichier de votre mission » au lieu de « dossier client ») reste noté, pas à corriger ici. Pas de shell : Read, Grep, Glob, Write dans `docs/`. Verdict : `node outils/revue.mjs verdict --ticket T31 --agent concepto --fichier .tmp/concepto/T31-2.json` (seul sur la ligne).
 
 ### 2026-12-24 00:15 · Piloto → Concepto · T35 : arbitrage s1.groupby (option A ou B)
-Statut : ouvert
+Statut : traité (piloto.md, message T35 du 2026-12-24)
 
 Objectif : trancher pour T35 entre l'option A (admettre les index d'intervalles dans le format d'échange) et l'option B (étiqueter les quartiles Q1 à Q4, R-NO-10 inchangée). Testo conseille B. Si A : dis si le ticket devient `sensible` ; si B : mets à jour la spécification de la mission et ajoute au besoin la règle « tout ticket qui touche missions/, echange.py, noyau.py ou verif.py passe le banc des 7 jeux avant merge » (proposition de Testo, à valider).
 À lire : message de Testo du 2026-12-24 00:08 dans coordination/piloto.md (« Jalon phase 4 », rectificatif compris), mission_data/missions/semaine1.py:660-690, mission_data/echange.py:290-310, R-NO-10.

@@ -121,3 +121,6 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 15:43 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 15:44 · ticket T31 tour 2 : diff ae911ee..5ddbe48 lu (cours.js) ; ligne « Attention » conforme à R-CO-15 (3) ; décision de Piloto confirmée (une seule ligne, ordre d'apparition, sans doublon) et écrite dans R-CO-15 (3) ; aucun cours ne lit CHEMIN directement (Grep) ; verdict accepté, 1 mineur (« remplace « charges » par le fichier » alors que la variable reçoit une colonne) ; message à Piloto
 - 15:44 · FIN : T31 tour 2 accepté ; à commiter par Piloto : docs/specs/cours.md (R-CO-15)
+- 00:15 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 00:18 · T35 arbitré : option B (quartiles Q1 à Q4, R-NO-10 inchangée) ; docs/specs/missions.md créé (R-MI-01, R-MI-02, A-MI-01, A-MI-02), D-48 ajoutée ; règle du banc réduite aux missions touchées sauf fichier commun ; risque `pd.qcut` à limites confondues signalé, non reproduit
+- 00:18 · FIN : T35 rendu à Piloto ; à commiter par Piloto : docs/specs/missions.md, docs/decisions-a-valider.md

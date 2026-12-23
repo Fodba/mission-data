@@ -2,9 +2,14 @@
   "modele": null,
   "effort": null,
   "budget_appels": 6,
-  "appels": 2,
+  "appels": 3,
   "session": "01a299fb-a197-78a1-81bf-3f2d2cab7f29",
-  "appel_en_cours": null,
+  "appel_en_cours": {
+    "numero": 3,
+    "objet": "Jugement des captures du jalon (T29 à T32)",
+    "debut": "2026-12-24 00:17",
+    "brief": "coordination/briefs/grapho-03.md"
+  },
   "dernier_appel": "2026-12-23 12:30",
   "interruption": null
 }

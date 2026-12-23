@@ -84,3 +84,4 @@ Tenu par outils/grapho-codex.mjs : une ligne par étape d'un appel à Codex.
 - 12:30 · fichier : C:\Users\fef\Documents\Projets_Kit\mission-data\graphisme\jugements\2026-12-23-panneaux-et-cours.md (add)
 - 12:30 · message : Rapport rédigé : [jugement des panneaux et des cours](C:/Users/fef/Documents/Projets_Kit/mission-data/graphisme/jugemen…
 - 12:30 · FIN : appel Codex 2/6 terminé (fait) en 413 s, 5588402 jetons
+- 00:17 · appel Codex 3/6 lancé : Jugement des captures du jalon (T29 à T32) (reprise de la session 01a299fb-a197-78a1-81bf-3f2d2cab7f29)
