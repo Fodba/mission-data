@@ -2732,7 +2732,7 @@ function examiner(entree, ctx) {
         verifierShell(ctx, t.command, outil, v);
         verifierGit(ctx, t.command, v, outil === 'PowerShell' ? 'PowerShell' : 'Bash');
         if (!ctx.principal && ctx.type === 'concepto' && !shellDeConcepto(t.command, outil === 'PowerShell' ? 'PowerShell' : 'Bash', ctx.racine)) {
-          v.ajouter('deny', "Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Glob, Write, ou un message à Piloto.");
+          v.ajouter('deny', "Harnais : Concepto n'a le shell que pour lire (git, date, ls, wc, cat, head, tail, grep, dans Bash, sans redirection ; en PowerShell, git et Get-Date) et rendre son verdict (node outils/revue.mjs …). Pour écrire : Write, Edit ; pour le reste, un message à Piloto.");
         }
         // G-05 : un shell de la commande change de branche, un autre écrit sur la branche courante.
         verifierBasculesCroisees(ctx, v);

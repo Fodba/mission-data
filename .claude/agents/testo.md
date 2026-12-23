@@ -1,7 +1,7 @@
 ---
 name: testo
 description: Tests et revues — conçoit et écrit tous les tests (unitaires, intégration, bout en bout), vérifie que la logique métier est respectée, exécute les campagnes de test au bon moment et fait la revue du code de Codo. À lancer avant Codo sur chaque fonctionnalité (tests d'abord), après Codo pour la revue, et en recette.
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 color: green
 tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell, Skill

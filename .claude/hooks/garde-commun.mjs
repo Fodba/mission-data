@@ -1005,7 +1005,7 @@ function indicesMotif(args, regle) {
       }
       continue;
     }
-    if (x.startsWith('-')) continue;
+    if (x.startsWith('-') && x !== '-') continue; // « - » seul est le motif
     if (premier === -1) premier = i;
   }
   if (!motifParOption && !fichierMotifs && premier !== -1) res.push(premier);

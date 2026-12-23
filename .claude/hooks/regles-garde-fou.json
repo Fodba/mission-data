@@ -336,7 +336,7 @@
         "Harnais : écriture refusée,",
         "Harnais : noter une réponse de Fef revient à Piloto. Écris-lui dans coordination/piloto.md.",
         "Harnais : Fef est absent, il n'a pas pu répondre. Une réponse se note après son message ; en attendant, « decider » si le choix se défait à peu de frais.",
-        "Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Glob, Write, ou un message à Piloto.",
+        "Harnais : Concepto n'a le shell que pour lire (git, date, ls, wc, cat, head, tail, grep, dans Bash, sans redirection ; en PowerShell, git et Get-Date) et rendre son verdict (node outils/revue.mjs …). Pour écrire : Write, Edit ; pour le reste, un message à Piloto.",
         "Harnais : une commande qui demande l'accord de Fef se lance au premier plan ; en tâche de fond, son effet ne pourrait pas être rattaché à son accord.",
         "refusé : la copie principale reste sur",
         "Harnais : git revert remettrait une version antérieure du garde-fou (.claude/hooks/, .claude/settings.json :",

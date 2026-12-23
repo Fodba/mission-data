@@ -44,7 +44,7 @@
 //        --projet : projet déjà commencé, état des lieux des exigences et demande à préparer
 //   node outils/revue.mjs securite --fichier .tmp/piloto/securite.json     change la sécurité du projet (Piloto, accord de Fef)
 //        { "raison", "reponses", "severite", "reglages": { "revue", "corriger", "tours", "audit", "audit_perime", "majeur_beta", "exigences_max" },
-//          "attention": [ { "nom", "fichiers": ["motif"] } ], "accepter": [ { "quoi", "pourquoi", "classe", "jusqua", "exigence" } ], "retirer": ["RA-01"] } ; seule la raison est obligatoire
+//          "attention": [ { "nom", "fichiers": ["motif"] } ], "accepter": [ { "quoi", "pourquoi", "classe", "jusqua", "exigence" } ], "retirer": ["RA-01"] } ; seule la raison est obligatoire ; severite : aucune, essentielle, équilibrée ou stricte ; jusqua : version (v1.2.0) ou date (2027-01-31)
 //   node outils/revue.mjs etat [--ticket T07]            où en est chaque ticket, qui lancer
 //   node outils/revue.mjs estimer                         fourchette mesurée sur les tickets acceptés
 

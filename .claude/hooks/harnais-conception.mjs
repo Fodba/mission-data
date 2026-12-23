@@ -11,7 +11,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { afficher, citees, definitions, exigencesConnues, exigencesSecurite, exigencesTestees } from './harnais-exigences.mjs';
-import { ecrireFiche, estFait, git, graves, lireFiche, lireHarnais, ticketsDuPlan } from './harnais.mjs';
+import { ecrireFiche, estFait, fichiersSous, git, graves, lireFiche, lireHarnais, ticketsDuPlan } from './harnais.mjs';
 import { reglagesSecurite } from './harnais-securite.mjs';
 import { ticketsAFiger } from './harnais-version.mjs';
 
@@ -54,7 +54,7 @@ const dossierMaquettes = (racine) => path.join(racine, 'graphisme', ...(lireHarn
 function maquettes(racine) {
   const d = dossierMaquettes(racine);
   if (!fs.existsSync(d)) return [];
-  return fs.readdirSync(d, { recursive: true }).map((f) => String(f).split(path.sep).join('/')).filter((f) => /\.(html?|png|jpe?g|webp|svg)$/i.test(f)).sort();
+  return fichiersSous(d).map((f) => f.split(path.sep).join('/')).filter((f) => /\.(html?|png|jpe?g|webp|svg)$/i.test(f)).sort();
 }
 const empreintes = (ids, textes) => Object.fromEntries([...ids].map((id) => [id, empreinte(textes.get(id) || '')]));
 
