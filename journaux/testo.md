@@ -296,3 +296,7 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 13:05 · T30 : 13 tests, vus rouges 10 (4 : 900×600/900×900 ; 5 : 900×600/900×900 ; 6 : 900/1280 ; M-G1 ; M-G2 1280/1920), verts 3 (4 à 1280×720, témoin du calcul, après fix) ; commit a498c79 ; enregistrement revue.mjs en cours
 - 13:05 · T30 enregistré (rouges sur a498c79), message à Piloto
 - 13:05 · FIN : T30 tests rouges enregistrés (a498c79, 9 rouges / 2 verts) ; Codo peut coder ; seuil de bande 25 % à confirmer
+- 13:21 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 13:21 · T29 revue tour 1 (378ada9) : début
+- 13:28 · T29 revue tour 1 : 43 tests ciblés verts sur 378ada9 ; verdict refusé, 2 majeurs de cause test (compteur du guide, tuile indisponible désactivée) ; message à Piloto
+- 13:28 · FIN : T29 tour 1 refusé (2 majeurs cause test, code correct) ; prochaine action : écrire les 2 tests et les enregistrer en --sans-rouge à la demande de Piloto

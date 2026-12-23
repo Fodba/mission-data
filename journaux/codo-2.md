@@ -176,3 +176,5 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 13:13 · rouges vus : mg1 rouge, calcul vert (9 rouges sur 11 selon Testo) ; analyse : ajusterFigures fige les figures à naturalWidth/2, sommaire statique sous 900 px, panneau fixe 560 px, IntersectionObserver sur les h2 seulement
 - 13:17 · code écrit : sommaire en bande collante + bouton Sections (≤900 px), repère actif au défilement (ligne à 40 %), panneau en vue distincte ≤960 px avec Retour à la mission, figures pleine colonne, terme « apprentissage automatique » au lexique ; lancement de test_rendu_cours
 - 13:19 · test_rendu_cours 11/11 verts (93 s) ; recherche des tests voisins à relancer
+- 13:22 · cours contenu/api/lints/generer, erreurs_lexique, figures : 169 verts ; lancement test_cours_page
+- 13:25 · test_cours_page 12/12 et test_panneaux_lateraux 33/33 verts

@@ -1690,3 +1690,12 @@ Un seul pytest/Edge : 3 min 15 pour le fichier (partie et noyau compris). Fichie
 Statut : ouvert
 
 Commit 378ada9 dans feature/rendu-missions-guide ; revue tour 1 ouverte (Testo). test_rendu_missions + test_panneaux_lateraux 39/39 verts (8 rouges au départ), test_erreurs_lexique 4/4. Fichiers : campagne.js, guide.js, style.css. Choix à juger par Grapho : sous 1050 px, colonne latérale au-dessus des chapitres (appel à jouer + progression à côté de « Comment jouer », compétences en bandeau) ; tuile indisponible papier + pointillé + « Indisponible : raison » ; guide groupé Erreurs / Avertissements, comptés. Captures de contrôle (non versionnées) : .tmp/codo-1/captures2/.
+
+### 2026-12-23 13:28 · Testo → Piloto · T29 : revue tour 1 (378ada9) : refusé, 2 majeurs de cause test
+Statut : ouvert
+
+Verdict enregistré (`.tmp/testo/T29.json`, liste unique `journaux/harnais/T29-corrections-1.md`). Le code de Codo-1 est **correct** : rien à corriger dans `campagne.js`, `guide.js`, `style.css`.
+- Tests ciblés lancés sur 378ada9 : `test_rendu_missions.py` + `test_mission_indisponible.py` 10 verts ; `test_panneaux_lateraux.py` 33 verts (les 8 écrans × 4 tailles, dont missions sous 1050 px et guide : rien de cassé).
+- (1) critères tenus aux 4 tailles ; (3) `aria-disabled` et « Indisponible : raison » en clair présents, clic sans effet (campagne.js:122).
+- Majeurs, cause `test` (comportements nouveaux sans test, à moi d'écrire) : 1. compteur et groupes du guide qui suivent la recherche (guide.js:61) ; 2. tuile indisponible exposée désactivée, nom accessible « Indisponible : raison », clic sans navigation (campagne.js:66). Le code existe : ils ne peuvent pas être vus rouges ; je les enregistrerai par `revue.mjs tests --sans-rouge` avec un témoin de mesure, dès que tu me le demandes (la branche est figée pendant la revue). Codo n'a rien à faire.
+- Mineurs : aucun.
