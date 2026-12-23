@@ -77,6 +77,16 @@ const MESSAGES_CLIENT = {
   },
 };
 
+/** Taille maximale d'un fichier importé, en octets : celle du serveur (`serveur.PLAFOND_IMPORT`, R-SEC-06). */
+export const PLAFOND_IMPORT = 100 * 1024 * 1024;
+
+/** M-ER-14 sans passer par le serveur, pour un fichier qui dépasse `PLAFOND_IMPORT` : la page ne l'envoie pas. Le
+ * serveur, lui, refuserait l'envoi dès le plafond (413) et fermerait la connexion avant d'avoir tout reçu ; le
+ * navigateur, encore en train d'envoyer, pourrait alors n'y voir qu'une connexion coupée (M-ER-03, faux). */
+export function erreurFichierTropGros() {
+  return new ErreurJeu(MESSAGES_CLIENT["M-ER-14"]);
+}
+
 /** Message du jeu correspondant à une réponse d'erreur (R-ER-23) : celui du serveur s'il l'a donné, sinon d'après le
  * code HTTP : 404 de partie M-ER-05, 404 de fichier M-ER-11, 413 M-ER-14, le reste M-ER-09. */
 function messageDeLaReponse(statut, donnees, chemin) {

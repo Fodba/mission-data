@@ -7,15 +7,16 @@ from __future__ import annotations
 
 import mimetypes
 import re
-import shutil
+import secrets
 import threading
 import traceback
 import warnings
 from pathlib import Path
+from typing import BinaryIO
 
 import numpy as np
 import pandas as pd
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -26,6 +27,7 @@ from . import donnees as D
 from . import erreurs
 from . import messages as MSG
 from . import preferences as PREF
+from . import reception
 from . import recit as R
 from .competences import COMPETENCES, DOMAINES
 from .contexte import CibleRefusee
@@ -126,7 +128,7 @@ def identifiant_exemple(fichier: Path) -> str:
 
 
 def identifiant_import(fichier: Path) -> str:
-    """Identifiant d'un fichier importé : `import-<nom du fichier>`."""
+    """Identifiant d'un fichier importé : `import-<nom de stockage>` (`nom_de_stockage`)."""
     return PREFIXE_IMPORT + fichier.name
 
 
@@ -220,23 +222,76 @@ class Chemin(BaseModel):
     chemin: str
 
 
-def _nom_import(nom: str) -> str:
-    """Nom sûr du fichier importé : sans dossier, sans caractère interdit sous Windows ni `..` (R-SEC-05)."""
-    nom = Path(nom.replace("\\", "/")).name
+PLAFOND_IMPORT = 100 * 1024 * 1024
+"""Taille maximale d'un fichier importé, en octets (R-SEC-06, validé par Fef) : 100 Mo comptés comme l'explorateur de
+Windows les affiche, pour qu'un fichier affiché « 100 Mo » passe. Lu à chaque import (les tests le baissent).
+`web/js/accueil.js` fait le même contrôle avant l'envoi."""
+
+EXTENSIONS_IMPORT = (".csv", ".txt", ".tsv")
+"""Extensions d'un fichier importé ; toute autre donne M-ER-15 avant que rien ne soit écrit."""
+
+_LONGUEUR_NOM_IMPORT = 80
+"""Longueur maximale du nom choisi par le joueur dans le nom de stockage : avec le préfixe et l'extension, le nom
+stocké tient en 93 caractères, sous la limite de 100 de R-SEC-07 et loin de celle des chemins de Windows."""
+
+_PREFIXE_STOCKAGE = re.compile(r"^[0-9a-f]{8}_(?=.)")
+"""Préfixe que le serveur ajoute au nom d'un import (`nom_de_stockage`), retiré du nom montré au joueur."""
+
+
+def nom_de_stockage(nom_envoye: str, extension: str) -> str:
+    """Nom généré sous lequel le serveur range un import (R-SEC-07, menace M-06) : `<8 chiffres hexadécimaux>_<nom>`.
+
+    Le préfixe aléatoire distingue deux imports du même nom (aucun n'écrase l'autre) et ne laisse jamais le nom
+    commencer par un nom réservé de Windows (`CON`, `NUL`, `COM1`…, qui désignent un périphérique quelle que soit
+    l'extension). Le nom du joueur est gardé à la suite, pour qu'il le retrouve (`nom_du_fichier`) : sans dossier
+    (un nom envoyé `..\\x.csv` ou `C:x.csv` ne vise que `x.csv`), sans caractère interdit sous Windows ni `..` (que
+    `fichier_du_jeu` refuse), tronqué, sans point ni espace final. `extension` : celle, contrôlée, du nom envoyé."""
+    nom = Path(nom_envoye.replace("\\", "/")).name
+    nom = nom[: len(nom) - len(extension)]
     nom = "".join("_" if c in _CARACTERES_REFUSES or ord(c) < 32 else c for c in nom)
-    return re.sub(r"\.{2,}", ".", nom).strip(" .") or "fichier.csv"
+    nom = re.sub(r"\.{2,}", ".", nom).strip(" .")[:_LONGUEUR_NOM_IMPORT].rstrip(" .") or "fichier"
+    return f"{secrets.token_hex(4)}_{nom}{extension}"
+
+
+def nom_du_fichier(chemin: Path) -> str:
+    """Nom du fichier tel que le joueur le connaît (R-SEC-07) : celui de l'exemple, ou celui de son fichier importé,
+    sans le préfixe ajouté au stockage (`nom_de_stockage`)."""
+    if chemin.parent == IMPORTS:
+        return _PREFIXE_STOCKAGE.sub("", chemin.name, count=1)
+    return chemin.name
+
+
+def _ouvrir_import(nom_envoye: str) -> BinaryIO:
+    """Destination d'un import (`reception.recevoir`) : refuse une extension hors de `EXTENSIONS_IMPORT`, puis crée
+    le fichier sous un nom généré, en création exclusive (un nom déjà pris n'est jamais rouvert : on en tire un autre)."""
+    extension = next((e for e in EXTENSIONS_IMPORT if nom_envoye.lower().endswith(e)), None)
+    if extension is None:
+        raise reception.EnvoiRefuse("extension")
+    IMPORTS.mkdir(parents=True, exist_ok=True)
+    for _ in range(8):  # 8 tirages parmi 4 milliards de préfixes : une collision répétée serait une anomalie
+        try:
+            return (IMPORTS / nom_de_stockage(nom_envoye, extension)).open("xb")
+        except FileExistsError:
+            continue
+    raise FileExistsError("aucun nom de stockage libre dans le dossier des imports")
 
 
 @app.post("/api/importer")
-async def importer(fichier: UploadFile = File(...)):
-    """Copie le fichier envoyé dans le dossier des imports, puis rend son cadrage (`analyser`) ; `chemin` du résultat
-    est son identifiant, que la page renvoie ensuite à `/api/lettre` et à `/api/parties`."""
-    if not fichier.filename.lower().endswith((".csv", ".txt", ".tsv")):
-        raise MSG.erreur(400, "M-ER-15", "E-LECTURE-04")
-    IMPORTS.mkdir(parents=True, exist_ok=True)
-    cible = IMPORTS / _nom_import(fichier.filename)
-    with cible.open("wb") as f:
-        shutil.copyfileobj(fichier.file, f)
+async def importer(requete: Request):
+    """Reçoit le fichier envoyé (champ `fichier` du formulaire) dans le dossier des imports, puis rend son cadrage
+    (`analyser`) ; `chemin` du résultat est son identifiant, que la page renvoie ensuite à `/api/lettre` et à
+    `/api/parties`.
+
+    Réception par blocs sous `PLAFOND_IMPORT` (R-SEC-06) : au-delà, 413, sans fichier restant ; le client traduit ce
+    code en M-ER-14. Nom de stockage généré (R-SEC-07). Extension refusée : M-ER-15, rien d'écrit."""
+    try:
+        _, cible = await reception.recevoir(requete, champ="fichier", plafond=PLAFOND_IMPORT, ouvrir=_ouvrir_import)
+    except reception.EnvoiRefuse as refus:
+        if refus.raison == "trop_gros":
+            raise HTTPException(413) from None
+        if refus.raison == "extension":
+            raise MSG.erreur(400, "M-ER-15", "E-LECTURE-04") from None
+        raise MSG.erreur(400, "M-ER-09", "E-IMPORT-01") from None  # formulaire que la page n'envoie jamais
     return analyser(Chemin(chemin=identifiant_import(cible)))
 
 
@@ -278,7 +333,7 @@ def analyser(req: Chemin):
                             "annexe": annexe.description if annexe else None, "pieges": pieges,
                             "variables": num + cat, "utilisable": bool(num or cat)}
     exemple = R.nom_exemple(chemin)
-    return {"chemin": req.chemin, "nom": chemin.stem, "lignes": len(df), "colonnes": list(df.columns),
+    return {"chemin": req.chemin, "nom": Path(nom_du_fichier(chemin)).stem, "lignes": len(df), "colonnes": list(df.columns),
             "format": vars(fmt), "nom_separateur": D.NOMS_SEPARATEURS.get(fmt.separateur, fmt.separateur),
             "profil": apercu_colonnes(df_profil, profil), "cibles": cibles, "taches": taches,
             "apercu": lignes(df, 12),
@@ -300,7 +355,7 @@ def lettre(req: DemandeLettre):
     exemple = R.nom_exemple(chemin)
     fiche = None if exemple or req.fiche is None else req.fiche.propre()
     dossier = R.resoudre(exemple, fiche, None)
-    fichier = {"nom": chemin.name, "lignes": len(df), "colonnes": len(df.columns)}
+    fichier = {"nom": nom_du_fichier(chemin), "lignes": len(df), "colonnes": len(df.columns)}
     return {"dossier": R.public(dossier), "lettre": R.lettre(dossier, fichier, fiche)}
 
 
@@ -317,7 +372,8 @@ def creer_partie(req: Creation):
     """Crée la partie ; une fiche hors limites a déjà été refusée (422) par le schéma, avant toute écriture."""
     source = fichier_du_jeu(req.chemin)  # avant toute écriture : un chemin qui n'est pas un identifiant ne crée rien
     try:
-        p = Partie.creer(source, req.cible, req.nom, req.fiche.propre() if req.fiche else None)
+        p = Partie.creer(source, req.cible, req.nom, req.fiche.propre() if req.fiche else None,
+                         fichier=nom_du_fichier(source))
     except CibleRefusee as refus:
         raise MSG.erreur(400, "M-ER-08", "E-CIBLE-01", raison=refus.raison) from None
     except D.ErreurLecture:
