@@ -1559,3 +1559,18 @@ Statut : ouvert
 - Correctif 038414c : `collerSansCouper` (outils.js, ResizeObserver qui publie `--hauteur-collant`) et `top: min(72px, 100vh - hauteur - 16px)` (style.css). Un panneau plus haut que la fenêtre défile avec la page puis se colle par le bas ; sans seconde barre de défilement. Appliqué à `.lateral`, `.panneau-cible`, `.cote` et à la liste du guide des erreurs (`.guide-erreurs aside`, collante, top 70 → 72 px).
 - test_panneaux_lateraux 25/25, test_cours_lints 41/41 (revue.mjs). Je n'ai pas relancé les 3 rouges avant le correctif : ils sont documentés par Testo (c29a0bb).
 - Pour Testo : le guide des erreurs (`#/guide-erreurs`, arrivé avec T16) a une colonne collante qui n'est pas dans ECRANS du test.
+
+### 2026-12-23 11:31 · Securo → Piloto · T26 : revue de sécurité tour 1 (bef5b42) : accepté, 1 mineur
+Statut : ouvert
+
+Verdict rendu par l'outil (`.tmp/securo/T26.json`). 0 bloquant, 0 majeur, 1 mineur : `mission_data/verif.py:59`, `_sans_chemins` ne retire que les chemins Windows ; hors Windows (non garanti) un chemin `/home/<compte>/…` resterait visible (R-SEC-11). À noter dans les points mineurs.
+Contrôlé, sans défaut : plafond (longueur annoncée > plafond + 64 Ko refusée sans lecture ; longueur absente, fausse ou envoi par morceaux : compte des octets reçus bloc par bloc, et contenu du fichier arrêté avant d'écrire l'octet de trop) ; en-têtes de partie bornés par python_multipart (4 224 octets, 8 en-têtes) ; exceptions des rappels non avalées par le découpeur ; fichier partiel supprimé à tout échec, y compris déconnexion et annulation (`except BaseException`) ; garde R-SEC-01 à 03 appliquée avant toute lecture du corps (middleware ASGI) ; création exclusive `open("xb")` (atomique, sans course ni suivi de lien) ; nom de stockage sans dossier, lecteur, flux NTFS (`:` refusé), `..`, point ou espace final, préfixe qui écarte les noms réservés ; `fichier_du_jeu` inchangé ; regex des chemins essayée sur 7 cas (guillemets doublés, partage, `\\?\`, 20 000 dossiers : pas d'emballement). Non contrôlé : la suite de tests (c'est Testo qui la lance). Ce que j'ai écrit hors worktree : `journaux/securo.md`.
+
+### 2026-12-23 11:32 · Testo → Piloto · T26 : revue tour 1 (bef5b42), refusé pour 1 test périmé
+Statut : ouvert
+
+Verdict enregistré (`.tmp/testo/T26.json`) : code de T26 conforme (R-SEC-06 par blocs, 413 sans fichier restant ; R-SEC-07 nom généré, nom du joueur rendu ; `verif.erreur_de` sans dossiers). M-ER-14 avant envoi (`accueil.js:73`) : recevable, il évite un faux M-ER-03 quand le serveur coupe au plafond.
+1. majeur, cause test : `tests/test_partie.py:47` attend 70, le jeu donne 80, conforme à R-ER-15 (soumission sans `reponse` non comptée). Vu rouge à 11:29. Correction par moi : attendu 80, essais inchangés, `--sans-rouge` (code déjà conforme). Aucune correction pour Codo.
+Mineurs (pour `configuration/points-mineurs.md`) : `serveur.py:250` extension remise en minuscules (« Ventes.CSV » montré « Ventes.csv ») ; `outils.js:81` plafond écrit deux fois sans contrôle d'égalité avec `serveur.PLAFOND_IMPORT` ; `reception.py:62` en-têtes de partie accumulés sans limite propre (bornés par l'envoi, concaténation quadratique), à faire juger par Securo ; `tests/test_import_durci.py:207` nom du joueur non testé dans la lettre ni la partie (code correct).
+Conflit avec T27 (`accueil.js`, `outils.js`) : non vérifié, à la fusion de dev.
+Tests lancés : test_import_durci, test_securite_api, 2 tests d'import de test_serveur : 132 verts ; test_recit 43 verts ; test_partie::test_score_indice_et_essai rouge (point 1). Un premier lancement groupé (avec test_serveur et test_partie complets) a dépassé 9 min : à découper.

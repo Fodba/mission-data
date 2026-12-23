@@ -11,7 +11,7 @@
 | Nombre de Codo | 2 (Codo-1, Codo-2) |
 | Agents en parallèle | 1 au lancement ; valeur en vigueur : `agents_paralleles` de `configuration/harnais.json` |
 | Budget Codex | 6 appels |
-| Niveau de sécurité | complet |
+| Niveau de sécurité | léger |
 | Validation des maquettes par Fef | non |
 | État du run | lancé |
 
