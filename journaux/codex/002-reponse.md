@@ -1,0 +1,3 @@
+Rapport rédigé : [jugement des panneaux et des cours](C:/Users/fef/Documents/Projets_Kit/mission-data/graphisme/jugements/2026-12-23-panneaux-et-cours.md).
+
+**Verdict : partiel** — aucun bloquant, 7 défauts majeurs et 2 mineurs. Les dernières cartes des panneaux sont atteignables ; les principales reprises concernent la navigation à 900 px, le panneau de cours qui coupe la mission et la lisibilité de la figure. Aucun fichier de code touché.

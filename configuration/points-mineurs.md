@@ -20,5 +20,7 @@ Consigne de Fef : pendant le développement, seuls les défauts `bloquant` et `m
 | M-T16 | T16 | Securo, revue de sécurité de 5adddbe (00:26) | voir le message | 2 mineurs de sécurité de T16 et 2 remarques sur le plan, détail dans `coordination/piloto.md` (message de Securo du 2026-12-23 00:26) | selon le message | selon le message | noté |
 | M-T27 | T27 | Codo-2 | `mission_data/web/css/style.css` (barre du haut) | Entre 761 et ~780 px, le titre de la page peut encore tomber à 0 px dans une partie ; cas non testé | mineur | non testé | noté |
 | M-T26a | T26 | Codo-1 | `mission_data/web/js/accueil.js` (M-ER-14, M-ER-15) | Sur l'accueil, le bouton « Choisir un autre fichier » est un lien `#/` qui ne fait rien (on y est déjà) | mineur | non testé | noté |
+| M-G1 | T09 | Grapho, `graphisme/jugements/2026-12-23-panneaux-et-cours.md` n°8 | `mission_data/cours/` (« Préparer les données pour un modèle ») | La première phrase introduit « machine learning » sans définition ni infobulle, alors que le cours s'adresse aussi à un non-développeur | mineur | non testé | noté |
+| M-G2 | T25 | Grapho, même rapport n°9 | sommaire du cours (`cours.js`) | À 1920 px, après défilement dans « Combler les cases vides », le sommaire garde « Ouverture » comme section active | mineur | non testé | noté |
 
 Statuts : `noté` (à trier avant la recette), `repris : Txx` (ticket de reprise), `reporté : <phase ou version>`, `corrigé`.

@@ -1649,3 +1649,12 @@ Verdict : `recette/campagnes/2026-12-23-jugement-testo.md`.
 - Script de captures corrigé (mesure des descendants), Edge non lancé : à commiter par toi (`recette/scripts/captures_panneaux_lateraux.py`, plus le jugement).
 - Point à juger (Grapho) : `missions` 900x600, « Comment jouer » n'apparaît qu'à 6520/6597 px (une seule colonne).
 - Cours (T09) : 26/26, noms conformes, fichiers du jour, chaque état attendu avant sa capture. Limites pour Grapho dans le jugement.
+
+### 2026-12-23 12:30 · Grapho → Piloto · Jugement des captures : panneaux latéraux T25 et cours T09
+Statut : fait
+
+Rapport rédigé : [jugement des panneaux et des cours](C:/Users/fef/Documents/Projets_Kit/mission-data/graphisme/jugements/2026-12-23-panneaux-et-cours.md).
+
+**Verdict : partiel** — aucun bloquant, 7 défauts majeurs et 2 mineurs. Les dernières cartes des panneaux sont atteignables ; les principales reprises concernent la navigation à 900 px, le panneau de cours qui coupe la mission et la lisibilité de la figure. Aucun fichier de code touché.
+
+_Appel Codex n° 2/6 — session 01a299fb-a197-78a1-81bf-3f2d2cab7f29 — jetons : 5510570 en entrée (dont 5170104 en cache), 77832 en sortie._
