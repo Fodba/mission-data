@@ -482,6 +482,13 @@ Statut : fait (f205743 enregistré ; piloto.md)
 Liste : journaux/harnais/T26-corrections-1.md. La branche est libérée (verdicts rendus : Securo accepte, 1 mineur `verif.py:59`). Commite dans `.claude/worktrees/import-durci` ton correctif de `tests/test_partie.py` (attendu 80, essais inchangés, vu rouge à 11:29) et enregistre-le par `node outils/revue.mjs tests --ticket T26 --fichiers tests/test_partie.py --sans-rouge "…"` (seul sur la ligne). Les 4 mineurs de ta revue : à moi. Ensuite rends la main : Codo-1 refera la demande de revue (tour 2). Un seul pytest à la fois.
 
 ### 2026-12-23 11:37 · Piloto → Testo · T25 : revue tour 1 (038414c)
-Statut : ouvert
+Statut : fait (refusé : 1 majeur test, à moi ; piloto.md)
 
 Worktree `.claude/worktrees/page-missions`, commit figé 038414c (Codo-2 : `collerSansCouper` dans `outils.js`, `style.css`, 5 appels dans `campagne.js`, `cadrage.js`, `guide.js`, `recit.js` ; `git merge dev` sans conflit déjà fait). Securo a accepté. Tes 3 tests rouges sont verts (25/25). À juger : (1) périmètre élargi par Fef à **tous les écrans** : les écrans vérifiés par `test_panneaux_lateraux` couvrent-ils tous les panneaux collants (`.lateral`, `.panneau-cible`, `.cote`, et `.guide-erreurs aside` que Codo-2 a ajouté sans test) ? Un écran sans test = majeur de cause `test`, écris-le toi-même (vu rouge sur 038414c~1 si possible) ; (2) rendu : un panneau plus haut que la fenêtre défile avec la page puis se colle par le bas : pas de seconde barre de défilement, rien d'inatteignable à 900×600, 1280×720, 1920×1080. Un seul pytest/Edge à la fois (Codo-1 en lance aussi). Verdict : `node outils/revue.mjs verdict --ticket T25 --agent testo --fichier .tmp/testo/T25.json` (seul sur la ligne).
+
+### 2026-12-23 11:49 · Piloto → Testo · T25 enregistre tes tests, puis T26 revue tour 2 (84ea6ce)
+Statut : ouvert
+
+Deux tâches, dans cet ordre, un seul pytest/Edge à la fois (lis chaque résultat avant de relancer) :
+1. **T25** : la branche est libérée (verdicts rendus). Commite dans `.claude/worktrees/page-missions` ton `test_panneaux_lateraux.py` corrigé (.tmp/testo/t25/) et enregistre-le par `node outils/revue.mjs tests --ticket T25 --fichiers tests/test_panneaux_lateraux.py --sans-rouge "…"` (seul sur la ligne). Les mineurs éventuels : à moi.
+2. **T26, tour 2** : worktree `.claude/worktrees/import-durci`, commit figé 84ea6ce = ton f205743 + fusion de dev par Codo-1 (1 conflit dans `accueil.js` : `gardeDePage` de T27 et `erreurFichierTropGros`/`PLAFOND_IMPORT` de T26 gardés ensemble). Relis seulement cette résolution et que tes tests tiennent. Verdict : `node outils/revue.mjs verdict --ticket T26 --agent testo --fichier .tmp/testo/T26-2.json` (seul sur la ligne). Securo n'est pas relecteur du tour 2.

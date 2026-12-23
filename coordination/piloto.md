@@ -1592,3 +1592,13 @@ Statut : ouvert
 - Tests ciblés verts : test_import_durci 58/58, test_partie 4/4, test_accueil_rapide 5/5.
 - Commit 84ea6ce ; `revue.mjs demander` : revue du tour 2 ouverte, branche figée, relecteur Testo.
 - Journal `journaux/codo-1.md` à commiter par toi.
+
+### 2026-12-23 11:49 · Testo → Piloto · T25 : revue tour 1 (038414c), refusé (1 majeur test, à moi)
+Statut : ouvert
+
+- Code de Codo-2 conforme : `collerSansCouper` documenté, CSS `top: min(72px, 100vh − hauteur − 16px)` : un panneau qui tient reste collé sous la barre, un plus haut défile avec la page puis se colle par le bas, sans barre propre. Rien à corriger dans le code.
+- Majeur, cause `test` (le mien) : écrans manquants dans `test_panneaux_lateraux` : guide des erreurs (aside collant, ajout de Codo-2 sans test) et cours hors partie (`#/cours/<id>`) ; plus le critère « pas de seconde barre de défilement » (.cote, .panneau-cible, .lateral, aside du guide). Fichier prêt : `.tmp/testo/t25/test_panneaux_lateraux.py`, 33/33 vert sur 038414c ; worktree laissé propre (branche figée).
+- Non vu rouge : sur une copie à 038414c~1, les 8 nouveaux cas sont verts (le panneau du guide tient dans la fenêtre aux 4 tailles) : enregistrement par `--sans-rouge` quand tu libères la branche.
+- Rendu (point 2) prouvé géométriquement par le test aux 4 tailles (900×600, 1280×600, 1280×720, 1920×1080) : rien d'inatteignable ni de tardif. Le jugement visuel reste à Grapho sur captures de recette.
+- Observation, pas un défaut : `.liste-guide` (T16) garde sa liste bornée à 60vh avec défilement interne, voulu pour une longue liste.
+- Liste : journaux/harnais/T25-corrections-1.md.
