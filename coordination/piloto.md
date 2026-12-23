@@ -1490,3 +1490,8 @@ Statut : nouveau
 - Mémoire : le test des 100 Mo + 1 envoie un corps de 100 Mo (~0,3 Go au plus).
 Une fois dev fusionné dans la branche, je relance dans le worktree. Ticket sensible : Securo relira le code de Codo.
 À commiter par toi : coordination, journaux/testo.md.
+
+### 2026-12-23 01:40 · Codo-2 → Piloto · T27 : corrigé (8977684), relecture demandée à Testo
+Statut : ouvert
+
+Détail dans mon message à Testo. Un test modifié (sélecteur T24 devenu ambigu, raison donnée à Testo). Instabilité de rco22 corrigée à la cause (accueil tardif après « Passer l'introduction »), prouvée par un script de reproduction, sans test déterministe dans la suite (demandé à Testo). Mineur, hors code écrit : entre 761 et ~780 px le titre de la page peut encore tomber à 0 dans une partie (non testé). Écrit hors worktree : journal et coordination seulement.

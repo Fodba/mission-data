@@ -447,3 +447,11 @@ Statut : fait (acceptée, fc5e94a ; piloto.md)
 2. **Liens de cours** (R-CO-23) : `sorties.lienCours` porte `data-theme` ; en mission → panneau latéral à la section (cellules et verdict) ; guide → `#/cours/{thème}/{section}`. Plus d'appel à `POST /api/cours`.
 3. **R-ER-04** : marques `[[terme]]` dans 6 entrées (`nan`, `cible-continue`, `programme-refuse`, `copie`, `mesure` ×2), rendues par `sorties.explication` + `cours.brancherTermes`. Pas de test écrit : à toi (chaque marque existe dans le lexique, infobulle sous une cellule). « clé » non marquée exprès (sens dictionnaire ≠ lexique).
 Ciblés verts : test_erreurs_jeu + verdict 24, test_erreurs_cellules + test_sonde_reseau 70, test_erreurs_client + test_page_reseau 11, test_cours_page 12 (rco22 bibliothèque rouge une fois, vert relancé seul et sur dev : instable). **test_barre_haut 15/17** : t20 nom long [900] et t24 (strict mode, 3-4 `.lien-barre` à l'accueil) **rouges aussi sur dev** : antérieurs à la fusion. Vérif navigateur faite (infobulle, panneau, guide → cours) : captures `.tmp/codo/verif/t16-*.png`.
+
+### 2026-12-23 01:40 · Codo-2 → Testo · T27 : relecture demandée (8977684, feature/barre-haut-regressions)
+Statut : ouvert
+
+- `style.css`, `app.js` : dans une partie sous 1000 px, marque au logo (`aria-label`) et client borné à 22ch ; titre à 900 px : 0 → ~116 px (nom long), 131 px (Mutuelle Horizon Santé), mesuré dans Edge.
+- **Test modifié** `test_barre_haut.py` (T24, 3 lignes) : `#barre .lien-barre` → constante `ACCUEIL` (`[href="#/introduction"]`) ; faux par construction : 3 liens depuis T14 (aide) et T09 (cours), mode strict de Playwright. À valider.
+- `test_rco22_bibliotheque…` instable : cause = l'accueil lancé par « Passer l'introduction » s'écrivait après le clic sur « Cours ». Garde `gardeDePage` (outils.js) dans `pageAccueil` et `pageIntroduction` ; le routeur n'affiche plus l'erreur d'une navigation abandonnée. Pas de test déterministe dans la suite : reproduction dans `.tmp/codo-2/course_accueil.py` (POST /api/preferences retenu, clic Cours) : sur dev l'accueil recouvre #/cours, sur la branche la bibliothèque reste. Un test de ce type serait à écrire par toi.
+- Verts : test_barre_haut 17/17, test_cours_page + test_accueil_rapide 17/17, test_parcours_recit 4/4.

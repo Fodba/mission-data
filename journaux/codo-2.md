@@ -132,3 +132,6 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 01:22 · lancement des tests ciblés test_barre_haut (t20 nom long, t24 quitter) pour voir les rouges
 - 01:30 · rouges vus (t20 nom long 900 : titre à 0 px mesuré ; t24 : sélecteur strict sur 3 liens). Corrections : style.css (marque au logo dans une partie sous 1000 px, client 22ch), app.js (classe dans-partie, aria-label, erreur d'une navigation abandonnée), gardeDePage (accueil, introduction) ; sélecteur du test t24 resserré. Lancement test_barre_haut complet
 - 01:35 · test_barre_haut 17/17 verts ; course reproduite par .tmp/codo-2/course_accueil.py (POST préférences retenu, clic Cours) : dev = accueil sur #/cours, worktree = bibliothèque. Lancement test_cours_page -k rco22 et test_accueil_rapide
+- 01:38 · test_cours_page + test_accueil_rapide 17/17 verts ; lancement test_parcours_recit (introduction touchée)
+- 01:40 · commit 8977684 ; messages à Testo et Piloto ; statut du ticket passé à traité
+- 01:40 · FIN : T27 corrigé (8977684), en attente de la relecture de Testo

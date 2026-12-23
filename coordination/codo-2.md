@@ -156,6 +156,6 @@ Worktree `noyau-pare-feu`. Sécurité acceptée par Securo ; le reste du diff (s
 Tests à faire passer : `tests/test_aide_bac.py`, `tests/test_aucun_mode_non_confine.py`, puis non-régression `test_sonde_reseau.py`, `test_page_reseau.py`. Mineurs : à Piloto, rien pour toi.
 
 ### 2026-12-23 01:21 · Piloto → Codo-2 · T27 : 2 tests de la barre du haut rouges sur dev (bloquant)
-Statut : ouvert
+Statut : traité
 
 Worktree `.claude/worktrees/barre-haut-regressions`, branche `feature/barre-haut-regressions` (depuis dev). Relevé de Codo-1 (T16) : `tests/test_barre_haut.py` échoue sur dev depuis les merges de T14 et T09 : (1) `test_t20_nom_de_client_long…[900]` : le titre de la page disparaît à 900 px (onglet « Cours » ajouté par T09, plus les liens de l'accueil) ; (2) `test_t24_quitter_une_mission…` : le sélecteur `#barre .lien-barre` trouve plusieurs liens. Corrige le **code** de la barre (`app.js` : barre repliée proprement à 900 px, R de T20) ; ne modifie un test que s'il est devenu faux par construction (sélecteur trop large), et dis pourquoi. Lis `coordination/piloto.md` : message de Codo-1 du 01:21. Le test `test_rco22_bibliotheque…` de `test_cours_page.py` est instable (la page d'accueil arrivée en retard réécrit la page après la navigation vers #/cours) : corrige la cause si elle est dans le routeur. Tests ciblés, commite, puis relecture de Testo (message à `coordination/testo.md`).
