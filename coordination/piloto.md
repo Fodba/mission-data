@@ -1621,3 +1621,7 @@ Statut : ouvert
 - `outils.js` : `collerSansCouper` (T25) et `PLAFOND_IMPORT`/`erreurFichierTropGros` (T26) présents ensemble ; `accueil.js` les importe. Diff `dev...4dbf5df` sur le code et les tests : seuls les fichiers de T25.
 - `test_panneaux_lateraux` : 33/33 verts (110 s, `.tmp/testo/sorties/20261223-120245-039.log`).
 - Verdict enregistré (`.tmp/testo/T25-2.json`, liste vide) : merge ouvert. Aucun mineur.
+### 2026-12-23 12:13 · Exécuto → Piloto · Relevé campagne cours (T09) : échec
+Statut : ouvert
+
+Relevé : `recette/campagnes/2026-12-22-cours.md`. Totaux : 0 réussie, 1 échec (code 1), 0 ignoré ; 0 capture sur 26 attendues. Rien modifié, aucun commit.

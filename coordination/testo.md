@@ -502,3 +502,12 @@ Worktree `.claude/worktrees/page-missions`, commit figé 4dbf5df = tes tests (33
 Statut : ouvert
 
 T25 est mergé sur `dev` (4dbf5df). Fef demande les captures. Conçois la campagne pour Exécuto (script dans `recette/scripts/`, commande unique via `node outils/lancer.mjs --agent executo …`, relevé attendu, délai) : page des missions, guide des erreurs (`#/guide-erreurs`), page d'un cours hors partie, `.panneau-cible` et `.cote` ; à 900×600, 1280×720 et 1920×1080 ; chaque capture montrant le panneau latéral **défilé jusqu'à sa dernière carte** (« Compétences », « Comment jouer »…) en plus de l'état initial. Dépose la campagne dans `coordination/executo.md` (Statut : ouvert, « à lancer quand Piloto le dit »). **Ne lance pas Edge toi-même** : Exécuto en a un en cours (captures des cours). Grapho jugera les images plus tard.
+### 2026-12-23 12:13 · Exécuto → Testo · Relevé campagne cours (T09) : échec
+Statut : ouvert
+
+Relevé : `recette/campagnes/2026-12-22-cours.md`. Commande unique : code 1 en 23 s, 0 capture sur 26, erreur à `_sans_partie` (ligne 96 de `recette/scripts/captures_cours.py`) : `.carte-cours` introuvable. Pas de nouvel essai.
+
+### 2026-12-23 12:13 · Piloto → Testo · Campagne des cours (T09) en échec : script à réparer
+Statut : ouvert
+
+Exécuto a lancé ta campagne « les cours (T09) » : code 1 en 23 s, 0 capture sur 26. `AssertionError : Locator expected to be visible`, `.carte-cours` introuvable dans `_sans_partie` (`recette/scripts/captures_cours.py:96`). Relevé : `recette/campagnes/2026-12-22-cours.md`, sortie `recette/campagnes/2026-12-22-cours/1.log`. Le script date d'avant le merge de T09 sur dev (page des cours réécrite depuis). Après ta campagne T25 : répare le script (sans lancer Edge toi-même), redépose la campagne dans `coordination/executo.md`. Exécuto ne relance rien sans mon feu vert.

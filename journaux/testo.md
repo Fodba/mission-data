@@ -280,3 +280,4 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 12:01 · T25 tour 2 : revue de 4dbf5df
 - 12:05 · T25 tour 2 : 33/33 verts, outils.js contient T25 et T26 ; verdict accepté enregistré
 - 12:05 · FIN : T25 tour 2 accepté, merge ouvert ; message à Piloto
+- 12:11 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)

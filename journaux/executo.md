@@ -14,3 +14,7 @@ Tenu en temps réel par Exécuto : une ligne « - HH:MM · action » par étape,
 - 03:05 · Campagne mission-indisponible : commande 2 (après) lancée
 - 03:07 · commande 2 (après) : code 0, 80 s
 - 03:07 · FIN : campagne mission-indisponible exécutée, 2/2 commandes code 0, 12/12 captures, relevé recette/campagnes/2026-12-22-mission-indisponible.md
+- 12:11 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 12:12 · lancement campagne T09 (cours), commande 1
+- 12:12 · commande 1 : code 1 en 23 s, 0 capture (Traceback à _sans_partie, ligne 96)
+- 12:13 · FIN : campagne T09 terminée, échec (code 1, 0 capture sur 26) ; relevé recette/campagnes/2026-12-22-cours.md ; messages à Testo et Piloto
