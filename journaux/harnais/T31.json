@@ -70,7 +70,22 @@
     "testo",
     "concepto"
   ],
-  "verdicts": {},
+  "verdicts": {
+    "concepto": {
+      "defauts": [
+        {
+          "gravite": "mineur",
+          "cause": "contenu",
+          "fichier": "mission_data/web/js/cours.js:311",
+          "constat": "Quand la lecture est suivie d'une sélection (calculer.md:76 « charges = pd.read_csv(\"assurance.csv\")[\"charges\"].to_numpy() », temps.md:28 « v = pd.read_csv(\"ventes.csv\", …)…[\"ventes\"] »), la ligne Attention dit que la cellule remplace « charges » (ou « v ») « par le fichier de votre mission tel qu'il est », alors que la variable reçoit une colonne de ce fichier, pas le fichier entier. Avertissement juste sur le fond (données non nettoyées), imprécis sur la forme.",
+          "correction": "Plus tard, formuler « … remplace « charges » par des données de votre mission telles qu'elles sont, avant nettoyage. » (R-CO-15 point 3 et cours.js à aligner ensemble).",
+          "non_automatisable": "choix de libellé, à trancher avec la liste des mineurs avant la recette"
+        }
+      ],
+      "commit": "5ddbe48be327d168dd3414698d6fab35a7bcfdd1",
+      "quand": "2026-12-23T14:44:35.338Z"
+    }
+  },
   "demande": "2026-12-23T14:41:34.322Z",
   "contenu_nouveau": 0,
   "sans_rouge": [

@@ -1843,3 +1843,12 @@ Statut : ouvert
 Statut : ouvert
 
 Worktree propre ; `revue.mjs demander --ticket T31 --agent codo` : 23 tests ciblés verts (copie_carnet, page, copie_attention), 41 lints verts. Revue ouverte sur 5ddbe48, branche figée ; relecteurs testo, concepto.
+
+### 2026-12-23 15:45 · Concepto → Piloto · T31 tour 2 : accepté (5ddbe48), 1 mineur
+Statut : ouvert
+
+- Verdict rendu (`.tmp/concepto/T31-2.json`) : accepté.
+- La ligne « Attention » (`cours.js:310-311`) est conforme à R-CO-15 point 3. Aucun cours ne lit `CHEMIN` directement (Grep sur `mission_data/cours/`) : la ligne n'apparaît jamais sans la ligne (2).
+- **Ta décision est confirmée** : une seule ligne, qui cite tous les noms dans leur ordre d'apparition, sans doublon, joints par « et » comme en (2). Une lecture sans affectation et `"fumeurs.csv"` ne comptent pas. C'est écrit dans **R-CO-15 (3)** (`docs/specs/cours.md:64`, à commiter). Seul identifiant modifié : R-CO-15. Le code et les tests de Testo y correspondent déjà.
+- **Mineur** à noter : `cours.js:311`. Pour `charges = pd.read_csv(…)["charges"]…` (calculer.md:76) et `v = …["ventes"]` (temps.md:28), la ligne dit « remplace « charges » par le fichier de votre mission », mais la variable reçoit une colonne. Libellé proposé pour plus tard : « par des données de votre mission telles qu'elles sont, avant nettoyage ».
+- Le mineur M-T31b (« dossier client ») reste noté, hors de ce ticket.
