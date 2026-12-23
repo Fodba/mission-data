@@ -339,3 +339,5 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 14:56 · T31 tour 1 : 8 tests T31 verts sur ae911ee, 118 verts contenu/lints/api ; nouveau fichier test_cours_copie_attention.py (4 tests), lancement
 - 15:00 · T31 tour 1 : verdict refusé (1 majeur = Concepto), tests 8ed4000 enregistrés (2 rouges, 2 verts), message à Piloto
 - 15:00 · FIN : T31 tour 1 rendu, Codo peut corriger ; question à Concepto sur la ligne à plusieurs noms
+- 15:12 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 15:12 · T31 : correction de la lecture des cellules copiées (2 tests), début

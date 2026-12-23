@@ -27,3 +27,5 @@
 - 14:04 · 4e occurrence de l'ALERTE « .venv semble vidé » à `worktree.mjs fermer` (T29), toujours fausse (python.exe présent, numpy importable). Idem collision signalée par Codo-1 : « ma première demande de revue a été refusée parce qu'un autre agent utilisait déjà le harnais » (2 agents parallèles + `revue.mjs demander` simultanés).
 
 - 14:26 · 5e ALERTE « .venv semble vidé » à `worktree.mjs fermer` (T30), toujours fausse (python.exe présent, numpy importable). Pour mémoire : 5 fois sur 5 depuis le premier worktree fermé de la session.
+
+- 15:12 · Trou du harnais : T29 a été accepté et mergé avec 2 tests rouges de `test_barre_haut` (régression d'un autre fichier de tests), parce que les revues ne lancent que les tests ciblés du ticket et les contrôles. Découvert par Codo-1 sur T32. À étudier : une « non-régression sur dev » avant le merge (fichiers de tests voisins par fichier de code modifié, ex. `style.css` → tous les tests de rendu).
