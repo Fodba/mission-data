@@ -1,0 +1,489 @@
+{
+ "cours": "calculer",
+ "cellules": [
+  {
+   "empreinte": "a8d03154e6d7a782a2bca148e562e2b4edabf34b863fa5c7fa491163efa3a0df",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "liste",
+      "type": "tuple",
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "5",
+        "exact": "5",
+        "type": "int"
+       }
+      ]
+     }
+    },
+    {
+     "type": "texte",
+     "contenu": "int64\n"
+    },
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "array",
+      "dtype": "int64",
+      "forme": [
+       5
+      ],
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "0",
+        "exact": "0",
+        "type": "int"
+       },
+       {
+        "genre": "nombre",
+        "texte": "2",
+        "exact": "2",
+        "type": "int"
+       },
+       {
+        "genre": "nombre",
+        "texte": "4",
+        "exact": "4",
+        "type": "int"
+       },
+       {
+        "genre": "nombre",
+        "texte": "6",
+        "exact": "6",
+        "type": "int"
+       },
+       {
+        "genre": "nombre",
+        "texte": "8",
+        "exact": "8",
+        "type": "int"
+       }
+      ]
+     }
+    },
+    {
+     "type": "texte",
+     "contenu": "int64\n"
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "3043ea55af79193ffd11c412d60256498709c903b5a4d0c5a1ba28afe3ebb65a",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "array",
+      "dtype": "bool",
+      "forme": [
+       6
+      ],
+      "elements": [
+       {
+        "genre": "litteral",
+        "texte": "False"
+       },
+       {
+        "genre": "litteral",
+        "texte": "True"
+       },
+       {
+        "genre": "litteral",
+        "texte": "True"
+       },
+       {
+        "genre": "litteral",
+        "texte": "False"
+       },
+       {
+        "genre": "litteral",
+        "texte": "False"
+       },
+       {
+        "genre": "litteral",
+        "texte": "False"
+       }
+      ]
+     }
+    },
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "array",
+      "dtype": "float64",
+      "forme": [
+       2
+      ],
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "33.80",
+        "exact": "33.8",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "33",
+        "exact": "33.0",
+        "type": "float"
+       }
+      ]
+     }
+    },
+    {
+     "type": "texte",
+     "contenu": "2\n"
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "f02739ed1b6405aa911520c47bfd5d5c689426a2b5547805b77c1fac28a3bf46",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "array",
+      "dtype": "float64",
+      "forme": [
+       3
+      ],
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "16.88",
+        "exact": "16.88",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "1.73",
+        "exact": "1.73",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "4.45",
+        "exact": "4.45",
+        "type": "float"
+       }
+      ]
+     }
+    },
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "array",
+      "dtype": "float64",
+      "forme": [
+       3
+      ],
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "3 615",
+        "exact": "3615.0",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "−11 545",
+        "exact": "-11545.0",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "−8 821",
+        "exact": "-8821.0",
+        "type": "float"
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "82245933d41dde06fefe665bdfcebf0aa2ff024fdc82d81251a35f79710ac707",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "array",
+      "dtype": "float64",
+      "forme": [
+       2
+      ],
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "21.70",
+        "exact": "21.7",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "31.60",
+        "exact": "31.6",
+        "type": "float"
+       }
+      ]
+     }
+    },
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "array",
+      "dtype": "float64",
+      "forme": [
+       3
+      ],
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "23.40",
+        "exact": "23.4",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "25.90",
+        "exact": "25.9",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "30.50",
+        "exact": "30.5",
+        "type": "float"
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "91bc2d06b294858c3a5b02a81b9e0d58bbca64764a90660fe8d304e5b8699a5e",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "tableau",
+      "sorte": "array",
+      "forme": [
+       3,
+       2
+      ],
+      "grille": {
+       "classe": "df",
+       "index": "",
+       "colonnes": [
+        {
+         "texte": "0",
+         "dtype": "float64",
+         "num": true
+        },
+        {
+         "texte": "1",
+         "dtype": "float64",
+         "num": true
+        }
+       ],
+       "lignes": [
+        {
+         "entete": "0",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "−2.70",
+           "exact": "-2.7",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "−3.70",
+           "exact": "-3.7",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "1",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "−3.70",
+           "exact": "-3.7",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "2.20",
+           "exact": "2.2",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "2",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "6.30",
+           "exact": "6.3",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "1.40",
+           "exact": "1.4",
+           "zero": false
+          }
+         ]
+        }
+       ]
+      },
+      "coupe": 0,
+      "colonnes_coupees": 0,
+      "dtype": "float64"
+     }
+    },
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "array",
+      "dtype": "float64",
+      "forme": [
+       2
+      ],
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "0",
+        "exact": "-0.0",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "0",
+        "exact": "0.0",
+        "type": "float"
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "228c7066bfd783a765ad619c3da8e81a84b79bad523546830b17037fc42dbb11",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "array",
+      "dtype": "float64",
+      "forme": [
+       2
+      ],
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "1",
+        "exact": "1.0",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "3",
+        "exact": "3.0",
+        "type": "float"
+       }
+      ]
+     }
+    },
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "array",
+      "dtype": "float64",
+      "forme": [
+       2
+      ],
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "5",
+        "exact": "5.0",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "10",
+        "exact": "10.0",
+        "type": "float"
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "b3286ce1b2cf908cf46d3e97604cf1d04aec70b6009c7714ae4d8c91970844c8",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "13270",
+     "valeur": {
+      "genre": "array",
+      "dtype": "float64",
+      "forme": [
+       2
+      ],
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "12 606",
+        "exact": "12606.0",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "13 922",
+        "exact": "13922.0",
+        "type": "float"
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  }
+ ]
+}

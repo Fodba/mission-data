@@ -23,7 +23,7 @@ coverage/
 # Fichiers temporaires des agents (aucune écriture hors du projet, consigne de Fef du 2026-11-12)
 .tmp/
 # Sources de cours : hors dépôt (décision de Fef, 2026-12-21)
-cours/
+/cours/
 
 # Capture d'écran de Fef, hors dépôt (décision du 2026-12-21)
 /Capture.JPG

@@ -1,7 +1,9 @@
 // Affichage des sorties d'une cellule (charte : graphisme/charte-sorties.md).
 // Le noyau envoie des sorties typées (mission_data/rendu.py) ; ce module les met en page.
-import { api, esc, enLigne, nombre, toast } from "./outils.js";
+import { api, esc, enLigne, nombre, toast, ADRESSE_AIDE_BAC, TITRE_AIDE_BAC } from "./outils.js";
+import { brancherTermes } from "./cours.js";
 
+const M_CO_02 = "Cours introuvable.";
 const ESPACE_FIN = "\u202f";
 const MOINS = "\u2212";
 const EXPOSANTS = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
@@ -157,8 +159,8 @@ function rendreLigne(item) {
 function rendreAvertissement(a) {
   return `<div class="so-avert"><span class="ico">⚠</span><div><b>Avertissement — ce n'est pas une erreur</b>${a.nombre > 1 ? `<span class="nb">×${esc(a.nombre)}</span>` : ""}
     <div class="av-titre">${esc(a.titre)}${a.ligne ? ` · ligne ${esc(a.ligne)}` : ""}</div>
-    <p><strong>Ce que cela veut dire :</strong> ${enLigne(a.quoi)} ${enLigne(a.pourquoi)}</p>
-    <p><strong>Faut-il s'en soucier ?</strong> ${enLigne(a.que_faire)}</p>${lienCours(a.cours)}
+    <p><strong>Ce que cela veut dire :</strong> ${explication(a.quoi)} ${explication(a.pourquoi)}</p>
+    <p><strong>Faut-il s'en soucier ?</strong> ${explication(a.que_faire)}</p>${lienCours(a.cours)}
     <details class="av-message"><summary>Message de Python</summary><pre>${esc(a.categorie)} : ${esc(a.message)}</pre></details></div></div>`;
 }
 
@@ -179,23 +181,42 @@ function ligneFautive(ligne, objet) {
 /** Section de cours d'un thème : le catalogue donne parfois un thème (`T02`), le cours s'ouvre sur une section. */
 const COURS_DU_THEME = { T02: "pd.selection", T03: "np.tableaux", T04: "pd.manquants", T05: "pd.groupby",
   T10: "prep.decoupage", T12: "clf.logistique" };
-const libellesCours = new Map();
-let libellesDemandes = false;
+/** Sections de cours connues (compétence → `{libelle, cours}`, `cours` étant le thème qui l'enseigne), remplies par
+ * `chargerSections`. Lues sans attendre par `lienCours` ; un lien rendu avant leur arrivée trouve son thème au clic. */
+const sections = new Map();
+let sectionsPromesse = null;
 
-/** Charge une fois le libellé des sections de cours, pour « Revoir le cours : {section} » (sans lui, le lien dit
- * seulement « Revoir le cours »). Un échec n'est pas une erreur : le lien reste utilisable. */
-function chargerLibellesCours() {
-  if (libellesDemandes) return;
-  libellesDemandes = true;
-  api("/api/competences").then((d) => d.competences.forEach((c) => libellesCours.set(c.id, c.libelle))).catch(() => {});
+/** Charge une fois les sections de cours (`/api/competences`), pour « Revoir le cours : {section} » et l'adresse du
+ * cours. Un échec n'est pas une erreur : le lien dit seulement « Revoir le cours », et la demande sera refaite. */
+function chargerSections() {
+  sectionsPromesse ??= api("/api/competences")
+    .then((d) => { d.competences.forEach((c) => sections.set(c.id, c)); return sections; })
+    .catch(() => { sectionsPromesse = null; return sections; });
+  return sectionsPromesse;
 }
 
-/** Lien « Revoir le cours : {section} » (R-ER-02), vide si l'erreur ne relève d'aucune notion. */
+/** Thème du cours qui enseigne `section` (`#/cours/{thème}/{section}`, R-CO-23), `null` s'il est inconnu. */
+export async function themeDeSection(section) {
+  return (sections.get(section) || (await chargerSections()).get(section))?.cours || null;
+}
+
+/** Lien « Revoir le cours : {section} » (R-ER-02), vide si l'erreur ne relève d'aucune notion. C'est un bouton : le
+ * cours s'ouvre en panneau dans une mission, en pleine page ailleurs (voir `brancherSorties`). */
 export function lienCours(id) {
   if (typeof id !== "string" || !id) return "";
   const section = COURS_DU_THEME[id] || id;
-  const libelle = libellesCours.get(section);
-  return `<div class="lien-cours"><button type="button" class="lien" data-cours="${esc(section)}">Revoir le cours${libelle ? ` : ${esc(libelle)}` : ""} →</button></div>`;
+  const connue = sections.get(section);
+  return `<div class="lien-cours"><button type="button" class="lien" data-cours="${esc(section)}" data-theme="${esc(connue?.cours || "")}">Revoir le cours${connue ? ` : ${esc(connue.libelle)}` : ""} →</button></div>`;
+}
+
+/** Texte d'une explication du catalogue (R-ER-04) : le Markdown en ligne d'`enLigne`, plus les termes du lexique
+ * marqués `[[terme]]` ou `[[terme|forme affichée]]`, rendus soulignés avec leur infobulle (`brancherTermes`, R-CO-07).
+ * Une marque à l'intérieur du code (`…`) reste du code : une valeur du joueur y est toujours citée. */
+export function explication(texte) {
+  return enLigne(texte).split(/(<code>[\s\S]*?<\/code>)/).map((morceau, i) => (i % 2 ? morceau
+    : morceau.replace(/\[\[([^\[\]|<>]+?)(?:\|([^\[\]<>]+?))?\]\]/g,
+      (_, terme, forme) => `<span class="terme" tabindex="0" data-terme="${terme.trim()}">${(forme || terme).trim()}</span>`)))
+    .join("");
 }
 
 /**
@@ -220,10 +241,15 @@ export function rendreErreur(e) {
     <p>Python écrit ses erreurs en anglais : la dernière ligne est la plus utile.</p>
     <pre>${esc(String(e.trace || "").replace(/\n\s*\(.*masquée.*\)$/, ""))}${esc(internes)}\n${esc(`${e.type} : ${e.message}`)}</pre></details>`;
   const guide = e.guide ? `<div class="lien-cours"><a href="#/guide-erreurs/${esc(e.guide)}">Ouvrir le guide des erreurs</a></div>` : "";
+  // Un refus du bac à sable (`bac` : M-NO-05, 07, 10, 15, déjà dans « Comment avancer »), comme un bac à sable qui
+  // n'a pas pu être mis en place (`aide_bac` : M-NO-01, 02, 16), renvoie à la page qui dit ce que le bac à sable
+  // protège (R-NO-13).
+  const aide = (typeof e.bac === "string" && e.bac) || e.aide_bac === true
+    ? `<p class="so-aide"><a href="${ADRESSE_AIDE_BAC}">${esc(TITRE_AIDE_BAC)} →</a></p>` : "";
   return `<div class="so-erreur" role="alert"><div class="titre"><span class="ico">!</span>${esc(e.titre)}${objet}</div>
-    <dl><div><dt>Ce qui s'est passé</dt><dd>${enLigne(e.quoi)}</dd></div>
-    <div><dt>Pourquoi c'est arrivé</dt><dd>${enLigne(e.pourquoi)}</dd></div>
-    <div><dt>Comment avancer</dt><dd>${enLigne(e.que_faire)}</dd></div></dl>
+    <dl><div><dt>Ce qui s'est passé</dt><dd>${explication(e.quoi)}</dd></div>
+    <div><dt>Pourquoi c'est arrivé</dt><dd>${explication(e.pourquoi)}</dd></div>
+    <div><dt>Comment avancer</dt><dd>${explication(e.que_faire)}</dd></div></dl>${aide}
     <div class="bloc">${derniere ? ligneFautive(derniere, typeof e.objet === "string" ? e.objet : "") : ""}${levee}${colonnes}${sugg}</div>
     ${lienCours(e.cours)}${duNoyau ? "" : guide}${python}</div>`;
 }
@@ -298,14 +324,26 @@ export function ajusterFigures(conteneur) {
   });
 }
 
-/** Comportements des sorties : copie d'un nom, zoom d'une figure (délégation, à brancher une fois). */
-export function brancherSorties(conteneur) {
-  chargerLibellesCours();
+/**
+ * Comportements des sorties (délégation, à brancher une fois) : lien de cours, infobulle des termes du lexique,
+ * copie d'un nom, zoom d'une figure.
+ *
+ * `ouvrirCours(theme, section)` : ce que fait un lien « Revoir le cours » ; une mission ouvre le panneau latéral, pour
+ * que le carnet et le noyau restent tels quels (R-CO-21). Sans lui, le cours s'ouvre en pleine page, dans la partie
+ * ouverte s'il y en a une (`#/p/<id>/cours/…`), sinon hors partie (`#/cours/…`, R-CO-23).
+ */
+export function brancherSorties(conteneur, { ouvrirCours = null } = {}) {
+  chargerSections();
+  brancherTermes(conteneur);
   conteneur.addEventListener("click", async (e) => {
     const cours = e.target.closest("[data-cours]");
     if (cours) {
-      try { await api(`/api/cours/${cours.dataset.cours}`, { corps: {} }); toast("Notebook de cours ouvert."); }
-      catch (err) { toast(err.message, 4000); }
+      const section = cours.dataset.cours;
+      const theme = cours.dataset.theme || await themeDeSection(section);
+      if (!theme) { toast(M_CO_02); return; }
+      if (ouvrirCours) { ouvrirCours(theme, section); return; }
+      const partie = /^#\/p\/([^/?]+)/.exec(location.hash);
+      location.hash = `${partie ? `#/p/${partie[1]}` : "#"}/cours/${encodeURIComponent(theme)}/${encodeURIComponent(section)}`;
       return;
     }
     const copie = e.target.closest("[data-copier]");

@@ -1,0 +1,274 @@
+{
+ "cours": "resumer",
+ "cellules": [
+  {
+   "empreinte": "5f9dc813680305c146975f5a0d7c3afd8367779d43a46c5ede36dadc2964371f",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "tableau",
+      "sorte": "DataFrame",
+      "forme": [
+       2,
+       3
+      ],
+      "grille": {
+       "classe": "df",
+       "index": "smoker",
+       "colonnes": [
+        {
+         "texte": "mean",
+         "dtype": "float64",
+         "num": true
+        },
+        {
+         "texte": "median",
+         "dtype": "float64",
+         "num": true
+        },
+        {
+         "texte": "count",
+         "dtype": "int64",
+         "num": true
+        }
+       ],
+       "lignes": [
+        {
+         "entete": "no",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "8 434",
+           "exact": "8434.0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "7 345",
+           "exact": "7345.0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "1 064",
+           "exact": "1064",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "yes",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "32 050",
+           "exact": "32050.0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "34 456",
+           "exact": "34456.0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "274",
+           "exact": "274",
+           "zero": false
+          }
+         ]
+        }
+       ]
+      },
+      "coupe": 0,
+      "colonnes_coupees": 0
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "f6f180036465b7a7c62e133f15c0d278c585abfac356729b2a16b50b3dd41585",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "tableau",
+      "sorte": "DataFrame",
+      "forme": [
+       4,
+       2
+      ],
+      "grille": {
+       "classe": "df",
+       "index": "region",
+       "colonnes": [
+        {
+         "texte": "no",
+         "dtype": "float64",
+         "num": true
+        },
+        {
+         "texte": "yes",
+         "dtype": "float64",
+         "num": true
+        }
+       ],
+       "lignes": [
+        {
+         "entete": "northeast",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "9 166",
+           "exact": "9166.0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "29 674",
+           "exact": "29674.0",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "northwest",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "8 556",
+           "exact": "8556.0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "30 192",
+           "exact": "30192.0",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "southeast",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "8 032",
+           "exact": "8032.0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "34 845",
+           "exact": "34845.0",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "southwest",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "8 019",
+           "exact": "8019.0",
+           "zero": false
+          },
+          {
+           "genre": "num",
+           "texte": "32 269",
+           "exact": "32269.0",
+           "zero": false
+          }
+         ]
+        }
+       ]
+      },
+      "coupe": 0,
+      "colonnes_coupees": 0
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "dfcb046f472fb6ea9ca5ac014826d6c498e4b0d53a2082a4aa639b35a457a3e1",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "liste",
+      "type": "tuple",
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "1 338",
+        "exact": "1338",
+        "type": "int"
+       },
+       {
+        "genre": "nombre",
+        "texte": "8",
+        "exact": "8",
+        "type": "int"
+       }
+      ]
+     }
+    },
+    {
+     "type": "texte",
+     "contenu": "324\n"
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "306a199099dcc1d77ef29b251524076b41b12714938ba2c6578fcebd18ae5a79",
+   "sorties": [],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "f70d829b01213dce0386dd1bae02ed21e7fc4f8d53f797348673d0f644830c03",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "liste",
+      "type": "tuple",
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "274",
+        "exact": "274",
+        "type": "int"
+       },
+       {
+        "genre": "nombre",
+        "texte": "7",
+        "exact": "7",
+        "type": "int"
+       }
+      ]
+     }
+    },
+    {
+     "type": "texte",
+     "contenu": "True\n"
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  }
+ ]
+}

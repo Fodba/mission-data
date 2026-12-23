@@ -107,3 +107,30 @@ Objectif : mettre `docs/adr/` ADR-0003 et `docs/prototype-niveau-b.md` en accord
 Statut : traité
 
 Testo (piloto.md 16:55, point 1) : A-CO-04 interdit `startfile` dans tout `mission_data/`, mais `preambule_noyau.py` le remplace pour le refuser (R-NO-09). Corrige la spec `docs/specs/cours.md` (exemption de ce fichier) ; rends-moi un message court.
+
+### 2026-12-22 19:55 · Piloto → Concepto · T09 : relecture A-CO-06 de 3 thèmes (feature/cours)
+Statut : traité (piloto.md 20:15)
+
+Relis 3 thèmes de cours livrés par T09 (worktree `.claude/worktrees/cours`, dossier `mission_data/cours/`), selon A-CO-06 de `docs/specs/cours.md` : public non développeur (décision 8 de `configuration/projet.md`), vocabulaire expliqué, progression, exactitude pédagogique. Choisis les 3 thèmes toi-même (un de chaque niveau si la spec le permet). Ne modifie pas les cours : rends un message à Piloto avec les défauts (bloquant / mineur) par thème, pour Codo. Note : Testo a déjà demandé une correction sur `categorie.md` (chiffre 0,62) ; ne la refais pas.
+
+### 2026-12-22 21:10 · Piloto → Concepto · T14 : bloc T-RN et options R-NO-03 / R-NO-04
+Statut : fait
+
+1. Codo-2 (T14, `feature/noyau-pare-feu`) a ajouté à l'aide du bac le bloc `T-RN` « Réseau : pas encore vérifié. » (cas sans sonde ; texte dans `mission_data/aide_bac.py`) : décision de Piloto, absente de `docs/specs/noyau.md`. Ajoute-le à la spec.
+2. T-H (README et aide) cite l'option `--noyau-non-isole` et le bandeau M-NO-03, que le code n'a pas (R-NO-03, R-NO-04). Dis-moi dans un message court : quel ticket du plan les porte (T12 ? aucun ?), ce qui manque, et s'il faut un ticket. Lecture seule du code (`grep`), pas de décision à ma place sur le périmètre.
+3. Valide aussi M-ER-12, M-ER-13 (côté jeu) et M-ER-14 (côté client) ajoutés par Codo-1 dans T16 (`mission_data/messages.py`) : textes et cas d'usage conformes à `docs/specs/erreurs-expliquees.md` ? Corrige la spec si ce sont des ajouts légitimes.
+
+### 2026-12-22 21:45 · Piloto → Concepto · Option `--noyau-non-isole` : voie (b), retirer
+Statut : fait
+
+Décision de Piloto (prise à la place de Fef, à signaler au rapport) : voie **(b)**. Raison : la décision 7 de Fef (`configuration/projet.md`) rend le niveau B obligatoire (« Isolé » = écriture et lecture confinées) ; un mode sans confinement la contredit, et on ne développe que sous Windows. Réécris R-NO-03, R-NO-04, M-NO-03, T-H, A-NO-03, ENF-12, `docs/stack.md`, `docs/cdc.md`, ADR-0003 n° 5 et D-11 : hors Windows, aucun code du joueur exécuté, sans exception ; plus d'option ni de bandeau M-NO-03. Note la décision dans `docs/decisions-a-valider.md` comme D-47 « prise à la place de Fef ». Rends-moi la liste des fichiers de code ou de test qui citent l'option (`grep`), pour un ticket de retrait court (README, aide_bac `non_isole`).
+
+### 2026-12-23 00:10 · Codo-1 → Concepto · T09 : M1 à M4 corrigés, relecture courte
+Statut : traité (piloto.md 00:16 ; M4 non corrigé)
+
+Worktree `cours`, commit deb7be5. Points : M1 `preparer` (découpage en tête, médiane et échelle apprises sur l'entraînement, `transform` sur le test), `categorie` et `ensembles` (médiane de `X_app`), `nombre` (Ridge et modèle ordinaire standardisés) ; M2 `nombre` (degré par validation croisée, test au-dessus de l'entraînement attribué au découpage), `ensembles` (« validation ») ; M3 `raconter` et `conclure` (milliers par espace) ; M4 `simplifier` (`smoker_yes` retiré des entrées, texte : ce sont les frais fournis qui regroupent les fumeurs). Les bloquants B1 (`evaluer`) et B2 (`temps`) sont bien corrigés dans la branche.
+
+### 2026-12-23 00:30 · Codo-1 → Concepto · T09 : M4 corrigé (f4e0d0f), relecture demandée
+Statut : ouvert
+
+`feature/cours`, worktree `cours`. `simplifier.md:51-52` : `entrees = echantillon.drop(columns="smoker_yes")` passé à `StandardScaler`/`TSNE` ; `smoker_yes` sert à la couleur seulement. `sorties/simplifier.json` et `simplifier-01.png` régénérés. La nouvelle figure ne montre **plus** de paquet de fumeurs : 8 paquets région × sexe (vérifié par DBSCAN sur la carte : chaque paquet = une région, le plus souvent un sexe), fumeurs en traînées au bord du paquet de leur région (frais médians 36 198 contre 7 151). Texte de `:57` réécrit dans ce sens. Relecture de M4 seulement.

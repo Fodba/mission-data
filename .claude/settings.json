@@ -44,6 +44,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "Bash|PowerShell|Agent|Task|SendMessage",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/heures-lues.mjs\"",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "PostToolUseFailure": [
@@ -90,6 +100,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "^(concepto|testo|codo|codo-renfort|executo|securo|grapho|grapho-releve)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/heures-lues.mjs\"",
+            "timeout": 20
+          }
+        ]
       }
     ],
     "SessionStart": [
@@ -110,6 +130,17 @@
             "type": "command",
             "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/fiche-garde-fou.mjs\"",
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/heures-lues.mjs\"",
+            "timeout": 20
           }
         ]
       }

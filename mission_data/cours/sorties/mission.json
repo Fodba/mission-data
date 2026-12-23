@@ -1,0 +1,50 @@
+{
+ "cours": "mission",
+ "cellules": [
+  {
+   "empreinte": "8d6d30f481a3d444273da8d5082ffe7b1534f1dc12d51ab368754c741156490f",
+   "sorties": [
+    {
+     "type": "texte",
+     "contenu": "cible : charges\n"
+    },
+    {
+     "type": "objet",
+     "legende": "explicatives :",
+     "valeur": {
+      "genre": "liste",
+      "type": "list",
+      "elements": [
+       {
+        "genre": "chaine",
+        "texte": "age"
+       },
+       {
+        "genre": "chaine",
+        "texte": "sex"
+       },
+       {
+        "genre": "chaine",
+        "texte": "bmi"
+       },
+       {
+        "genre": "chaine",
+        "texte": "children"
+       },
+       {
+        "genre": "chaine",
+        "texte": "smoker"
+       },
+       {
+        "genre": "chaine",
+        "texte": "region"
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  }
+ ]
+}

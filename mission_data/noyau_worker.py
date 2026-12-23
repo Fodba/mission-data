@@ -54,9 +54,6 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 from mission_data import echange, rendu  # noqa: E402
 
-ERREUR_CONNEXION_BLOQUEE = 10013
-"""`WinError 10013` : connexion refusée par une règle du pare-feu (M-NO-15)."""
-
 # Style des figures, accordé à la charte du jeu (graphisme/charte-sorties.md, § Figures)
 from cycler import cycler  # noqa: E402
 
@@ -195,22 +192,6 @@ def _collecter_figures() -> list[str]:
     return images
 
 
-def _nature(exc):
-    """Ce que le bac à sable a refusé : « processus », « ecriture », « lecture » ou « connexion », sinon `None`."""
-    nature = preambule_noyau.nature_refus(exc)
-    if nature is not None:
-        return nature
-    courante = exc
-    for _ in range(8):  # chaîne de causes : `URLError` enveloppe l'`OSError` de la connexion refusée
-        if courante is None:
-            return None
-        if getattr(courante, "winerror", None) == ERREUR_CONNEXION_BLOQUEE:
-            return "connexion"
-        raison = getattr(courante, "reason", None)
-        courante = raison if isinstance(raison, BaseException) else (courante.__cause__ or courante.__context__)
-    return None
-
-
 def executer(code: str) -> dict:
     global NUMERO
     NUMERO += 1
@@ -251,8 +232,9 @@ def executer(code: str) -> dict:
         }
     except BaseException as exc:  # KeyboardInterrupt et SystemExit compris : le noyau survit
         reponse["ok"] = False
-        # nature du refus du bac à sable (processus, écriture, lecture, connexion) : choisit l'explication (R-ER-08)
-        reponse["erreur"] = rendu.erreur_complete(exc, ESPACE, fichier, _nature(exc))
+        # ce que le bac à sable a refusé (processus, réseau, écriture, lecture) : choisit l'explication (R-ER-08) et
+        # passe dans `bac`, dont le serveur tire M-NO-05, 15, 07 ou 10
+        reponse["erreur"] = rendu.erreur_complete(exc, ESPACE, fichier, preambule_noyau.nature_refus(exc))
     finally:
         sys.stdout, sys.stderr, builtins.print = ancien_stdout, ancien_stderr, ancien_print
     reponse["sorties"] = sorties.terminer()
@@ -319,7 +301,8 @@ def traiter(requete: dict) -> dict:
                 valeur = eval(requete["expr"], local)
         except BaseException as exc:
             # Le joueur a défini la fonction évaluée dans une cellule : sa pile atteint `<cellule-N>` (R-ER-17).
-            detail = rendu.erreur_complete(exc, local, lambda nom: nom.startswith("<cellule-"), _nature(exc))
+            detail = rendu.erreur_complete(exc, local, lambda nom: nom.startswith("<cellule-"),
+                                           preambule_noyau.nature_refus(exc))
             return {"ok": False, "erreur": type(exc).__name__, "detail": detail}
         finally:
             sys.stdout = ancien
@@ -332,7 +315,10 @@ def traiter(requete: dict) -> dict:
 
 
 def main() -> None:
-    _PROTO.write(json.dumps({"pret": True, "bureau": preambule_noyau.BUREAU}) + "\n")
+    # Message « prêt » : le bureau du noyau (contrôlé par le serveur, R-SEC-17) et l'état du réseau mesuré par la
+    # sonde (R-SEC-27 (3)), conclue ici, avant toute requête donc avant tout code.
+    _PROTO.write(json.dumps({"pret": True, "bureau": preambule_noyau.BUREAU,
+                             "reseau": preambule_noyau.conclure_sonde()}) + "\n")
     _PROTO.flush()
     sys.stdin.reconfigure(encoding="utf-8")
     for ligne in sys.stdin:

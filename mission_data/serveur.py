@@ -6,7 +6,6 @@ Le serveur ne sert rien tant que `configurer` n'a pas été appelé : `__main__.
 from __future__ import annotations
 
 import mimetypes
-import os
 import re
 import shutil
 import threading
@@ -21,17 +20,19 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from . import aide_bac
+from . import cours as C
 from . import donnees as D
 from . import erreurs
 from . import messages as MSG
 from . import preferences as PREF
 from . import recit as R
-from .competences import COMPETENCES, DOMAINES, chemin_cours
+from .competences import COMPETENCES, DOMAINES
 from .contexte import CibleRefusee
 from .missions import PAR_ID
 from .missions import prechauffer
 from .missions.base import CHAPITRES
-from .noyau import ErreurNoyau, Noyau
+from .noyau import ErreurNoyau, Noyau, derniere_sonde
 from .partie import COUT_ESSAI, COUT_INDICE, PLANCHER, POINTS_BASE, SAUVEGARDES, Partie, PartieSupprimee, Registre
 from .securite import Garde, MiddlewareGarde
 
@@ -419,7 +420,8 @@ def executer(pid: str, req: Execution):
         try:
             noyau = p.noyau_pour_cellule(req.mission)
         except ErreurNoyau as echec:  # bac à sable impossible (M-NO-01) : une réponse de cellule, pas une erreur 500
-            return Noyau.reponse_echec(echec.texte, redemarre=False)
+            return Noyau.reponse_echec(echec.texte, redemarre=False,
+                                       aide_bac=getattr(echec, "etape", None) is not None)
         res = noyau.executer(req.code)
     p.noter_execution(res["ok"])  # R-ER-15 : une soumission juste après une erreur ne compte pas
     return res
@@ -475,9 +477,23 @@ def variables(pid: str):
 @app.get("/api/parties/{pid}/noyau")
 def etat_noyau(pid: str):
     """État du noyau de la partie (« preparation », « pret », « arrete ») : la page de mission l'interroge pendant
-    que son chargement démarre le noyau, pour afficher « Préparation du bac à sable… » (R-NO-14). Ne démarre rien
-    et ne prend pas le verrou de la partie, que tient la requête en cours."""
-    return {"etat": _partie(pid).etat_noyau()}
+    que son chargement démarre le noyau, pour afficher « Préparation du bac à sable… » (R-NO-14). `reseau` : ce que
+    la sonde du noyau a mesuré à son dernier démarrage (« bloque », « ouvert », None sans noyau démarré), pour
+    l'indicateur du noyau (R-NO-15). Ne démarre rien et ne prend pas le verrou de la partie, que tient la requête
+    en cours."""
+    p = _partie(pid)
+    return {"etat": p.etat_noyau(), "reseau": p.reseau_noyau()}
+
+
+@app.get("/api/aide/bac-a-sable")
+def aide_bac_a_sable():
+    """Aide « Ce que le bac à sable protège » (R-NO-13), composée selon l'état mesuré : système, constantes du jeton
+    et du bureau, sonde réseau du dernier noyau démarré (aucune encore : la page dit que le réseau n'est pas
+    vérifié). `blocs` : identifiants de la spec ; `sections` : le Markdown de chaque bloc, pour la mise en page ;
+    `texte` : le tout d'un seul tenant."""
+    blocs = aide_bac.blocs_en_service(derniere_sonde())
+    return {"titre": aide_bac.TITRE, "blocs": blocs, "sections": aide_bac.sections(blocs),
+            "texte": aide_bac.markdown(blocs)}
 
 
 @app.post("/api/parties/{pid}/redemarrer")
@@ -503,17 +519,50 @@ def competences():
             "competences": list(COMPETENCES.values())}
 
 
-@app.post("/api/cours/{cid}")
-def ouvrir_cours(cid: str):
-    chemin = chemin_cours(cid)
+@app.get("/api/cours")
+def bibliotheque_des_cours():
+    """Les 6 étapes et les 20 thèmes de la bibliothèque (R-CO-22)."""
+    return C.bibliotheque()
+
+
+@app.get("/api/lexique")
+def lexique_des_cours():
+    """Lexique du joueur, pour les infobulles et la recherche (R-CO-07)."""
+    try:
+        return C.lexique()
+    except C.CoursIndisponible:
+        raise HTTPException(503, C.M_CO_01) from None
+
+
+@app.get("/api/cours/{cid}")
+def lire_un_cours(cid: str):
+    """Un cours en lecture seule : texte, sorties pré-calculées, « Dans le jeu ». L'identifiant doit être un thème
+    de la liste avant tout accès au disque (R-CO-31, M-CO-02) ; un fichier illisible donne M-CO-01 (R-CO-24)."""
+    if C.theme(cid) is None:
+        raise HTTPException(404, C.M_CO_02)
+    try:
+        return C.cours(cid)
+    except C.CoursIndisponible:
+        raise HTTPException(503, C.M_CO_01) from None
+
+
+def _image_de_cours(chemin: Path | None) -> FileResponse:
+    """Réponse PNG pour une image de cours, 404 si elle n'existe pas ou n'a pas une forme admise."""
     if chemin is None:
-        raise HTTPException(404, "Notebook introuvable sur ce poste.")
-    if os.name == "nt":
-        os.startfile(chemin)  # noqa: S606  ouvre le notebook avec l'application par défaut
-    else:
-        import subprocess
-        subprocess.Popen(["xdg-open" if os.name == "posix" else "open", str(chemin)])
-    return {"ok": True, "chemin": str(chemin)}
+        raise HTTPException(404, "Introuvable.")
+    return FileResponse(chemin, media_type="image/png")
+
+
+@app.get("/static/cours/figures/{nom}")
+def figure_de_cours(nom: str):
+    """Schéma d'un cours (R-CO-14) ; déclarée avant le montage `/static` pour passer le contrôle du nom."""
+    return _image_de_cours(C.chemin_image("figures", nom))
+
+
+@app.get("/static/cours/sorties/{cid}/{nom}")
+def figure_de_sortie(cid: str, nom: str):
+    """Figure pré-calculée d'un cours (R-CO-13)."""
+    return _image_de_cours(C.chemin_image("sorties", nom, cid))
 
 
 # ---------------------------------------------------------------------------

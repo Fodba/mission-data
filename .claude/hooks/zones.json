@@ -1,6 +1,8 @@
 {
-  "_lisezmoi": "Zones d'écriture des sous-agents, en chemins relatifs à la racine du projet. Tous les agents lisent tout le projet. La session principale (Piloto) écrit partout dans le projet. Le journal global des projets agentiques (journal_global) n'est lu par aucun agent ; Piloto y ajoute une entrée par node outils/journal-global.mjs. Un agent absent de cette liste n'écrit que dans les zones communes. Toute modification de ce fichier demande l'accord de Fef. mcp_autorises : expressions régulières des outils MCP permis (ex. \"mcp__ide__.*\") ; vide = tous refusés, car ils échappent au contrôle des chemins.",
+  "_lisezmoi": "Zones d'écriture des sous-agents, en chemins relatifs à la racine du projet. Tous les agents lisent tout le projet. La session principale (Piloto) écrit partout dans le projet. Le journal global des projets agentiques (journal_global) n'est lu par aucun agent ; Piloto y ajoute une entrée par node outils/journal-global.mjs. Un agent absent de cette liste n'écrit que dans les zones communes. Toute modification de ce fichier demande l'accord de Fef. mcp_autorises : expressions régulières des outils MCP permis (ex. \"mcp__ide__.*\") ; vide = tous refusés, car ils échappent au contrôle des chemins. lecture_externe : dossiers hors du projet (projets voisins) que Fef ouvre en lecture seule à tous les agents, chemins absolus ou relatifs à la racine ; une entrée qui contient le projet ou le dossier personnel est ignorée ; vide = aucun. tolerance_heures : écart permis, en minutes, entre l'horloge et l'heure écrite dans un journal ou un titre de message (0 = pas de contrôle).",
   "mcp_autorises": [],
+  "lecture_externe": [],
+  "tolerance_heures": 5,
   "communes": [
     "coordination/",
     "journaux/",

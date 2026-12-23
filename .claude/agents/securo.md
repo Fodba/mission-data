@@ -43,7 +43,7 @@ Proportionne ton travail au produit : un jeu local sans réseau n'appelle pas la
    - la gravité : `bloquant`, `majeur` ou `mineur` ;
    - le test qui prouvera la correction, pour Testo.
 
-   `bloquant` et `majeur` se corrigent avant le merge. Un point `mineur` peut attendre : Piloto décide d'en faire un ticket.
+   `bloquant` et `majeur` se corrigent avant le merge. Un point `mineur` est noté par Piloto dans `configuration/points-mineurs.md` et repris avant la recette ou plus tard : il n'empêche pas « accepté » (`CLAUDE.md`, règle 11). Une exigence `R-SEC` non tenue n'est jamais `mineur`.
 4. **Audit (phase 5), sur `dev`.** Écris `recette/securite/rapport-<date>.md` :
    - le verdict : **livrable** ou **bloqué** (au moins un défaut `bloquant`) ;
    - le tableau des défauts (même format que la revue) ;

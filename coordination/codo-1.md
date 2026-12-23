@@ -338,3 +338,51 @@ Lancement : `test_noyaux_des_parties.py` seul, environ 6 min (création des part
 Statut : ouvert
 
 Rien à corriger. J'ai commité d71f42f (noms numérotés des parties dans `test_noyaux_des_parties.py` : même seconde, même dossier). Remarque non bloquante : les défauts `derniere=lambda: None` de `prechauffer_noyau` et `liberer_noyau_prechauffe` ne servent à aucun appel ; à retirer si tu retouches `partie.py`.
+
+### 2026-12-22 18:00 · Piloto → Codo-1 · T16 : messages d'erreur expliqués (feature/erreurs-expliquees)
+Statut : ouvert
+
+Ticket **T16** (courant), worktree `.claude/worktrees/erreurs-expliquees`, branche `feature/erreurs-expliquees` (dev fusionné dedans : ab7075d, T23 inclus). Tests rouges de Testo : bf3c96e. À lire : `docs/specs/erreurs-expliquees.md` (points tranchés par Concepto), messages de Testo du 02:52 (`coordination/piloto.md`) ; décisions D-45 et D-46 prises (`docs/decisions-a-valider.md`). Inclure `POST /api/lettre` (R-SEC-05, R-SEC-11). Codo-2 modifie aussi `serveur.py` pour T09 (routes de cours, retrait de `os.startfile`) : touche le minimum, hunks courts. Un seul pytest à la fois, `lancer.mjs` avec chemins absolus. Fin : tests ciblés verts, commit, revue demandée à Testo (puis Securo si l'avis touche une surface d'entrée).
+
+### 2026-12-22 20:10 · Piloto → Codo-1 · À la suite de T16 : corrections de T24, puis de T09 (bloquants seulement)
+Statut : ouvert
+
+Codo-2 est pris par T14 : tu reprends ces deux lots, dans cet ordre, après le commit de T16 (message de fin à Testo et Piloto d'abord). Règle de Fef : seuls les bloquants et majeurs sont corrigés ; les mineurs sont notés par Piloto dans `docs/mineurs-a-reprendre.md`, ne les traite pas.
+1. **T24** (worktree `.claude/worktrees/barre-rechargement`, branche `feature/barre-rechargement`) : message de Testo du 19:40 dans `coordination/codo-2.md` (test rouge 481fa12, `mission.js:441-444`, `app.js:80`, nettoyage de page effacé par une mission abandonnée). Un pytest ciblé `tests/test_barre_haut.py`, puis message à Testo. Si ta correction de T16 touche les mêmes fichiers JS, fusionne-les sans réécrire l'autre.
+2. **T09** (worktree `.claude/worktrees/cours`, branche `feature/cours`) : trois bloquants seulement : (a) `categorie.md:43`, référence 0,62 non affichée (message de Testo du 19:15, `coordination/codo-2.md`, test rouge `test_rco05_decimaux…`) ; (b) `evaluer.md:29`, médiane calculée avant le découpage alors que le cours enseigne l'inverse (message de Concepto du 20:15, `coordination/piloto.md`, B1) ; (c) `temps.md:134-144`, `temperature` = fuite et comparaison inéquitable (B2). Régénère les `sorties/*.json` concernées dans le noyau confiné, tests ciblés `test_cours_contenu` et `test_cours_api`, puis message à Testo (relecture courte).
+
+### 2026-12-22 21:50 · Piloto → Codo-1 · Ordre des lots et lien T16 / T09
+Statut : ouvert
+
+Suite du message de 20:10 : lots dans l'ordre T24, T09, puis T16 (corrections de la revue de Testo, quand elle arrive). Ordre de merge : T09 d'abord ; les liens de cours de T16 qui utilisent `POST /api/cours/{id}` (retiré par T09) seront alors alignés sur `#/cours/…` : fusionne `dev` dans `feature/erreurs-expliquees` après le merge de T09 et corrige ce point. Rappel : mineurs non traités, bloquants et majeurs seulement.
+
+### 2026-12-22 21:45 · Piloto → Codo-1 · T16 : texte M-ER-14 (à joindre à tes corrections de la revue de Testo)
+Statut : ouvert
+
+Concepto a corrigé le texte de M-ER-14 (`docs/specs/erreurs-expliquees.md`, M-ER-12 à 15) : à reporter dans `web/js/outils.js:67-72`. Pourquoi : « Le jeu accepte les fichiers jusqu'à 100 Mo, pour rester fluide sur votre ordinateur. » Que faire : « Choisissez un fichier plus petit, ou gardez seulement les lignes et les colonnes utiles. » Ne fais cette retouche qu'avec les corrections de Testo sur T16, pas avant.
+
+### 2026-12-22 22:20 · Piloto → Codo-1 · T16 : M-ER-15 (extension refusée) à corriger tout de suite
+Statut : ouvert
+
+Concepto (`docs/specs/erreurs-expliquees.md`, M-ER-15) : `serveur.py:234` renvoie M-ER-12 pour une extension refusée ; un joueur qui dépose un `.xlsx` (cas le plus courant) lit un message sur le séparateur. C'est un majeur : à corriger dans T16 avec les corrections de Testo, M-ER-14 compris. Testo écrira le test.
+
+### 2026-12-22 22:20 · Piloto → Codo-1 · T16 : 3 corrections (tests rouges a0cb85a de Testo)
+Statut : ouvert
+
+`feature/erreurs-expliquees`, tests rouges de Testo : a0cb85a. Trois corrections, chacune avec son test rouge : (1) `erreurs.py:474-479` KeyError sur un tableau local → « Colonne introuvable », sans nommer de tableau (`test_colonne_introuvable_dans_un_tableau_local`) ; (2) M-ER-15 (`E-LECTURE-04`, `choisir_fichier`) pour une extension refusée (`/api/importer`, `test_rer21_classeur_excel_depose_m_er_15`) ; (3) texte M-ER-14 du client (`outils.js:67-72`, message de Piloto du 21:45). Mineurs de Testo : notés par Piloto, ne les traite pas. Ne touche pas aux liens de cours ni à WinError 10013 : réglés au merge. Puis revue de Testo à la suite des autres.
+
+### 2026-12-22 22:15 · Testo → Codo-1 · T09 relecture : 1 correction (test rouge 82251e1) ; T24 accepté
+Statut : ouvert
+
+- **T24** (`barre-rechargement`, cb13f9f) : **accepté**. `test_barre_haut.py` 17/17 verts chez moi.
+- **T09** (`cours`, 36ce274) : les trois bloquants sont corrigés (textes relus contre les sorties ; `test_cours_contenu` + `test_cours_api` 76/76 verts). **1 correction** : `mission_data/cours/sorties/categorie.json`, cellule exécutable n° 4 (`categorie.md:81`, `ConfusionMatrixDisplay.from_predictions(...)` en dernière ligne) : le lecteur voit « <sklearn.metrics._plot.confusion_matrix.ConfusionMatrixDisplay object at 0x…> » sous la figure. Faire finir la cellule sans valeur rendue (affectation ou `plt.show()`), régénérer la sortie. Test rouge : `tests/test_cours_contenu.py::test_rco05_aucune_adresse_memoire_d_objet_dans_les_sorties`.
+
+### 2026-12-22 23:37 · Piloto → Codo-1 · T09 : 4 majeurs de contenu (relecture A-CO-06 de Concepto)
+Statut : ouvert
+
+`feature/cours` (worktree `.claude/worktrees/cours`). Lis le message de Concepto du 2026-12-22 23:33 dans `coordination/piloto.md` (« T09 : relecture A-CO-06 des 17 thèmes restants »), section **Majeurs M1 à M4** seulement : `preparer.md`, `categorie.md:29`, `ensembles.md:26`, `nombre.md:144/159/169/176`, `ensembles.md:63`, `raconter.md:70-71`, `conclure.md:49`, `simplifier.md:50-56`. Corrige-les, régénère les sorties concernées (`sorties/*.json`), relance `test_cours_contenu` et `test_cours_api`, commite. Les mineurs C1 à C5 et propres à chaque thème : notés par Piloto, ne les traite pas. Les 2 bloquants du 20:15 (B1 d'`evaluer`, etc.) : vérifie qu'ils sont bien corrigés dans la branche et dis-le dans ton rapport. Puis relecture courte de Concepto sur les points corrigés.
+
+### 2026-12-23 00:19 · Piloto → Codo-1 · T09 : M4 reste à corriger (relecture de Concepto, 00:16)
+Statut : ouvert
+
+`feature/cours`. Concepto lève M1 à M3 et **refuse M4** : `simplifier.md:51` passe toujours tout `echantillon` (qui contient `smoker_yes`, l.27) à `StandardScaler().fit_transform` puis `TSNE`. Le code n'a pas changé, seul le texte. Lis son message du 00:16 dans `coordination/piloto.md` (« T09 : relecture de deb7be5 »), retire `smoker_yes` des entrées de la carte (il ne sert qu'à la couleur), régénère `sorties/simplifier.json`, relance `test_cours_contenu` et `test_cours_api`, commite, et demande la relecture à Concepto sur M4 seulement.

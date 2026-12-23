@@ -578,12 +578,21 @@ def _lien(x) -> str | None:
     return x if type(x) is str and re.fullmatch(r"[A-Za-z0-9._-]{1,40}", x) else None
 
 
+AIDES_BAC = {"processus": erreurs.M_NO_05, "ecriture": erreurs.M_NO_07, "lecture": erreurs.M_NO_10,
+             "reseau": erreurs.M_NO_15}
+"""Aide d'une erreur que le bac à sable a provoquée (R-NO-06, R-NO-09, R-NO-15, R-NO-17), par nature de refus. Le noyau
+ne dit que la nature (`preambule_noyau.nature_refus`), une valeur de cette liste fermée ; le texte vient du serveur.
+Les textes sont ceux du catalogue (`erreurs.M_NO_*`), qui les place aussi dans le « Que faire » de l'explication : la
+page ne les répète pas, elle tire de `bac` le lien vers l'aide du bac à sable (R-NO-13)."""
+
+
 def reprendre_erreur(erreur) -> dict | None:
     """Erreur d'une cellule reçue du noyau, reconstruite selon le contrat de R-ER-11, champ par champ (R-ER-09, R-SEC-23).
 
     Le noyau calcule l'explication (`erreurs.expliquer`) mais peut être altéré : les textes sont repris tels quels
     comme texte, jamais comme HTML (le client échappe) ; `quoi`, `pourquoi` et `que_faire` ne sont jamais vides (le
-    bloc générique de R-ER-07 les remplace) ; `guide` est un identifiant ou `inconnue`, jamais `None`.
+    bloc générique de R-ER-07 les remplace) ; `guide` est un identifiant ou `inconnue`, jamais `None` ; `bac` est le
+    texte de `AIDES_BAC` pour la nature de refus reçue, sinon `None`.
     """
     if type(erreur) is not dict:
         return None
@@ -610,6 +619,7 @@ def reprendre_erreur(erreur) -> dict | None:
         "bibliotheque": _texte(erreur.get("bibliotheque"), None),
         "trace": _texte(erreur.get("trace")),
         "ligne": _entier(erreur.get("ligne")),
+        "bac": AIDES_BAC.get(erreur.get("bac")) if type(erreur.get("bac")) is str else None,
     }
 
 
@@ -817,7 +827,9 @@ def erreur_complete(exc: BaseException, espace: dict, fichier, nature: str | Non
     """Erreur d'une exception du joueur au contrat de R-ER-11, avant `reprendre_erreur` : explication du catalogue, pile
     de la cellule, message d'origine et bibliothèque. Sert aux cellules et aux vérifications de mission (R-ER-17).
 
-    Une explication ratée ne masque jamais l'erreur : le bloc générique de R-ER-07 la remplace."""
+    `nature` : ce que le bac à sable a refusé, tel que le dit `preambule_noyau.nature_refus` (« processus »,
+    « ecriture », « lecture », « reseau ») ; elle choisit l'explication et passe dans `bac`, que le serveur traduit
+    (`reprendre_erreur`). Une explication ratée ne masque jamais l'erreur : le bloc générique de R-ER-07 la remplace."""
     pile = pile_joueur(exc, fichier)
     message = str(exc)
     try:
@@ -835,4 +847,5 @@ def erreur_complete(exc: BaseException, espace: dict, fichier, nature: str | Non
         "bibliotheque": pile["bibliotheque"],
         "trace": pile["trace"],
         "ligne": pile["lignes"][-1]["ligne"] if pile["lignes"] else None,
+        "bac": nature,
     }

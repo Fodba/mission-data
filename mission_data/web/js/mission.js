@@ -1,9 +1,10 @@
 // Écran de mission : brief à gauche, carnet de code (ou formulaire) au centre, variables à droite.
-import { api, esc, el, md, enLigne, nombre, toast, toastAction, avatar, ROLES_JURY, blocJeu, jeuDe, montrerErreur, SessionExpiree } from "./outils.js";
+import { api, esc, el, md, enLigne, nombre, toast, toastAction, avatar, ROLES_JURY, ADRESSE_AIDE_BAC, TITRE_AIDE_BAC, blocJeu, jeuDe, montrerErreur, SessionExpiree } from "./outils.js";
 import { bulleInes, bulleVue, montrerJury } from "./recit.js";
 import { creerEditeur } from "./editeur.js";
 import { majBarre } from "./app.js";
-import { rendreSorties, rendreErreur, brancherSorties, ajusterFigures, duree, nombreDonnee } from "./sorties.js";
+import { ouvrirPanneauCours, brancherTermes } from "./cours.js";
+import { rendreSorties, rendreErreur, brancherSorties, ajusterFigures, duree, nombreDonnee, themeDeSection } from "./sorties.js";
 
 const CELLULE_VIDE = "";
 const HAUTEUR_REPLI = 360;
@@ -24,9 +25,10 @@ const OUTILS = [
 // Carnet de cellules
 // ---------------------------------------------------------------------------
 class Carnet {
-  constructor(conteneur, { pid, mid, cellules, apresExecution, etat }) {
+  constructor(conteneur, { pid, mid, cellules, apresExecution, etat, ouvrirCours }) {
     this.pid = pid;
     this.mid = mid;
+    this.ouvrirCours = ouvrirCours;  // lien « Revoir le cours » d'une erreur : panneau latéral (voir pageMission)
     this.conteneur = conteneur;
     this.cellules = [];
     this.file = Promise.resolve();
@@ -81,7 +83,7 @@ class Carnet {
       if (l) cellule.editeur.allerLigne(Number(l.dataset.ligne));
     });
     cellule.sortie.addEventListener("click", (e) => { if (e.target.closest(".deplier button")) this.basculerRepli(cellule); });
-    brancherSorties(cellule.sortie);
+    brancherSorties(cellule.sortie, { ouvrirCours: this.ouvrirCours });
     const i = apres ? this.cellules.indexOf(apres) + 1 : this.cellules.length;
     this.inserer(cellule, i);
     if (focus) { cellule.editeur.focus(); this.activer(cellule); this.sauverBientot(); }
@@ -396,6 +398,24 @@ function pageIndisponible(app, pid, d, { personne, position, total }) {
 /** Intervalle, en millisecondes, entre deux lectures de l'état du noyau pendant le chargement d'une mission. */
 const SONDE_NOYAU_MS = 400;
 
+/** Infobulles de l'état du réseau sur l'indicateur du noyau : textes M-NO-11 et M-NO-14 de `docs/specs/noyau.md`. */
+const M_NO_11 = "Réseau ouvert : la règle de pare-feu du noyau n'est pas en service, le code exécuté peut se connecter à Internet. Pour la poser, voir l'aide « Ce que le bac à sable protège ».";
+const M_NO_14 = "Connexions directes bloquées : le code exécuté ne peut pas ouvrir de connexion vers Internet. Ce que le bac à sable ne bloque pas : voir l'aide « Ce que le bac à sable protège ».";
+/** Bouclier du lien d'aide de l'indicateur ; coché quand la sonde a constaté le blocage des connexions. */
+const BOUCLIER = (coche) => `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.6 2.9 3.5v4.1c0 3.2 2.1 5.6 5.1 6.8 3-1.2 5.1-3.6 5.1-6.8V3.5z"/>${coche ? `<path d="m5.7 8 1.7 1.7 3-3.3"/>` : ""}</svg>`;
+
+/**
+ * Lien de l'indicateur du noyau vers l'aide du bac à sable, selon l'état du réseau que la sonde du noyau a mesuré
+ * (R-NO-15) : « ouvert », la mention « réseau ouvert » avec l'infobulle M-NO-11 ; « bloque », un bouclier coché
+ * avec M-NO-14, sans aucune mention ; pas encore mesuré, un bouclier neutre. La page n'affiche jamais un état qu'elle
+ * n'a pas reçu du serveur.
+ */
+function lienReseau(reseau) {
+  if (reseau === "ouvert") return `<a class="reseau ouvert" href="${ADRESSE_AIDE_BAC}" title="${esc(M_NO_11)}">réseau ouvert</a>`;
+  const titre = reseau === "bloque" ? M_NO_14 : `Aide : ${TITRE_AIDE_BAC.toLowerCase()}`;
+  return `<a class="reseau${reseau === "bloque" ? " bloque" : ""}" href="${ADRESSE_AIDE_BAC}" title="${esc(titre)}" aria-label="${esc(titre)}">${BOUCLIER(reseau === "bloque")}</a>`;
+}
+
 /**
  * Attend `promesse` (le chargement d'une mission, qui démarre le noyau s'il ne tourne pas) en lisant l'état du
  * noyau : tant que le serveur le dit en préparation, l'écran de chargement devient « Préparation du bac à sable… »
@@ -413,7 +433,8 @@ async function attendreAvecPreparation(app, pid, promesse) {
         if (etat === "preparation" && !app.querySelector(".chargement.preparation")) {
           app.innerHTML = `<div class="chargement preparation" role="status"><div class="rond" aria-hidden="true"></div>
             <b>Préparation du bac à sable…</b>
-            <p>Le premier démarrage peut prendre plus de temps. Le jeu vérifie le noyau avant d'exécuter votre code.</p></div>`;
+            <p>Le premier démarrage peut prendre plus de temps. Le jeu vérifie le noyau avant d'exécuter votre code.</p>
+            <a href="${ADRESSE_AIDE_BAC}">${esc(TITRE_AIDE_BAC)} →</a></div>`;
         }
       } catch { return; }  // la sonde n'est qu'un affichage : la requête principale dira l'erreur s'il y en a une
       await new Promise((r) => setTimeout(r, SONDE_NOYAU_MS));
@@ -423,9 +444,27 @@ async function attendreAvecPreparation(app, pid, promesse) {
   try { return await promesse; } finally { fini = true; }
 }
 
+/**
+ * Page d'une mission. La partie (client, XP : `GET /api/parties/{pid}`, qui ne prend pas le verrou) et la mission
+ * (qui attend le noyau, parfois longtemps) sont demandées ensemble, mais la barre du haut paraît dès que la partie
+ * répond, sans attendre la mission : au rechargement, le joueur voit tout de suite où il est (T24). Le titre de la
+ * mission s'ajoute à son arrivée. Si le joueur est parti ailleurs entre-temps (le fragment d'adresse a changé),
+ * les réponses tardives n'écrivent ni la barre ni la page de la nouvelle destination.
+ */
 export async function pageMission(app, pid, mid) {
-  const [carte, d] = await attendreAvecPreparation(app, pid,
-    Promise.all([api(`/api/parties/${pid}`), api(`/api/parties/${pid}/missions/${mid}`)]));
+  const page = location.hash;
+  const quitte = () => location.hash !== page;
+  const promesseCarte = api(`/api/parties/${pid}`);
+  promesseCarte.then((c) => { if (!quitte()) majBarre({ partie: c.partie, xp: c.partie.xp }); }, () => {});
+  const promesseMission = api(`/api/parties/${pid}/missions/${mid}`);
+  let carte, d;
+  try {
+    [carte, d] = await attendreAvecPreparation(app, pid, Promise.all([promesseCarte, promesseMission]));
+  } catch (e) {
+    if (quitte()) return;  // l'erreur d'une page abandonnée ne doit pas recouvrir la page où se trouve le joueur
+    throw e;
+  }
+  if (quitte()) return;
   const partie = carte.partie;
   majBarre({ partie, titre: d.titre, xp: partie.xp });
   const toutes = carte.chapitres.flatMap((ch) => ch.missions);
@@ -446,6 +485,7 @@ export async function pageMission(app, pid, mid) {
     <section class="travail"></section>
     <aside class="variables" ${variablesOuvertes ? "" : "hidden"}></aside></div>`;
   const brief = app.querySelector(".brief");
+  brancherTermes(brief);  // termes du lexique dans l'erreur d'une soumission (R-ER-04)
   const travail = app.querySelector(".travail");
   const panneauVars = app.querySelector(".variables");
 
@@ -453,7 +493,7 @@ export async function pageMission(app, pid, mid) {
   const fournies = (d.fournies || []).map((f) => `<div class="fournie"><code>${esc(f.nom)}</code><span>${esc(f.description)}</span>
     <span class="forme">${f.forme ? (Array.isArray(f.forme) ? f.forme.join(" × ") : f.forme) : ""}</span></div>`).join("");
   const comps = (d.competences_detail || []).map((c) => `<div class="comp"><span>${esc(c.libelle)}</span>
-    <button class="btn petit discret cours" data-cours="${esc(c.id)}" title="Ouvrir ${esc(c.fichier)}, section « ${esc(c.section)} »">${c.notebook === "brief" ? "Brief" : `Cours ${esc(c.notebook)}`} ↗</button></div>`).join("");
+    <button class="btn petit discret cours" data-cours="${esc(c.id)}" data-theme="${esc(c.cours)}" title="Lire la section « ${esc(c.libelle)} » du cours">Cours ↗</button></div>`).join("");
   brief.innerHTML = `
     ${chapitre && !chapitre.bulle_vue ? bulleInes(chapitre, "Compris, au travail") : ""}
     <div class="demandeur">${avatar(personne, 38, personne.demandeur)}<div><b>${esc(personne.nom)}</b><span>${esc(personne.role)}</span></div></div>
@@ -500,14 +540,30 @@ export async function pageMission(app, pid, mid) {
   if (d.bilan) zoneVerdict.innerHTML = `<div class="retenir" style="margin-top:16px"><b>À retenir</b>${md(d.bilan)}</div>`;
 
   // -- Zone de travail ---------------------------------------------------------
+  let reseau = null;  // état du réseau du noyau : « ouvert », « bloque », ou null tant qu'aucune sonde n'est connue
+  let dernierEtat = [false];  // derniers arguments d'`etatNoyau`, pour redessiner l'indicateur quand `reseau` change
   const etatNoyau = (occupe, cellule = null, texte = null) => {
     const e = travail.querySelector(".etat-noyau");
     if (!e) return;
+    dernierEtat = [occupe, cellule, texte];
     e.classList.toggle("occupe", occupe);
     const position = cellule && carnet ? carnet.cellules.indexOf(cellule) + 1 : 0;
-    e.innerHTML = `<i></i><b>${texte || (occupe ? "Occupé" : "Prêt")}</b>${occupe && position ? `<span>· cellule ${position}</span>` : ""}`;
+    e.title = reseau === "bloque" ? M_NO_14 : "État du noyau Python";
+    e.innerHTML = `<i></i><b>${texte || (occupe ? "Occupé" : "Prêt")}</b>${occupe && position ? `<span>· cellule ${position}</span>` : ""}${lienReseau(reseau)}`;
     e.style.cursor = occupe && cellule ? "pointer" : "";
-    e.onclick = occupe && cellule ? () => cellule.noeud.scrollIntoView({ behavior: "smooth", block: "center" }) : null;
+    e.onclick = occupe && cellule ? (clic) => { if (!clic.target.closest("a")) cellule.noeud.scrollIntoView({ behavior: "smooth", block: "center" }); } : null;
+  };
+  /**
+   * Relit l'état du réseau mesuré par la sonde du noyau, puis redessine l'indicateur (R-NO-15). À faire dès que le
+   * noyau a pu (re)démarrer : mission affichée, « Redémarrer », fin d'une exécution (délai ou mémoire dépassés
+   * relancent le noyau). La lecture ne démarre rien et n'attend pas le verrou de la partie.
+   */
+  const majReseau = async () => {
+    try {
+      const lu = (await api(`/api/parties/${pid}/noyau`)).reseau;
+      reseau = lu === "ouvert" || lu === "bloque" ? lu : null;
+    } catch { return; }  // simple affichage : l'indicateur garde son dernier état connu
+    etatNoyau(...dernierEtat);
   };
   const barreOutils = `<div class="outils-nb">
       <button class="btn primaire" data-a="tout" title="Exécuter toutes les cellules, dans l'ordre">▶ Tout exécuter</button>
@@ -515,9 +571,13 @@ export async function pageMission(app, pid, mid) {
       <span class="sep"></span>
       <button class="btn" data-a="redemarrer" title="Repartir d'un noyau vierge : vos variables sont effacées, celles de la mission replacées">↻ Redémarrer</button>
       <span class="zone-reussite"></span>
-      <div class="etat-noyau" title="État du noyau Python"><i></i><b>Prêt</b></div>
+      <div class="etat-noyau" title="État du noyau Python"><i></i><b>Prêt</b>${lienReseau(null)}</div>
       <button class="btn${variablesOuvertes ? " basculee" : ""}" data-a="vars" title="Afficher les variables du noyau">Variables ▸</button></div>`;
   let carnet = null;
+  // Le cours s'ouvre dans un panneau : la mission, son carnet et le noyau restent tels quels (R-CO-21). Sert au brief
+  // comme aux liens « Revoir le cours » des erreurs (R-ER-02).
+  const ouvrirCours = (cid, ancre) => ouvrirPanneauCours({ cid, ancre, pid,
+    ajouter: (texte) => { carnet.ajouter(texte, carnet.cellules.at(-1), false); carnet.sauverBientot(); } });
   const cellulesInit = d.suivi.cellules || (d.cellule_initiale ? [d.cellule_initiale] : []);
   if (d.type === "code") {
     travail.innerHTML = `${barreOutils}<div class="cellules"><div class="liste-cellules"></div>
@@ -562,7 +622,8 @@ export async function pageMission(app, pid, mid) {
     travail.querySelector("[data-a=vars]")?.classList.toggle("basculee", variablesOuvertes);
     rafraichirVariables();
   }
-  carnet = new Carnet(travail.querySelector(".liste-cellules"), { pid, mid, cellules: cellulesInit, apresExecution: rafraichirVariables, etat: etatNoyau });
+  carnet = new Carnet(travail.querySelector(".liste-cellules"), { pid, mid, cellules: cellulesInit,
+    apresExecution: () => { rafraichirVariables(); majReseau(); }, etat: etatNoyau, ouvrirCours });
   travail.querySelector(".ajout").addEventListener("click", () => carnet.ajouter("", carnet.cellules[carnet.cellules.length - 1]));
   const afficherReussite = (gain) => {
     const z = travail.querySelector(".zone-reussite");
@@ -585,16 +646,19 @@ export async function pageMission(app, pid, mid) {
       carnet.majInvites();
       toast("Noyau redémarré : les variables fournies par la mission sont de nouveau en place.");
       rafraichirVariables();
+      majReseau();
     }
   });
   rafraichirVariables();
+  majReseau();
 
   // -- Actions -----------------------------------------------------------------
   brief.addEventListener("click", async (e) => {
     const cours = e.target.closest("[data-cours]");
     if (cours) {
-      try { await api(`/api/cours/${cours.dataset.cours}`, { corps: {} }); toast("Notebook de cours ouvert."); }
-      catch (err) { toast(err.message, 4000); }
+      // Compétence du brief, ou lien de cours de l'erreur d'une soumission (son thème peut n'être connu qu'ici).
+      const theme = cours.dataset.theme || await themeDeSection(cours.dataset.cours);
+      if (theme) ouvrirCours(theme, cours.dataset.cours);
       return;
     }
     const bouton = e.target.closest("[data-a]");

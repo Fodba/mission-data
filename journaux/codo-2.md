@@ -96,3 +96,34 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 19:45 · 20 cours écrits (sans lexique, sans figures, sorties à générer) ; passage à test_cours_contenu
 - 20:05 · lexique.md (95 termes), outils/cours/marquer.py (marquage auto) lancés ; test_cours_contenu
 - 20:30 · figures (4 schémas) dessinées et insérées ; lancement de la génération des sorties par lots
+- 20:55 · sorties générées : mission lire calculer nettoyer resumer decrire liens raconter preparer evaluer nombre categorie ; reste regler..recommander ; UI en cours (cours.js)
+- 21:20 · UI cours (cours.js, app.js, mission.js, competences.js, style.css), README, réhydratation des sorties ; attente fin de génération simplifier..recommander
+- 21:50 · vérification des chiffres des textes contre les sorties : corrections en cours ; service (réentraînement sur lot récent) et recommander (grille moins vide) régénérés
+- 22:05 · commit contenu + UI + README (voir git log)
+- 22:30 · FIN : T09 prêt pour revue (lot cours vert : 25+50+12+2 ; commits b16065d 09c1c19 82230fe e68ba0e) ; messages à Testo et Piloto
+- 18:50 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 18:50 · DÉBUT T24 (ticket 19:10), worktree barre-rechargement
+- 18:55 · FIN T24 : c8ffb0d, test_barre_haut 16/16, messages envoyés
+- 18:55 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 18:57 · DÉBUT T14 (ticket 19:35), worktree noyau-pare-feu, tests rouges 4542bd0 ; lecture du ticket, du message de Testo 18:45
+- 19:10 · T14 : lu spec noyau, R-SEC-26/27, ADR-0003, 4 fichiers de tests, maquette bac-a-sable ; rouges vus (test_aide_bac 23 rouges, test_pare_feu_script 1 rouge + 7 erreurs, script absent). pytest : `node outils/lancer.mjs --agent codo-2 --dans .claude/worktrees/noyau-pare-feu -- <projet>/.venv/Scripts/python.exe -m pytest … --basetemp .tmp/codo-2/pytest`
+- 19:12 · Plan : (1) aide_bac.py + README ; (2) script ps1 ; (3) sonde (preambule, worker, noyau, rendu) ; (4) API ; (5) page (indicateur, aide.js) ; captures de contrôle
+- 19:30 · aide_bac.py, README (T-H, section Pare-feu), script ps1 écrits : test_pare_feu_script 8/8 verts (200 s) ; sonde écrite (preambule, worker, noyau, rendu, partie, serveur) ; lancement test_aide_bac + test_sonde_reseau
+- 19:37 · test_aide_bac 24/24 + test_sonde_reseau 32/32 verts (250 s) ; commit 0350b0a (script, sonde, aide_bac, API, README). Reste : page (indicateur mission.js, aide.js, route app.js, CSS), test_page_reseau (3), captures de contrôle, sortie console du script à relire
+- 19:52 · page écrite : aide.js (route #/aide/bac-a-sable), indicateur réseau (mission.js), liens depuis préparation, refus (so-aide, aide_bac dans reponse_echec), accueil ; CSS ; lancement test_page_reseau
+- 20:12 · test_page_reseau 3/3 verts ; captures de contrôle .tmp/codo-2/captures-t14 (01 à 11) jugées : indicateur 900/1100/1280, refus M-NO-15 + lien, aide (ouvert, bloqué, non vérifié, sans bac, 700 px) ; retouches : insécables, filet du conseil, garde de hash dans aide.js ; lecture de la console du script ps1 en cours
+- 20:25 · lot T14 revu vert après retouches : aide 24 + sonde 32 + page 3 = 59 (419 s) ; script 8/8 inchangé depuis 19:16 ; commit 7ae7d26 (page). Constat : test_demarrage_noyau et test_preparation_noyau (T12, T23) attendent GET /noyau == {"etat": …} sans reseau : contrat contraire à T14, à faire corriger par Testo ; vérification en cours
+- 20:42 · anciens tests du contrat /noyau : 4 rouges vus (test_demarrage_noyau 2, test_preparation_noyau 2), 1 non atteint, lot arrêté à 9 min ; signalé à Testo. Messages écrits : testo.md et piloto.md (20:45)
+- 20:44 · FIN : T14 prêt pour revue (0350b0a, 7ae7d26 ; lot de Testo 67/67 vu vert : script 8, aide 24, sonde 32, page 3). Ouverts : 5 tests anciens de /noyau à mettre au contrat (Testo), T-RN à la spec (Concepto), revue Securo, essai manuel de Fef sous la règle réelle ; reprise éventuelle = corrections de revue dans .claude/worktrees/noyau-pare-feu
+- 20:47 · reprise courte : garde de hash retirée d'aide.js (elle effacerait le nettoyage d'une autre page, défaut relevé par Testo sur T24 ; à régler dans le routeur, T24) ; relance de test_page_reseau avant commit
+- 21:05 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 21:07 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:09 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 23:15 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 23:16 · reprise : lu corrections de Testo (22:05) et Piloto (22:40) ; worktree : aide.js non commité (garde de hash retirée), dev pas encore entré dans la branche (routeur T24 et spec D-47 absents) ; je fais la correction D-47 d'aide_bac.py et du README
+- 23:19 · D-47 écrit (aide_bac.py sans non_isole, T-H nouveau, docstring T-RN, README) ; test_aide_bac + test_aucun_mode_non_confine : 25 verts, 4 rouges attendus (spec de la branche pas à jour : T-RN, T-H) ; T-H et T-RN vérifiés identiques à la spec de dev (.tmp/codo-2/verif_th.py) ; lancement test_sonde_reseau
+- 23:23 · test_sonde_reseau 34/34 verts (184 s) ; vérification des processus avant test_page_reseau
+- 23:28 · test_page_reseau : 6 erreurs de fixture (le serveur n'a pas donné son adresse en 60 s, stderr vide) ; je mesure le démarrage du serveur avant de relancer
+- 23:32 · diagnostic : démarrage du serveur 71 s à froid (import de serveur : sklearn, pandas ; 25,6 s à chaud, -X importtime), au-delà des 60 s de la fixture : cause = charge et cache disque, pas le code ; relance de test_page_reseau à chaud
+- 23:37 · test_page_reseau 6/6 verts (199 s) ; commits d1d2db6 (aide.js) et f5ceb5a (D-47) ; messages à Testo et Piloto, statuts des 2 messages passés à traité
+- 23:37 · FIN : T14 corrections faites (d1d2db6, f5ceb5a) ; 4 tests de test_aide_bac attendent l'entrée de dev dans la branche (Piloto) puis relecture de Testo

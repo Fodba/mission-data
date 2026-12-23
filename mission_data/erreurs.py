@@ -3,6 +3,9 @@
 Ce module ne contient que des données et leur choix : pour une exception Python ou un avertissement, il rend les
 textes du catalogue (`titre`, `quoi`, `pourquoi`, `que_faire`), le lien de cours et l'identifiant de la fiche du guide
 des erreurs (R-ER-02, R-ER-07, R-ER-11, R-ER-12). Rien n'est du HTML : le client échappe et met en forme (R-ER-09).
+Un terme du lexique du joueur est marqué comme dans un cours, `[[terme]]` ou `[[terme|forme affichée]]`, à sa première
+occurrence dans une entrée et seulement quand il y a le sens du lexique (la « clé » d'un dictionnaire n'est pas la clé
+d'une fusion) : la page l'affiche souligné, avec la définition en infobulle (R-ER-04, R-CO-07).
 
 Le catalogue est écrit une seule fois (`ENTREES`) ; le guide des erreurs (R-ER-10, `guide()`) en est calculé, avec
 l'exemple de code fautif de chaque entrée : aucun texte en double. Une explication ne donne jamais la solution d'une
@@ -140,7 +143,7 @@ ENTREES: dict[str, dict] = {
     "nan": {
         "titre": "Cases vides dans les données du modèle",
         "quoi": "Les données données au modèle contiennent des cases vides (`NaN`).",
-        "pourquoi": "Le modèle refuse les valeurs manquantes.",
+        "pourquoi": "Le modèle refuse les [[valeur manquante|valeurs manquantes]].",
         "que_faire": "Comptez-les avec `X.isna().sum()`, puis complétez-les ou retirez les lignes concernées.",
         "cours": "prep.imputation",
         "exemple": "LinearRegression().fit([[1.0], [np.nan], [3.0]], [1, 2, 3])",
@@ -158,7 +161,7 @@ ENTREES: dict[str, dict] = {
     },
     "cible-continue": {
         "titre": "Cible numérique pour une classification",
-        "quoi": "Un modèle de classification a reçu une cible faite de nombres qui varient en continu.",
+        "quoi": "Un modèle de classification a reçu une [[cible]] faite de nombres qui varient en continu.",
         "pourquoi": "Un modèle de classification attend des catégories, pas un nombre continu.",
         "que_faire": "Vérifiez la cible avec `y.unique()`, ou choisissez un modèle de régression.",
         "cours": "T12",
@@ -254,8 +257,8 @@ ENTREES: dict[str, dict] = {
         "titre": "Programme refusé par le bac à sable",
         "quoi": "Le noyau a voulu lancer un autre programme, ce que le bac à sable refuse.",
         "pourquoi": "Un programme lancé depuis le noyau sortirait du bac à sable (il pourrait se connecter à Internet "
-                    "ou agir hors de la partie) ; les calculs parallèles de scikit-learn, XGBoost et LightGBM passent "
-                    "par des fils, qui restent dans le noyau ; un fil que vous créez vous-même ne reçoit pas ce "
+                    "ou agir hors de la partie) ; les calculs parallèles de scikit-learn, [[XGBoost]] et LightGBM "
+                    "passent par des fils, qui restent dans le noyau ; un fil que vous créez vous-même ne reçoit pas ce "
                     "réglage.",
         "que_faire": M_NO_05,
         "cours": None,
@@ -308,8 +311,8 @@ ENTREES: dict[str, dict] = {
     "copie": {
         "titre": "Modification d'une copie",
         "quoi": "Vous modifiez peut-être une copie d'un extrait, pas le tableau d'origine.",
-        "pourquoi": "Après un filtre, pandas ne sait pas si l'extrait est une vue ou une copie : la modification peut "
-                    "se perdre. Le calcul a eu lieu, mais le tableau d'origine n'a peut-être pas changé.",
+        "pourquoi": "Après un filtre, [[pandas]] ne sait pas si l'extrait est une vue ou une copie : la modification "
+                    "peut se perdre. Le calcul a eu lieu, mais le tableau d'origine n'a peut-être pas changé.",
         "que_faire": "Utilisez `.loc[...]` pour modifier le tableau d'origine, ou `.copy()` pour travailler sur une "
                      "copie assumée.",
         "cours": "pd.selection",
@@ -343,8 +346,8 @@ ENTREES: dict[str, dict] = {
     "mesure": {
         "titre": "Mesure incalculable",
         "quoi": "Une mesure n'a pas pu être calculée : elle vaut 0 par convention.",
-        "pourquoi": "Une classe n'est jamais prédite, donc la précision de cette classe n'a pas de sens.",
-        "que_faire": "Regardez la matrice de confusion pour voir quelles classes ne sont jamais prédites.",
+        "pourquoi": "Une classe n'est jamais prédite, donc la [[précision]] de cette classe n'a pas de sens.",
+        "que_faire": "Regardez la [[matrice de confusion]] pour voir quelles classes ne sont jamais prédites.",
         "cours": "clf.confusion",
         "exemple": "precision_score([0, 1, 1], [0, 0, 0])",
         "valeurs": {},
@@ -467,7 +470,7 @@ def expliquer(exc: BaseException, message: str, espace: dict, code: str = "", bi
     `message` est le texte d'origine de l'exception (lu par l'appelant, jamais renvoyé tel quel ici) ; `bibliotheque` :
     la bibliothèque qui a levé l'erreur (R-ER-03), `None` si c'est la cellule ; `via_sklearn` : un appel de
     scikit-learn figure dans la pile ; `nature` : ce que le bac à sable a refusé (« processus », « ecriture »,
-    « lecture », « connexion »). Rend `titre`, `quoi`, `pourquoi`, `que_faire`, `cours`, `guide`, `objet`,
+    « lecture », « reseau », valeurs de `preambule_noyau.nature_refus`). Rend `titre`, `quoi`, `pourquoi`, `que_faire`, `cours`, `guide`, `objet`,
     `suggestions`, `colonnes` et `df`.
     """
     nom_type = type(exc).__name__
@@ -539,7 +542,7 @@ def inconnue(nom_type: str, ligne: int | None = None) -> dict:
 
 
 _NATURES_BAC = {"processus": "programme-refuse", "ecriture": "ecriture-refusee", "lecture": "lecture-refusee",
-                "connexion": "connexion-bloquee"}
+                "reseau": "connexion-bloquee"}
 
 
 def _attribut(exc: AttributeError, message: str, espace: dict) -> dict:

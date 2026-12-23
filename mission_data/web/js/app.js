@@ -1,17 +1,21 @@
 // Routeur de l'application (adresses en #/…) et barre du haut.
-import { esc, SessionExpiree, ErreurJeu, CLE_JETON, jetonAccepte, blocJeu, jeuDe } from "./outils.js";
+import { esc, SessionExpiree, ErreurJeu, CLE_JETON, jetonAccepte, blocJeu, jeuDe, ADRESSE_AIDE_BAC } from "./outils.js";
 import { pageAccueil } from "./accueil.js";
+import { pageAideBac } from "./aide.js";
 import { pageCadrage } from "./cadrage.js";
 import { pageCampagne } from "./campagne.js";
 import { pageMission } from "./mission.js";
 import { pageCompetences } from "./competences.js";
 import { pageGuideErreurs } from "./guide.js";
 import { pageDonnees } from "./donnees.js";
+import { pageBibliotheque, pageCours, pageLexique, fermerPanneauCours } from "./cours.js";
 import { pageIntroduction, pageFiche, pageLettre, pageLettrePartie, pageOrdre, pageEpilogue } from "./recit.js";
 
 const app = document.getElementById("app");
 const barre = document.getElementById("barre");
 let nettoyage = null;
+/** Numéro de la dernière navigation lancée par le routeur (voir `router`). */
+let navigation = 0;
 
 const LOGO = `<svg width="26" height="26" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1d6b66"/>
   <path d="M8 22l5-7 4 4 7-9" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -19,9 +23,10 @@ const LOGO = `<svg width="26" height="26" viewBox="0 0 32 32"><rect width="32" h
 /**
  * Barre du haut. Dans une partie : fil d'Ariane au nom du client (R-SC-11), onglets, XP. Avant la partie
  * (introduction, fiche, lettre, cadrage) : `etapes`, le chemin parcouru. À l'accueil (`accueil`) : le lien
- * « Revoir l'introduction » (D-40).
+ * « Revoir l'introduction » (D-40) et celui de l'aide du bac à sable, qui se retrouve ainsi hors d'une mission
+ * (R-NO-13, C-14).
  */
-export function majBarre({ partie = null, onglet = null, titre = null, xp = null, etapes = null, accueil = false } = {}) {
+export function majBarre({ partie = null, onglet = null, titre = null, xp = null, etapes = null, accueil = false, cours = false } = {}) {
   let fil = "";
   let onglets = "";
   if (partie) {
@@ -29,11 +34,15 @@ export function majBarre({ partie = null, onglet = null, titre = null, xp = null
       <span class="muet">cible <code>${esc(partie.cible)}</code></span>`;
     if (titre) fil += `<span class="sep">/</span><strong>${esc(titre)}</strong>`;
     const o = (id, lib, lien) => `<a href="${lien}" class="${onglet === id ? "actif" : ""}">${lib}</a>`;
-    onglets = `<nav class="onglets">${o("carte", "Missions", `#/p/${partie.id}`)}${o("donnees", "Données", `#/p/${partie.id}/donnees`)}${o("competences", "Compétences", `#/p/${partie.id}/competences`)}</nav>`;
+    onglets = `<nav class="onglets">${o("carte", "Missions", `#/p/${partie.id}`)}${o("donnees", "Données", `#/p/${partie.id}/donnees`)}${o("competences", "Compétences", `#/p/${partie.id}/competences`)}${o("cours", "Cours", `#/p/${partie.id}/cours`)}</nav>`;
   } else if (etapes) {
     fil = etapes.map((e) => `<span class="sep">/</span><strong>${esc(e)}</strong>`).join("");
   }
-  const liens = accueil ? `<a class="lien-barre" href="#/introduction">Revoir l'introduction</a><a class="lien-barre" href="#/guide-erreurs">Guide des erreurs</a>` : "";
+  // Les cours sont lisibles avec ou sans partie (R-CO-23) : hors partie, le lien est dans la barre.
+  const liens = (accueil ? `<a class="lien-barre" href="#/introduction">Revoir l'introduction</a>
+    <a class="lien-barre" href="#/guide-erreurs">Guide des erreurs</a>
+    <a class="lien-barre" href="${ADRESSE_AIDE_BAC}">Aide : bac à sable</a>` : "")
+    + (partie ? "" : `<a class="lien-barre${cours ? " actif" : ""}" href="#/cours">Cours</a>`);
   barre.innerHTML = `<a class="marque" href="#/">${LOGO}<span>Mission Data</span></a>
     <div class="fil">${fil}</div><div class="espace"></div>${onglets}${liens}
     ${xp !== null ? `<div class="xp" title="Points d'expérience">★ ${xp} XP</div>` : ""}`;
@@ -62,27 +71,45 @@ const PAGES_PARTIE = {
   competences: (pid) => pageCompetences(app, pid),
 };
 
+/** Routes des cours (avec ou sans partie) : bibliothèque, lexique, lecture d'un cours à une ancre. */
+function routeCours(reste, params, pid) {
+  if (reste.length === 0) return pageBibliotheque(app, pid);
+  if (reste[0] === "lexique") return pageLexique(app, pid, params.get("terme"));
+  return pageCours(app, decodeURIComponent(reste[0]), reste[1] ? decodeURIComponent(reste[1]) : null, pid);
+}
+
 async function router() {
+  const numero = ++navigation;
   if (nettoyage) { try { nettoyage(); } catch { /* rien */ } nettoyage = null; }
   document.querySelector(".modale-fond")?.remove();
+  fermerPanneauCours();
   const h = location.hash.replace(/^#/, "") || "/";
   const [chemin, requete] = h.split("?");
   const params = new URLSearchParams(requete || "");
   const morceaux = chemin.split("/").filter(Boolean);
   app.innerHTML = `<div class="chargement" role="status"><div class="rond"></div><span>Chargement…</span></div>`;
   window.scrollTo(0, 0);
+  let suite;
   try {
-    if (morceaux.length === 0) nettoyage = await pageAccueil(app);
-    else if (morceaux[0] === "introduction") nettoyage = await pageIntroduction(app);
-    else if (morceaux[0] === "fiche") nettoyage = await pageFiche(app, params.get("chemin"));
-    else if (morceaux[0] === "lettre") nettoyage = await pageLettre(app, params.get("chemin"));
-    else if (morceaux[0] === "cadrage") nettoyage = await pageCadrage(app, params.get("chemin"));
-    else if (morceaux[0] === "guide-erreurs") nettoyage = await pageGuideErreurs(app, morceaux[1]);
-    else if (morceaux[0] === "p" && morceaux.length === 2) nettoyage = await pageCampagne(app, morceaux[1]);
-    else if (morceaux[0] === "p" && morceaux[2] === "m") nettoyage = await pageMission(app, morceaux[1], morceaux[3]);
-    else if (morceaux[0] === "p" && morceaux[2] === "donnees") nettoyage = await pageDonnees(app, morceaux[1], params.get("vue"));
-    else if (morceaux[0] === "p" && PAGES_PARTIE[morceaux[2]]) nettoyage = await PAGES_PARTIE[morceaux[2]](morceaux[1]);
+    if (morceaux.length === 0) suite = await pageAccueil(app);
+    else if (morceaux[0] === "introduction") suite = await pageIntroduction(app);
+    else if (morceaux[0] === "fiche") suite = await pageFiche(app, params.get("chemin"));
+    else if (morceaux[0] === "lettre") suite = await pageLettre(app, params.get("chemin"));
+    else if (morceaux[0] === "cadrage") suite = await pageCadrage(app, params.get("chemin"));
+    else if (morceaux[0] === "guide-erreurs") suite = await pageGuideErreurs(app, morceaux[1]);
+    else if (morceaux[0] === "aide" && morceaux[1] === "bac-a-sable" && morceaux.length === 2) suite = await pageAideBac(app);
+    else if (morceaux[0] === "cours") suite = await routeCours(morceaux.slice(1), params, null);
+    else if (morceaux[0] === "p" && morceaux[2] === "cours") suite = await routeCours(morceaux.slice(3), params, morceaux[1]);
+    else if (morceaux[0] === "p" && morceaux.length === 2) suite = await pageCampagne(app, morceaux[1]);
+    else if (morceaux[0] === "p" && morceaux[2] === "m") suite = await pageMission(app, morceaux[1], morceaux[3]);
+    else if (morceaux[0] === "p" && morceaux[2] === "donnees") suite = await pageDonnees(app, morceaux[1], params.get("vue"));
+    else if (morceaux[0] === "p" && PAGES_PARTIE[morceaux[2]]) suite = await PAGES_PARTIE[morceaux[2]](morceaux[1]);
     else location.hash = "#/";
+    // Seule la dernière navigation adopte son nettoyage : celui d'une page abandonnée (rendu tardif, ou
+    // `undefined` d'une mission quittée avant l'arrivée de ses données) ne doit pas effacer celui de la page
+    // ouverte entre-temps ; il est appelé aussitôt, pour retirer ce que cette page a pu poser (T24).
+    if (numero === navigation) nettoyage = suite;
+    else if (typeof suite === "function") { try { suite(); } catch { /* rien */ } }
   } catch (e) {
     if (e instanceof SessionExpiree) { app.innerHTML = ""; return; }  // la page « relancer le jeu » est affichée
     // Jeu injoignable : le bandeau (outils.js) dit tout, la page n'a rien à ajouter (R-ER-22).

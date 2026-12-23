@@ -1,0 +1,228 @@
+{
+ "cours": "regler",
+ "cellules": [
+  {
+   "empreinte": "b32e71cd4c44766487b3fcbbb06fb0f682227d0a04a6c5fccaad984a3fcdeddd",
+   "sorties": [],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "8b5f07ff3f5b2c1fb5ec6c230bfdbcd1d1f6d6b313d5deed2ec4f6cc1e92450c",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.787",
+       "exact": "0.787",
+       "type": "float64"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "1965da65997bb5350a7962eaa23f9a0f1970bf29ac19da92a22b0361af36ee6b",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "dict",
+      "lignes": [
+       {
+        "cle": "decisiontreeclassifier__max_depth",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "3",
+         "exact": "3",
+         "type": "int"
+        }
+       },
+       {
+        "cle": "decisiontreeclassifier__min_samples_leaf",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "5",
+         "exact": "5",
+         "type": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "type": "texte",
+     "contenu": "0.824 0.81\n"
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "1df1cb5f03447a93a25399babd92840217f94e30f27a02e29060a7ec8d5b0257",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "dict",
+      "lignes": [
+       {
+        "cle": "decisiontreeclassifier__max_depth",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "9",
+         "exact": "9",
+         "type": "int"
+        }
+       },
+       {
+        "cle": "decisiontreeclassifier__min_samples_leaf",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "7",
+         "exact": "7",
+         "type": "int"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "type": "texte",
+     "contenu": "0.823\n"
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "0def10f17f3f47dd580fe4da00d0024f39739c1d3b59a718593249dd8f892dee",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.789",
+       "exact": "0.789",
+       "type": "float64"
+      }
+     ]
+    },
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "array",
+      "dtype": "bool",
+      "forme": [
+       5
+      ],
+      "elements": [
+       {
+        "genre": "litteral",
+        "texte": "True"
+       },
+       {
+        "genre": "litteral",
+        "texte": "False"
+       },
+       {
+        "genre": "litteral",
+        "texte": "False"
+       },
+       {
+        "genre": "litteral",
+        "texte": "True"
+       },
+       {
+        "genre": "litteral",
+        "texte": "True"
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "7df4da03c27ad50c373a2c85a18d0d27bdf99b346bd61f5f7f48505ce0b98889",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "tableau",
+      "sorte": "Series",
+      "nom": null,
+      "dtype": "float64",
+      "forme": [
+       4
+      ],
+      "grille": {
+       "classe": "serie",
+       "index": "",
+       "colonnes": null,
+       "lignes": [
+        {
+         "entete": "Sex",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "0.208",
+           "exact": "0.208",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "Pclass",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "0.077",
+           "exact": "0.077",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "Age",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "0.052",
+           "exact": "0.052",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "Fare",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "0.003",
+           "exact": "0.003",
+           "zero": false
+          }
+         ]
+        }
+       ]
+      },
+      "coupe": 0
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  }
+ ]
+}

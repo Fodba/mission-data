@@ -1,0 +1,327 @@
+{
+ "cours": "temps",
+ "cellules": [
+  {
+   "empreinte": "87f894563f6ea18034cfbe3e80d47340f9dcbc4d8873f052da453a87142a648a",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "texte",
+       "texte": "2023-01-01"
+      },
+      {
+       "genre": "texte",
+       "texte": "2025-12-31"
+      },
+      {
+       "genre": "nombre",
+       "texte": "1 096",
+       "exact": "1096",
+       "type": "int"
+      },
+      {
+       "genre": "nombre",
+       "texte": "0",
+       "exact": "0",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "tableau",
+      "sorte": "Series",
+      "nom": "ventes",
+      "dtype": "float64",
+      "forme": [
+       4
+      ],
+      "grille": {
+       "classe": "serie",
+       "index": "date",
+       "colonnes": [
+        {
+         "texte": "ventes",
+         "dtype": null,
+         "num": false
+        }
+       ],
+       "lignes": [
+        {
+         "entete": "2023-01-01 00:00:00",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "115",
+           "exact": "115.0",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "2023-02-01 00:00:00",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "118",
+           "exact": "118.0",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "2023-03-01 00:00:00",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "125",
+           "exact": "125.0",
+           "zero": false
+          }
+         ]
+        },
+        {
+         "entete": "2023-04-01 00:00:00",
+         "cellules": [
+          {
+           "genre": "num",
+           "texte": "138",
+           "exact": "138.0",
+           "zero": false
+          }
+         ]
+        }
+       ]
+      },
+      "coupe": 0
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "44046658a28d522a6c3b8dc740a4593b7d1b9323b109f413ac002590f530e2fd",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "liste",
+      "type": "list",
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "−8.60",
+        "exact": "-8.6",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "−19.40",
+        "exact": "-19.4",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "−13.30",
+        "exact": "-13.3",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "−3.60",
+        "exact": "-3.6",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "−1.30",
+        "exact": "-1.3",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "16.20",
+        "exact": "16.2",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "30.10",
+        "exact": "30.1",
+        "type": "float"
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": [
+    "temps-01.png"
+   ]
+  },
+  {
+   "empreinte": "153ec1bab9ae69b4ae75ed829b2749095516845cfec7618a0b47274427920c2e",
+   "sorties": [
+    {
+     "type": "avertissement",
+     "categorie": "FutureWarning",
+     "message": "adfuller currently returns a plain tuple whose length depends on the store and autolag arguments. In release 0.16 or after July 2027, whichever is later, the default behavior will switch to always returning an ADFullerResult. Set result_object=True to switch now, or result_object=False to keep the current behavior and silence this warning.",
+     "nombre": 2,
+     "ligne": 3,
+     "technique": false
+    },
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.261",
+       "exact": "0.261",
+       "type": "float"
+      }
+     ]
+    },
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0",
+       "exact": "0.0",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "dcf99bcad10610993bb8ad2e6cc92903b9b383014a2bd2d47eba24e5d6cc61a6",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "24.50",
+       "exact": "24.5",
+       "type": "float"
+      },
+      {
+       "genre": "nombre",
+       "texte": "22.90",
+       "exact": "22.9",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "d423567906e9244ce22d8154c8f8075bf3342d88efc58490fd8810fb00995c81",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "18.20",
+       "exact": "18.2",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "c5030a2ef179a263522e78b7a82cc3b052b12f58b282a7d18f93e8ef02917c06",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "13",
+       "exact": "13.0",
+       "type": "float"
+      }
+     ]
+    },
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "24.20",
+       "exact": "24.2",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "255c42bc024d334562d9e5869aefbefc2337f334841dce516ef2841452c79476",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "array",
+      "dtype": "float64",
+      "forme": [
+       5
+      ],
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "13.20",
+        "exact": "13.2",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "14.50",
+        "exact": "14.5",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "12.20",
+        "exact": "12.2",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "13.80",
+        "exact": "13.8",
+        "type": "float"
+       },
+       {
+        "genre": "nombre",
+        "texte": "12.90",
+        "exact": "12.9",
+        "type": "float"
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  }
+ ]
+}

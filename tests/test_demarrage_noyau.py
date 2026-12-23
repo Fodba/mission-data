@@ -222,7 +222,7 @@ def test_t23_carte_prechauffe_le_noyau_une_fois(avec_prechauffage, lancements):
     serveur = avec_prechauffage
     with client_securise(serveur) as client:
         p = _partie(serveur)
-        assert client.get(f"/api/parties/{p.id}/noyau").json() == {"etat": "arrete"}
+        assert client.get(f"/api/parties/{p.id}/noyau").json() == {"etat": "arrete", "reseau": None}
         assert lancements["n"] == 0, "R-NO-14 : la route d'état a démarré le noyau"
         assert client.get(f"/api/parties/{p.id}").status_code == 200
         assert lancements["entre"].wait(60), "la carte de la partie ne préchauffe pas son noyau"
@@ -240,13 +240,13 @@ def test_t23_preparation_annoncee_pendant_le_prechauffage(avec_prechauffage, lan
         try:
             client.get(f"/api/parties/{p.id}")
             assert lancements["entre"].wait(60), "la carte de la partie ne préchauffe pas son noyau"
-            assert client.get(f"/api/parties/{p.id}/noyau").json() == {"etat": "preparation"}
+            assert client.get(f"/api/parties/{p.id}/noyau").json() == {"etat": "preparation", "reseau": None}
         finally:
             lancements["libere"].set()
         fin = time.monotonic() + 30
         while client.get(f"/api/parties/{p.id}/noyau").json()["etat"] == "preparation" and time.monotonic() < fin:
             time.sleep(0.1)
-        assert client.get(f"/api/parties/{p.id}/noyau").json() == {"etat": "arrete"}, (
+        assert client.get(f"/api/parties/{p.id}/noyau").json() == {"etat": "arrete", "reseau": None}, (
             "préchauffage en échec : l'état reste « preparation »")
 
 

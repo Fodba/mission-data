@@ -191,3 +191,42 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 17:24 · test_noyaux_des_parties : 6 verts, 1 rouge hors sujet (FileExistsError : deux parties « titanic » créées dans la même seconde, même identifiant). Test instable, pas le correctif : `_partie` donne un nom numéroté à chaque partie. Relance.
 - 17:36 · relance 7/7 verts (360 s) ; commit d71f42f ; a8f1ff2 accepté. Piloto et Codo-1 prévenus (point hors ticket : `Partie.creer` même seconde).
 - 17:37 · FIN : T23 relecture acceptée, prêt pour Securo.
+- 17:42 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 17:45 · T24 : worktree barre-rechargement ouvert (outils/worktree.mjs). Tests dans test_barre_haut.py (même partie, même serveur) ; réponses retenues par page.route, sans dépendre du noyau.
+- 17:55 · 1re exécution : fixture en échec (noyau « preparation » puis « arrete ») dans le worktree neuf, à froid ; relancé à chaud (diagnostic .tmp/testo/diag_t24.py) : la mission s'ouvre. Démarrage à froid à signaler (T23 ?).
+- 18:05 · 2e exécution : serveur sans adresse en 60 s (génération des cours de Codo en parallèle, 1 Go libre).
+- 18:20 · t24 : 2 rouges pour la bonne raison (barre vide tant que la mission est retenue ; réponses tardives qui réécrivent la barre de l'accueil). Commit d72abe8.
+- 18:22 · T14 : worktree noyau-pare-feu ouvert. Lu : plan T14, specs/noyau.md, R-SEC-26/27, ADR-0003 n° 3, preambule_noyau, noyau._demarrer, rendu.AIDES_BAC.
+- 18:32 · 4 fichiers de tests écrits (script, sonde, aide, page). 1re exécution : 47 rouges + 11 erreurs, 6 gardes vertes ; la fixture du noyau tombait sur RESEAU absent : préambule rendu tolérant (getattr), relance : 4 rouges pour la bonne raison, 1 garde verte.
+- 18:36 · page : 3 rouges (mention absente, M-NO-14 absente, aide_bac absent).
+- 18:40 · banc PowerShell validé sur un script de référence jetable (.tmp, supprimé) : 8/8 ; bug du banc corrigé (ConvertFrom-Json 5.1 rend le tableau en un objet) ; mutant attrapé (3 rouges). Essai direct de l'éclatement refusé par le garde-fou : non essayé, signalé.
+- 18:44 · commit 4542bd0 (67 tests : 60 rouges, 7 gardes). Message à Piloto 18:45.
+- 18:46 · FIN : T24 et T14 tests rouges commités ; en attente de Codo.
+- 18:49 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 19:00 · T09 revue (feature/cours, 09c1c19..e68ba0e) : diff relu (cours.py, serveur, noyau `brut`, cours.js, outils/cours). Sonde des nombres cités (148, 29 entiers légitimes non littéraux) → test des décimaux seulement.
+- 19:10 · commit e2d8219 : test_rco05_decimaux_… rouge (categorie/clf.logistique « 0,62 », vaut 0,61 sur le test, non affiché) ; test_aco05 lu par .cm-line, vert (158 s).
+- 19:15 · Verdict corrections (1 bloquante, 4 mineures) à Codo-2 ; campagne captures cours (26) dans executo.md, après merge ; script recette/scripts/captures_cours.py ; message à Piloto.
+- 19:16 · FIN : T09 revue rendue ; attente des corrections de Codo-2 puis relecture courte.
+- 19:18 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 19:30 · T24 revue (feature/barre-rechargement, c8ffb0d) : diff relu (mission.js pageMission, test_barre_haut). Défaut vu : page abandonnée qui rend `undefined` au routeur → `nettoyage` de la page ouverte écrasé (carnet de la mission ouverte non enregistré en la quittant). Test ajouté : test_t24_mission_abandonnee_ne_retire_pas_le_nettoyage_de_la_mission_ouverte ; fichier lancé.
+- 19:38 · test_barre_haut.py : 16 verts, nouveau test rouge (pas de POST des cellules de B en quittant B ; carnet toujours créé, ligne 581) ; commit 481fa12.
+- 19:40 · Verdict : 1 correction à Codo-2 (codo-2.md 19:40) ; message à Piloto.
+- 19:40 · FIN : T24 revue rendue ; attente de la correction de Codo-2 puis relecture courte.
+- 20:06 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:13 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 21:18 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:19 · T14 : mise à jour des tests (retrait de non_isole, clé reseau dans 5 tests T12/T23, test D-47 demandé par Concepto), puis revue T14, relectures T24/T09, T16.
+- 21:55 · T14 tests mis au contrat, commit bc45dee : test_aide_bac + test_aucun_mode_non_confine = 12 rouges (non_isole encore dans composer, T-RN absent de la spec du worktree, option citée dans README et aide_bac), 17 verts dont la garde argparse ; 5 tests T12/T23 : 4 verts + 1 rouge d'ordre (test_t23_preparation_annoncee… « arrete » au lieu de « preparation »), vert seul et en paire, sur dev comme dans le worktree : flake. Revue T14 en cours.
+- 22:05 · T14 revue : diff relu (script, sonde, noyau, API, aide, indicateur, liens). 5 tests de revue verts, commit e0141aa (liens M-NO-01/02, accueil, A-NO-03 hors Windows). Verdict : 2 corrections à Codo-2 (D-47 ; aide.js non commité), mineurs à Piloto. Prérequis : dev à faire entrer dans la branche (spec).
+- 22:15 · T24 relecture (cb13f9f) : accepté, test_barre_haut 17/17. T09 relecture (36ce274) : 3 bloquants corrigés, 76/76 ; défaut vu : adresse mémoire d'objet dans une sortie de categorie → test rouge 82251e1, 1 correction à Codo-1. T16 (5adddbe) : tests ciblés en cours.
+- 22:22 · T16 relecture (5adddbe) : accepté, 60/60 ; mineur erreurs.py:458. Messages à Piloto (22:05, 22:22), Codo-2 (22:05), Codo-1 (22:15).
+- 22:23 · FIN : file de 22:20 traitée. T14 attend la mise à jour de la branche par Piloto (dev) puis les 2 corrections de Codo-2 ; T09 attend la correction de Codo-1 (82251e1).
+- 23:23 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 23:30 · Relecture T09 (8be56f6, categorie.md:81) : accepté, 77 verts, test 82251e1 vert. Verdict dans coordination/piloto.md
+- 23:30 · FIN : relecture T09 terminée, accepté
+- 23:38 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 23:39 · T14 relecture des corrections (d1d2db6, f5ceb5a) : début
+- 23:49 · T14 : test_aide_bac + test_aucun_mode_non_confine 29/29 verts après la fusion a0337bd ; test_page_reseau en cours
+- 23:50 · T14 relecture : accepté (29/29 + 6/6 après fusion a0337bd) ; 1 mineur (aide.js:32-33) à Piloto
+- 23:51 · FIN : T14 accepté, prêt pour le merge ; rien en attente pour Testo sur T14
+- 00:12 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)

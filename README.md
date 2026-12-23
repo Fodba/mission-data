@@ -1,6 +1,6 @@
 # Mission Data
 
-Un jeu pour s'entraîner au machine learning **sur n'importe quel fichier CSV**. Il couvre les compétences du brief *Prédiction des charges d'assurance* (3 semaines : exploration, préparation et premier modèle, pipeline et optimisation) et celles des notebooks de cours `001` à `013` du dossier `DevIA/ML` : apprentissage supervisé, non supervisé, mise en production, séries temporelles et recommandation.
+Un jeu pour s'entraîner au machine learning **sur n'importe quel fichier CSV**. Il couvre les compétences du brief *Prédiction des charges d'assurance* (3 semaines : exploration, préparation et premier modèle, pipeline et optimisation) et celles de 20 cours livrés avec le jeu (lisibles dans l'application, adaptés pour Mission Data) : apprentissage supervisé, non supervisé, mise en production, séries temporelles et recommandation.
 
 Le joueur est consultant junior dans un cabinet. Il ouvre un « dossier client » (un CSV), choisit la cible, puis mène la mission : chaque demande est calculée sur **son** fichier, il y répond en écrivant du vrai Python (pandas, NumPy, matplotlib, scikit-learn) ou en prenant une décision, et le jeu recalcule la bonne réponse pour lui expliquer l'écart.
 
@@ -45,6 +45,34 @@ Selon le pare-feu du noyau :
 
 Exécutez seulement du code que vous comprenez ou dont vous connaissez l'origine : le bac à sable limite les dégâts possibles, il ne les rend pas impossibles.
 
+**Sans bac à sable.** Le bac à sable n'existe que sous Windows. Sur un autre système, le jeu n'exécute aucun code, sans exception : vous pouvez parcourir les missions, les cours et vos parties, mais pas exécuter de cellule.
+
+## Pare-feu du noyau
+
+Sans règle de pare-feu, le code exécuté dans les missions peut se connecter à Internet : le jeu fonctionne, et l'indicateur du noyau (en haut des cellules d'une mission) porte la mention « réseau ouvert ». Le script `outils/pare-feu-noyau.ps1` pose deux règles du pare-feu Windows, connexions sortantes et connexions entrantes bloquées, pour tous les profils, sur un seul programme : `noyau-python\python.exe`, l'interpréteur que le jeu réserve au code des missions. Le jeu lui-même, votre navigateur et vos autres programmes Python ne sont pas concernés. Le script ne change aucune autre règle, ni les profils, ni l'état du pare-feu, et n'exécute aucun autre programme ; ses règles sont rangées dans le groupe « Mission Data - noyau ».
+
+Modifier le pare-feu demande les droits d'administrateur. À faire une fois :
+
+1. Ouvrez le menu Démarrer, tapez « PowerShell », cliquez du bouton droit sur « Windows PowerShell » et choisissez « Exécuter en tant qu'administrateur ».
+2. Lancez le script, en remplaçant le chemin par celui de votre dossier du jeu :
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\chemin\du\jeu\outils\pare-feu-noyau.ps1"
+   ```
+
+   `-ExecutionPolicy Bypass` ne vaut que pour cette commande et ne change aucun réglage de Windows. Le script affiche le programme visé, puis les règles sortante et entrante posées. Sans droits d'administrateur, il s'arrête sans rien modifier et le dit.
+3. Dans le jeu, redémarrez le noyau d'une mission (« ↻ Redémarrer »), ou relancez le jeu.
+
+**Vérifier.** Le jeu ne lit pas les règles : à chaque démarrage du noyau, il tente une connexion et affiche ce qu'il constate. Règles en service, la mention « réseau ouvert » disparaît, l'infobulle de l'indicateur annonce « Connexions directes bloquées », et la page d'aide « Ce que le bac à sable protège » (lien de l'indicateur) dit ce qui reste joignable. Si la mention reste, les règles ne sont pas en service (pare-feu Windows désactivé, autre pare-feu, dossier du jeu déplacé) et le code peut encore se connecter à Internet.
+
+**Dossier déplacé ou renommé.** Les règles visent un chemin précis : relancez le script depuis le nouvel emplacement, il remplace ses propres règles (les nouvelles sont posées avant que les anciennes soient retirées).
+
+**Retirer les règles.** Même commande, suivie de `-Retirer` : le script retire les règles de son groupe, et elles seules.
+
+```
+powershell -ExecutionPolicy Bypass -File "C:\chemin\du\jeu\outils\pare-feu-noyau.ps1" -Retirer
+```
+
 ## Jouer
 
 1. **Premier jour au cabinet** : au premier lancement, une introduction en trois volets présente le cabinet Clairval Conseil, Inès Garnier (votre cheffe de projet), le déroulé d'une mission et vos outils. Elle ne s'ouvre qu'une fois (préférence dans `sauvegardes/preferences.json`) ; « Revoir l'introduction », dans la barre de l'accueil, la rouvre.
@@ -53,8 +81,8 @@ Exécutez seulement du code que vous comprenez ou dont vous connaissez l'origine
 4. **Cadrage** : cliquez sur la colonne à prédire (pour un exemple, celle du dossier est suggérée, et le sens de chaque colonne s'affiche en infobulle). Le jeu en déduit le type de problème (régression ou classification), repère les colonnes pièges (identifiant, texte libre, date, constante, fuite) et prépare une tâche annexe de l'autre type. L'**ordre de mission** récapitule le tout avant la semaine 1.
 5. **Missions** : la carte présente le dossier et neuf chapitres, chacun avec sa phrase de récit ; Inès ouvre chaque chapitre d'une courte bulle. Lettre et ordre de mission restent relisibles depuis la carte. Dans une mission, le brief est à gauche, les cellules de code au centre (`Maj+Entrée` exécute), les variables à droite. **Soumettre** vérifie ; un indice coûte 20 points, un essai raté 10 ; la solution reste consultable mais ne rapporte rien.
 6. **Soutenances** : en fin de semaine, le jury (Inès Garnier, Nadia Dumont, data scientist senior, et le client) pose des questions construites à partir des résultats réels du fichier, puis donne son retour. Après la soutenance finale, le client écrit sa lettre de livraison.
-7. **Erreurs expliquées** : une erreur Python n'est jamais affichée comme une trace brute. Sous la cellule, un bloc donne un titre en langage courant, ce qui s'est passé, pourquoi, comment avancer, la ligne en cause (surlignée dans l'éditeur), des noms proches (« Vouliez-vous dire `age` ? ») et un lien vers le cours ; le message d'origine de Python reste replié. Les avertissements (cellule réussie) ont leur bloc ambre « ce n'est pas une erreur », regroupés quand ils se répètent. Les erreurs du jeu (fichier illisible, partie introuvable, jeu injoignable, onglet d'un ancien lancement) ont trois phrases et, quand l'action est dans le jeu, un bouton. Le **Guide des erreurs** (barre de l'accueil, et lien de chaque bloc) montre chaque cas avec un exemple de code qui échoue. Une soumission impossible à évaluer (variable `reponse` absente, dernière exécution en erreur) ne coûte pas d'essai.
-8. **Compétences** : la maîtrise de chaque compétence, avec un lien qui ouvre le notebook de cours correspondant.
+7. **Erreurs expliquées** : une erreur Python n'est jamais affichée comme une trace brute. Sous la cellule, un bloc donne un titre en langage courant, ce qui s'est passé, pourquoi, comment avancer, la ligne en cause (surlignée dans l'éditeur), des noms proches (« Vouliez-vous dire `age` ? ») et un lien vers la section du cours (en panneau, sans quitter la mission) ; les termes du lexique y portent leur définition en infobulle ; le message d'origine de Python reste replié. Les avertissements (cellule réussie) ont leur bloc ambre « ce n'est pas une erreur », regroupés quand ils se répètent. Les erreurs du jeu (fichier illisible, partie introuvable, jeu injoignable, onglet d'un ancien lancement) ont trois phrases et, quand l'action est dans le jeu, un bouton. Le **Guide des erreurs** (barre de l'accueil, et lien de chaque bloc) montre chaque cas avec un exemple de code qui échoue. Une soumission impossible à évaluer (variable `reponse` absente, dernière exécution en erreur) ne coûte pas d'essai.
+8. **Compétences** : la maîtrise de chaque compétence, avec un lien qui ouvre la section de cours correspondante.
 
 Le jeu travaille sur une **version abîmée** de votre fichier (doublons, trous, nombres écrits en texte, catégories mal saisies), produite avec une graine fixe : le nettoyage fait partie de la mission. Votre fichier d'origine n'est jamais modifié.
 
@@ -92,7 +120,9 @@ mission_data/
   noyau_worker.py    exécution des cellules, figures, transmission des variables
   bac_a_sable.py     mise en place du bac à sable d'un noyau : préalables, droits, jeton, lancement, contrôle
   confinement.py     primitives Windows du bac à sable (jeton restreint, Job Object, droits d'accès), par ctypes
-  preambule_noyau.py premières instructions du noyau confiné : tubes, refus des programmes, joblib par fils, polices
+  preambule_noyau.py premières instructions du noyau confiné : sonde réseau, tubes, refus des programmes, joblib
+                     par fils, polices
+  aide_bac.py        textes de l'aide « Ce que le bac à sable protège » et leur composition selon l'état mesuré
   echange.py         format d'échange noyau → serveur sans pickle (liste fermée de types), vérification des PNG
   rendu.py           description des sorties (dans le noyau) et HTML des tableaux (dans le serveur)
   erreurs.py         catalogue des erreurs et avertissements expliqués (titres, textes, cours, guide des erreurs)
@@ -109,6 +139,7 @@ tests/
 outils/
   captures.py        parcours de l'application dans un navigateur, avec captures
   editeur/           reconstruction de l'éditeur embarqué (npm run build)
+  pare-feu-noyau.ps1 règles de pare-feu du noyau, à lancer une fois en administrateur (section « Pare-feu du noyau »)
 noyau-python/        copie de l'interpréteur réservée au code des missions (faite par le jeu, ignorée par git)
 noyau-polices/       cache des polices des graphiques, construit par le jeu pour les noyaux (ignoré par git)
 ```
@@ -127,6 +158,14 @@ Les tests et le parcours utilisent un dossier de sauvegarde temporaire (`MISSION
 
 Les tests du bac à sable (`tests/test_bac_*.py`) lancent de vrais noyaux confinés. Deux d'entre eux touchent la session Windows (ils posent puis vident le presse-papiers, ouvrent une fenêtre témoin) : ils ne tournent qu'avec `MISSION_DATA_TESTS_SESSION=1`. Le test `test_rsec20d_station_de_service_saine` vérifie que la station de service de la session Windows a gardé ses droits d'origine : une version antérieure du jeu a pu les réécrire jusqu'à la fermeture de la session, il ne tourne donc qu'avec `MISSION_DATA_TESTS_STATION_SAINE=1`, sur une session ouverte après l'installation de cette version.
 
-## Dossier des cours
+## Les cours
 
-Le bouton « Cours » ouvre le notebook avec l'application par défaut. Les notebooks sont cherchés dans `Documents/DevIA/ML` ; un autre emplacement se règle avec la variable d'environnement `MISSION_DATA_COURS`.
+Vingt cours, un par notion, sont livrés avec le jeu (`mission_data/cours/*.md`, avec leur lexique `lexique.md`, leurs schémas `figures/` et leurs résultats pré-calculés `sorties/`). Le lien « Cours » de la barre ouvre la bibliothèque (six étapes, recherche, lexique) ; depuis une mission, « Cours » ouvre la section utile dans un panneau à côté du carnet, sans quitter la mission. Les cellules de code se copient, et se rangent dans le carnet de la mission (« Copier dans mon carnet »). Le jeu n'exécute rien à la lecture d'un cours : tout est lu dans des fichiers.
+
+Outils de fabrication (à relancer après toute modification d'un cours) :
+
+```bash
+.venv\Scripts\python -X utf8 outils/cours/marquer.py            # marque les termes du lexique ([[terme]]) dans les cours
+.venv\Scripts\python -X utf8 outils/cours/generer.py [id ...]   # exécute les cellules dans un noyau confiné et écrit sorties/
+.venv\Scripts\python -X utf8 outils/cours/figures.py            # redessine les schémas de figures/
+```

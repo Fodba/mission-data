@@ -6,7 +6,8 @@ n'a pas répondu), M-NO-01 (« Réessayez »), `docs/criteres-comprehension.md` 
 `graphisme/maquettes/bac-a-sable.html#preparation`.
 
 Contrat fixé par ces tests :
-- `GET /api/parties/{pid}/noyau` → `{"etat": "arrete" | "preparation" | "pret"}` ; ne démarre aucun noyau et répond
+- `GET /api/parties/{pid}/noyau` → `{"etat": "arrete" | "preparation" | "pret", "reseau": …}` (T14 : `reseau`
+  est None tant qu'aucune sonde n'a répondu pour ce démarrage, puis « bloque » ou « ouvert ») ; ne démarre aucun noyau et répond
   sans attendre la requête qui le démarre (elle tient le verrou de la partie) ; « preparation » du lancement du bac
   à sable jusqu'à la réponse du préambule ; jamais bloqué sur « preparation » après un démarrage en échec.
 - Page de mission : pendant le démarrage, `.chargement.preparation` (`role="status"`) avec « Préparation du bac à
@@ -75,7 +76,7 @@ def test_rno14_route_d_etat_ne_demarre_pas_le_noyau(client, serveur):
     p = _partie(serveur)
     for _ in range(2):
         r = client.get(f"/api/parties/{p.id}/noyau")
-        assert r.status_code == 200 and r.json() == {"etat": "arrete"}, r.text[:300]
+        assert r.status_code == 200 and r.json() == {"etat": "arrete", "reseau": None}, r.text[:300]
     assert p._noyau is None, "R-NO-14 : lire l'état a créé ou démarré le noyau"
     assert client.get("/api/parties/inconnue/noyau").status_code == 404
 
@@ -102,13 +103,13 @@ def test_rno14_preparation_lue_sans_attendre_puis_arrete_si_le_bac_a_sable_echou
         debut = time.monotonic()
         r = client.get(f"/api/parties/{p.id}/noyau")
         duree = time.monotonic() - debut
-        assert r.json() == {"etat": "preparation"}, r.text[:300]
+        assert r.json() == {"etat": "preparation", "reseau": None}, r.text[:300]
         assert duree < DUREE_MAX_ROUTE, f"R-NO-14 : la route d'état a attendu le démarrage ({duree:.2f} s)"
     finally:
         libere.set()
         fil.join(120)
     assert reponse["r"].status_code == 200, reponse["r"].text[:300]
-    assert client.get(f"/api/parties/{p.id}/noyau").json() == {"etat": "arrete"}, (
+    assert client.get(f"/api/parties/{p.id}/noyau").json() == {"etat": "arrete", "reseau": None}, (
         "R-NO-14 : démarrage en échec, l'état reste « preparation »")
 
 
@@ -137,7 +138,7 @@ def test_rno14_etat_pendant_l_ouverture_d_une_mission(client, serveur):
     p = _partie(serveur)
     mid = _mission_jouable(serveur, p)
     url = f"/api/parties/{p.id}/noyau"
-    assert client.get(url).json() == {"etat": "arrete"}
+    assert client.get(url).json() == {"etat": "arrete", "reseau": None}
     reponse = {}
     fil = threading.Thread(target=lambda: reponse.setdefault("r", client.get(f"/api/parties/{p.id}/missions/{mid}")))
     fil.start()
@@ -147,7 +148,8 @@ def test_rno14_etat_pendant_l_ouverture_d_une_mission(client, serveur):
     etats = [e for e, _ in vus]
     assert "preparation" in etats, f"R-NO-14 : « preparation » jamais lue pendant le démarrage : {etats}"
     assert max(d for _, d in vus) < DUREE_MAX_ROUTE, f"R-NO-14 : la route d'état a attendu : {vus}"
-    assert client.get(url).json() == {"etat": "pret"}
+    final = client.get(url).json()
+    assert final["etat"] == "pret" and final["reseau"] in ("bloque", "ouvert"), final
 
 
 # ---------------------------------------------------------------------------

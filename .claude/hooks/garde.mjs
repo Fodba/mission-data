@@ -62,6 +62,7 @@ import {
   heredocs,
   lireCommande,
   lireZones,
+  lecturesExternes,
   motsDonnees,
   nomVerbe,
   relatif,
@@ -85,6 +86,7 @@ import {
 } from './garde-commun.mjs';
 import { CONFIGURATION_PROTEGEE, verifierBasculesCroisees, verifierGit } from './garde-git.mjs';
 import { contenuAttendu, controlerApres, noterAvant, noterEcriture } from './garde-suivi.mjs';
+import { TOLERANCE, actuelle, dateDe, ecritUnJournal, heureDe, heuresLues, lignesAjoutees, lignesDatees } from './garde-heures.mjs';
 // Lot B, T10 (R-GARDE-35 à 38, 45 ; revue de Securo du lot A, G-03, G-06, G-07, G-08 e et g).
 import { cheminsProducteur, listeDeFichiers, substitutionsDuCorps, variableCollee, variableExecutionRefusee, variablesReaffectees, variablesRetirees } from './garde-commun.mjs';
 import { commandeLanceeParGit } from './garde-git.mjs';
@@ -131,6 +133,8 @@ function contexte(entree) {
     branchePrincipale: zones.branche_principale || 'main',
     // Branche de développement : dev, ou celle d'un projet greffé (develop…).
     brancheDev: zones.branche_developpement || 'dev',
+    // Dossiers voisins ouverts en lecture seule par Fef (zones.json : lecture_externe).
+    lecturesExternes: lecturesExternes(racine, zones),
     // Lectures du disque et de git faites une seule fois par appel du hook (R-GARDE-43) :
     // alias git par dossier (garde-git.mjs), chemins réels par chemin lexical (lieux).
     // La commande examinée n'a pas encore tourné : ce qu'on lit ne change pas pendant l'appel.
@@ -150,8 +154,10 @@ function contexte(entree) {
  *   - ~/.claude/projects/<ce projet>/<session>/tool-results/ : sorties longues de la session ;
  *   - ~/.claude/skills, ~/.claude/plugins, <temp>/claude/bundled-skills : skills et leurs références.
  * La mémoire automatique (~/.claude/projects/<projet>/memory) reste fermée.
+ * S'y ajoutent les dossiers que Fef ouvre dans zones.json (lecture_externe, voir lecturesExternes).
  */
 function lectureSeule(ctx, p) {
+  if (lectureExterne(ctx, p)) return true;
   // Segments de `relatif` : en minuscules sous Windows (voir cle).
   const session = ctx.session ? (WINDOWS ? ctx.session.toLowerCase() : ctx.session) : null;
   const tmpClaude = path.join(os.tmpdir(), 'claude');
@@ -166,6 +172,16 @@ function lectureSeule(ctx, p) {
     return !!session && r[0] === session && r.includes('tool-results');
   }
   return ['skills', 'plugins'].some((d) => dedans(p, path.join(os.homedir(), '.claude', d)));
+}
+
+/** Le chemin est-il dans un dossier ouvert par Fef en lecture seule (zones.json : lecture_externe) ? */
+function lectureExterne(ctx, p) {
+  return (ctx.lecturesExternes || []).some((d) => dedans(p, d));
+}
+
+/** Raison d'une lecture seule, pour les messages de refus. */
+function motifLectureSeule(ctx, p) {
+  return lectureExterne(ctx, p) ? 'dossier ouvert par Fef dans zones.json, lecture_externe' : 'sorties de Claude Code, skills';
 }
 
 /**
@@ -443,6 +459,46 @@ function parolesDeFef(ctx, entree, v) {
   if (ajoute) {
     v.ajouter('deny', "En-tête de message attribué à Fef refusé (« ### <date> · Fef → … ») : seul Fef écrit ses messages, avec son éditeur. Un accord de Fef ne vaut que par la demande d'accord ou par le chat. Pour lui écrire : « ### <date> · <toi> → Fef · <objet> ».");
   }
+}
+
+/**
+ * Heures lues, jamais supposées (consigne de Fef, 2026-12-22) : une ligne de journal
+ * ou un titre de message porte l'heure de son écriture, à 5 min près (zones.json :
+ * tolerance_heures, en minutes ; 0 coupe le contrôle). Dans un journal
+ * de run, Piloto peut noter une heure passée s'il l'a lue (commit, message, fichier).
+ */
+function heuresDesJournaux(ctx, entree, v) {
+  const t = entree.tool_input || {};
+  const tolerance = Number(ctx.zones.tolerance_heures ?? TOLERANCE);
+  if (!(tolerance > 0)) return; // réglage de Fef (zones.json) : contrôle coupé
+  let ajoutees = [];
+  let cible = '';
+  if (typeof t.command === 'string') {
+    if (!ecritUnJournal(t.command)) return;
+    cible = t.command;
+    ajoutees = lignesDatees(t.command);
+  } else if (['Write', 'Edit'].includes(entree.tool_name) && t.file_path) {
+    const p = resoudre(String(t.file_path), ctx.cwd, 'Fichier');
+    if (!dedans(p, ctx.racine) || !/^(journaux|coordination)\/.+\.md$/i.test(relatif(p, ctx.racine))) return;
+    cible = relatif(p, ctx.racine);
+    let avant = '';
+    try {
+      avant = fs.readFileSync(p, 'utf8');
+    } catch {
+      /* nouveau fichier */
+    }
+    const apres = contenuAttendu(entree, p);
+    ajoutees = typeof apres === 'string' ? lignesAjoutees(avant, apres) : lignesAjoutees(t.old_string, t.new_string);
+  }
+  let fausses = ajoutees.filter((x) => !actuelle(x, tolerance));
+  if (fausses.length && ctx.principal && /journaux[\\/]run-/i.test(cible)) {
+    const lues = heuresLues(entree.transcript_path);
+    fausses = lues ? fausses.filter((x) => !lues.has(x.heure)) : [];
+  }
+  if (!fausses.length) return;
+  const d = new Date();
+  const liste = [...new Set(fausses.map((x) => [x.date, x.heure].filter(Boolean).join(' ')))].join(', ');
+  v.ajouter('deny', `Heure non lue : ${liste}, alors qu'il est ${heureDe(d)} (${dateDe(d)}). Une ligne de journal ou un titre de message porte l'heure de son écriture. Fais-la lire par la commande : echo "- $(date +%H:%M) · …" >> journaux/<toi>.md`);
 }
 
 /** Motif de Glob ou de Grep qui remonte par `..` (G-12) : refusé à tous. */
@@ -2292,7 +2348,12 @@ function verifierShell(ctx, commandeBrute, outil, v, profondeur = 0, cwdDepart =
     // Fragment de chaîne PowerShell (`$racine + '\x'`, `Join-Path $r '\x'`) : un texte assemblé
     // ensuite, pas la racine du lecteur (faux refus du rejeu de vigie2). Les autres formes restent lues.
     const assemble = (i) => genre === 'PowerShell' && i !== undefined && (ms[i - 1]?.texte === '+' || ms[i + 1]?.texte === '+' || (nomVerbe(verbeLance) === 'join-path' && ms[i]?.texte !== verbeLance));
+    // Commande donnée à lancer : déjà jugée ci-dessus, depuis le dossier --dans où elle tourne.
+    // La relire depuis le dossier courant ferait sortir `../../../.tmp` du projet (73 refus relevés).
+    const lances = lance && profondeur < 3 ? lance.mots.length : 0;
+    const debutLances = lances && ms.slice(-lances).every((w, i) => w.texte === lance.mots[i]) ? ms.length - lances : ms.length;
     for (const { w, role: roleRedirection, i: indice } of aExaminer) {
+      if (indice !== undefined && indice >= debutLances) continue;
       let role = roleRedirection || (enLecture ? 'lecture' : 'autre');
       if (!roleRedirection && !verbeVu && w.texte === verbeLance) {
         verbeVu = true;
@@ -2346,7 +2407,7 @@ function verifierShell(ctx, commandeBrute, outil, v, profondeur = 0, cwdDepart =
             /* permis */
           } else if (indice === indiceScript && indice !== -1 && scriptDeSkill(p)) {
             /* script fourni par un skill, lancé par un interpréteur (décision D-14 de Fef) */
-          } else if (lectureSeule(ctx, p)) v.ajouter('deny', `Commande refusée : ${p} est en lecture seule (sorties de Claude Code, skills) : seuls les verbes de lecture y ont accès (cat, head, tail, grep, rg, ls, wc, Get-Content…).`);
+          } else if (lectureSeule(ctx, p)) v.ajouter('deny', `Commande refusée : ${p} est en lecture seule (${motifLectureSeule(ctx, p)}) : seuls les verbes de lecture y ont accès (cat, head, tail, grep, rg, ls, wc, Get-Content…).`);
           else v.ajouter('deny', `Commande refusée : elle vise ${p}, hors du dossier du projet (${ctx.racine}).${v.interne ? conseilInterne(p) : conseilTemp(p)}`);
         }
         // 2. Configuration du garde-fou et dépôt git, par le chemin lexical comme par le
@@ -2510,7 +2571,8 @@ function verifierShell(ctx, commandeBrute, outil, v, profondeur = 0, cwdDepart =
           else v.ajouter('deny', "Écriture refusée : journaux/garde-fou.md est tenu par le garde-fou seul. Signale un refus à Piloto dans coordination/piloto.md.");
         }
         if (!ecriturePermise(ctx, p)) {
-          v.ajouter('deny', `Écriture refusée : ${p} est hors du projet${lectureSeule(ctx, p) ? ' (lecture seule : sorties de Claude Code, skills)' : ''}. Les fichiers produits restent dans le projet (.tmp/ pour les temporaires).`);
+          const seule = lectureSeule(ctx, p) ? ' (lecture seule : ' + motifLectureSeule(ctx, p) + ')' : '';
+          v.ajouter('deny', `Écriture refusée : ${p} est hors du projet${seule}. Les fichiers produits restent dans le projet (.tmp/ pour les temporaires).`);
           continue;
         }
         const rel = relatif(p, ctx.racine);
@@ -2579,6 +2641,7 @@ function examiner(entree, ctx) {
     case 'Edit':
       verifierFichier(ctx, t.file_path, true, v);
       parolesDeFef(ctx, entree, v);
+      heuresDesJournaux(ctx, entree, v);
       break;
     case 'NotebookEdit':
       verifierFichier(ctx, t.notebook_path, true, v);
@@ -2618,6 +2681,7 @@ function examiner(entree, ctx) {
         // G-05 : un shell de la commande change de branche, un autre écrit sur la branche courante.
         verifierBasculesCroisees(ctx, v);
         parolesDeFef(ctx, entree, v);
+        heuresDesJournaux(ctx, entree, v);
       }
       // Une commande en tâche de fond rend la main tout de suite : le contrôle
       // après coup passerait avant ses écritures.

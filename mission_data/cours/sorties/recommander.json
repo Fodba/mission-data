@@ -1,0 +1,189 @@
+{
+ "cours": "recommander",
+ "cellules": [
+  {
+   "empreinte": "d6f79899517686bf24906b170ab3bf9c579ec6409a5ee5866435e35e10709c47",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "liste",
+      "type": "tuple",
+      "elements": [
+       {
+        "genre": "nombre",
+        "texte": "60",
+        "exact": "60",
+        "type": "int"
+       },
+       {
+        "genre": "nombre",
+        "texte": "40",
+        "exact": "40",
+        "type": "int"
+       }
+      ]
+     }
+    },
+    {
+     "type": "texte",
+     "contenu": "0.3\n"
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "b5b198d3f9ca146947549503f5c9dfee578ad52b7b9d1de7ff4a80523366bbba",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.163",
+       "exact": "0.163",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "a6009f86114b9d613d865c8d6cd742db50cf98aab11deefea5249e17e21d3681",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.173",
+       "exact": "0.173",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "be18303447c0416cd88d6fa5d59fc52224b465a3b01bc1a6b0b748fcd7adb00e",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.36",
+       "exact": "0.36",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "54b9af32663892568429a39bb43bc241b1f2c6532d7507b80883cab53631324e",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.32",
+       "exact": "0.32",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "2f25b56a916f0ccd10ac2e8386ef3769121c2f50bff83951a79a15ab50af1ad9",
+   "sorties": [
+    {
+     "type": "ligne",
+     "segments": [
+      {
+       "genre": "nombre",
+       "texte": "0.357",
+       "exact": "0.357",
+       "type": "float"
+      }
+     ]
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  },
+  {
+   "empreinte": "12c1d24d94d5fd57059103577f537282f3571cd0b0b648745083b0b89aacf94b",
+   "sorties": [
+    {
+     "type": "objet",
+     "legende": "",
+     "valeur": {
+      "genre": "dict",
+      "lignes": [
+       {
+        "cle": "hasard",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "0.127",
+         "exact": "0.127",
+         "type": "float"
+        }
+       },
+       {
+        "cle": "populaires",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "0.173",
+         "exact": "0.173",
+         "type": "float"
+        }
+       },
+       {
+        "cle": "voisins",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "0.36",
+         "exact": "0.36",
+         "type": "float"
+        }
+       },
+       {
+        "cle": "contenu",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "0.32",
+         "exact": "0.32",
+         "type": "float"
+        }
+       },
+       {
+        "cle": "facteurs",
+        "valeur": {
+         "genre": "nombre",
+         "texte": "0.357",
+         "exact": "0.357",
+         "type": "float"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "resultat": null,
+   "figures": []
+  }
+ ]
+}

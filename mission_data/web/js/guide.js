@@ -1,9 +1,9 @@
 // Guide des erreurs (R-ER-10, maquette `erreurs.html`) : une fiche par erreur ou avertissement du catalogue, avec un
 // exemple de code qui échoue, le bloc tel que le joueur le voit et comment l'éviter. Le serveur calcule les fiches
 // depuis le catalogue (`erreurs.guide`) : ce fichier ne contient aucun texte d'explication.
-import { api, esc, enLigne } from "./outils.js";
+import { api, esc } from "./outils.js";
 import { majBarre } from "./app.js";
-import { brancherSorties, lienCours } from "./sorties.js";
+import { brancherSorties, explication, lienCours } from "./sorties.js";
 
 /** Texte sans accents ni majuscules, pour que la recherche trouve « ecriture » dans « Erreur d'écriture ». */
 const simple = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -13,13 +13,13 @@ function blocDeLaFiche(f) {
   if (f.avertissement) {
     return `<div class="so-avert"><span class="ico">⚠</span><div><b>Avertissement — ce n'est pas une erreur</b>
       <div class="av-titre">${esc(f.titre)}</div>
-      <p><strong>Ce que cela veut dire :</strong> ${enLigne(f.quoi)} ${enLigne(f.pourquoi)}</p>
-      <p><strong>Faut-il s'en soucier ?</strong> ${enLigne(f.que_faire)}</p></div></div>`;
+      <p><strong>Ce que cela veut dire :</strong> ${explication(f.quoi)} ${explication(f.pourquoi)}</p>
+      <p><strong>Faut-il s'en soucier ?</strong> ${explication(f.que_faire)}</p></div></div>`;
   }
   return `<div class="so-erreur"><div class="titre"><span class="ico">!</span>${esc(f.titre)}</div>
-    <dl><div><dt>Ce qui s'est passé</dt><dd>${enLigne(f.quoi)}</dd></div>
-    <div><dt>Pourquoi c'est arrivé</dt><dd>${enLigne(f.pourquoi)}</dd></div>
-    <div><dt>Comment avancer</dt><dd>${enLigne(f.que_faire)}</dd></div></dl></div>`;
+    <dl><div><dt>Ce qui s'est passé</dt><dd>${explication(f.quoi)}</dd></div>
+    <div><dt>Pourquoi c'est arrivé</dt><dd>${explication(f.pourquoi)}</dd></div>
+    <div><dt>Comment avancer</dt><dd>${explication(f.que_faire)}</dd></div></dl></div>`;
 }
 
 /** Page `#/guide-erreurs[/<fiche>]` : liste cherchable à gauche, fiche choisie à droite (la première par défaut). */
@@ -40,13 +40,13 @@ export async function pageGuideErreurs(app, ident) {
         <h3>Exemple de code ${choisie.avertissement ? "qui avertit" : "qui échoue"}</h3>
         <pre class="exemple">${esc(choisie.exemple)}</pre>
         <h3>Ce que vous voyez</h3>${blocDeLaFiche(choisie)}
-        <h3>Comment l'éviter</h3><p>${enLigne(choisie.que_faire)}</p>
+        <h3>Comment l'éviter</h3><p>${explication(choisie.que_faire)}</p>
         ${lienCours(choisie.cours)}</article></div></div>`;
   const champ = app.querySelector("input[type=search]");
   champ.addEventListener("input", () => {
     const q = simple(champ.value.trim());
     app.querySelectorAll(".liste-guide a").forEach((a) => { a.hidden = q !== "" && !a.dataset.texte.includes(q); });
   });
-  brancherSorties(app.querySelector("article"));  // lien de cours
+  brancherSorties(app.querySelector("article"));  // lien de cours, infobulles du lexique
   return null;
 }
