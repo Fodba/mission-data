@@ -325,3 +325,7 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 15:47 · test_barre_haut : 22 verts (carte-1280, epilogue-1280 passés) ; lancement de test_panneaux_lateraux
 - 15:49 · test_panneaux_lateraux : 33 verts ; lancement de test_rendu_missions
 - 15:50 · test_rendu_missions : 8 verts ; lancement de test_rendu_cours
+- 15:52 · test_rendu_cours : 17 verts ; commit
+- 15:52 · commit f60364c ; demande de revue
+- 15:59 · revue T32 tour 2 ouverte (f60364c, testo) ; message à Piloto
+- 15:59 · FIN : T32 en revue tour 2 (f60364c), branche figée jusqu'aux verdicts

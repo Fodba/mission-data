@@ -1,8 +1,41 @@
 {
   "ticket": "T32",
   "branche": "feature/barre-haut-pages-longues",
-  "tour": 1,
-  "historique": [],
+  "tour": 2,
+  "historique": [
+    {
+      "tour": 1,
+      "commit": "3b9f1a29a802897dabdbbd1de34d94d512c462af",
+      "relecteurs": [
+        "testo"
+      ],
+      "verdicts": {
+        "testo": {
+          "defauts": [
+            {
+              "gravite": "majeur",
+              "cause": "code",
+              "fichier": "mission_data/web/style.css:592",
+              "constat": "La grille `.domaines` de la page des compétences (`repeat(auto-fill, minmax(360px, 1fr))`) s'applique aussi au `div.domaines` de la carte « Compétences » de la colonne latérale de la page des missions (campagne.js:116, colonne de 320 px). Chaque `div.domaine` y occupe 19 à 379 px pour 320 px : à 1280 px la page déborde de 11 px à droite (test_barre_haut::test_t20…[carte-1280] et [epilogue-1280] rouges sur dev depuis le merge de T29, toujours rouges sur 3b9f1a2) ; à 1920 px la page ne déborde plus mais les domaines sortent toujours de leur carte.",
+              "correction": "Lever la collision de classes : soit une classe propre à la liste de la carte latérale (campagne.js:86 et 116) avec sa propre règle, soit borner la grille à la page des compétences (sélecteur de competences.js:25). Le rendu de la page des compétences ne change pas.",
+              "test": "tests/test_barre_haut.py::test_t20_barre_du_haut_sur_une_ligne_sans_debordement[carte-1280] et [epilogue-1280] (existants, rouges) ; tests/test_barre_pages_longues.py::test_t32_4_aucun_debordement_horizontal_de_la_page_ni_des_cartes (17 écrans × 900×600, 1280×720, 1920×1080 : page sans débordement, aucun élément hors d'une carte ou d'une colonne latérale ; rouges sur 3b9f1a2 : missions-1280x720 et missions-1920x1080), avec son témoin test_t32_4_la_mesure_voit_un_debordement (vert)."
+            },
+            {
+              "gravite": "mineur",
+              "cause": "code",
+              "fichier": "mission_data/web/style.css:34",
+              "constat": "Le commentaire de `--haut-barre` dit que « l'arrivée sur une ancre » se règle sur cette valeur, mais seul `.chapitre` (style.css:207) l'utilise : les arrêts d'ancre et collages restent codés en dur à partir de 52 px (style.css:249 `72px`, 985 `top: 76px`, 996 et 1042 `70px`, 998 `72px`, 1093 `118px`). Changer la hauteur de la barre les décalerait sans prévenir.",
+              "correction": "Exprimer ces valeurs depuis `--haut-barre` (calc), ou restreindre le commentaire à ce qui l'utilise vraiment.",
+              "test": "Contrôle : avec `--haut-barre` porté à 80 px, les titres de section de cours et les entrées du lexique amenés par une ancre ne sont pas masqués (MESURE_ANCRES de test_barre_pages_longues)."
+            }
+          ],
+          "commit": "3b9f1a29a802897dabdbbd1de34d94d512c462af",
+          "quand": "2026-12-23T14:29:26.025Z"
+        }
+      },
+      "demande": "2026-12-23T14:10:42.656Z"
+    }
+  ],
   "debut": "2026-12-23T13:42:22.250Z",
   "tests": {
     "empreintes": {
@@ -15,35 +48,12 @@
     "raison": null,
     "quand": "2026-12-23T14:35:25.701Z"
   },
-  "etat": "corrections",
-  "commit": "3b9f1a29a802897dabdbbd1de34d94d512c462af",
+  "etat": "revue",
+  "commit": "f60364cb6a10f107a4d2b79caf55fe77ff7b6766",
   "relecteurs": [
     "testo"
   ],
-  "verdicts": {
-    "testo": {
-      "defauts": [
-        {
-          "gravite": "majeur",
-          "cause": "code",
-          "fichier": "mission_data/web/style.css:592",
-          "constat": "La grille `.domaines` de la page des compétences (`repeat(auto-fill, minmax(360px, 1fr))`) s'applique aussi au `div.domaines` de la carte « Compétences » de la colonne latérale de la page des missions (campagne.js:116, colonne de 320 px). Chaque `div.domaine` y occupe 19 à 379 px pour 320 px : à 1280 px la page déborde de 11 px à droite (test_barre_haut::test_t20…[carte-1280] et [epilogue-1280] rouges sur dev depuis le merge de T29, toujours rouges sur 3b9f1a2) ; à 1920 px la page ne déborde plus mais les domaines sortent toujours de leur carte.",
-          "correction": "Lever la collision de classes : soit une classe propre à la liste de la carte latérale (campagne.js:86 et 116) avec sa propre règle, soit borner la grille à la page des compétences (sélecteur de competences.js:25). Le rendu de la page des compétences ne change pas.",
-          "test": "tests/test_barre_haut.py::test_t20_barre_du_haut_sur_une_ligne_sans_debordement[carte-1280] et [epilogue-1280] (existants, rouges) ; tests/test_barre_pages_longues.py::test_t32_4_aucun_debordement_horizontal_de_la_page_ni_des_cartes (17 écrans × 900×600, 1280×720, 1920×1080 : page sans débordement, aucun élément hors d'une carte ou d'une colonne latérale ; rouges sur 3b9f1a2 : missions-1280x720 et missions-1920x1080), avec son témoin test_t32_4_la_mesure_voit_un_debordement (vert)."
-        },
-        {
-          "gravite": "mineur",
-          "cause": "code",
-          "fichier": "mission_data/web/style.css:34",
-          "constat": "Le commentaire de `--haut-barre` dit que « l'arrivée sur une ancre » se règle sur cette valeur, mais seul `.chapitre` (style.css:207) l'utilise : les arrêts d'ancre et collages restent codés en dur à partir de 52 px (style.css:249 `72px`, 985 `top: 76px`, 996 et 1042 `70px`, 998 `72px`, 1093 `118px`). Changer la hauteur de la barre les décalerait sans prévenir.",
-          "correction": "Exprimer ces valeurs depuis `--haut-barre` (calc), ou restreindre le commentaire à ce qui l'utilise vraiment.",
-          "test": "Contrôle : avec `--haut-barre` porté à 80 px, les titres de section de cours et les entrées du lexique amenés par une ancre ne sont pas masqués (MESURE_ANCRES de test_barre_pages_longues)."
-        }
-      ],
-      "commit": "3b9f1a29a802897dabdbbd1de34d94d512c462af",
-      "quand": "2026-12-23T14:29:26.025Z"
-    }
-  },
-  "demande": "2026-12-23T14:10:42.656Z",
+  "verdicts": {},
+  "demande": "2026-12-23T14:56:52.418Z",
   "contenu_nouveau": 0
 }

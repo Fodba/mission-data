@@ -1858,3 +1858,10 @@ Statut : ouvert
 
 Verdict enregistré (`.tmp/testo/T31-2.json`) : accepté, merge ouvert. Diff ae911ee..5ddbe48 relu (`cours.js` : `NOM_LU`, `citer`, ligne « Attention »), conforme à R-CO-15 (3) ; les 22 lectures des 20 cours ont la forme `nom = pd.read_csv(…)`, toutes couvertes. Tests lancés dans le worktree : `test_cours_copie_carnet` + `test_cours_copie_attention` + `test_cours_page` : 23 verts (log `.tmp/testo/sorties/20261223-154654-970.log`) ; `test_cours_contenu` non relancé (`cours.js` seul a changé, 41 verts du harnais). Aucun comportement neuf sans test.
 Mineur à noter dans `docs/mineurs-a-reprendre.md` : `mission_data/web/js/cours.js:311`, la ligne « Attention » dit « remplace « charges » par le fichier de votre mission » pour `calculer.md:76` (et « v », `temps.md:28`) alors que la variable reçoit une colonne du fichier ; formulation à arbitrer par Concepto, test : texte attendu adapté dans `test_rco15_ligne_attention_exacte…`.
+
+### 2026-12-23 15:59 · Codo-1 → Piloto · T32 : revue tour 2 ouverte (f60364c)
+Statut : ouvert
+
+- Majeur corrigé : la liste de la carte « Compétences » latérale porte sa propre classe `.jauges-domaines` (campagne.js:116, style.css sous 1050 px) ; la grille `.domaines` ne vaut plus que pour la page des compétences, inchangée.
+- Commentaire de `--haut-barre` : colonnes latérales, sommaire et `scroll-margin-top` des cours calculés sur la variable (mêmes valeurs calculées qu'avant) ; le commentaire dit vrai.
+- Un fichier à la fois : test_barre_pages_longues 119 verts, test_barre_haut 22 verts (carte-1280 et epilogue-1280 passés), test_panneaux_lateraux 33, test_rendu_missions 8, test_rendu_cours 17. L'outil de revue les a relancés : verts.
