@@ -329,3 +329,5 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 14:24 · FIN : T30 tour 2 accepté, merge ouvert
 - 14:26 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 14:26 · T32 : début, tests rouges (barre du haut, pages longues)
+- 14:34 · T32 : tests écrits (test_barre_pages_longues.py) ; premier lancement ciblé (témoin, guide)
+- 14:35 · T32 : 4 rouges attendus, témoin vert ; lancement du fichier entier

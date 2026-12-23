@@ -115,3 +115,6 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 14:05 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 14:06 · ticket T30 tour 2 : lexique.md:107 conforme au texte du tour 1 (R-CO-07, cohérent avec « apprentissage non supervisé » l. 286, « machine learning » présent) ; diff 0f4fbed..9eb7fd4 = lexique + tests seuls, code inchangé, cours.md (R-CO-13, 21, 23) toujours conforme ; verdict accepté sans défaut ; message à Piloto
 - 14:06 · FIN : T30 tour 2 accepté ; rien de neuf dans docs/ (cours.md du tour 1 reste à commiter par Piloto s'il ne l'est pas)
+- 14:33 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 14:39 · ticket T31 tour 1 : diff dev...ae911ee lu (cours.js, lire.md, mission.md, README) ; R-CO-15 réécrite (forme A + point 3 « Attention ») et M-CO-05 divisée en a/b dans docs/specs/cours.md ; verdict refusé (1 majeur spec : `df` écrasé par la lecture de CHEMIN, 1 mineur libellé « dossier client ») ; message à Piloto
+- 14:39 · FIN : T31 tour 1 rendu ; à commiter par Piloto : docs/specs/cours.md ; correction attendue de Codo-1 (point 3 de R-CO-15)
