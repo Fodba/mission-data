@@ -20,6 +20,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { lireHarnais } from '../.claude/hooks/harnais.mjs';
 import { ROLES, decouperDefinition, lireDefauts, lireDefinition, lireFiche, rolesDuProjet } from './modeles.mjs';
 
 const DEFAUT_CODEX = 'défaut du CLI Codex';
@@ -113,6 +114,10 @@ function main() {
     'outils/branches.mjs',
     'outils/lancer.mjs',
     'outils/journal-global.mjs',
+    'outils/revue.mjs',
+    '.claude/hooks/harnais.mjs',
+    'configuration/harnais.json',
+    'configuration/points-mineurs.md',
     ...(codex
       ? ['AGENTS.md', 'configuration/codex.json', 'outils/grapho-codex.mjs', 'outils/releve-grapho.mjs', '.claude/agents/grapho-releve.md']
       : ['.claude/agents/grapho.md']),
@@ -177,9 +182,11 @@ function main() {
     for (const evenement of ['SubagentStart', 'SubagentStop']) {
       const h = s.hooks?.[evenement]?.find((x) => JSON.stringify(x).includes('journal-agents.mjs'));
       let couvre = false;
-      try { couvre = !!h && ['codo', 'testo', 'concepto', 'executo', 'securo'].every((r) => new RegExp(h.matcher).test(r)); } catch { /* matcher invalide */ }
+      try { couvre = !!h && ['codo', 'testo', 'concepto', 'executo', 'securo', 'Explore'].every((r) => new RegExp(h.matcher).test(r)); } catch { /* matcher invalide */ }
       if (!couvre) ko(`.claude/settings.json : les marques DÉBUT/FIN des journaux ne sont pas branchées sur ${evenement}`);
     }
+    // Le garde-fou compte aussi les reprises d'agents (agents_paralleles).
+    if (!s.hooks?.PreToolUse?.some((x) => JSON.stringify(x).includes('garde.mjs') && ['Agent', 'SendMessage'].every((o) => new RegExp(`^(${x.matcher})$`).test(o)))) ko(".claude/settings.json : garde.mjs doit examiner Agent et SendMessage (nombre d'agents en parallèle)");
     // Fiche du garde-fou : donnée à Piloto au démarrage, à la reprise et après
     // compactage, et à chaque sous-agent à son lancement.
     for (const [evenement, valeurs] of [['SessionStart', ['startup', 'resume', 'clear', 'compact']], ['SubagentStart', ['codo', 'codo-renfort', 'testo', 'concepto', 'executo', 'securo', 'grapho']]]) {
@@ -227,6 +234,17 @@ function main() {
     // medium (ou low) pour économiser les jetons.
     if (/^claude-fable-/.test(d.modele || '') && !['medium', 'low'].includes(d.effort)) {
       att(`${role} : effort ${d.effort ?? 'absent'} ; la consigne de Fef demande medium pour les agents Fable (économie de jetons)`);
+    }
+  }
+  if (existe('configuration/harnais.json')) {
+    try {
+      const h = lireHarnais(R);
+      const n = JSON.parse(fs.readFileSync(path.join(R, 'configuration', 'harnais.json'), 'utf8')).agents_paralleles;
+      if (!Number.isInteger(n) || n < 1) ko('configuration/harnais.json : agents_paralleles doit être un entier positif');
+      if (h.actif) ok(`harnais actif, ${h.agents_paralleles} agent(s) en parallèle au plus`);
+      else info('harnais désactivé (configuration/harnais.json) : tests, revues et merges ne sont pas contrôlés');
+    } catch (e) {
+      ko(e.message);
     }
   }
   if (existe('.claude/agents/codo.md') && existe('.claude/agents/codo-renfort.md')) {

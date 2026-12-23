@@ -19,7 +19,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { cle, dansZones, dossierEtat, gitLire, gitLireBrut, journalAltere, noterJournalGarde, zonesDe } from './garde-commun.mjs';
+import { ajouterAuProjet, cle, dansZones, dossierEtat, gitLire, gitLireBrut, journalAltere, noterJournalGarde, zonesDe } from './garde-commun.mjs';
 
 // .git/hooks : un hook git déposé s'exécuterait au prochain commit ou merge,
 // hors de tout contrôle. .git/config : alias, core.hooksPath…
@@ -544,10 +544,9 @@ function signaler(ctx, entree, liste) {
   const commande = String(entree.tool_input?.command || '').replace(/\s+/g, ' ').slice(0, 200);
   try {
     // Message à Piloto d'abord : la ligne ⚠ du journal (et de sa copie) suppose son message.
-    const boite = path.join(ctx.racine, 'coordination', 'piloto.md');
-    fs.mkdirSync(path.dirname(boite), { recursive: true });
-    fs.appendFileSync(
-      boite,
+    ajouterAuProjet(
+      ctx.racine,
+      'coordination/piloto.md',
       `\n### ${date} ${heure} · Garde-fou → Piloto · Écart après une commande de ${agent}\nStatut : ouvert\n\n` +
         liste.map((e) => `- ${e}`).join('\n') +
         `\n- Commande : \`${commande}\`\n- À faire : suspendre l'agent concerné, ne rien réparer soi-même, prévenir Fef et attendre sa décision.\n`,

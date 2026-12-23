@@ -50,15 +50,179 @@ export function dossierEtat(racine) {
 /** Journal du garde-fou, relatif à la racine : le garde-fou seul y écrit (R-GARDE-17). */
 export const JOURNAL_GARDE = 'journaux/garde-fou.md';
 
+/** La copie principale est-elle ouverte sur la branche principale (livraison en cours) ? */
+function surPrincipale(racine) {
+  try {
+    const tete = fs.readFileSync(path.join(racine, '.git', 'HEAD'), 'utf8').trim();
+    let principale = 'main';
+    try {
+      principale = JSON.parse(fs.readFileSync(path.join(racine, '.claude', 'hooks', 'zones.json'), 'utf8')).branche_principale || principale;
+    } catch {
+      /* main par défaut */
+    }
+    return tete === `ref: refs/heads/${principale}`;
+  } catch {
+    return false;
+  }
+}
+/** Suite longue mais lisible (nom de fichier, de branche, de composant) : des mots, pas des caractères tirés au hasard. */
+const enMots = (x) => {
+  const morceaux = x.match(/[A-Z]?[a-z]+|[A-Z]+|\d+/g) || [];
+  return morceaux.join('').length / morceaux.length >= 2.9 && morceaux.some((m) => /[a-z]{4,}$/.test(m));
+};
+const MOTS_SECRETS = new Set(['password', 'passwd', 'passphrase', 'pass', 'pwd', 'mdp', 'motdepasse', 'passwords', 'secret', 'secrets', 'token']);
+/** Ce nom de variable, d'option ou de champ désigne-t-il un secret ? (DB_PASS, secretKey, X-Api-Key, TOKEN_GITHUB) */
+function nomSecret(nom) {
+  if (/^PWD$/.test(nom)) return false; // dossier courant du shell
+  const mots = nom.replace(/([a-z\d])([A-Z])/g, '$1 $2').toLowerCase().split(/[\s_-]+/).filter(Boolean);
+  const dernier = mots.at(-1) || '';
+  // Durée de vie, longueur, nombre… d'un secret : pas le secret.
+  if (/^(ttl|limit|min|max|length|len|size|count|expiry|expires|duration|name|type|url|path)$/.test(dernier)) return false;
+  if (/\bmots? de passe( |$)/.test(mots.join(' '))) return true;
+  if (MOTS_SECRETS.has(dernier) || /(password|passwd|passphrase|apikey|motdepasse)$/.test(dernier)) return true;
+  if (/secret_?key/i.test(nom)) return true;
+  if (dernier === 'key' && ['api', 'access', 'secret', 'private', 'auth', 'encryption', 'signing'].includes(mots.at(-2))) return true;
+  return /^[A-Z][A-Z\d_]+$/.test(nom) && mots.some((m) => MOTS_SECRETS.has(m));
+}
+// Valeur entre guillemets (échappés ou non : lignes JSON), sinon jusqu'au prochain séparateur.
+const VALEUR = String.raw`\\"[^"\n\\]{3,}\\"|"[^"\n\\]{3,}"|'[^'"\n\\]{3,}'|(?:\\?["'])?[^\s"'\\\`,;&|(){}]{4,}`;
+const NOMME = new RegExp(String.raw`(?<![\w-])([\w-]{2,})((?:\\?["'])?\s{0,3}(?:=>|:=|=|:)\s{0,3})(${VALEUR})`, 'g');
+const OPTION = new RegExp(String.raw`(?<![\w-])(--?[A-Za-z][\w-]*)(\s+)(?!-)(${VALEUR})`, 'g');
+const cacher = (valeur) => valeur.replace(/^(\\?["'])?[\s\S]*?(\\?["'])?$/, (_, a = '', b = '') => `${a}[masqué]${b}`);
+/**
+ * Valeur sans guillemets qui est du code ou un mot, pas un secret (`token = crypto.randomUUID()`,
+ * `password: null`, `secret: process.env.X`). Pourquoi (revue C) : ces textes sont ceux des corrections
+ * demandées à Codo, masqués ils ne voulaient plus rien dire.
+ */
+function codeOuMot(valeur, lien, suite, option) {
+  if (/^\\?["']/.test(valeur)) return false;
+  if (valeur.startsWith('<') || /^\d+(ms|s|min|mn|h|j|d)$/i.test(valeur)) return true;
+  if (!option && /\s/.test(lien) && /^\d{1,6}$/.test(valeur)) return true;
+  if (/^(null|undefined|true|false|none|nil|string|number|boolean)$/i.test(valeur) || /^\$\w+(:\w+)?$/.test(valeur)) return true;
+  if (suite === '(' && /^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$/.test(valeur)) return true;
+  if (/^[A-Za-z_$]+(\.[A-Za-z_$]+)+\[?$/.test(valeur)) return true;
+  return !option && /\s|=>/.test(lien) && /^[A-Za-zÀ-ÿ_]+[.!?]?$/.test(valeur);
+}
+/** Cache la valeur des noms qui désignent un secret. Après un autre nom, la lecture reprend juste derrière lui (`$env:TOKEN=…`). */
+function cacherNommes(texte, motif, option = false) {
+  let sortie = '';
+  let pos = 0;
+  motif.lastIndex = 0;
+  for (let m = motif.exec(texte); m; m = motif.exec(texte)) {
+    if (!nomSecret(m[1]) || codeOuMot(m[3], m[2], texte[motif.lastIndex], option)) {
+      motif.lastIndex = m.index + m[1].length;
+      continue;
+    }
+    sortie += texte.slice(pos, m.index) + m[1] + m[2] + cacher(m[3]);
+    pos = motif.lastIndex;
+  }
+  return sortie + texte.slice(pos);
+}
+const masquerUneFois = (texte) =>
+  cacherNommes(cacherNommes(masquerFormes(texte), NOMME), OPTION, true)
+    // Pas la lettre d'un échappement : `\nabc…` dans une ligne JSON doit rester lisible.
+    .replace(/(?<!\\)[A-Za-z0-9_-]{24,}/g, (x) => (/[a-z]/.test(x) && /[A-Z]/.test(x) && /\d/.test(x) && !enMots(x) ? '[masqué]' : x));
+const masquerFormes = (texte) =>
+  texte
+    .replace(/\b(sk-|[srp]k_(?:live|test)_|ghp_|gho_|ghs_|github_pat_|glpat-|xox[a-z]-|npm_|pypi-|hf_|AKIA|AIza|eyJ)[\w.-]{8,}/g, '[masqué]')
+    .replace(/(-----BEGIN [A-Z ]*PRIVATE KEY-----)(?:\\n|\s)*[\w+/=]{8,}/g, '$1[masqué]')
+    .replace(/(:\/\/[^\s/:@"'\\]*:)[^\s/@"'\\]+@/g, '$1[masqué]@')
+    .replace(/(\b(?:Bearer|Basic)\s+)(?!(?:authenti|authori[sz])\w*\b)[\w.~+/=-]{8,}/gi, '$1[masqué]')
+    .replace(/(\bmot de passe\b[^:=\n"'\\]{0,20}?(?:[=:]|\best\b)\s*)(?=[^\s"'\\`,;&|)]*\d)[^\s"'\\`,;&|)]{4,}/gi, '$1[masqué]')
+    .replace(/(<(password|passwd|secret|token|apikey)>)[^<\n\\]{3,}(?=<\/\2>)/gi, '$1[masqué]')
+    .replace(/(\b(?:set|with)(?:Password|Secret|Token|ApiKey)\(\s*(?:\\?["']))[^"'\n\\]{3,}/gi, '$1[masqué]')
+    .replace(/(\bredis-cli\b[^\n|;&]{0,300}?\s-a\s+["']?)[^\s"'\\]{4,}/g, '$1[masqué]')
+    .replace(/(\b(?:curl|wget)\b[^\n|;&]{0,300}?\s(?:-u|--user)[ =]?["']?[^\s:"'\\]+:)[^\s"'\\]+/g, '$1[masqué]')
+    .replace(/(\b(?:mysql|mysqldump|mariadb)\b[^\n|;&]{0,300}?\s-p)[^\s"'\\]{4,}/g, '$1[masqué]')
+    .replace(/(\bsshpass\s+-p\s*["']?)[^\s"'\\]{4,}/g, '$1[masqué]');
+
+/**
+ * Secrets d'une commande citée dans un fichier versionné : jetons connus, mot de passe nommé, longue suite
+ * mêlée. Repris jusqu'à ce que rien ne change : le journal et sa copie, masqués un nombre différent de
+ * fois, doivent rester identiques (sinon, fausse alerte « journal altéré »).
+ */
+export function masquer(texte) {
+  let avant = texte;
+  for (let i = 0; i < 10; i++) {
+    const apres = masquerUneFois(avant);
+    if (apres === avant) break;
+    avant = apres;
+  }
+  return avant;
+}
+const fichierAttente = (racine) => path.join(dossierEtat(racine), 'garde-fou.attente');
+
+/**
+ * Ajoute `texte` à un fichier suivi du projet (journal du garde-fou, boîte de Piloto). Sur la branche
+ * principale, le texte attend dans le dossier d'état : écrit juste avant le merge que Fef vient
+ * d'accepter, il le faisait échouer (« local changes would be overwritten »), à chaque essai.
+ */
+export function ajouterAuProjet(racine, rel, brut) {
+  const texte = masquer(brut);
+  if (surPrincipale(racine)) {
+    fs.mkdirSync(dossierEtat(racine), { recursive: true });
+    fs.appendFileSync(fichierAttente(racine), `${JSON.stringify({ rel, texte })}\n`);
+    return;
+  }
+  const f = path.join(racine, rel);
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.appendFileSync(f, texte);
+}
+
+/** Fichiers d'attente : le courant, et ceux qu'un appel arrêté au milieu a laissés. */
+function fichiersAttente(racine) {
+  const d = dossierEtat(racine);
+  return fs.existsSync(d) ? fs.readdirSync(d).filter((x) => /^garde-fou\.attente(\.\d+)?$/.test(x)).map((x) => path.join(d, x)) : [];
+}
+const lignesAttente = (f) => {
+  let texte = '';
+  try {
+    texte = fs.readFileSync(f, 'utf8');
+  } catch {
+    /* repris entre-temps par un autre appel */
+  }
+  return texte.split('\n').flatMap((l) => {
+    try {
+      return l ? [JSON.parse(l)] : [];
+    } catch {
+      return []; // ligne coupée : les suivantes comptent
+    }
+  });
+};
+const lireAttente = (racine) => fichiersAttente(racine).flatMap(lignesAttente);
+
+/** De retour sur une autre branche : ce qui attendait est écrit, dans l'ordre. Un seul appel le fait (renommage). */
+export function reporterAttente(racine) {
+  const liste = fichiersAttente(racine);
+  if (!liste.length || surPrincipale(racine)) return;
+  for (const f of liste) {
+    const reste = f !== fichierAttente(racine);
+    // Laissé par un appel arrêté au milieu : repris après une minute, sans réécrire ce qui l'était déjà.
+    if (reste && Date.now() - fs.statSync(f).mtimeMs < 60000) continue;
+    const pris = path.join(dossierEtat(racine), `garde-fou.attente.${process.pid}`);
+    try {
+      if (f !== pris) fs.renameSync(f, pris);
+      fs.utimesSync(pris, new Date(), new Date());
+    } catch {
+      continue; // pris par un autre appel
+    }
+    for (const { rel, texte } of lignesAttente(pris)) {
+      const cible = path.join(racine, rel);
+      if (reste && fs.existsSync(cible) && fs.readFileSync(cible, 'utf8').replace(/\r\n/g, '\n').includes(texte)) continue;
+      ajouterAuProjet(racine, rel, texte);
+    }
+    fs.rmSync(pris, { force: true });
+  }
+}
+
 /**
  * Ajoute des lignes au journal du garde-fou et à sa copie (dossier d'état) :
  * un programme qui viderait le journal pour cacher un refus ou une alerte
  * serait vu à la comparaison (journalAltere).
  */
-export function noterJournalGarde(racine, texte) {
-  const journal = path.join(racine, JOURNAL_GARDE);
-  fs.mkdirSync(path.dirname(journal), { recursive: true });
-  fs.appendFileSync(journal, texte);
+export function noterJournalGarde(racine, brut) {
+  const texte = masquer(brut);
+  ajouterAuProjet(racine, JOURNAL_GARDE, texte);
   try {
     fs.mkdirSync(dossierEtat(racine), { recursive: true });
     fs.appendFileSync(path.join(dossierEtat(racine), 'garde-fou.log'), texte);
@@ -103,7 +267,10 @@ export function journalAltere(racine, { ignorer = new Set(), stashDePiloto = fal
     }
   };
   const journal = lire(JOURNAL_GARDE);
-  const boite = lire(BOITE_PILOTO);
+  // Lignes en attente du retour sur la branche de développement (ajouterAuProjet) : gardées, pas perdues.
+  const attente = lireAttente(racine);
+  const enAttente = (rel) => attente.filter((x) => x.rel === rel).map((x) => x.texte).join('');
+  const boite = `${lire(BOITE_PILOTO)}\n${enAttente(BOITE_PILOTO)}`;
   // n-15 (T23, revue de Securo du lot B) : comparaison en multiensemble. Deux refus identiques de la
   // même minute donnent deux lignes identiques ; le retrait de l'une se voit au compte des occurrences.
   // `rang` : numéro de l'occurrence dans la copie (1 pour la première) ; `comptes` : occurrences d'une
@@ -128,7 +295,8 @@ export function journalAltere(racine, { ignorer = new Set(), stashDePiloto = fal
     rangs.set(l, (rangs.get(l) || 0) + 1);
     return { l, rang: rangs.get(l) };
   });
-  const ici = compter(journal);
+  const complet = `${journal}${journal && !journal.endsWith('\n') ? '\n' : ''}${enAttente(JOURNAL_GARDE)}`;
+  const ici = compter(complet);
   const manquantes = occurrences.filter((o) => !ignorer.has(o.l) && absente(o, ici, boite));
   if (!manquantes.length) return [];
   // Lecture git seulement quand il manque quelque chose : coût nul d'ordinaire.
@@ -136,9 +304,11 @@ export function journalAltere(racine, { ignorer = new Set(), stashDePiloto = fal
   const j = versionGardee(racine, JOURNAL_GARDE, (tete) => prefixeEtAjouts(tete, journal, copieSet));
   const b = versionGardee(racine, BOITE_PILOTO, (tete) => (tete.match(MESSAGE_GARDE) || []).every((m) => boite.includes(m)));
   // Une ligne est gardée si l'un des textes (travail, dev, une entrée du stash) en porte assez d'occurrences.
-  const surDev = compter(journal, j.dev);
+  // Les lignes en attente s'ajoutent à la version de dev : elles y seront écrites au retour.
+  const dev = `${j.dev}\n${j.dev ? enAttente(JOURNAL_GARDE) : ''}`;
+  const surDev = compter(complet, dev);
   const messagesDev = `${boite}\n${b.dev}`;
-  const avecStash = compter(journal, j.dev, ...j.stashs);
+  const avecStash = compter(complet, dev, ...j.stashs);
   const messagesStash = `${messagesDev}\n${b.stash}`;
   const fichierStash = path.join(dossierEtat(racine), 'garde-fou.stash');
   let parPiloto = new Set();
@@ -187,7 +357,8 @@ function prefixeEtAjouts(tete, travail, copie) {
  */
 function versionGardee(racine, rel, intacte) {
   const tete = gitLireBrut(racine, 'show', `HEAD:${rel}`);
-  if (tete === null || !intacte(tete)) return { dev: '', stash: '', stashs: [] };
+  // Fichier inconnu de la branche ouverte (main avant la première livraison) : intact s'il n'y est pas non plus.
+  if (tete === null ? fs.existsSync(path.join(racine, rel)) : !intacte(tete)) return { dev: '', stash: '', stashs: [] };
   let dev = 'dev';
   try {
     const z = JSON.parse(fs.readFileSync(path.join(racine, '.claude', 'hooks', 'zones.json'), 'utf8'));

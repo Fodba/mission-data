@@ -73,7 +73,9 @@ import {
   globRemonte,
   situer,
   JOURNAL_GARDE,
+  dossierEtat,
   noterJournalGarde,
+  reporterAttente,
   appelLancer,
   echappementCmd,
   suiviDossiers,
@@ -84,7 +86,9 @@ import {
   variablesPosees,
   zonesDe,
 } from './garde-commun.mjs';
-import { CONFIGURATION_PROTEGEE, verifierBasculesCroisees, verifierGit } from './garde-git.mjs';
+import { CONFIGURATION_PROTEGEE, lecturesGit, shellDeConcepto, verifierBasculesCroisees, verifierGit } from './garde-git.mjs';
+import { DOSSIER_FICHES, agentsActifs, apresCommande, appelDetourne, barriereAgents, barriereEcriture, examinerAppelRevue, lireHarnais, noterCommande, oublierAccords } from './harnais.mjs';
+import { noterDecision, noterReponse, noterSignal } from './harnais-bilan.mjs';
 import { contenuAttendu, controlerApres, noterAvant, noterEcriture } from './garde-suivi.mjs';
 import { TOLERANCE, actuelle, dateDe, ecritUnJournal, heureDe, heuresLues, lignesAjoutees, lignesDatees } from './garde-heures.mjs';
 // Lot B, T10 (R-GARDE-35 à 38, 45 ; revue de Securo du lot A, G-03, G-06, G-07, G-08 e et g).
@@ -308,12 +312,21 @@ function verifierLieuFichier(ctx, p, ecriture, v) {
     }
     return;
   }
+  if (estFiche(rel)) {
+    v.ajouter('deny', "Harnais : journaux/harnais/ est tenu par outils/revue.mjs seul (tests, verdicts, périmètre) ; personne n'y écrit directement, Piloto compris.");
+    return;
+  }
   if (rel === JOURNAL_GARDE) {
     if (ctx.principal) v.ajouter('ask', "Modification du journal du garde-fou (journaux/garde-fou.md) : accord de Fef requis. Le garde-fou y écrit seul ; une copie permet de voir une altération.");
     else v.ajouter('deny', "Écriture refusée : journaux/garde-fou.md est tenu par le garde-fou seul. Signale un refus à Piloto dans coordination/piloto.md.");
     return;
   }
   if (fichierDuKit(ctx, rel, v) || journalDAutrui(ctx, rel, v)) return;
+  const figee = barriereEcriture(ctx.racine, rel, ctx.type);
+  if (figee) {
+    v.ajouter('deny', `Harnais : écriture refusée, ${figee}.`);
+    return;
+  }
   if (ctx.principal) return;
 
   const autorisees = zonesDe(ctx);
@@ -325,6 +338,9 @@ function verifierLieuFichier(ctx, p, ecriture, v) {
     );
   }
 }
+
+/** Fiche du harnais (journaux/harnais/) : écrite par outils/revue.mjs seul. */
+const estFiche = (rel) => rel.toLowerCase() === DOSSIER_FICHES || rel.toLowerCase().startsWith(`${DOSSIER_FICHES}/`);
 
 /**
  * Fichiers du kit (R-GARDE-40, décision D-10 de Fef) : garde-fou, réglages et
@@ -2343,6 +2359,9 @@ function verifierShell(ctx, commandeBrute, outil, v, profondeur = 0, cwdDepart =
           // G-13 : fichiers lus par le script de sed (`r f`, `R f`).
           ...(sed ? sed.lus.map((f) => ({ w: { texte: f }, role: 'lecture' })) : []),
         ];
+    // Piloto lit l'historique de .claude/ par git sans accord de Fef ; les redirections restent jugées.
+    // Commande de premier niveau seulement : dans bash -c, $(…) ou un script, la sortie peut nourrir un programme.
+    const litParGit = ctx.principal && profondeur === 0 && !options.capture && lecturesGit(segs, commande, genre).has(s);
     // G-08 h : un nom d'une lettre de classe de motif (`\b`) n'est un motif que si la commande fait une recherche.
     const modeBarre = (role) => (role === 'lecture' ? 'strict' : RECHERCHE_DANS.test(commande) ? 'motifs' : 'normal');
     // Fragment de chaîne PowerShell (`$racine + '\x'`, `Join-Path $r '\x'`) : un texte assemblé
@@ -2422,6 +2441,7 @@ function verifierShell(ctx, commandeBrute, outil, v, profondeur = 0, cwdDepart =
           const fixe = glob && role === 'lecture' ? prefixeGlob(rel).replace(/\/+$/, '') : null;
           const touche = fixe === null ? vers(rel, motifs, glob, pointCache) : !!fixe && vers(fixe, motifs, false, pointCache);
           if (rel && touche) {
+            if (litParGit && !roleRedirection && /^\.claude(\/|$)/i.test(rel)) continue;
             if (ctx.principal) v.ajouter('ask', `La commande touche à ${rel} (garde-fou, réglages ou dépôt git) : accord de Fef requis.`);
             else v.ajouter('deny', `Commande refusée : ${rel} (configuration des agents ou dépôt git) n'est pas accessible par le shell aux sous-agents. Utilise git normalement, ou écris à Piloto.`);
           }
@@ -2459,6 +2479,9 @@ function verifierShell(ctx, commandeBrute, outil, v, profondeur = 0, cwdDepart =
         (['stop-process', 'spps'].includes(verbe) && !m.some((x) => /^-id$/i.test(x)) && !/^\d+$/.test(effective[1] || ''));
       if (parNom) v.ajouter('deny', 'Arrêt de processus par leur nom refusé : il arrêterait aussi la veille et les autres agents. Arrête ton processus par son identifiant (taskkill /PID, kill <pid>, Stop-Process -Id).');
     }
+    // Harnais : l'outil de revue ne se lance que seul sur la ligne, là où le garde-fou vérifie qui l'appelle.
+    const detourne = appelDetourne(effective, commande, profondeur);
+    if (detourne) v.ajouter('deny', detourne);
     // T18 : l'outil d'ajout au journal central écrit hors du projet, ce que le contrôle après coup
     // ne suit pas ; réservé à Piloto. Un mot qui le nomme (sans blanc : pas une phrase citée), dans
     // la commande comme dans un script lancé ou une commande passée à lancer.mjs.
@@ -2566,6 +2589,7 @@ function verifierShell(ctx, commandeBrute, outil, v, profondeur = 0, cwdDepart =
           refuserJournalCentral(ctx, p, v);
           continue;
         }
+        if (dedans(p, ctx.racine) && estFiche(relatif(p, ctx.racine))) v.ajouter('deny', "Harnais : journaux/harnais/ est tenu par outils/revue.mjs seul (tests, verdicts, périmètre) ; personne n'y écrit directement, Piloto compris.");
         if (dedans(p, ctx.racine) && relatif(p, ctx.racine) === JOURNAL_GARDE) {
           if (ctx.principal) v.ajouter('ask', "Modification du journal du garde-fou (journaux/garde-fou.md) : accord de Fef requis. Le garde-fou y écrit seul ; une copie permet de voir une altération.");
           else v.ajouter('deny', "Écriture refusée : journaux/garde-fou.md est tenu par le garde-fou seul. Signale un refus à Piloto dans coordination/piloto.md.");
@@ -2657,6 +2681,11 @@ function examiner(entree, ctx) {
     case 'Task':
       // isolation « worktree » (et toute autre isolation : « remote » sort de la machine et du garde-fou).
       if (t.isolation) v.ajouter('deny', `Sous-agent en isolation « ${t.isolation} » refusé : Claude Code le placerait hors des worktrees du kit et de leur suivi. Ouvre le worktree par « node outils/worktree.mjs ouvrir <sujet> », puis lance le sous-agent sans isolation, en lui donnant ce worktree.`);
+      if (v.decision !== 'deny') placeDAgent(ctx, v);
+      break;
+    // Un message relance un sous-agent arrêté : il reprend une place.
+    case 'SendMessage':
+      if (ctx.principal && t.to) placeDAgent(ctx, v, String(t.to));
       break;
     case 'Glob':
       verifierFichier(ctx, t.path || ctx.cwd, false, v);
@@ -2676,10 +2705,22 @@ function examiner(entree, ctx) {
     case 'PowerShell':
     case 'Monitor':
       if (typeof t.command === 'string') {
+        if (ctx.principal) oublierAccords(ctx.racine);
         verifierShell(ctx, t.command, outil, v);
         verifierGit(ctx, t.command, v, outil === 'PowerShell' ? 'PowerShell' : 'Bash');
+        if (!ctx.principal && ctx.type === 'concepto' && !shellDeConcepto(t.command, outil === 'PowerShell' ? 'PowerShell' : 'Bash')) {
+          v.ajouter('deny', "Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Glob, Write, ou un message à Piloto.");
+        }
         // G-05 : un shell de la commande change de branche, un autre écrit sur la branche courante.
         verifierBasculesCroisees(ctx, v);
+        // Harnais : l'outil de revue reçoit l'identité de l'agent qui le lance.
+        if (v.decision !== 'deny' && lireHarnais(ctx.racine)) {
+          const h = path.resolve(ctx.cwd) === ctx.racine ? examinerAppelRevue(ctx, t.command) : null;
+          if (h && h.decision !== 'aucune') v.ajouter(h.decision, h.raison);
+        }
+        if (t.run_in_background && v.decision === 'ask' && v.raisons.some((r) => r.includes('Harnais : '))) {
+          v.ajouter('deny', "Harnais : une commande qui demande l'accord de Fef se lance au premier plan ; en tâche de fond, son effet ne pourrait pas être rattaché à son accord.");
+        }
         parolesDeFef(ctx, entree, v);
         heuresDesJournaux(ctx, entree, v);
       }
@@ -2704,11 +2745,33 @@ function examiner(entree, ctx) {
   return v;
 }
 
+const ROLES_AGENTS = ['concepto', 'testo', 'codo', 'codo-renfort', 'executo', 'securo', 'grapho', 'grapho-releve'];
+/** Nombre de sous-agents en même temps (agents_paralleles de configuration/harnais.json, choix de Fef). */
+function placeDAgent(ctx, v, destinataire = null) {
+  if (destinataire) {
+    // Seuls les sous-agents déjà lancés dans cette session sont suivis ; un autre destinataire ne prend pas de place.
+    let connus = {};
+    try {
+      connus = JSON.parse(fs.readFileSync(path.join(dossierEtat(ctx.racine), 'journaux-agents.json'), 'utf8')).agents || {};
+    } catch {
+      /* aucun agent suivi */
+    }
+    const actifs = agentsActifs(ctx.racine);
+    // Par identifiant, ou par le nom du rôle (« testo ») : déjà au travail, il ne prend pas de place de plus.
+    const role = destinataire.toLowerCase();
+    const parNom = ROLES_AGENTS.includes(role.replace(/-\d+$/, ''));
+    if (destinataire in actifs || (parNom && Object.keys(actifs).some((id) => connus[id]?.startsWith(role)))) return;
+    if (!(destinataire in connus) && !parNom) return;
+  }
+  const raison = barriereAgents(ctx.racine);
+  if (raison) v.ajouter('deny', raison);
+}
+
 /** Règles de la table (regles-garde-fou.json, à côté de ce fichier) dont un message figure dans `raison`. */
 function reglesDe(raison) {
   try {
     const table = JSON.parse(fs.readFileSync(new URL('./regles-garde-fou.json', import.meta.url), 'utf8'));
-    const ids = table.regles.filter((r) => r.messages.some((m) => raison.includes(m))).map((r) => r.id);
+    const ids = table.regles.filter((r) => r.messages.some((m) => raison.includes(m)) || (r.id === 'harnais' && raison.includes('Harnais : '))).map((r) => r.id);
     return ids.length ? ids.join(',') : 'hors-table';
   } catch {
     return 'table-illisible';
@@ -2749,7 +2812,13 @@ let entree = {};
 try {
   entree = lireEntree();
   const ctx = contexte(entree);
+  try {
+    reporterAttente(ctx.racine);
+  } catch {
+    /* repris au prochain appel */
+  }
   if (APRES.has(entree.hook_event_name)) {
+    noterReponse(ctx.racine, entree.tool_use_id);
     // Écriture faite par un outil de fichiers : son auteur est noté, pour que
     // le contrôle après coup d'un autre agent ne la lui impute pas.
     const cible = entree.tool_input?.file_path || entree.tool_input?.notebook_path;
@@ -2757,13 +2826,20 @@ try {
       const p = resoudre(String(cible), ctx.cwd, 'Fichier');
       if (dedans(p, ctx.racine)) noterEcriture(ctx, entree, relatif(p, ctx.racine));
     }
-    const sortie = controlerApres(ctx, entree);
+    let sortie = controlerApres(ctx, entree);
+    // Harnais : ce que la commande a réellement mis sur la branche de développement.
+    if (ctx.principal && ['Bash', 'PowerShell'].includes(entree.tool_name)) {
+      const raison = apresCommande(ctx.racine, entree.tool_use_id);
+      noterSignal(ctx.racine, raison);
+      if (raison) sortie = { ...sortie, decision: 'block', reason: [sortie?.reason, `[garde-fou] ${raison}`].filter(Boolean).join('\n') };
+    }
     if (sortie) process.stdout.write(JSON.stringify(sortie));
   } else {
     const v = examiner(entree, ctx);
     if (v.decision !== 'aucune') {
       repondre(v.decision, v.raisons.join(' '));
       noterRefus(ctx, v.decision, v.raisons.join(' '));
+      noterDecision(ctx.racine, { decision: v.decision, agent: ctx.type, regle: reglesDe(v.raisons.join(' ')), raison: v.raisons.join(' '), entree });
     }
     // Écriture permise sans question : annoncée tout de suite, avec le contenu
     // qu'elle va produire (voir noterEcriture).
@@ -2773,7 +2849,10 @@ try {
       const attendu = dedans(p, ctx.racine) ? contenuAttendu(entree, p) : null;
       if (attendu !== null) noterEcriture(ctx, entree, relatif(p, ctx.racine), true, attendu);
     }
-    if (v.decision !== 'deny' && ['Bash', 'PowerShell'].includes(entree.tool_name)) noterAvant(ctx, entree, v.decision);
+    if (v.decision !== 'deny' && ['Bash', 'PowerShell'].includes(entree.tool_name)) {
+      noterAvant(ctx, entree, v.decision);
+      if (v.deplaceDev) noterCommande(ctx.racine, entree.tool_use_id, { question: v.decision === 'ask', fond: !!entree.tool_input?.run_in_background });
+    }
   }
 } catch (e) {
   // On échoue fermé : mieux vaut un refus expliqué qu'un accès non contrôlé.
