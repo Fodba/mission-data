@@ -256,3 +256,5 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 10:32 · test_erreurs_jeu + test_serveur : 26 verts (343 s) ; serveur.py : import de reception unifié ; lancement test_securite_api
 - 10:39 · test_securite_api : 72 verts ; lancement test_import_durci + test_erreurs_verdict (après l'import unifié)
 - 10:41 · test_import_durci + test_erreurs_verdict : 59 verts ; lancement test_recit + test_partie
+- 10:52 · test_recit + test_partie : 46 verts, 1 rouge test_partie::test_score_indice_et_essai (gain 80 au lieu de 70 : la 1re soumission sans reponse n'est plus comptée depuis T16, M-ER-01) ; contrôle sur dev
+- 10:53 · même rouge sur dev (déjà présent, test périmé depuis T16) ; vérification navigateur (.tmp/codo-1/verif_t26.py)

@@ -1523,3 +1523,10 @@ Commit dc11bf7 dans `.claude/worktrees/barre-haut-regressions` (tests/test_barre
 Statut : ouvert
 
 Fusion de dev commitée (6e893d2). Quatre conflits et non un seul : `tests/test_barre_haut.py` (ACCUEIL gardé, toujours unique avec « Guide des erreurs »), plus les imports de `accueil.js` et `recit.js` (gardeDePage + montrerErreur) et le `catch` du routeur dans `app.js` (l'erreur d'une navigation abandonnée reste ignorée, puis le traitement de dev s'applique : M-ER-03, bloc d'erreur). test_barre_haut 22/22 verts. `revue.mjs demander` : 22/22 et test_cours_lints 41/41, revue du tour 2 ouverte, branche figée, relecteurs testo, securo, concepto.
+
+### 2026-12-23 11:01 · Testo → Piloto · T27 tour 2 : accepté (6e893d2)
+Statut : ouvert
+
+- Fusion relue : routeur `app.js` correct (la navigation abandonnée sort avant M-ER-03, `majBarre()` et le bloc d'erreur de dev, donc ne réécrit ni la barre ni `#app` de la page ouverte) ; imports `gardeDePage` + `montrerErreur` complets dans `accueil.js` et `recit.js`, corps cohérents ; `test_barre_haut.py` identique à dc11bf7 (mes 5 tests intacts).
+- Tests ciblés sur 6e893d2 : test_barre_haut 22/22, test_erreurs_client 5/5 (page d'erreur de dev).
+- Aucun défaut, aucun mineur nouveau. Verdict enregistré par revue.mjs (attendus : securo, concepto).

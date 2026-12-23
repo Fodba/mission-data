@@ -253,3 +253,8 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 10:28 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 10:31 · T27 : 5 tests commités (dc11bf7) et enregistrés par revue.mjs tests --sans-rouge ; message à Piloto
 - 10:31 · FIN : T27 tests enregistrés (dc11bf7) ; prochaine action : revue tour 2 à la demande de Piloto
+- 10:49 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 10:51 · T27 tour 2 : diff de fusion 6e893d2 relu (app.js routeur, accueil.js, recit.js, test_barre_haut inchangé depuis dc11bf7) ; lancement de test_barre_haut
+- 10:58 · T27 tour 2 : test_barre_haut 22/22 vert sur 6e893d2 ; lancement de test_erreurs_client (routeur M-ER-03 de dev)
+- 11:01 · T27 tour 2 : test_erreurs_client 5/5 ; verdict accepté enregistré ; message à Piloto
+- 11:02 · FIN : T27 tour 2 accepté (6e893d2) ; prochaine action : selon Piloto
