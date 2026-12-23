@@ -11,10 +11,13 @@ const ICONES = {
   constats: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg>`,
 };
 const NOMS_TYPE = { code: "Code", decision: "Décision", constats: "Constats" };
+/** Cercle barré des missions indisponibles, le même que sur la page d'une mission injouable (`mission.js`). */
+const ICONE_INDISPO = `<svg class="etat indispo" width="15" height="15" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="4"/><path d="M10 38 38 10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`;
 
-/** Pastille d'état d'une mission sur sa tuile (étoiles, en cours, solution vue, indisponible). */
+/** Pastille d'état d'une mission sur sa tuile (étoiles, en cours, solution vue) ; pour une mission indisponible,
+ * le seul cercle barré : le mot « Indisponible » et la raison sont écrits sous le titre (C-03, charte). */
 export function etatMission(m) {
-  if (!m.disponible) return `<span class="etat muet">indisponible</span>`;
+  if (!m.disponible) return ICONE_INDISPO;
   if (m.statut === "reussie") return `<span class="etat etoiles" title="${m.score} points">${"★".repeat(m.score >= 90 ? 3 : m.score >= 60 ? 2 : 1)}</span>`;
   if (m.statut === "vue") return `<span class="etat muet">solution vue</span>`;
   if (m.statut === "en_cours") return `<span class="etat" style="color:var(--accent)">en cours</span>`;
@@ -57,11 +60,14 @@ export async function pageCampagne(app, pid) {
       numero += 1;
       const jury = m.demandeur === "jury";
       const cls = ["tuile", m.statut, m.disponible ? "" : "indispo", jury ? "jury" : ""].join(" ");
-      return `<button class="${cls}" data-id="${esc(m.id)}" ${m.disponible ? "" : `title="${esc(m.raison)}"`}>
+      // Mission indisponible (C-03, majeur 2 de Grapho, T29) : titre et raison restent à pleine lisibilité ; c'est
+      // le cadre (fond papier, contour pointillé) et le mot « Indisponible » qui disent l'état, pas un voile.
+      // La raison du serveur est écrite pour suivre « : » : elle s'affiche telle quelle après le mot.
+      return `<button class="${cls}" data-id="${esc(m.id)}"${m.disponible ? "" : ` aria-disabled="true"`}>
         <div class="haut"><span class="n">${String(numero).padStart(2, "0")}</span>${jury ? "Soutenance" : `${ICONES[m.type] || ""}${NOMS_TYPE[m.type] || ""}`}${etatMission(m)}</div>
         <h3>${esc(m.titre)}</h3>
         ${m.disponible && !jury ? `<div class="travaille">${esc(m.competences.slice(0, 2).map((k) => libelles[k] || k).join(" · "))}</div>` : ""}
-        ${!m.disponible ? `<div class="muet" style="font-size:12px">${esc(m.raison)}</div>` : ""}
+        ${!m.disponible ? `<p class="raison"><b>Indisponible :</b> ${esc(m.raison)}</p>` : ""}
       </button>`;
     }).join("");
     const relire = [
@@ -87,24 +93,28 @@ export async function pageCampagne(app, pid) {
       <strong>${esc(c.dossier.interlocuteur.nom)} vous a écrit après la soutenance finale.</strong></div>
       <a class="btn primaire" href="#/p/${esc(pid)}/epilogue">Lire la lettre du client →</a></div>` : "";
 
+  const interlocuteur = /^Votre /.test(c.dossier.interlocuteur.nom) ? "votre client" : c.dossier.interlocuteur.nom;
+  // Colonne latérale : « Comment jouer » suit l'appel à jouer (« Prochaine étape ») pour que les règles et le barème
+  // se lisent avant d'ouvrir une mission (C-03, majeur 1 de Grapho, T29) ; sous 1050 px, la colonne passe au-dessus
+  // des chapitres en grille de cartes (style.css), au lieu d'arriver après les dizaines de tuiles.
   app.innerHTML = `<div class="page">
     ${enTete(c, pid)}${livre}${bulle}
     <div class="campagne">
       <div>${chapitres}</div>
       <aside class="lateral">
-        ${prochaine ? `<div class="carte"><div class="sur-titre">Prochaine étape</div><h3 style="margin:6px 0 12px">${esc(prochaine.titre)}</h3>
+        ${prochaine ? `<div class="carte prochaine"><div class="sur-titre">Prochaine étape</div><h3 style="margin:6px 0 12px">${esc(prochaine.titre)}</h3>
           <a class="btn primaire" style="width:100%" href="#/p/${esc(pid)}/m/${esc(prochaine.id)}">${prochaine.statut === "en_cours" ? "Reprendre" : "Commencer"}</a></div>`
-          : `<div class="carte"><h3>Mission accomplie</h3><p class="muet">Toutes les missions jouables sont terminées.</p></div>`}
-        <div class="carte"><h3>Progression du dossier</h3>
+          : `<div class="carte prochaine"><h3>Mission accomplie</h3><p class="muet">Toutes les missions jouables sont terminées.</p></div>`}
+        <div class="carte comment-jouer"><h3>Comment jouer</h3>
+          <p>Chaque mission est une demande d'Inès ou de ${esc(interlocuteur)}, calculée sur votre fichier.</p>
+          <p>Écrivez votre code dans les cellules (<code>Maj+Entrée</code> pour exécuter), puis <b>Soumettre</b> : le jeu recalcule la bonne réponse et vous explique l'écart.</p>
+          <p class="bareme">${enLigne(c.ordre.bareme)}</p></div>
+        <div class="carte progression"><h3>Progression du dossier</h3>
           <div class="chiffres-lateral"><div><b>${p.faites}${p.jouables ? `<span> / ${p.jouables}</span>` : ""}</b><small>missions</small></div>
             <div><b class="ambre">${p.xp}</b><small>XP</small></div></div>
           <p class="petit">Parcours conseillé : semaines 1 à 3, puis les approfondissements. Le meilleur score de chaque mission est gardé.</p></div>
-        <div class="carte"><h3>Compétences</h3>${domaines}
+        <div class="carte competences"><h3>Compétences</h3><div class="domaines">${domaines}</div>
           <a class="btn discret petit" href="#/p/${esc(pid)}/competences" style="margin-top:4px">Voir le détail</a></div>
-        <div class="carte"><h3>Comment jouer</h3><div class="md" style="font-size:13.5px;color:var(--encre-2)">
-          <p>Chaque mission est une demande d'Inès ou de ${esc(/^Votre /.test(c.dossier.interlocuteur.nom) ? "votre client" : c.dossier.interlocuteur.nom)}, calculée sur votre fichier.</p>
-          <p>Écrivez votre code dans les cellules (<code>Maj+Entrée</code> pour exécuter), puis <b>Soumettre</b> : le jeu recalcule la bonne réponse et vous explique l'écart.</p>
-          <p>${enLigne(c.ordre.bareme)}</p></div></div>
       </aside>
     </div></div>`;
   collerSansCouper(app.querySelector(".lateral"));

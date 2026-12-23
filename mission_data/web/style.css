@@ -217,11 +217,21 @@ a.btn:not(.primaire) { color: var(--encre); }
 .tuile.reussie { border-color: #bfdcc8; background: linear-gradient(0deg, var(--vert-clair), #fff 70%); }
 .tuile.vue { background: var(--papier); }
 .tuile.en_cours { border-color: var(--accent); }
-.tuile.indispo { opacity: .45; cursor: not-allowed; }
 .tuile.jury { grid-column: 1 / -1; background: var(--nuit); color: #fff; border-color: var(--nuit); flex-direction: row; align-items: center; gap: 16px; min-height: 70px; }
 .tuile.jury h3 { font-size: 16px; }
 .tuile.jury .haut { color: #b9c3cf; }
 .tuile.jury.reussie { background: linear-gradient(90deg, #1f3a2c, var(--nuit)); }
+/* Mission indisponible (C-03, T29) : jamais de voile d'opacité, qui rendait titre et raison illisibles (2,9:1 et
+   1,6:1). Le cadre change (papier, contour pointillé, sans relief au survol) et le texte garde l'encre : titre en
+   `--encre-2` (≈ 7:1 sur le papier), « Indisponible : raison » en `--encre-2` (`--encre-3` n'atteint que 3,2:1).
+   Placé après `.tuile.jury` pour qu'une soutenance indisponible prenne aussi ce cadre. */
+.tuile.indispo, .tuile.indispo:hover { background: var(--papier); color: var(--encre-2); border: 1px dashed var(--trait-2);
+  box-shadow: none; transform: none; cursor: not-allowed; }
+.tuile.indispo .haut { color: var(--encre-2); }
+.tuile.indispo .etat.indispo { flex: none; }
+.tuile .raison { margin: auto 0 0; font-size: 12.5px; line-height: 1.4; color: var(--encre-2); }
+.tuile .raison b { font-weight: 650; color: var(--encre); }
+.tuile.jury.indispo { flex-direction: column; align-items: stretch; gap: 6px; }
 .etoiles { color: var(--ambre); letter-spacing: 1px; font-size: 12px; }
 .lateral { position: sticky; display: flex; flex-direction: column; gap: 14px; }
 /* Colonnes latérales collantes (T25) : collées 72 px sous la barre du haut quand elles tiennent dans la fenêtre ;
@@ -734,6 +744,10 @@ table.donnees td.n { text-align: right; }
 .chiffres-lateral b.ambre { color: var(--ambre); }
 .chiffres-lateral small { font-size: 12px; color: var(--encre-2); text-transform: uppercase; letter-spacing: .06em; }
 .lateral .petit { margin: 0; }
+/* « Comment jouer » (T29) : le carnet en deux phrases, puis le barème dans l'encart « prudence » de la charte
+   (coût avant action : `--ambre-texte` sur `--ambre-clair`, 8,65:1). */
+.comment-jouer p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.5; color: var(--encre-2); }
+.comment-jouer p.bareme { margin: 0; padding: 9px 11px; border-radius: 8px; background: var(--ambre-clair); color: var(--ambre-texte); }
 
 /* Cadrage : la question d'Inès et le sens des colonnes (R-SC-09, R-SC-15) */
 .consigne-ines { display: flex; gap: 12px; align-items: flex-start; margin: 10px 0 4px; max-width: 72ch; }
@@ -854,8 +868,23 @@ table.donnees th .ib-bulle { left: auto; right: -8px; }
 @media (max-width: 1050px) {
   .cadrage, .campagne { grid-template-columns: 1fr; }
   .lateral, .panneau-cible { position: static; }
+  /* Une seule colonne : la colonne latérale passe au-dessus des chapitres (T29) ; sinon « Prochaine étape » et
+     « Comment jouer » n'arrivaient qu'après toutes les tuiles (~6 500 px à 900 × 600). Disposition compacte :
+     l'appel à jouer et la progression empilés à côté des règles, puis les compétences sur toute la largeur, leurs
+     jauges en colonnes (13 domaines empilés repoussaient la première mission de 600 px). */
+  .campagne .lateral { order: -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "prochaine aide" "progression aide" "competences competences"; }
+  .campagne .lateral > .prochaine { grid-area: prochaine; display: flex; flex-direction: column; }
+  .campagne .lateral > .prochaine > .btn.primaire { margin-top: auto; }
+  .campagne .lateral > .comment-jouer { grid-area: aide; }
+  .campagne .lateral > .progression { grid-area: progression; }
+  .campagne .lateral > .competences { grid-area: competences; }
+  .campagne .lateral .domaines { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0 24px; }
   .mission, .mission.avec-variables { grid-template-columns: 1fr; height: auto; }
   .variables { display: none; }
+}
+@media (max-width: 640px) {
+  .campagne .lateral { grid-template-columns: minmax(0, 1fr); grid-template-areas: "prochaine" "aide" "progression" "competences"; }
 }
 
 .capsule-suivi { margin-left: auto; align-self: center; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 12px;
@@ -899,7 +928,14 @@ table.donnees th .ib-bulle { left: auto; right: -8px; }
 .guide-erreurs aside { padding: 18px; position: sticky; }
 .guide-erreurs aside h3 { margin: 0 0 10px; font-size: 15px; }
 .guide-erreurs aside input { width: 100%; padding: 8px 10px; border: 1px solid var(--trait); border-radius: 7px; font: inherit; margin-bottom: 8px; }
-.guide-erreurs .liste-guide { display: grid; max-height: 60vh; overflow: auto; }
+/* Liste du guide dans le flux de la colonne (T29) : la colonne, collée par `collerSansCouper`, défile avec la page ;
+   aucune fenêtre intérieure à sa propre barre. */
+.guide-erreurs .liste-guide { display: grid; gap: 14px; }
+.guide-erreurs .groupe-guide { display: grid; }
+.guide-erreurs .groupe-guide[hidden] { display: none; }
+.guide-erreurs .groupe-guide h4 { display: flex; justify-content: space-between; margin: 0 0 4px; padding: 0 8px 6px; border-bottom: 1px solid var(--trait);
+  font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: .08em; color: var(--encre-2); }
+.guide-erreurs .groupe-guide h4 span { font-variant-numeric: tabular-nums; font-weight: 500; letter-spacing: 0; }
 .guide-erreurs .liste-guide a { padding: 6px 8px; border-radius: 6px; color: var(--encre-2); text-decoration: none; font-size: 14px; }
 .guide-erreurs .liste-guide a:hover { background: var(--papier); color: var(--encre); }
 .guide-erreurs .liste-guide a[aria-current] { background: var(--accent-clair); color: var(--accent-fonce); font-weight: 600; }
