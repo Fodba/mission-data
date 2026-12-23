@@ -144,3 +144,8 @@ Ticket **T09** (cours dans le jeu), worktree `.claude/worktrees/cours`, branche 
 Statut : traité
 
 Ticket **T14** (sensible), worktree `.claude/worktrees/noyau-pare-feu`, diff `dev..feature/noyau-pare-feu` (commits 0350b0a, 7ae7d26). Points désignés par Codo-2 (message du 20:45 dans `coordination/piloto.md`, § 3) : `outils/pare-feu-noyau.ps1` (R-SEC-27 d, ne jamais le lancer pour de bon ni créer de règle réelle), `noyau.SONDE_IMPOSEE` (réglage de test : lu seulement dans `Noyau._demarrer` ? aucune route, variable ou option ne doit l'écrire), `lire_reseau`, M-NO-15 sur tout 10013. Mineurs : à me signaler avec fichier:ligne, pas à Codo. Message à Piloto.
+
+### 2026-12-23 10:24 · Piloto → Securo · T27 : revue de sécurité, tour 1 (8977684)
+Statut : traité
+
+Worktree `.claude/worktrees/barre-haut-regressions`, commit figé 8977684. Diff court : `style.css`, `app.js` (routeur : erreur d'une navigation abandonnée ignorée), `outils.js` (`gardeDePage`, surface sensible). Cherche seulement ce que ce diff change côté sécurité (rendu d'un texte venant du client, injection dans le DOM, erreurs masquées à tort). Verdict : `node outils/revue.mjs verdict --ticket T27 --agent securo --fichier .tmp/securo/T27.json` (seul sur la ligne). Testo a déjà rendu le sien.

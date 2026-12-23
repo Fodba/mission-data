@@ -138,8 +138,8 @@
     {
       "id": "configuration-piloto",
       "pour": "piloto",
-      "refus": "Accord de Fef demandé : modifier `.claude/` (hors worktrees), les outils autorisés d'office, `.mcp.json` ou `CLAUDE.md`, ou déplacer, supprimer, remplacer un dossier qui en contient (`outils/`, `.claude/hooks`) ; citer `.claude/hooks`, `.claude/settings*.json` ou `.git/` dans le shell ; merge, pull, cherry-pick ou commit sur la branche de développement qui change ces fichiers.",
-      "faire": "Lis avec Read ou Grep. Modèle d'un agent : `node outils/modele-agent.mjs`.",
+      "refus": "Accord de Fef demandé : modifier `.claude/` (hors worktrees), les outils autorisés d'office, `.mcp.json` ou `CLAUDE.md`, ou un dossier qui en contient ; citer `.claude/hooks`, `.claude/settings*.json` ou `.git/` dans le shell, sauf pour lire `.claude/` par git ; les apporter sur la branche de développement.",
+      "faire": "Lis avec Read, Grep ou `git log|diff|show|status|blame`, en clair, dans une commande à part. Modèle d'un agent : `node outils/modele-agent.mjs`.",
       "messages": [
         "Modification de la configuration des agents ou du garde-fou (",
         "(garde-fou, réglages ou dépôt git) : accord de Fef requis.",
@@ -317,6 +317,46 @@
         "En-tête de message attribué à Fef refusé (« ### <date> · Fef → … ») : seul Fef écrit ses messages, avec son éditeur. Un accord de Fef ne vaut que par la demande d'accord ou par le chat. Pour lui écrire : « ### <date> · <toi> → Fef · <objet> »."
       ]
     },
-    {"id":"heures","pour":"tous","refus":"Écrire dans `journaux/` ou `coordination/` une heure à plus de 5 min de l'horloge.","faire":"`echo \"- $(date +%H:%M) · …\" >> journaux/<toi>.md`.","messages":["). Une ligne de journal ou un titre de message porte l'heure de son écriture. Fais-la lire par la commande : echo \"- $(date +%H:%M) · …\" >> journaux/<toi>.md"]}
+    {
+      "id": "heures",
+      "pour": "tous",
+      "refus": "Écrire dans `journaux/` ou `coordination/` une heure à plus de 5 min de l'horloge.",
+      "faire": "`echo \"- $(date +%H:%M) · …\" >> journaux/<toi>.md`.",
+      "messages": [
+        "). Une ligne de journal ou un titre de message porte l'heure de son écriture. Fais-la lire par la commande : echo \"- $(date +%H:%M) · …\" >> journaux/<toi>.md"
+      ]
+    },
+    {
+      "id": "harnais",
+      "pour": "tous",
+      "refus": "Merge, commit ou verdict sans preuve ; écrire dans `journaux/harnais/` ; plus d'agents que `agents_paralleles`.",
+      "faire": "Ce qui manque : `node outils/revue.mjs etat`.",
+      "messages": [
+        "Harnais : journaux/harnais/ est tenu par outils/revue.mjs seul (tests, verdicts, périmètre) ; personne n'y écrit directement, Piloto compris.",
+        "Harnais : écriture refusée,",
+        "Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Glob, Write, ou un message à Piloto.",
+        "Harnais : une commande qui demande l'accord de Fef se lance au premier plan ; en tâche de fond, son effet ne pourrait pas être rattaché à son accord.",
+        "refusé dans la copie principale : il retirerait le garde-fou (.claude/hooks/garde.mjs) du disque, ou n'aurait pas le garde-fou en service. Fais-le dans un worktree.",
+        "Harnais : git reset refusé : le commit visé n'a pas le garde-fou en service (.claude/hooks/garde.mjs absent ou d'une autre version). Pour travailler à partir de ce commit, ouvre-le dans un worktree.",
+        "refusé : le commit visé n'a pas le garde-fou en service (.claude/hooks/garde.mjs absent ou d'une autre version), l'ouvrir ici le retirerait du disque et ses règles ne s'appliqueraient plus.",
+        "» n'existe pas encore, ou change plus tôt sur la même ligne ; le garde-fou ne peut pas vérifier que ce commit le contient. Crée la branche, puis ouvre-la dans une commande séparée. Pour partir de",
+        ". Un ticket s'ouvre par node outils/worktree.mjs ouvrir <sujet> ; pour toute autre branche ou un ancien commit : git worktree add .claude/worktrees/<sujet> <branche>, ou git worktree add --detach .claude/worktrees/<sujet> <commit>.",
+        "Harnais : git bisect refusé dans la copie principale : une étape ouvrirait un commit sans garde-fou. Fais la recherche dans un worktree : git worktree add --detach .claude/worktrees/bissection, puis git -C .claude/worktrees/bissection bisect start",
+        "Harnais : git stash branch refusé : la remise part d'un commit sans garde-fou (.claude/hooks/garde.mjs), l'ouvrir ici le retirerait du disque. Ouvre ce commit dans un worktree (git worktree add --detach .claude/worktrees/<sujet> <remise>^1), puis appliques-y la remise par git -C … stash apply.",
+        ", personne n'a relu sa résolution. Accord de Fef requis. Plutôt : merge --abort, puis un ticket qui merge",
+        "du contenu qu'aucune revue n'a accepté. Accord de Fef requis.",
+        "refusé sur journaux/harnais/, tenu par outils/revue.mjs seul.",
+        "Harnais : git",
+        "Harnais : le worktree d'un ticket s'ouvre par « node outils/worktree.mjs ouvrir <sujet> » (périmètre de la version, jonctions), avec --correction pour partir de la version livrée.",
+        "sans passer par un merge contrôlé. Accord de Fef requis.",
+        "vers un autre historique. Accord de Fef requis.",
+        "Harnais : git merge --continue termine à la main un merge sur",
+        ": une branche à la fois, chaque commit de merge prouve ce qui a été relu.",
+        "Harnais : le merge d'un ticket s'écrit avec --no-ff : son commit de merge prouve ce qui a été relu.",
+        "du code qu'aucune revue n'a accepté. Accord de Fef requis.",
+        "dans la branche du ticket, puis fais-la relire. Accord de Fef requis.",
+        "des fichiers qui passent par un ticket et une revue ("
+      ]
+    }
   ]
 }

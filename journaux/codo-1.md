@@ -234,3 +234,22 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 00:29 · test_cours_contenu + test_cours_api 77/77 verts ; commit
 - 00:30 · commit f4e0d0f ; messages Concepto et Piloto déposés
 - 00:30 · FIN : T09 M4 corrigé (f4e0d0f), 77 verts ; en attente relecture Concepto
+- 00:35 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 00:36 · DÉBUT : ticket T16 (00:36) lu : merge dev, liens cours, WinError 10013, R-ER-04
+- 00:58 · merge dev : 15 conflits résolus (noyau, worker, rendu, serveur, app.js, mission.js, sorties.js, style.css, README) ; WinError 10013 : _nature retiré, nature_refus seul (+ suit URLError.reason) ; liens cours #/cours/… (panneau en mission) ; R-ER-04 : marques [[terme]] + infobulle ; lancement tests ciblés
+- 01:02 · test_erreurs_jeu + test_erreurs_verdict : 24 verts ; lancement test_erreurs_cellules + test_sonde_reseau
+- 01:04 · test_erreurs_cellules + test_sonde_reseau : 70 verts ; lancement test_erreurs_client + test_page_reseau
+- 01:07 · test_erreurs_client + test_page_reseau : 11 verts ; vérif navigateur à la main (.tmp/codo/verif)
+- 01:10 · vérif navigateur OK (infobulle 'valeur manquante', panneau prep.imputation en mission, guide → #/cours/lire/pd.selection) ; lancement test_barre_haut
+- 01:14 · test_barre_haut : 15 verts, 2 rouges (t20 nom long 900 px, t24 strict mode .lien-barre) ; contrôle sur dev des 2 mêmes tests
+- 01:15 · les 2 mêmes rouges sur dev (déjà présents, pas de la fusion) ; lancement test_cours_page
+- 01:20 · commit ee7930a (fusion + liens cours + 10013 + R-ER-04) ; ciblés : erreurs_jeu+verdict 24, erreurs_cellules+sonde_reseau 70, erreurs_client+page_reseau 11, cours_page 12 (1 instable vert seul), barre_haut 15/17 (2 rouges déjà sur dev)
+- 01:20 · FIN : T16 fusion de dev commitée (ee7930a), ciblés verts sauf 2 rouges déjà sur dev ; relecture demandée à Testo, Piloto prévenu
+- 10:01 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 10:01 · reprise : ticket T26 (10:01) lu ; worktree import-durci propre à 00fb85a, aucun code T26 écrit ; lecture des tests de Testo
+- 10:03 · lancement de tests/test_import_durci.py avant code (rouge attendu)
+- 10:05 · avant code : 18 rouges, 40 verts (identifiants forgés déjà refusés par fichier_du_jeu) ; lecture de verif.py et des usages des imports
+- 10:09 · décisions : réception multipart par blocs écrite directement dans _imports/ (nouveau module reception.py, python_multipart), refus sur Content-Length > plafond + 64 Ko sans rien lire, sinon au premier bloc au-delà du plafond ; nom de stockage <8 hex>_<nom nettoyé> créé en exclusif, nom montré = sans le préfixe ; erreur_de : chemins absolus retirés de tous les textes ; accueil.js : M-ER-14 avant envoi si f.size > 100 Mo
+- 10:13 · code écrit : reception.py, serveur.py (PLAFOND_IMPORT, nom_de_stockage, nom_du_fichier, _ouvrir_import, route importer par blocs), partie.creer(fichier=), verif._sans_chemins, outils.js/accueil.js (M-ER-14 avant envoi) ; lancement test_import_durci
+- 10:15 · test_import_durci 58/58 verts ; non-régression test_erreurs_jeu + test_serveur + test_securite_api + test_recit
+- 10:25 · lot de 4 fichiers arrêté à 9 min (lancer.mjs) à 51 %, aucun échec ; README mis à jour (reception.py, import 100 Mo, nom préfixé) ; relance fichier par fichier

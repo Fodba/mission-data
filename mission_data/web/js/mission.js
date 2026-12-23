@@ -1,10 +1,10 @@
 // Écran de mission : brief à gauche, carnet de code (ou formulaire) au centre, variables à droite.
-import { api, esc, el, md, enLigne, nombre, toast, toastAction, avatar, ROLES_JURY, ADRESSE_AIDE_BAC, TITRE_AIDE_BAC } from "./outils.js";
+import { api, esc, el, md, enLigne, nombre, toast, toastAction, avatar, ROLES_JURY, ADRESSE_AIDE_BAC, TITRE_AIDE_BAC, blocJeu, jeuDe, montrerErreur, SessionExpiree } from "./outils.js";
 import { bulleInes, bulleVue, montrerJury } from "./recit.js";
 import { creerEditeur } from "./editeur.js";
 import { majBarre } from "./app.js";
-import { ouvrirPanneauCours } from "./cours.js";
-import { rendreSorties, brancherSorties, ajusterFigures, duree, nombreDonnee } from "./sorties.js";
+import { ouvrirPanneauCours, brancherTermes } from "./cours.js";
+import { rendreSorties, rendreErreur, brancherSorties, ajusterFigures, duree, nombreDonnee, themeDeSection } from "./sorties.js";
 
 const CELLULE_VIDE = "";
 const HAUTEUR_REPLI = 360;
@@ -25,9 +25,10 @@ const OUTILS = [
 // Carnet de cellules
 // ---------------------------------------------------------------------------
 class Carnet {
-  constructor(conteneur, { pid, mid, cellules, apresExecution, etat }) {
+  constructor(conteneur, { pid, mid, cellules, apresExecution, etat, ouvrirCours }) {
     this.pid = pid;
     this.mid = mid;
+    this.ouvrirCours = ouvrirCours;  // lien « Revoir le cours » d'une erreur : panneau latéral (voir pageMission)
     this.conteneur = conteneur;
     this.cellules = [];
     this.file = Promise.resolve();
@@ -69,7 +70,7 @@ class Carnet {
       executerEtSuivre: () => { this.executer(cellule); this.suivante(cellule); },
       executerEtInserer: () => { this.executer(cellule); this.ajouter("", cellule); },
       focus: () => this.activer(cellule),
-      changement: () => { this.verifierPeremption(cellule); this.sauverBientot(); },
+      changement: () => { cellule.editeur.effacerSurlignage(); this.verifierPeremption(cellule); this.sauverBientot(); },
     });
     noeud.querySelector(".outils-cellule").addEventListener("click", (e) => {
       const a = e.target.closest("[data-a]")?.dataset.a;
@@ -82,7 +83,7 @@ class Carnet {
       if (l) cellule.editeur.allerLigne(Number(l.dataset.ligne));
     });
     cellule.sortie.addEventListener("click", (e) => { if (e.target.closest(".deplier button")) this.basculerRepli(cellule); });
-    brancherSorties(cellule.sortie);
+    brancherSorties(cellule.sortie, { ouvrirCours: this.ouvrirCours });
     const i = apres ? this.cellules.indexOf(apres) + 1 : this.cellules.length;
     this.inserer(cellule, i);
     if (focus) { cellule.editeur.focus(); this.activer(cellule); this.sauverBientot(); }
@@ -205,6 +206,7 @@ class Carnet {
     this.file = this.file.then(async () => {
       this.etatCellule(cellule, "en-cours");
       this.etat(true, cellule);
+      cellule.editeur.effacerSurlignage();
       cellule.sortie.innerHTML = "";
       const debut = performance.now();
       const chrono = () => { cellule.pied.innerHTML = `<span class="encours">Exécution… ${duree((performance.now() - debut) / 1000)}</span>`; };
@@ -221,6 +223,7 @@ class Carnet {
         const dureeTxt = `<span class="duree${d > 10 ? " longue" : ""}">${duree(d)}</span>`;
         if (res.erreur) {
           const l = res.erreur.ligne;
+          if (l) cellule.editeur.surlignerLigne(l);  // R-ER-02 : la ligne en cause est aussi marquée dans l'éditeur
           this.etatCellule(cellule, "en-erreur");
           cellule.pied.innerHTML = `${l ? `<button type="button" class="lien" data-ligne="${l}" title="Aller à la ligne ${l}">● Erreur ligne ${l}</button>`
             : `<span class="ko">● Erreur</span>`}${dureeTxt}`;
@@ -237,7 +240,7 @@ class Carnet {
       } catch (e) {
         cellule.num.textContent = "[!]";
         this.etatCellule(cellule, "en-erreur");
-        cellule.sortie.innerHTML = `<div class="so-erreur"><div class="titre"><span class="ico">!</span>Le serveur ne répond pas</div><p>${esc(e.message)}</p></div>`;
+        cellule.sortie.innerHTML = e instanceof SessionExpiree ? "" : blocJeu(jeuDe(e));  // R-ER-23, M-ER-03 à M-ER-09
         cellule.pied.innerHTML = `<span class="ko">● Erreur</span>`;
       } finally {
         clearInterval(minuterie);
@@ -482,6 +485,7 @@ export async function pageMission(app, pid, mid) {
     <section class="travail"></section>
     <aside class="variables" ${variablesOuvertes ? "" : "hidden"}></aside></div>`;
   const brief = app.querySelector(".brief");
+  brancherTermes(brief);  // termes du lexique dans l'erreur d'une soumission (R-ER-04)
   const travail = app.querySelector(".travail");
   const panneauVars = app.querySelector(".variables");
 
@@ -570,6 +574,10 @@ export async function pageMission(app, pid, mid) {
       <div class="etat-noyau" title="État du noyau Python"><i></i><b>Prêt</b>${lienReseau(null)}</div>
       <button class="btn${variablesOuvertes ? " basculee" : ""}" data-a="vars" title="Afficher les variables du noyau">Variables ▸</button></div>`;
   let carnet = null;
+  // Le cours s'ouvre dans un panneau : la mission, son carnet et le noyau restent tels quels (R-CO-21). Sert au brief
+  // comme aux liens « Revoir le cours » des erreurs (R-ER-02).
+  const ouvrirCours = (cid, ancre) => ouvrirPanneauCours({ cid, ancre, pid,
+    ajouter: (texte) => { carnet.ajouter(texte, carnet.cellules.at(-1), false); carnet.sauverBientot(); } });
   const cellulesInit = d.suivi.cellules || (d.cellule_initiale ? [d.cellule_initiale] : []);
   if (d.type === "code") {
     travail.innerHTML = `${barreOutils}<div class="cellules"><div class="liste-cellules"></div>
@@ -615,7 +623,7 @@ export async function pageMission(app, pid, mid) {
     rafraichirVariables();
   }
   carnet = new Carnet(travail.querySelector(".liste-cellules"), { pid, mid, cellules: cellulesInit,
-    apresExecution: () => { rafraichirVariables(); majReseau(); }, etat: etatNoyau });
+    apresExecution: () => { rafraichirVariables(); majReseau(); }, etat: etatNoyau, ouvrirCours });
   travail.querySelector(".ajout").addEventListener("click", () => carnet.ajouter("", carnet.cellules[carnet.cellules.length - 1]));
   const afficherReussite = (gain) => {
     const z = travail.querySelector(".zone-reussite");
@@ -648,8 +656,9 @@ export async function pageMission(app, pid, mid) {
   brief.addEventListener("click", async (e) => {
     const cours = e.target.closest("[data-cours]");
     if (cours) {
-      // Le cours s'ouvre dans un panneau : la mission, son carnet et le noyau restent tels quels (R-CO-21).
-      ouvrirPanneauCours({ cid: cours.dataset.theme, ancre: cours.dataset.cours, pid, ajouter: (texte) => { carnet.ajouter(texte, carnet.cellules.at(-1), false); carnet.sauverBientot(); } });
+      // Compétence du brief, ou lien de cours de l'erreur d'une soumission (son thème peut n'être connu qu'ici).
+      const theme = cours.dataset.theme || await themeDeSection(cours.dataset.cours);
+      if (theme) ouvrirCours(theme, cours.dataset.cours);
       return;
     }
     const bouton = e.target.closest("[data-a]");
@@ -673,7 +682,7 @@ export async function pageMission(app, pid, mid) {
           partie.xp += r.gain;
           majBarre({ partie, titre: d.titre, xp: partie.xp });
         }
-      } catch (err) { toast(err.message, 5000); }
+      } catch (err) { montrerErreur(zoneVerdict, err); }
       bouton.disabled = false;
       bouton.textContent = "Soumettre";
     }
@@ -693,10 +702,18 @@ export async function pageMission(app, pid, mid) {
       ${r.suivante && !epilogue ? `<a class="btn primaire" href="#/p/${pid}/m/${r.suivante}">Mission suivante →</a>` : ""}
       ${r.jury ? `<button type="button" class="btn" data-a="jury">Relire le retour du jury</button>` : ""}
       <a class="btn" href="#/p/${pid}">Carte des missions</a></div>` : "";
+    if (r.message_jeu) {
+      // Soumission impossible à évaluer (R-ER-15 : M-ER-01, M-ER-02, M-NO-06) : un message du jeu, pas un verdict ;
+      // l'essai n'est pas compté.
+      zoneVerdict.innerHTML = `<div class="verdict neutre">${blocJeu({ ...r.message_jeu, action: null, code: null })}</div>`;
+      zoneVerdict.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
+    }
     zoneVerdict.innerHTML = `<div class="verdict ${r.ok ? "ok" : "ko"}">
       <div class="titre">${r.ok ? "✓ Mission réussie" : "✗ Pas encore"}${r.gain ? `<span class="gain">+${r.gain} XP</span>` : ""}</div>
       ${r.message ? `<div class="md">${md(r.message)}</div>` : ""}
       ${details ? `<ul>${details}</ul>` : ""}
+      ${r.erreur ? `<div class="verdict-erreur">${rendreErreur(r.erreur)}</div>` : ""}
       ${r.bilan ? `<div class="retenir"><b>À retenir</b>${md(r.bilan)}</div>` : ""}
       ${suite}</div>`;
     (zoneVerdict.querySelector(".actions") || zoneVerdict).scrollIntoView({ behavior: "smooth", block: "nearest" });

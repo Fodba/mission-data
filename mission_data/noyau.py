@@ -33,7 +33,7 @@ import subprocess  # seulement pour `TimeoutExpired`, levée aussi par `Processu
 import threading
 from pathlib import Path
 
-from . import echange, rendu
+from . import echange, erreurs, rendu
 
 RACINE = Path(__file__).resolve().parent.parent
 
@@ -145,7 +145,26 @@ LONGUEUR_MAX_TYPE = 200
 
 
 class ErreurNoyau(RuntimeError):
-    """Le noyau n'a pas pu répondre (arrêt brutal, délai dépassé, transmission impossible)."""
+    """Le noyau n'a pas pu répondre (arrêt brutal, délai dépassé, transmission impossible).
+
+    Son texte est un message du jeu (M-NO), jamais le texte d'une exception du joueur : `texte` le donne."""
+
+    @property
+    def texte(self) -> str:
+        """Message du jeu porté par l'erreur."""
+        return self.args[0] if self.args and isinstance(self.args[0], str) else ""
+
+
+class ErreurJoueur(ErreurNoyau):
+    """Le code du joueur a levé une exception pendant une évaluation de la mission (`Noyau.evaluer`).
+
+    `erreur` : l'erreur au contrat de R-ER-11, calculée par le noyau et reconstruite ici (`rendu.reprendre_erreur`).
+    Le texte de l'exception n'entre pas dans `texte` (seulement le nom de son type) : une vérification qui échoue ne le
+    transmet jamais au joueur (R-ER-17, A-ER-05) ; elle joint `erreur` à son verdict."""
+
+    def __init__(self, nom_type: str, erreur: dict):
+        super().__init__(nom_type)
+        self.erreur = erreur
 
 
 class ObjetNonTransmis(ErreurNoyau):
@@ -363,7 +382,7 @@ class Noyau:
         if self.preambule:
             res = self.executer(self.preambule, delai=120)
             if not res["ok"]:
-                raise ErreurNoyau(f"préambule en échec : {res['erreur']}")
+                raise ErreurNoyau(f"préambule en échec ({res['erreur']['type']})")
 
     def arreter(self) -> None:
         """Arrête le processus s'il tourne (ses variables sont perdues) et libère ses handles : fermer le job arrête
@@ -402,10 +421,16 @@ class Noyau:
     def reponse_echec(message: str, redemarre: bool, *, aide_bac: bool = False) -> dict:
         """Réponse d'une cellule que le noyau n'a pas pu exécuter (délai, M-NO-04, M-NO-08, M-NO-01…).
 
+        `message` est le texte du jeu (M-NO) ; l'erreur le garde dans `message` et `quoi`, et y joint son « Pourquoi »
+        et son « Que faire » (R-ER-08, R-ER-20).
         `aide_bac` : l'échec vient du bac à sable, qui n'a pas pu être mis en place (M-NO-01, M-NO-02, M-NO-16) ; la
         page ajoute alors sous le message le lien vers l'aide « Ce que le bac à sable protège » (R-NO-13)."""
+        titre, pourquoi, que_faire = erreurs.situation_noyau(message)
         return {"ok": False, "stdout": "", "resultat": None, "figures": [],
-                "erreur": {"type": "Noyau", "message": message, "trace": "", "ligne": None, "aide_bac": aide_bac},
+                "erreur": {"type": "Noyau", "titre": titre, "quoi": message, "pourquoi": pourquoi,
+                           "que_faire": que_faire, "cours": None, "guide": "inconnue", "message": message,
+                           "objet": None, "suggestions": [], "lignes": [], "colonnes": None, "df": None,
+                           "internes": 0, "bibliotheque": None, "trace": "", "ligne": None, "aide_bac": aide_bac},
                 "redemarre": redemarre}
 
     @staticmethod
@@ -512,6 +537,9 @@ class Noyau:
             erreur = rep.get("erreur")
             if type(erreur) is not str:
                 self._rompre()
+            detail = rendu.reprendre_erreur(rep.get("detail"))
+            if detail is not None:  # exception du code du joueur, expliquée par le noyau (R-ER-17)
+                raise ErreurJoueur(erreur, detail)
             raise ErreurNoyau(erreur)
         if "valeur" not in rep:
             self._rompre()
@@ -545,7 +573,7 @@ class Noyau:
             # Un bac à sable qui n'a pas pu être mis en place (`EchecBacASable`, qui porte son étape) n'a rien
             # redémarré : aucun noyau ne tourne.
             bac_impossible = getattr(exc, "etape", None) is not None
-            return self.reponse_echec(str(exc), redemarre=not bac_impossible, aide_bac=bac_impossible)
+            return self.reponse_echec(exc.texte, redemarre=not bac_impossible, aide_bac=bac_impossible)
         res = {cle: rep[cle] for cle in _CHAMPS_EXECUTION}
         if brut:
             _retirer_html(res)
@@ -579,7 +607,7 @@ class Noyau:
         """Place des valeurs du serveur dans l'espace du joueur (variables fournies par une mission)."""
         rep = self._requete({"op": "set", "valeurs": {k: _emballer(v) for k, v in valeurs.items()}}, 60)
         if rep.get("ok") is not True:
-            raise ErreurNoyau(str(rep.get("erreur")))
+            raise ErreurNoyau("le noyau n'a pas pu recevoir les valeurs de la mission")
 
     def evaluer(self, expr: str, delai: float = 120, **injections):
         """Évalue `expr` dans l'espace du joueur, avec `injections` en plus, sans rien y ajouter.

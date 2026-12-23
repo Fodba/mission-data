@@ -88,7 +88,7 @@ const CONFIGURATION = ['.claude/settings.json', '.claude/hooks', '.claude/agents
 // Outils autorisés d'office par settings.json (R-GARDE-40) et les modules
 // qu'ils importent : un commit qui les change sur la branche de développement
 // est signalé comme un changement de configuration.
-const OUTILS_SURVEILLES = ['lancer', 'worktree', 'veille-coordination', 'attendre-fef', 'etat-run', 'verifier-projet', 'grapho-codex', 'releve-grapho', 'branches', 'modeles', 'journal-global'].map((o) => `outils/${o}.mjs`);
+const OUTILS_SURVEILLES = ['lancer', 'worktree', 'veille-coordination', 'attendre-fef', 'etat-run', 'verifier-projet', 'grapho-codex', 'releve-grapho', 'branches', 'modeles', 'journal-global', 'revue'].map((o) => `outils/${o}.mjs`);
 
 function options(argv) {
   const o = { racine: process.cwd(), intervalle: 2000, sauf: null, uneFois: false, journaux: false, silence: null, cadence: null, reglagesUtilisateur: path.join(os.homedir(), '.claude', 'settings.json') };

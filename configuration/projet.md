@@ -4,11 +4,12 @@
 |---|---|
 | Produit | Mission Data |
 | Dossier | `mission-data` |
-| Kit greffé le | 2026-12-21, avec le kit agentique v0.5.0 |
+| Kit greffé le | 2026-12-21, avec le kit agentique v0.5.0 ; mis à jour le 2026-12-23 en v0.6.0-beta.1 (harnais) |
 | Origine | projet existant, greffé le 2026-12-21 (branche principale `main`) |
 | Mode de cadrage | autonome |
 | Moteur de Grapho | Codex |
 | Nombre de Codo | 2 (Codo-1, Codo-2) |
+| Agents en parallèle | 1 au lancement ; valeur en vigueur : `agents_paralleles` de `configuration/harnais.json` |
 | Budget Codex | 6 appels |
 | Niveau de sécurité | complet |
 | Validation des maquettes par Fef | non |

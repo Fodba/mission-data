@@ -159,6 +159,26 @@ function montrerBulle(cible, entree, pid) {
 }
 
 /**
+ * Infobulle des termes du lexique rendus hors d'un cours (`<span class="terme" data-terme="…">`, explications des
+ * erreurs : R-ER-04), par délégation sur `conteneur`. Même bulle qu'un cours ; son lien mène au lexique de la partie
+ * ouverte s'il y en a une. Un terme absent du lexique (ou un lexique illisible) reste du texte souligné, sans bulle.
+ */
+export function brancherTermes(conteneur) {
+  const terme = (e) => e.target.closest?.(".terme[data-terme]");
+  const montrer = async (e) => {
+    const cible = terme(e);
+    if (!cible) return;
+    const entree = (await chargerLexique()).get(cible.dataset.terme.toLowerCase());
+    if (entree) montrerBulle(cible, entree, /^#\/p\/([^/?]+)/.exec(location.hash)?.[1] || null);
+  };
+  const cacher = (e) => { if (terme(e)) cacherBulle(); };
+  conteneur.addEventListener("mouseover", montrer);
+  conteneur.addEventListener("focusin", montrer);
+  conteneur.addEventListener("mouseout", cacher);
+  conteneur.addEventListener("focusout", cacher);
+}
+
+/**
  * Texte en ligne d'un cours, construit par le DOM : code, gras, termes du lexique (soulignés en pointillé, avec
  * infobulle), liens vers un cours du jeu, schémas. Tout le reste est du texte.
  */

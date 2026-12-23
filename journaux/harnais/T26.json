@@ -1,0 +1,27 @@
+{
+  "ticket": "T26",
+  "branche": "feature/import-durci",
+  "tour": 0,
+  "historique": [],
+  "relecteurs": [],
+  "verdicts": {},
+  "adopte": "2026-12-23T08:57:20.063Z",
+  "etat": "code",
+  "tests": {
+    "empreintes": {
+      "tests/test_import_durci.py": "25e3c50ceb32d9aa724bcbd5b705c67a5602257f"
+    },
+    "commit": "00fb85a6eb857ee749ab4f58230bed204215dfaa",
+    "tour": 0,
+    "rouge": false,
+    "raison": "commencé avant le harnais",
+    "quand": "2026-12-23T08:57:20.175Z"
+  },
+  "sans_rouge": [
+    {
+      "raison": "commencé avant le harnais",
+      "tour": 0,
+      "quand": "2026-12-23T08:57:20.175Z"
+    }
+  ]
+}

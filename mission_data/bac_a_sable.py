@@ -392,7 +392,9 @@ def preparer_au_lancement() -> None:
             return
         preparer_installation()
     except (EchecBacASable, OSError) as exc:
-        print(f"Préparation du bac à sable reportée au premier noyau : {exc}", file=sys.stderr, flush=True)
+        etape = getattr(exc, "etape", None)
+        print("Préparation du bac à sable reportée au premier noyau "
+              f"({type(exc).__name__}{', étape : ' + etape if etape else ''}).", file=sys.stderr, flush=True)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -492,7 +494,7 @@ def _controler(lu: dict, attendus: list[str]) -> None:
 
 def _etape_du_lancement(exc: OSError) -> str:
     """Étape d'une erreur de `confinement.lancer`, d'après l'appel Windows qu'elle nomme."""
-    texte = str(exc)
+    texte = " ".join(str(morceau) for morceau in exc.args)
     if "sans processus enfant" in texte:
         return "processus enfants"
     if "AssignProcessToJobObject" in texte:

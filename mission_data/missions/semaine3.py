@@ -17,8 +17,8 @@ from sklearn.pipeline import Pipeline
 from sklearn.utils.validation import check_is_fitted
 
 from ..noyau import ErreurNoyau, ObjetNonTransmis
-from ..verif import (Verdict, comparer_dict_nombres, comparer_nombre, comparer_series, comparer_texte, normaliser_texte,
-                     nombre, proche)
+from ..verif import (Verdict, comparer_dict_nombres, comparer_nombre, comparer_series, comparer_texte, erreur_de,
+                     normaliser_texte, nombre, proche)
 from .base import (Mission, chemin_du_travail, code, fonction_definie, lire_du_travail, lire_ou_echec, objet_absent,
                    q_choix, q_nombre)
 from .outils import fmt, liste_code
@@ -171,15 +171,14 @@ class PipelineMission(Mission):
         except ObjetNonTransmis:
             raise  # prédictions hors de la liste d'échange : M-NO-06, essai non compté (R-NO-10)
         except ErreurNoyau as exc:
-            return Verdict.echec(f"Le pipeline ne sait pas prédire sur `X_test` brut : {exc}")
+            return Verdict.echec("Le pipeline ne sait pas prédire sur `X_test` brut.", erreur=erreur_de(exc))
         try:
             noyau.evaluer("len(pipeline.predict(_X))", _X=x_test_hostile(ctx))
             details.append("✓ prédit malgré des trous et des modalités jamais vues")
         except ErreurNoyau as exc:
-            msg = str(exc).split("\n")[0][:160]
             return Verdict.echec("Le pipeline plante sur des lignes avec des valeurs manquantes ou une modalité "
-                                 f"inconnue : {msg}. Imputation dans chaque branche, et `handle_unknown='ignore'`.",
-                                 ["✗ robustesse"])
+                                 "inconnue. Imputation dans chaque branche, et `handle_unknown='ignore'`.",
+                                 ["✗ robustesse"], erreur_de(exc))
         ref = mesures_test(ctx, pipeline_final(ctx))
         obtenu = ctx.mesures(y_test, pred)
         cle = ctx.metrique()["cle"]
@@ -1194,14 +1193,14 @@ class Sauvegarde(Mission):
         try:
             noyau.evaluer(f"type({charger}).__name__", _chemin=str(f_mod))
         except ErreurNoyau as exc:
-            return Verdict.echec(f"`modele.joblib` ne se recharge pas : {exc}")
+            return Verdict.echec("`modele.joblib` ne se recharge pas.", erreur=erreur_de(exc))
         _, X_test, _, _ = ctx.decoupage
         try:
             p = noyau.evaluer(f"{charger}.predict(_X).tolist()", _chemin=str(f_mod), _X=X_test)
         except ObjetNonTransmis:
             raise  # prédictions hors de la liste d'échange : M-NO-06, essai non compté (R-NO-10)
         except ErreurNoyau as exc:
-            return Verdict.echec(f"Le modèle rechargé ne prédit pas sur des données brutes : {exc}")
+            return Verdict.echec("Le modèle rechargé ne prédit pas sur des données brutes.", erreur=erreur_de(exc))
         p_ref = pipeline_final(ctx).predict(X_test)
         memes = (np.allclose(np.asarray(p, float), np.asarray(p_ref, float)) if ctx.regression
                  else np.array_equal(np.asarray(p), np.asarray(p_ref)))
@@ -1213,7 +1212,7 @@ class Sauvegarde(Mission):
         try:
             meta = json.loads(brut_meta.decode("utf-8"))
         except Exception as exc:
-            return Verdict.echec(f"`modele.json` n'est pas un JSON valide : {exc}")
+            return Verdict.echec("`modele.json` n'est pas un JSON valide.", erreur=erreur_de(exc))
         for cle in ("date", "colonnes", "metriques"):
             if cle not in meta:
                 return Verdict.echec(f"`modele.json` n'a pas la clé `{cle}`.")
@@ -1306,7 +1305,7 @@ class FonctionPrediction(Mission):
         except ObjetNonTransmis:
             raise  # M-NO-06 : l'essai n'est pas compté (R-NO-10)
         except Exception as exc:
-            return Verdict.echec(f"`predire` échoue sur un profil du test : {exc}")
+            return Verdict.echec("`predire` échoue sur un profil du test.", erreur=erreur_de(exc))
         cols = list(ctx.decoupage[1].columns)
         X = pd.DataFrame(profils).reindex(columns=cols)
         pipe = pipeline_final(ctx)
@@ -1401,7 +1400,7 @@ class Suivi(Mission):
         try:
             d = pd.read_csv(io.BytesIO(brut))
         except Exception as exc:
-            return Verdict.echec(f"`experiences.csv` ne se lit pas : {exc}")
+            return Verdict.echec("`experiences.csv` ne se lit pas.", erreur=erreur_de(exc))
         cols = [normaliser_texte(c) for c in d.columns]
         manq = [c for c in ("date", "modele", "parametres", "score") if c not in cols]
         if manq:

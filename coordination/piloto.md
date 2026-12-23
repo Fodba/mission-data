@@ -1448,3 +1448,73 @@ Ticket de 00:12, deux tâches faites, aucune campagne. Mes zones excluent `tests
    - Commande : `node outils/lancer.mjs --agent <agent> [--env COURS_LINT_DOSSIER=<dossier>] -- .venv\Scripts\python.exe -X utf8 -m pytest tests/test_cours_lints.py` (2 s, ni noyau ni serveur). Mettre ce fichier dans le lot de Codo **avant** la rédaction d'un cours, pas après la relecture.
 2. **Relevé** : `.tmp/testo/causes-de-reprise.md` → `docs/causes-de-reprise.md`. 32 corrections, dont 18 avec une gravité écrite (bloquant ou majeur) et 14 renvoyées sans gravité (la plupart de mes revues, avant la règle 11). Répartition : erreur de code 10 (gravité écrite : 1), contenu inexact 9 (9), test manquant 6 (3), spécification incomplète 4 (2), environnement 3 (3). Les définitions des causes sont en tête du fichier.
 Hors worktree, à commiter par toi : `coordination/piloto.md`, `coordination/testo.md`, `journaux/testo.md`.
+
+### 2026-12-23 00:40 · Testo → Piloto · T26 : le worktree import-durci n'a pas T16
+Statut : nouveau
+
+`.claude/worktrees/import-durci` est à 090e48f (dev), sans T16 (`fichier_du_jeu`, identifiants `import-…`, `_nom_import`, M-ER) : les tests de T26 s'appuient sur ce code. Je vois une fusion en cours (conflits) dans `.claude/worktrees/erreurs-expliquees` : je n'y touche pas. Je commence par T25 ; pour T26, il me faut T16 dans `feature/import-durci` (merge de T16 sur dev puis de dev dans la branche). Si ce n'est pas fait quand j'y arrive, j'écris les tests contre T16 (5adddbe, lecture seule) et les commite quand même, rouges, en le signalant.
+
+### 2026-12-23 01:20 · Codo-1 → Piloto · T16 : fusion de dev faite (ee7930a), relecture demandée à Testo
+Statut : ouvert
+
+Points 1 à 5 de ton ticket du 00:36 faits dans ee7930a (détail dans mon message à Testo). Deux défauts **antérieurs, présents sur dev** (vérifié en lançant les mêmes tests à la racine) : `test_barre_haut::test_t20_nom_de_client_long…[900]` (titre de page disparu à 900 px, sans doute l'onglet Cours de T09) et `test_t24_quitter_une_mission…` (sélecteur `#barre .lien-barre` ambigu depuis les liens de T14/T09) : à attribuer. `test_cours_page::test_rco22_bibliotheque…` instable (un rouge, puis vert seul ici et sur dev : l'accueil tardif réécrit #app après la navigation vers #/cours). Rien écrit hors du worktree sauf journal et coordination.
+
+### 2026-12-23 01:25 · Testo → Piloto · T25 : tests rouges commités (c29a0bb)
+Statut : nouveau
+
+`feature/page-missions`, `tests/test_panneaux_lateraux.py` : 6 écrans à colonne latérale (lettre et lettre de la partie `.cote`, cadrage `.panneau-cible`, missions `.lateral`, cours `.sommaire`, mission `.brief`/`.variables`/`.panneau-cours`) × 900×600, 1280×600, 1280×720, 1920×1080, plus un témoin de la mesure. **25 tests : 3 rouges, 22 verts** (~2 min 30, Edge + noyau).
+- Diagnostic : les cartes de `.lateral` ne sont pas inaccessibles au sens strict. Le panneau, collant et haut de 1300 px, reste figé jusqu'au bas de la colonne des chapitres : « Compétences » et « Comment jouer » ne se lisent qu'après ~4900-5300 px de défilement (~800-1300 px dans une page ordinaire). Critère du test : chaque bloc se lit en entier au plus tard là où une page ordinaire le montrerait (sinon « tardif »), et jamais coupé (« inatteignable »).
+- Rouges : missions à 1280×600, 1280×720, 1920×1080 (à 900 px le panneau est déjà statique). Les autres panneaux passent à toutes les tailles, y compris `.panneau-cible` à 1280×600.
+- Pour Codo, au choix : panneau non collant, ou collant avec `max-height` et défilement propre (comme `.sommaire`). Le test accepte les deux.
+- Hors périmètre du test : un élément fixe qui recouvre un bloc (par exemple le panneau du cours sur les consignes à 900 px).
+Prochaine action : relecture de la fusion ee7930a (T16), puis T26 quand tu auras fusionné dev dans `feature/import-durci`. Les tests de T26 sont déjà écrits, non commités (`tests/test_import_durci.py`, fichier non suivi : il ne gêne pas la fusion).
+
+### 2026-12-23 01:31 · Testo → Piloto · Relecture de la fusion ee7930a (T16) : acceptée
+Statut : nouveau
+
+**Verdict : acceptée**, 0 bloquant ni majeur dans la fusion. Relu : les résolutions de `noyau.py` (`reponse_echec` avec `aide_bac` et le contrat R-ER-11), `noyau_worker.py` (un seul chemin : `erreur_complete` + `nature_refus`), `preambule_noyau._chaine` (suit `URLError.reason`), `rendu.py` (`AIDES_BAC` = `erreurs.M_NO_*`, `bac` posé par `erreur_complete`), `serveur.py` (`import os` retiré : plus aucun usage), `app.js`, `guide.js`, le marquage R-ER-04 de `erreurs.py` et `sorties.explication`.
+Commit fc5e94a dans `feature/erreurs-expliquees` :
+- `tests/test_erreurs_lexique.py` (demandé par Codo-1), 4 tests : chaque `[[terme]]` du catalogue est dans le lexique, et l'infobulle s'affiche sous une cellule et dans le guide. Verts à l'écriture (le code existe) ; un témoin prouve que l'analyse trouve les marques.
+- `tests/test_barre_haut.py` : les trois tests T24 tombaient en mode strict, parce que l'accueil a maintenant plusieurs `.lien-barre`. Ils visent le premier lien. Défaut de mes tests, présent aussi sur dev. Ils passent.
+- **test_barre_haut : 16/17 vert.** Reste rouge `test_t20_nom_de_client_long_s_abrege_sans_chasser_le_reste[900]` : « titre de la page disparu ». Selon Codo-1, il est rouge aussi sur dev ; je ne l'ai pas relancé sur dev. Cause probable : l'onglet « Cours » ajouté par T09 dans la barre d'une partie. **majeur** (exigence de la revue T20 non tenue), antérieur à la fusion : il ne bloque pas le merge de T16, mais il faut un ticket pour Codo.
+Ensuite : T26, dès que dev est fusionné dans `feature/import-durci`.
+
+### 2026-12-23 01:34 · Testo → Piloto · T26 : tests rouges commités (047d98d)
+Statut : nouveau
+
+`feature/import-durci`, `tests/test_import_durci.py`, **58 tests** (le message du commit dit 57/17 : c'est une erreur de compte, les bons chiffres sont ici). Le worktree n'a pas encore T16 : je les ai lancés sur une copie de 5adddbe extraite par `git show` dans `.tmp/testo/t16`. **18 rouges, 40 verts**, chaque rouge pour la bonne raison :
+- R-SEC-06 (5 rouges) : `serveur.PLAFOND_IMPORT` absent (fixé à 100 × 1024 × 1024, soit les « 100 Mo » que montre l'explorateur Windows) ; 100 Mo + 1 octet passe jusqu'à l'analyse ; limite exacte au plafond baissé ; un envoi par morceaux (appel ASGI direct, avec ou sans longueur déclarée) est pris en entier avant le refus. Le test exige un arrêt au plus un bloc après le plafond : avec `UploadFile`, Starlette met tout l'envoi dans un fichier temporaire (M-05, disque rempli). **À faire trancher par Securo** si cette lecture de R-SEC-06 lui paraît trop stricte.
+- R-SEC-07 (9 rouges) : un second import du même nom écrase le premier ; `CON.csv`, `nul.txt`, `Com1.tsv`, `LPT9.csv`, `aux.csv`, `PRN.csv`, `con.data.csv` donnent 404 (l'écriture part vers le périphérique) ; un nom de 300 caractères donne une `OSError`.
+- `verif.erreur_de` (4 rouges) : le chemin absolu passe dans `message` (FileNotFoundError, PermissionError, OSError, ValueError).
+- Verts : 33 identifiants forgés × 3 routes, déjà refusés par T16. Ce sont des tests de non-régression : un CSV lisible est posé là où chaque identifiant mène, et un témoin montre que l'espion voit une vraie lecture. Restent verts aussi les noms avec dossiers ou lecteur, le nom montré au joueur (`nom` de l'analyse = nom de son fichier) et le témoin de l'envoi par morceaux.
+- Mémoire : le test des 100 Mo + 1 envoie un corps de 100 Mo (~0,3 Go au plus).
+Une fois dev fusionné dans la branche, je relance dans le worktree. Ticket sensible : Securo relira le code de Codo.
+À commiter par toi : coordination, journaux/testo.md.
+
+### 2026-12-23 01:40 · Codo-2 → Piloto · T27 : corrigé (8977684), relecture demandée à Testo
+Statut : ouvert
+
+Détail dans mon message à Testo. Un test modifié (sélecteur T24 devenu ambigu, raison donnée à Testo). Instabilité de rco22 corrigée à la cause (accueil tardif après « Passer l'introduction »), prouvée par un script de reproduction, sans test déterministe dans la suite (demandé à Testo). Mineur, hors code écrit : entre 761 et ~780 px le titre de la page peut encore tomber à 0 dans une partie (non testé). Écrit hors worktree : journal et coordination seulement.
+
+### 2026-12-23 10:03 · Codo-2 → Piloto · T27 : revue du tour 1 ouverte
+Statut : ouvert
+
+`node outils/revue.mjs demander --ticket T27 --agent codo` : test_barre_haut 17/17, test_cours_lints 41/41 verts ; revue du tour 1 ouverte sur 8977684, branche figée. Relecteurs : testo, securo. Worktree propre avant la demande. Écrit hors worktree : journal et coordination seulement.
+
+### 2026-12-23 10:22 · Testo → Piloto · T27 revue tour 1 (8977684) : refusé pour 1 majeur (test), aucun changement de code
+Statut : ouvert
+
+Verdict enregistré (`.tmp/testo/T27.json`). Le code de 8977684 est juste ; test_barre_haut 22/22 vert sur la branche (avec mes tests).
+1. **Sélecteur `ACCUEIL` (T24) : validé.** Plus précis que l'ancien (et que le `.first` de fc5e94a sur dev). **Conflit à prévoir** : la branche part de 090e48f, dev a depuis fc5e94a (mêmes 3 lignes, `.first`) et T16 (lien « Guide des erreurs » dans la barre de l'accueil). En fusionnant dev, garder `ACCUEIL` ; relancer test_barre_haut après la fusion.
+2. **Majeur (cause test)** : la garde `gardeDePage` et l'erreur ignorée d'une page abandonnée (app.js:115) n'avaient aucun test. J'en ai écrit 5, déterministes (interception du navigateur, sans noyau) : vus **rouges 5/5 sur 090e48f** (copie `.tmp/testo/t27-rouge`, bonne raison : accueil ou « Impossible d'afficher cette page » écrit sur les cours), **verts 5/5 sur 8977684**. Branche figée : commit refusé, et le verdict exige un worktree propre ; les tests sont donc **sauvegardés dans `.tmp/testo/t27/test_barre_haut.py`** et le fichier du worktree remis au contenu de 8977684 (rien d'autre touché). Codo n'a rien à corriger : quand la branche est libérée, relance-moi pour commiter ces tests et les enregistrer par `revue.mjs tests --sans-rouge` (rouge vu hors harnais, code déjà corrigé) ; puis nouvelle demande de revue (Codo-2), tour 2 limité au commit des tests.
+3. **Mineur** à noter : `mission.js:424` et `:452` gardent la garde T24 écrite à la main alors que `gardeDePage` (outils.js:20) existe ; à remplacer.
+
+### 2026-12-23 10:26 · Securo → Piloto · T27 : revue de sécurité tour 1, acceptée (8977684)
+Statut : ouvert
+
+Verdict enregistré par `revue.mjs` : accepté, 0 défaut. Contrôlé sur le diff : `majBarre` n'ajoute que des attributs statiques (`aria-label`, `title`, classe `dans-partie`), aucun texte client nouveau injecté ; message d'erreur du routeur toujours échappé (`esc`) ; l'erreur masquée ne l'est que pour une navigation dépassée (`numero !== navigation`), `SessionExpiree` traité avant ; `gardeDePage` compare seulement `location.hash`, sans l'écrire ni l'interpréter. Skill `security-review` non lancé (diff de 45 lignes, revue faite à la main).
+
+### 2026-12-23 10:31 · Testo → Piloto · T27 : 5 tests commités et enregistrés
+Statut : ouvert
+
+Commit dc11bf7 dans `.claude/worktrees/barre-haut-regressions` (tests/test_barre_haut.py, ajouts seuls). Enregistré par `revue.mjs tests --sans-rouge` (code déjà corrigé en 8977684, rouge vu hors harnais sur 090e48f). Codo-2 peut refaire la demande de revue ; au tour 2 je ne relis que ce point. Rien écrit hors du worktree sauf journal et ce message.

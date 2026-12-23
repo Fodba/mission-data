@@ -3,7 +3,7 @@
 // Maquettes : graphisme/maquettes/introduction.html, accueil-dossier.html, carte-recit.html.
 // Les textes viennent du serveur (`recit.py`) ; tout ce qui en vient, ou que le joueur a saisi, est échappé ici
 // (R-SEC-09) : aucun texte du dossier n'est jamais interprété comme du HTML.
-import { api, esc, el, enLigne, nombre, avatar, toast, ROLES_JURY, SessionExpiree, gardeDePage } from "./outils.js";
+import { api, esc, el, enLigne, nombre, avatar, toast, ROLES_JURY, SessionExpiree, gardeDePage, montrerErreur } from "./outils.js";
 import { majBarre } from "./app.js";
 
 const INES = { nom: "Inès Garnier", demandeur: "cheffe" };
@@ -206,6 +206,7 @@ export function ficheEnCours(chemin) {
 export function modifierFiche(pid, fiche, apres) {
   const m = ouvrirModale(`<form class="formulaire-fiche" novalidate><div class="sur-titre">Fichier importé</div>
       <h2 id="modale-titre">Fiche du dossier</h2>${champsFiche(fiche || {})}
+      <div class="zone-erreur" aria-live="assertive"></div>
       <div class="actions-fiche"><button type="submit" class="btn primaire">Enregistrer</button>
         <button type="button" class="btn" data-fermer>Annuler</button></div></form>`);
   const form = m.querySelector("form");
@@ -216,7 +217,7 @@ export function modifierFiche(pid, fiche, apres) {
       await api(`/api/parties/${pid}/fiche`, { method: "PUT", corps: lire() });
       m.fermer();
       apres();
-    } catch (err) { if (!(err instanceof SessionExpiree)) toast(err.message, 5000); }
+    } catch (err) { montrerErreur(form.querySelector(".zone-erreur"), err); }
   });
 }
 

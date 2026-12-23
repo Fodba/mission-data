@@ -98,3 +98,7 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 00:11 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 00:26 · T16 revue (5adddbe) : fichier_du_jeu relu (préfixes, séparateurs, .., :, name), _lire/MSG sans texte d'exception, gestionnaire global M-ER-09 (debug désactivé), noyau : type seul, reprendre_erreur (schéma fermé), client échappé (blocJeu, rendreErreur, guide.js, lienCours). pytest test_erreurs_jeu -k 'rsec or rer21' : 19 réussis. 2 mineurs : verif.py:54 str(exc) d'une exception du serveur ; aucun test d'identifiant forgé. Plan : R-SEC-06/07 sans ticket ; T16 non marqué sensible. Skill security-review non utilisé (revue faite à la main).
 - 00:26 · FIN : T16 accepté côté sécurité (0 bloquant, 0 majeur, 2 mineurs) ; à commiter par Piloto : coordination/piloto.md, journaux/securo.md
+- 10:25 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 10:25 · T27 tour 1 : début revue sécurité (8977684)
+- 10:26 · T27 tour 1 : verdict accepté, 0 défaut ; message à Piloto
+- 10:26 · FIN : T27 tour 1 rendu (accepté) ; rien en attente

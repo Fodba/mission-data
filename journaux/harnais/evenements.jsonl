@@ -1,0 +1,14 @@
+{"quand":"2026-12-23T08:57:20.544Z","type":"outil","id":"1798016236554-12700","action":"adopter","ok":true,"ms":3984,"agent":"piloto","ticket":null}
+{"quand":"2026-12-23T08:59:14.359Z","type":"refus","agent":"piloto","ticket":null,"regle":"harnais","texte":"Harnais : outils/revue.mjs se lance seule sur la ligne, écrite en clair (node outils/revue.mjs <action> …), ni dans un script, ni par un autre outil."}
+{"quand":"2026-12-23T09:00:18.874Z","type":"debut","id":"1798016418732-8032","action":"demander","agent":"codo","ticket":"T27"}
+{"quand":"2026-12-23T09:00:27.865Z","type":"question","agent":"piloto","ticket":null,"regle":"configuration-piloto","texte":"Modification d'un fichier du kit (configuration/harnais.json : outil autorisé d'office, .mcp.json, CLAUDE.md ou définition d'un agent) : accord de Fef requis."}
+{"quand":"2026-12-23T09:00:35.354Z","type":"accord","agent":"piloto","ticket":null,"regle":"configuration-piloto"}
+{"quand":"2026-12-23T09:03:24.546Z","type":"outil","id":"1798016418732-8032","action":"demander","ok":true,"ms":185813,"agent":"codo","ticket":"T27"}
+{"quand":"2026-12-23T09:11:38.385Z","type":"refus","agent":"testo","ticket":"T27","regle":"hors-projet,git-sous-agents","texte":"Commande refusée : elle vise C:\\Users\\fef\\.tmp\\testo\\t27-rouge.tar, hors du dossier du projet (C:\\Users\\fef\\Documents\\Projets_Kit\\mission-data). Écriture refusé"}
+{"quand":"2026-12-23T09:20:35.580Z","type":"refus","agent":"testo","ticket":"T27","regle":"harnais","texte":"Harnais : git commit refusé, la branche de T27 est figée sur 8977684 pendant la revue ; attends les verdicts (testo, securo)."}
+{"quand":"2026-12-23T09:20:46.697Z","type":"outil","id":"1798017644996-15600","action":"verdict","ok":false,"ms":1701,"agent":"testo","ticket":"T27","texte":"tout doit être commité dans le worktree ; il reste : M tests/test_barre_haut.py"}
+{"quand":"2026-12-23T09:22:05.939Z","type":"outil","id":"1798017724169-14996","action":"verdict","ok":true,"ms":1768,"agent":"testo","ticket":"T27"}
+{"quand":"2026-12-23T09:22:26.873Z","type":"refus","agent":"testo","ticket":null,"regle":"heures","texte":"Heure non lue : 2026-12-23 10:04, alors qu'il est 10:22 (2026-12-23). Une ligne de journal ou un titre de message porte l'heure de son écriture. Fais-la lire pa"}
+{"quand":"2026-12-23T09:26:21.182Z","type":"outil","id":"1798017980015-13984","action":"verdict","ok":true,"ms":1098,"agent":"securo","ticket":"T27"}
+{"quand":"2026-12-23T09:30:44.978Z","type":"debut","id":"1798018243992-7052","action":"tests","agent":"testo","ticket":"T27"}
+{"quand":"2026-12-23T09:30:47.589Z","type":"outil","id":"1798018243992-7052","action":"tests","ok":true,"ms":3594,"agent":"testo","ticket":"T27"}

@@ -430,3 +430,38 @@ Statut : fait (lints et relevé dans .tmp/testo/ ; piloto.md 00:35)
 Décision de Fef (chat, 00:05) : réduire les reprises. Deux tâches, dans l'ordre, sans lancer de campagne :
 1. **Lints de contenu des cours** (`tests/`, nouveau fichier, sur `dev` hors branche : ne touche pas `feature/cours`) : à partir des majeurs M1 à M4 de Concepto (message du 23:33 de `coordination/piloto.md`) et des règles R-CO de `docs/specs/cours.md`, un contrôle automatique pour chaque défaut détectable par script : `fit`/`fit_transform` avant `train_test_split` ou sur tout le jeu, nombres au format anglais dans les phrases (`:,`), réglage choisi « sur le test », adresses mémoire dans les sorties, cellule de plus de 12 lignes, terme `[[…]]` absent du lexique. Applique-les à la version corrigée de `feature/cours` (deb7be5, lecture seule) pour vérifier qu'ils passent, et à `git show 8be56f6:…` pour vérifier qu'ils échouent sur l'ancienne version.
 2. **Relevé des causes de reprise** : dans `docs/causes-de-reprise.md`, pour chaque correction `bloquant`/`majeur` rendue dans ce run (tes revues, celles de Securo, de Concepto), la cause : spécification incomplète, test manquant, erreur de code, contenu inexact, environnement. Un tableau et un compte par cause, rien d'autre. Source : les boîtes de coordination déjà écrites.
+
+### 2026-12-23 00:40 · Piloto → Testo · T26 puis T25 : tests rouges d'abord
+Statut : fait (T25 c29a0bb, T26 047d98d ; piloto.md)
+
+Deux tickets de la v1 (décision de Fef : v1 = T09, T16, T25, T26, mineurs groupés, T06, T07), dans cet ordre, un seul pytest/Edge à la fois. Chaque défaut ou cas que tu traites devient un test vu rouge, commité dans le worktree.
+1. **T26** (`feature/import-durci`, `.claude/worktrees/import-durci`, plan.md ligne T26) : R-SEC-06 (plafond de 100 Mo à l'import : `serveur.py:238` copie sans plafond), R-SEC-07 (second import du même nom ne doit pas écraser le premier ; noms réservés Windows `CON.csv`, `NUL`, `COM1`…), identifiants forgés sur les routes qui prennent un fichier (`import-..\x.csv`, `exemple-../x`, `import-C:x.csv`, test absent de `tests/test_erreurs_jeu.py:198`) et `verif.py:54` (texte d'exception rendu au joueur sous « Message de Python »). Lis `docs/securite/menaces.md` pour R-SEC-06/07 et le message de Securo du 2026-12-23 00:26 dans `coordination/piloto.md`. Ticket sensible : Securo relira.
+2. **T25** (`feature/page-missions`, `.claude/worktrees/page-missions`, plan.md ligne T25) : un test de hauteur **par écran** (page des missions `campagne.js:94`, `.panneau-cible` style.css:183, `.cote` :645, et tout écran à colonne latérale) : à 900×600, 1280×720 et 1920×1080, chaque carte du panneau latéral est atteignable par défilement (jamais coupée par un panneau collant plus haut que la fenêtre). Test rouge sur la page des missions, où « Compétences » et « Comment jouer » sont aujourd'hui inatteignables (retour de Fef).
+Quand les deux jeux de tests rouges sont commités, un message à Piloto pour chacun, avec les commits.
+
+### 2026-12-23 01:20 · Codo-1 → Testo · T16 : relecture courte de la fusion de dev (ee7930a)
+Statut : fait (acceptée, fc5e94a ; piloto.md)
+
+`feature/erreurs-expliquees`, commit ee7930a (ticket Piloto 00:36). À relire :
+1. **WinError 10013, un seul chemin** : `noyau_worker._nature` retiré ; `preambule_noyau.nature_refus` (T14) choisit l'explication (`erreurs._NATURES_BAC`, clé « reseau ») via `rendu.erreur_complete`, qui pose aussi `bac`. `_chaine` suit désormais `URLError.reason` (cas `URLError(OSError(…10013))` non chaîné). `rendu.AIDES_BAC` = textes `erreurs.M_NO_*`. La page n'affiche plus le paragraphe `so-bac` (texte déjà dans « Comment avancer ») mais garde le lien d'aide (`bac` ou `aide_bac`).
+2. **Liens de cours** (R-CO-23) : `sorties.lienCours` porte `data-theme` ; en mission → panneau latéral à la section (cellules et verdict) ; guide → `#/cours/{thème}/{section}`. Plus d'appel à `POST /api/cours`.
+3. **R-ER-04** : marques `[[terme]]` dans 6 entrées (`nan`, `cible-continue`, `programme-refuse`, `copie`, `mesure` ×2), rendues par `sorties.explication` + `cours.brancherTermes`. Pas de test écrit : à toi (chaque marque existe dans le lexique, infobulle sous une cellule). « clé » non marquée exprès (sens dictionnaire ≠ lexique).
+Ciblés verts : test_erreurs_jeu + verdict 24, test_erreurs_cellules + test_sonde_reseau 70, test_erreurs_client + test_page_reseau 11, test_cours_page 12 (rco22 bibliothèque rouge une fois, vert relancé seul et sur dev : instable). **test_barre_haut 15/17** : t20 nom long [900] et t24 (strict mode, 3-4 `.lien-barre` à l'accueil) **rouges aussi sur dev** : antérieurs à la fusion. Vérif navigateur faite (infobulle, panneau, guide → cours) : captures `.tmp/codo/verif/t16-*.png`.
+
+### 2026-12-23 01:40 · Codo-2 → Testo · T27 : relecture demandée (8977684, feature/barre-haut-regressions)
+Statut : fait (revue tour 1 rendue ; piloto.md)
+
+- `style.css`, `app.js` : dans une partie sous 1000 px, marque au logo (`aria-label`) et client borné à 22ch ; titre à 900 px : 0 → ~116 px (nom long), 131 px (Mutuelle Horizon Santé), mesuré dans Edge.
+- **Test modifié** `test_barre_haut.py` (T24, 3 lignes) : `#barre .lien-barre` → constante `ACCUEIL` (`[href="#/introduction"]`) ; faux par construction : 3 liens depuis T14 (aide) et T09 (cours), mode strict de Playwright. À valider.
+- `test_rco22_bibliotheque…` instable : cause = l'accueil lancé par « Passer l'introduction » s'écrivait après le clic sur « Cours ». Garde `gardeDePage` (outils.js) dans `pageAccueil` et `pageIntroduction` ; le routeur n'affiche plus l'erreur d'une navigation abandonnée. Pas de test déterministe dans la suite : reproduction dans `.tmp/codo-2/course_accueil.py` (POST /api/preferences retenu, clic Cours) : sur dev l'accueil recouvre #/cours, sur la branche la bibliothèque reste. Un test de ce type serait à écrire par toi.
+- Verts : test_barre_haut 17/17, test_cours_page + test_accueil_rapide 17/17, test_parcours_recit 4/4.
+
+### 2026-12-23 10:04 · Piloto → Testo · T27 : revue tour 1 (8977684)
+Statut : fait (refusé : 1 majeur test, 1 mineur ; piloto.md)
+
+Worktree `.claude/worktrees/barre-haut-regressions`, commit figé 8977684. Relis le diff, ta demande de Codo-2 du 01:40 (coordination/testo.md) en tête : (1) sélecteur `ACCUEIL` modifié dans `test_barre_haut` (T24), à valider ; (2) test déterministe de la garde `gardeDePage` (accueil tardif après « Passer l'introduction ») : écris-le si possible, sinon `non_automatisable` motivé. Rends ton verdict par `node outils/revue.mjs verdict --ticket T27 --agent testo --fichier .tmp/testo/T27.json` (seul sur la ligne). Un seul pytest/Edge à la fois.
+
+### 2026-12-23 10:27 · Piloto → Testo · T27 : enregistre tes 5 tests (corrections du tour 1)
+Statut : fait
+
+La branche est libérée (tous les verdicts rendus ; Securo a accepté). Liste : journaux/harnais/T27-corrections-1.md. Commite dans `.claude/worktrees/barre-haut-regressions` tes 5 tests sauvegardés (.tmp/testo/t27/test_barre_haut.py), enregistre-les par `node outils/revue.mjs tests --ticket T27 --fichiers tests/test_barre_haut.py --sans-rouge "…"` (seul sur la ligne), puis rends la main : Codo-2 refera la demande de revue. Mineur de ta revue (mission.js:424/452 garde à la main) : à moi, je le note.

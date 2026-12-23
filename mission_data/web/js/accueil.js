@@ -1,7 +1,7 @@
 // Accueil (R-SC-06, maquette graphisme/maquettes/accueil-dossier.html) : les exemples présentés en dossiers
 // clients, le dépôt « Apporter votre propre dossier », les parties en cours avec leur client et leur question.
 // Au premier lancement, l'introduction s'ouvre à sa place (R-SC-05).
-import { api, esc, nombre, anneau, toast, gardeDePage } from "./outils.js";
+import { api, esc, nombre, anneau, toast, gardeDePage, montrerErreur } from "./outils.js";
 import { majBarre } from "./app.js";
 import { pageIntroduction } from "./recit.js";
 
@@ -60,6 +60,7 @@ export async function pageAccueil(app) {
         <button type="button" class="btn primaire" data-choisir>Choisir un fichier CSV</button>
         <p class="petit" aria-live="polite" data-etat>Séparateur, décimales et encodage sont détectés.</p>
         <input type="file" id="fichier" accept=".csv,.txt,.tsv" hidden>
+        <div id="erreur-import" class="zone-erreur" aria-live="assertive"></div>
       </div>
       <section class="carte reprendre" aria-labelledby="titre-reprendre">
         <div class="sur-titre accent">Reprendre</div><strong id="titre-reprendre">Vos parties en cours</strong>${reprendre}
@@ -83,7 +84,7 @@ export async function pageAccueil(app) {
       location.hash = `#/fiche?chemin=${encodeURIComponent(r.chemin)}`;
     } catch (e) {
       etat.textContent = "Séparateur, décimales et encodage sont détectés.";
-      toast(e.message, 5000);
+      montrerErreur(app.querySelector("#erreur-import"), e);
     }
   };
   depot.addEventListener("click", () => entree.click());

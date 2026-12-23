@@ -135,7 +135,12 @@ function traiter(entree) {
     }
     case 'SubagentStart': {
       const type = entree.agent_type;
-      if (!ROLES.has(type)) return;
+      if (!ROLES.has(type)) {
+        // Pas de journal, mais une place occupée (agents_paralleles, harnais.mjs).
+        etat.actifs[entree.agent_id] = maintenant;
+        etat.agents[entree.agent_id] = null;
+        break;
+      }
       let journal = etat.agents[entree.agent_id];
       if (!journal) {
         const i = etat.attente.findIndex((x) => x.type === type);
@@ -149,8 +154,8 @@ function traiter(entree) {
     }
     case 'SubagentStop': {
       const type = entree.agent_type;
-      if (!ROLES.has(type)) return;
       arreter(entree.agent_id);
+      if (!ROLES.has(type)) break;
       const journal = etat.agents[entree.agent_id] || journalDeTranscription(entree.agent_transcript_path) || UNIQUE[type] || null;
       if (!journal) return;
       etat.agents[entree.agent_id] = journal;
