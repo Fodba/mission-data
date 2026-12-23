@@ -151,12 +151,16 @@ def _journal(evenement: str, args: tuple) -> None:
 
 
 def _chaine(exc: BaseException):
-    """L'exception et ses causes (`__cause__`, `__context__`), sans boucle."""
+    """L'exception et ses causes (`__cause__`, `__context__`), sans boucle.
+
+    Une `urllib.error.URLError` porte l'`OSError` de la connexion refusée dans `reason`, sans toujours la chaîner (une
+    bibliothèque peut la construire elle-même) : `reason` est alors suivie en premier."""
     vues = set()
     while exc is not None and id(exc) not in vues and len(vues) < 20:
         vues.add(id(exc))
         yield exc
-        exc = exc.__cause__ or exc.__context__
+        raison = getattr(exc, "reason", None)
+        exc = raison if isinstance(raison, BaseException) else (exc.__cause__ or exc.__context__)
 
 
 def _refus_reseau(exc: BaseException) -> bool:

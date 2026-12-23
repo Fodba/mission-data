@@ -6,8 +6,10 @@ Le serveur ne sert rien tant que `configurer` n'a pas été appelé : `__main__.
 from __future__ import annotations
 
 import mimetypes
+import re
 import shutil
 import threading
+import traceback
 import warnings
 from pathlib import Path
 
@@ -21,9 +23,12 @@ from pydantic import BaseModel
 from . import aide_bac
 from . import cours as C
 from . import donnees as D
+from . import erreurs
+from . import messages as MSG
 from . import preferences as PREF
 from . import recit as R
 from .competences import COMPETENCES, DOMAINES
+from .contexte import CibleRefusee
 from .missions import PAR_ID
 from .missions import prechauffer
 from .missions.base import CHAPITRES
@@ -58,8 +63,16 @@ app.add_middleware(MiddlewareGarde, garde=garde)
 @app.exception_handler(PartieSupprimee)
 def _partie_supprimee(_requete, _exc):
     """Une partie supprimée pendant la requête (une ouverture de mission qui attendait son verrou, par exemple)
-    répond comme une partie absente : 404, au lieu d'une erreur interne."""
-    return JSONResponse({"detail": "partie introuvable"}, status_code=404)
+    répond comme une partie absente : 404 avec M-ER-05, au lieu d'une erreur interne."""
+    return JSONResponse({"detail": MSG.detail("M-ER-05")}, status_code=404)
+
+
+@app.exception_handler(Exception)
+def _erreur_imprevue(_requete, _exc):
+    """Toute exception que personne n'a prévue : M-ER-09, jamais sa trace ni son texte (R-ER-21, R-SEC-11). La trace
+    va dans la console du jeu, que seul le joueur voit."""
+    traceback.print_exc()
+    return JSONResponse({"detail": MSG.detail("M-ER-09")}, status_code=500)
 
 
 def configurer(port: int, secret: str) -> None:
@@ -92,11 +105,45 @@ def _partie(pid: str) -> Partie:
     try:
         p = registre.obtenir(pid)
     except KeyError:
-        raise HTTPException(404, "partie introuvable") from None
+        raise MSG.erreur(404, "M-ER-05") from None
+    except (ValueError, OSError):  # `partie.json` abîmé ou illisible : la partie existe, mais ne s'ouvre pas (M-ER-10)
+        traceback.print_exc()
+        raise MSG.erreur(500, "M-ER-10", "E-PARTIE-01") from None
     if not getattr(p, "_prechauffe", False):
         p._prechauffe = True
         threading.Thread(target=lambda: prechauffer(p.ctx), daemon=True).start()
     return p
+
+
+PREFIXE_EXEMPLE = "exemple-"
+PREFIXE_IMPORT = "import-"
+_CARACTERES_REFUSES = set('<>:"|?*\\/\x00')
+
+
+def identifiant_exemple(fichier: Path) -> str:
+    """Identifiant d'un exemple du jeu : `exemple-<nom sans extension>` (R-SEC-05, R-ER-25 : jamais un chemin)."""
+    return PREFIXE_EXEMPLE + fichier.stem
+
+
+def identifiant_import(fichier: Path) -> str:
+    """Identifiant d'un fichier importé : `import-<nom du fichier>`."""
+    return PREFIXE_IMPORT + fichier.name
+
+
+def fichier_du_jeu(identifiant: str) -> Path:
+    """Fichier désigné par son identifiant (`exemple-…`, `import-…`), 404 avec M-ER-11 sinon (R-SEC-05).
+
+    Un chemin, absolu ou non, ne mène nulle part : seuls les fichiers de `exemples/` et ceux que le jeu a importés se
+    désignent, par un nom sans séparateur de dossier ni `..`. Rien n'est ouvert avant ce contrôle."""
+    for prefixe, dossier, extension in ((PREFIXE_EXEMPLE, EXEMPLES, ".csv"), (PREFIXE_IMPORT, IMPORTS, "")):
+        if identifiant.startswith(prefixe):
+            nom = identifiant[len(prefixe):] + extension
+            valide = (nom not in ("", extension) and ".." not in nom and not (_CARACTERES_REFUSES & set(nom))
+                      and Path(nom).name == nom)
+            if valide and (dossier / nom).is_file():
+                return dossier / nom
+            break
+    raise MSG.erreur(404, "M-ER-11")
 
 
 def _mission(mid: str):
@@ -151,7 +198,7 @@ def accueil():
         except Exception:  # un exemple illisible ne doit pas empêcher d'afficher les autres
             continue
         nom = R.nom_exemple(f)
-        exemples.append({"chemin": str(f), "nom": f.stem, "lignes": len(df), "colonnes": len(df.columns),
+        exemples.append({"chemin": identifiant_exemple(f), "nom": f.stem, "lignes": len(df), "colonnes": len(df.columns),
                          "apercu": list(df.columns)[:8], "dossier": R.presentation(nom) if nom else None})
     bareme = {"points": POINTS_BASE, "indice": COUT_INDICE, "essai": COUT_ESSAI, "plancher": PLANCHER}
     return {"exemples": exemples, "parties": registre.lister(), "bareme": bareme}  # barème : introduction
@@ -173,29 +220,48 @@ class Chemin(BaseModel):
     chemin: str
 
 
+def _nom_import(nom: str) -> str:
+    """Nom sûr du fichier importé : sans dossier, sans caractère interdit sous Windows ni `..` (R-SEC-05)."""
+    nom = Path(nom.replace("\\", "/")).name
+    nom = "".join("_" if c in _CARACTERES_REFUSES or ord(c) < 32 else c for c in nom)
+    return re.sub(r"\.{2,}", ".", nom).strip(" .") or "fichier.csv"
+
+
 @app.post("/api/importer")
 async def importer(fichier: UploadFile = File(...)):
+    """Copie le fichier envoyé dans le dossier des imports, puis rend son cadrage (`analyser`) ; `chemin` du résultat
+    est son identifiant, que la page renvoie ensuite à `/api/lettre` et à `/api/parties`."""
     if not fichier.filename.lower().endswith((".csv", ".txt", ".tsv")):
-        raise HTTPException(400, "Le fichier doit être un CSV.")
+        raise MSG.erreur(400, "M-ER-15", "E-LECTURE-04")
     IMPORTS.mkdir(parents=True, exist_ok=True)
-    cible = IMPORTS / Path(fichier.filename).name
+    cible = IMPORTS / _nom_import(fichier.filename)
     with cible.open("wb") as f:
         shutil.copyfileobj(fichier.file, f)
-    return analyser(Chemin(chemin=str(cible)))
+    return analyser(Chemin(chemin=identifiant_import(cible)))
+
+
+def _lire(chemin: Path):
+    """Lit le CSV `chemin` ; un fichier illisible ou trop petit donne le message M-ER qui lui correspond (R-ER-21),
+    jamais le texte de l'exception. Rend `(tableau, format)`."""
+    try:
+        df, fmt = D.lire_csv(chemin)
+    except D.ErreurLecture as echec:
+        ident, code = {"encodage": ("M-ER-06", "E-LECTURE-01"), "vide": ("M-ER-07", "E-LECTURE-02"),
+                       "separateur": ("M-ER-12", "E-LECTURE-03")}[echec.genre]
+        raise MSG.erreur(400, ident, code) from None
+    except Exception:
+        traceback.print_exc()
+        raise MSG.erreur(400, "M-ER-09", "E-LECTURE-05") from None
+    if len(df.columns) < 2 or len(df) < 30:
+        raise MSG.erreur(400, "M-ER-07", "E-LECTURE-02")
+    return df, fmt
 
 
 @app.post("/api/analyser")
 def analyser(req: Chemin):
     """Aperçu et cadrage possible d'un fichier ; `dossier` : celui de l'exemple (cible suggérée, sens des colonnes)."""
-    chemin = Path(req.chemin)
-    if not chemin.exists():
-        raise HTTPException(404, "Fichier introuvable.")
-    try:
-        df, fmt = D.lire_csv(chemin)
-    except Exception as exc:
-        raise HTTPException(400, f"Lecture impossible : {exc}") from None
-    if len(df.columns) < 2 or len(df) < 30:
-        raise HTTPException(400, "Il faut au moins 2 colonnes et 30 lignes pour mener une mission.")
+    chemin = fichier_du_jeu(req.chemin)
+    df, fmt = _lire(chemin)
     if len(df) > D.MAX_LIGNES:
         df_profil = df.sample(D.MAX_LIGNES, random_state=42)
     else:
@@ -212,7 +278,7 @@ def analyser(req: Chemin):
                             "annexe": annexe.description if annexe else None, "pieges": pieges,
                             "variables": num + cat, "utilisable": bool(num or cat)}
     exemple = R.nom_exemple(chemin)
-    return {"chemin": str(chemin), "nom": chemin.stem, "lignes": len(df), "colonnes": list(df.columns),
+    return {"chemin": req.chemin, "nom": chemin.stem, "lignes": len(df), "colonnes": list(df.columns),
             "format": vars(fmt), "nom_separateur": D.NOMS_SEPARATEURS.get(fmt.separateur, fmt.separateur),
             "profil": apercu_colonnes(df_profil, profil), "cibles": cibles, "taches": taches,
             "apercu": lignes(df, 12),
@@ -229,13 +295,8 @@ class DemandeLettre(BaseModel):
 def lettre(req: DemandeLettre):
     """Lettre du client avant le cadrage (R-SC-08) : celle de l'exemple, ou une lettre construite à partir de la
     fiche et des faits mesurés sur le fichier importé (R-SC-16)."""
-    chemin = Path(req.chemin)
-    if not chemin.is_file():
-        raise HTTPException(404, "Fichier introuvable.")
-    try:
-        df, _ = D.lire_csv(chemin)
-    except Exception as exc:
-        raise HTTPException(400, f"Lecture impossible : {exc}") from None
+    chemin = fichier_du_jeu(req.chemin)
+    df, _ = _lire(chemin)
     exemple = R.nom_exemple(chemin)
     fiche = None if exemple or req.fiche is None else req.fiche.propre()
     dossier = R.resoudre(exemple, fiche, None)
@@ -254,10 +315,16 @@ class Creation(BaseModel):
 @app.post("/api/parties")
 def creer_partie(req: Creation):
     """Crée la partie ; une fiche hors limites a déjà été refusée (422) par le schéma, avant toute écriture."""
+    source = fichier_du_jeu(req.chemin)  # avant toute écriture : un chemin qui n'est pas un identifiant ne crée rien
     try:
-        p = Partie.creer(Path(req.chemin), req.cible, req.nom, req.fiche.propre() if req.fiche else None)
-    except Exception as exc:
-        raise HTTPException(400, f"Impossible de créer la partie : {exc}") from None
+        p = Partie.creer(source, req.cible, req.nom, req.fiche.propre() if req.fiche else None)
+    except CibleRefusee as refus:
+        raise MSG.erreur(400, "M-ER-08", "E-CIBLE-01", raison=refus.raison) from None
+    except D.ErreurLecture:
+        raise MSG.erreur(400, "M-ER-06", "E-LECTURE-01") from None
+    except Exception:
+        traceback.print_exc()
+        raise MSG.erreur(400, "M-ER-09", "E-PARTIE-02") from None
     registre.ajouter(p)
     if PRECHAUFFAGE_NOYAU:  # avant le calcul ci-dessous, qui dure : le noyau se prépare pendant ce temps (T23)
         registre.prechauffer(p)
@@ -280,7 +347,7 @@ def supprimer_partie(pid: str):
     try:
         registre.supprimer(pid)
     except KeyError:
-        raise HTTPException(404, "partie introuvable") from None
+        raise MSG.erreur(404, "M-ER-05") from None
     return {"ok": True}
 
 
@@ -300,8 +367,8 @@ def modifier_fiche(pid: str, req: R.Fiche):
     p = _partie(pid)
     try:
         p.modifier_fiche(req.propre())
-    except ValueError as exc:
-        raise HTTPException(409, str(exc)) from None
+    except ValueError:
+        raise MSG.erreur(409, "M-ER-13") from None
     return {"dossier": R.public(p.dossier_client()), "fiche": p.fiche()}
 
 
@@ -352,9 +419,11 @@ def executer(pid: str, req: Execution):
     with p.verrou:
         try:
             noyau = p.noyau_pour_cellule(req.mission)
-        except ErreurNoyau as exc:  # bac à sable impossible (M-NO-01) : une réponse de cellule, pas une erreur 500
-            return Noyau.reponse_echec(str(exc), redemarre=False, aide_bac=getattr(exc, "etape", None) is not None)
+        except ErreurNoyau as echec:  # bac à sable impossible (M-NO-01) : une réponse de cellule, pas une erreur 500
+            return Noyau.reponse_echec(echec.texte, redemarre=False,
+                                       aide_bac=getattr(echec, "etape", None) is not None)
         res = noyau.executer(req.code)
+    p.noter_execution(res["ok"])  # R-ER-15 : une soumission juste après une erreur ne compte pas
     return res
 
 
@@ -379,9 +448,11 @@ def soumettre(pid: str, mid: str, req: Soumission):
     p = _partie(pid)
     try:
         return p.soumettre(mid, req.reponses)
-    except Exception as exc:  # une vérification qui plante ne doit pas laisser le joueur sans réponse
-        return JSONResponse({"ok": False, "message": f"La vérification n'a pas pu aboutir : {exc}", "details": [],
-                             "gain": 0, "suivi": p._suivi_public(mid)})
+    except Exception:  # une vérification qui plante ne doit pas laisser le joueur sans réponse
+        traceback.print_exc()
+        imprevu = MSG.detail("M-ER-09", "E-VERIF-01")
+        return JSONResponse({"ok": False, "message": imprevu["quoi"], "details": [], "gain": 0,
+                             "suivi": p._suivi_public(mid), "message_jeu": imprevu})
 
 
 @app.post("/api/parties/{pid}/missions/{mid}/indice")
@@ -431,6 +502,12 @@ def redemarrer(pid: str):
     with p.verrou:
         p.redemarrer_noyau()
     return {"ok": True}
+
+
+@app.get("/api/guide-erreurs")
+def guide_erreurs():
+    """Guide des erreurs (R-ER-10) : une fiche par entrée du catalogue, calculée depuis `erreurs.ENTREES`."""
+    return {"fiches": erreurs.guide()}
 
 
 # ---------------------------------------------------------------------------

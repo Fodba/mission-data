@@ -16,7 +16,6 @@ texte. Les autres descriptions ne contiennent que du texte, que la page échappe
 from __future__ import annotations
 
 import builtins
-import difflib
 import html
 import io
 import math
@@ -27,6 +26,8 @@ import traceback
 
 import numpy as np
 
+from . import erreurs
+
 ESPACE_FIN = "\u202f"  # espace fine insécable : séparateur des milliers
 MOINS = "\u2212"
 MAX_TEXTE = 20_000
@@ -36,6 +37,7 @@ MAX_COLONNES_TABLE = 20
 MAX_ELEMENTS = 60
 MAX_CASES_ARRAY = 120
 EXPOSANTS = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+MAX_AVERTISSEMENTS = 50  # avertissements différents gardés par cellule ; les identiques sont déjà regroupés (×n)
 TECHNIQUES = ("FutureWarning", "DeprecationWarning", "PendingDeprecationWarning")
 
 
@@ -533,9 +535,16 @@ def _sortie(it) -> dict | None:
         return {"type": "ligne", "segments": [s for s in map(_segment, segments) if s is not None]}
     if genre == "avertissement":
         nombre = _entier(it.get("nombre"), 1)
-        return {"type": "avertissement", "categorie": _texte(it.get("categorie")), "message": _texte(it.get("message")),
+        categorie = _texte(it.get("categorie"))
+        generique = erreurs.expliquer_avertissement(categorie, "")
+        return {"type": "avertissement", "categorie": categorie, "message": _texte(it.get("message")),
                 "nombre": nombre if nombre >= 1 else 1, "ligne": _entier(it.get("ligne")),
-                "technique": it.get("technique") is True}
+                "technique": it.get("technique") is True,
+                "titre": _texte_ou(it.get("titre"), generique["titre"]),
+                "quoi": _texte_ou(it.get("quoi"), generique["quoi"]),
+                "pourquoi": _texte_ou(it.get("pourquoi"), generique["pourquoi"]),
+                "que_faire": _texte_ou(it.get("que_faire"), generique["que_faire"]),
+                "cours": _lien(it.get("cours")), "guide": _lien(it.get("guide")) or "avertissement-inconnu"}
     if genre == "objet":
         return {"type": "objet", "legende": _texte(it.get("legende")), "valeur": completer(it.get("valeur"))}
     return None
@@ -559,38 +568,51 @@ def _ligne_de_pile(l: dict) -> dict:
     return ligne
 
 
-M_NO_05 = ("Le bac à sable n'autorise pas le noyau à lancer d'autres programmes (ni `subprocess`, ni `multiprocessing`, "
-           "ni `backend=\"loky\"`). `n_jobs` fonctionne quand même, par fils, quand le calcul est lancé directement "
-           "dans la cellule.")
-M_NO_07 = ("Le noyau n'écrit que dans le dossier de travail de la partie. Utilisez un chemin relatif, par exemple "
-           "`modeles/modele.joblib`.")
-M_NO_10 = ("Le bac à sable ne lit que les fichiers de la partie. Pour utiliser un autre fichier, ajoutez-le avec "
-           "« Ajouter un fichier… » (panneau Fichiers de la partie), puis lisez-le avec "
-           "`pd.read_csv(FICHIERS / \"nom.csv\")`.")
-M_NO_15 = ("Le bac à sable bloque les connexions du noyau vers Internet. Téléchargez le fichier avec votre navigateur, "
-           "puis ajoutez-le avec « Ajouter un fichier… ».")
-AIDES_BAC = {"processus": M_NO_05, "ecriture": M_NO_07, "lecture": M_NO_10, "reseau": M_NO_15}
-"""Aide affichée sous une erreur que le bac à sable a provoquée (R-NO-06, R-NO-09, R-NO-15, R-NO-17). Le noyau ne dit
-que la nature du refus (`preambule_noyau.nature_refus`), une valeur de cette liste fermée ; le texte vient du
-serveur."""
+def _texte_ou(x, defaut: str) -> str:
+    """Texte non vide reçu tel quel, sinon `defaut` : les trois textes d'une explication ne sont jamais vides."""
+    return x if type(x) is str and x.strip() else defaut
+
+
+def _lien(x) -> str | None:
+    """Identifiant de section de cours ou de thème (`pd.selection`, `T03`), sinon `None`."""
+    return x if type(x) is str and re.fullmatch(r"[A-Za-z0-9._-]{1,40}", x) else None
+
+
+AIDES_BAC = {"processus": erreurs.M_NO_05, "ecriture": erreurs.M_NO_07, "lecture": erreurs.M_NO_10,
+             "reseau": erreurs.M_NO_15}
+"""Aide d'une erreur que le bac à sable a provoquée (R-NO-06, R-NO-09, R-NO-15, R-NO-17), par nature de refus. Le noyau
+ne dit que la nature (`preambule_noyau.nature_refus`), une valeur de cette liste fermée ; le texte vient du serveur.
+Les textes sont ceux du catalogue (`erreurs.M_NO_*`), qui les place aussi dans le « Que faire » de l'explication : la
+page ne les répète pas, elle tire de `bac` le lien vers l'aide du bac à sable (R-NO-13)."""
 
 
 def reprendre_erreur(erreur) -> dict | None:
-    """Erreur d'une cellule reçue du noyau, reconstruite selon la forme de `pile_joueur` et `expliquer_erreur`, plus
-    l'aide du bac à sable (`bac` : texte de `AIDES_BAC`, ou None)."""
+    """Erreur d'une cellule reçue du noyau, reconstruite selon le contrat de R-ER-11, champ par champ (R-ER-09, R-SEC-23).
+
+    Le noyau calcule l'explication (`erreurs.expliquer`) mais peut être altéré : les textes sont repris tels quels
+    comme texte, jamais comme HTML (le client échappe) ; `quoi`, `pourquoi` et `que_faire` ne sont jamais vides (le
+    bloc générique de R-ER-07 les remplace) ; `guide` est un identifiant ou `inconnue`, jamais `None` ; `bac` est le
+    texte de `AIDES_BAC` pour la nature de refus reçue, sinon `None`.
+    """
     if type(erreur) is not dict:
         return None
     lignes = erreur.get("lignes")
     colonnes = erreur.get("colonnes")
     internes = _entier(erreur.get("internes"), 0)
+    nom_type = _texte(erreur.get("type"))
+    generique = erreurs.inconnue(nom_type or "Erreur")
     return {
-        "type": _texte(erreur.get("type")),
-        "titre": _texte(erreur.get("titre")),
+        "type": nom_type,
+        "titre": _texte_ou(erreur.get("titre"), generique["titre"]),
+        "quoi": _texte_ou(erreur.get("quoi"), generique["quoi"]),
+        "pourquoi": _texte_ou(erreur.get("pourquoi"), generique["pourquoi"]),
+        "que_faire": _texte_ou(erreur.get("que_faire"), generique["que_faire"]),
+        "cours": _lien(erreur.get("cours")),
+        "guide": _lien(erreur.get("guide")) or "inconnue",
         "message": _texte(erreur.get("message")),
-        "explication": _texte(erreur.get("explication"), None),
         "lignes": [_ligne_de_pile(l) for l in (lignes if type(lignes) is list else []) if type(l) is dict],
         "objet": _texte(erreur.get("objet"), None),
-        "suggestions": _textes(erreur.get("suggestions")),
+        "suggestions": _textes(erreur.get("suggestions"))[:3],
         "colonnes": _textes(colonnes) if type(colonnes) is list else None,
         "df": _texte(erreur.get("df"), None),
         "internes": internes if internes >= 0 else 0,
@@ -666,10 +688,13 @@ class Sorties:
             if item["type"] == "avertissement" and item["categorie"] == nom and item["message"] == texte:
                 item["nombre"] += 1
                 return
+        if sum(1 for item in self.items if item["type"] == "avertissement") >= MAX_AVERTISSEMENTS:
+            return
         self._vider()
         self.items.append({"type": "avertissement", "categorie": nom, "message": texte, "nombre": 1,
                            "ligne": ligne if de_la_cellule else None,
-                           "technique": nom in TECHNIQUES and not de_la_cellule})
+                           "technique": nom in TECHNIQUES and not de_la_cellule,
+                           **erreurs.expliquer_avertissement(nom, texte)})
 
     def texte_brut(self) -> str:
         """Tout ce qui a été écrit, en texte (compatibilité)."""
@@ -713,103 +738,39 @@ if "_print_origine" not in builtins.__dict__:
 # ---------------------------------------------------------------------------
 # Erreurs expliquées
 # ---------------------------------------------------------------------------
-TITRES = {
-    "KeyError": "Clé introuvable", "NameError": "Nom inconnu", "AttributeError": "Attribut inconnu",
-    "TypeError": "Types incompatibles", "ValueError": "Valeur inattendue", "IndexError": "Position hors limites",
-    "ZeroDivisionError": "Division par zéro", "ModuleNotFoundError": "Bibliothèque non disponible",
-    "ImportError": "Import impossible", "SyntaxError": "Erreur de syntaxe", "IndentationError": "Erreur d'indentation",
-    "FileNotFoundError": "Fichier introuvable", "NotFittedError": "Modèle pas encore entraîné",
-    "MemoryError": "Mémoire insuffisante", "KeyboardInterrupt": "Exécution interrompue",
-}
-DISPONIBLES = ["pandas", "numpy", "matplotlib", "seaborn", "scipy", "sklearn", "statsmodels", "xgboost", "lightgbm",
-               "imblearn", "joblib"]
+# Le catalogue lui-même (titres, textes, choix de l'entrée) est dans `erreurs.py` ; ce module fournit la pile du joueur
+# et l'explication de syntaxe.
+def _appelee(pile: list, est_cellule) -> str | None:
+    """Bibliothèque que le joueur a appelée : la première étape hors cellule qui suit sa dernière ligne (`df.fit(...)`
+    appelle scikit-learn même si l'erreur naît dans pandas, deux étapes plus bas). `None` si l'erreur est levée par la
+    cellule elle-même (R-ER-03)."""
+    if not pile or est_cellule(pile[-1].filename) or pile[-1].filename.startswith("<"):
+        return None
+    dernier = max((i for i, f in enumerate(pile) if est_cellule(f.filename)), default=-1)
+    for f in pile[dernier + 1:]:
+        morceaux = re.split(r"[\\/]", f.filename)
+        if "site-packages" in morceaux or "dist-packages" in morceaux:
+            return _bibliotheque(f.filename)
+    return None
 
 
-def _noms_utilisateur(espace: dict) -> list[str]:
-    import types
-
-    return [n for n, v in espace.items() if not n.startswith("_") and not isinstance(v, types.ModuleType)]
-
-
-def _dataframes(espace: dict) -> dict[str, list]:
-    try:
-        import pandas as pd
-    except ImportError:  # pragma: no cover
-        return {}
-    return {n: [str(c) for c in v.columns] for n, v in espace.items()
-            if not n.startswith("_") and isinstance(v, pd.DataFrame)}
+def _bibliotheque_levee(exc: BaseException, ignorer: str = "noyau_worker.py") -> tuple[str | None, bool]:
+    """Bibliothèque appelée par la cellule (`_appelee`) et présence de scikit-learn dans la pile ; `(None, False)`
+    quand l'erreur est levée dans une cellule."""
+    pile = [f for f in traceback.extract_tb(exc.__traceback__) if not f.filename.endswith(ignorer)]
+    biblio = _appelee(pile, lambda nom: nom.startswith("<cellule-"))
+    return biblio, biblio is not None and any("sklearn" in re.split(r"[\\/]", f.filename) for f in pile)
 
 
-def _df_concerne(cle: str, dfs: dict[str, list], code: str) -> str | None:
-    """Le DataFrame le plus probablement visé : celui nommé dans la ligne fautive, sinon le plus proche."""
-    for nom in sorted(dfs, key=len, reverse=True):
-        if re.search(rf"\b{re.escape(nom)}\s*(\[|\.loc|\.)", code or ""):
-            return nom
-    meilleurs = [(max((difflib.SequenceMatcher(None, cle, c).ratio() for c in cs), default=0), n) for n, cs in dfs.items()]
-    return max(meilleurs)[1] if meilleurs else None
+def expliquer_erreur(exc: BaseException, espace: dict, code: str = "", nature: str | None = None) -> dict:
+    """Explication catalogue d'une exception du joueur (`erreurs.expliquer`) : titre, textes, objet, suggestions…
 
-
-def expliquer_erreur(exc: BaseException, espace: dict, code: str = "") -> dict:
-    """Titre, objet en cause, explication et aides des erreurs fréquentes."""
-    nom = type(exc).__name__
-    r = {"titre": TITRES.get(nom, nom), "objet": None, "explication": None, "colonnes": None, "df": None,
-         "suggestions": []}
+    `espace` : variables du joueur (noms proches, tableaux) ; `code` : la ligne fautive ; `nature` : ce que le bac à
+    sable a refusé. Le texte de l'exception est lu ici pour classer l'erreur (A-ER-05) : il n'est pas renvoyé tel quel
+    par cette fonction (le champ `message` est le « Message de Python » replié, R-ER-02)."""
     message = str(exc)
-    if isinstance(exc, KeyError) and exc.args:
-        cle = exc.args[0]
-        dfs = _dataframes(espace)
-        if isinstance(cle, str) and dfs:
-            df = _df_concerne(cle, dfs, code)
-            r.update(titre="Colonne introuvable", objet=repr(cle), df=df, colonnes=dfs[df],
-                     suggestions=difflib.get_close_matches(cle, dfs[df], n=3, cutoff=0.75),
-                     explication=f"Le DataFrame `{df}` n'a pas de colonne de ce nom. Les noms de colonnes tiennent "
-                                 "compte des majuscules, des accents et des espaces.")
-        else:
-            r.update(objet=repr(cle), explication="Cette clé n'existe pas dans le dictionnaire, l'index ou la table "
-                                                  "consultés.")
-    elif isinstance(exc, NameError):
-        n = getattr(exc, "name", None) or (re.findall(r"'([^']+)'", message) or [None])[0]
-        r["objet"] = n
-        if n in ("pd", "np", "plt", "sns"):
-            r["explication"] = f"`{n}` n'est pas défini : le noyau a peut-être redémarré. Réimportez la bibliothèque."
-        else:
-            r["explication"] = "Cette variable n'existe pas encore : la cellule qui la crée a-t-elle été exécutée ?"
-            r["suggestions"] = difflib.get_close_matches(n or "", _noms_utilisateur(espace), n=3, cutoff=0.7)
-    elif isinstance(exc, ModuleNotFoundError):
-        r.update(objet=getattr(exc, "name", None),
-                 explication="Cette bibliothèque n'est pas installée dans le jeu. Disponibles : "
-                             + ", ".join(f"`{b}`" for b in DISPONIBLES) + ".")
-    elif isinstance(exc, AttributeError):
-        attr, obj = getattr(exc, "name", None), getattr(exc, "obj", None)
-        r["objet"] = attr
-        if attr and obj is not None:
-            cols = [str(c) for c in getattr(obj, "columns", [])]
-            if attr in cols:
-                r["explication"] = f"`{attr}` est une colonne : écrivez `[{attr!r}]` pour la lire."
-            else:
-                r["explication"] = f"Un objet `{type(obj).__name__}` n'a pas d'attribut ni de méthode de ce nom."
-                r["suggestions"] = difflib.get_close_matches(attr, [a for a in dir(obj) if not a.startswith("_")],
-                                                             n=3, cutoff=0.7)
-    elif isinstance(exc, (ValueError, TypeError)):
-        m = re.search(r"could not convert string to float: '([^']*)'", message)
-        if m or re.search(r"unsupported operand type\(s\) for .+: '(str|int|float)' and '(str|int|float)'", message) \
-                and "str" in message:
-            r.update(titre="Opération impossible sur du texte", objet=repr(m.group(1)) if m else None,
-                     explication="Une valeur lue comme du texte (`object`) ne se calcule pas. Vérifiez le séparateur "
-                                 "décimal à la lecture, ou convertissez la colonne.")
-        elif "Input X contains NaN" in message or "Input contains NaN" in message:
-            r.update(titre="Valeurs manquantes dans X",
-                     explication="Le modèle refuse les valeurs manquantes : imputez-les (`SimpleImputer`) ou retirez "
-                                 "les lignes concernées avant l'entraînement.")
-    elif isinstance(exc, ZeroDivisionError):
-        r["explication"] = "Un dénominateur vaut zéro."
-    elif nom == "NotFittedError":
-        r["explication"] = "Appelez `fit` sur le modèle ou le pipeline avant `predict` ou `transform`."
-    elif isinstance(exc, IndexError):
-        r["explication"] = "Cette position n'existe pas (les positions commencent à 0)."
-    elif isinstance(exc, FileNotFoundError):
-        r["explication"] = "Le chemin indiqué ne mène à aucun fichier : utilisez la variable `CHEMIN` fournie."
-    return r
+    bibliotheque, via_sklearn = _bibliotheque_levee(exc)
+    return erreurs.expliquer(exc, message, espace, code, bibliotheque, via_sklearn, nature)
 
 
 SYNTAXE = [
@@ -827,6 +788,7 @@ SYNTAXE = [
 
 
 def expliquer_syntaxe(message: str) -> str | None:
+    """Phrase en français pour un message de `SyntaxError` ou `IndentationError`, `None` s'il n'est pas connu."""
     for motif, texte in SYNTAXE:
         m = re.search(motif, message or "")
         if m:
@@ -835,6 +797,7 @@ def expliquer_syntaxe(message: str) -> str | None:
 
 
 def _bibliotheque(chemin: str) -> str:
+    """Nom de la bibliothèque d'un fichier de `site-packages` (sans chemin), sinon le nom du fichier."""
     morceaux = re.split(r"[\\/]", chemin)
     for repere in ("site-packages", "dist-packages"):
         if repere in morceaux:
@@ -844,13 +807,45 @@ def _bibliotheque(chemin: str) -> str:
     return os.path.basename(chemin)
 
 
-def pile_joueur(exc: BaseException, fichier: str, ignorer: str = "noyau_worker.py") -> dict:
-    """Lignes de la cellule impliquées, et la bibliothèque où l'erreur a été levée (sans ses détails)."""
+def pile_joueur(exc: BaseException, fichier, ignorer: str = "noyau_worker.py") -> dict:
+    """Lignes de la cellule impliquées, et la bibliothèque où l'erreur a été levée (sans ses détails).
+
+    `fichier` : le nom de la cellule (`<cellule-3>`), ou une fonction qui dit si un fichier de la pile est une cellule
+    du joueur (vérification d'une mission : la fonction du joueur a pu être définie dans une cellule précédente)."""
+    est_cellule = fichier if callable(fichier) else (lambda nom: nom == fichier)
     pile = [f for f in traceback.extract_tb(exc.__traceback__) if not f.filename.endswith(ignorer)]
-    lignes = [{"ligne": f.lineno, "code": (f.line or "").strip()} for f in pile if f.filename == fichier]
-    internes = [f for f in pile if f.filename != fichier and not f.filename.startswith("<")]
-    biblio = _bibliotheque(internes[-1].filename) if internes and pile[-1].filename != fichier else None
+    lignes = [{"ligne": f.lineno, "code": (f.line or "").strip()} for f in pile if est_cellule(f.filename)]
+    internes = [f for f in pile if not est_cellule(f.filename) and not f.filename.startswith("<")]
+    biblio = _appelee(pile, est_cellule) if internes else None
     texte = "\n".join(f"  Cellule, ligne {l['ligne']}\n    {l['code']}" for l in lignes)
     if biblio:
         texte += f"\n  ({len(internes)} étape{'s' if len(internes) > 1 else ''} interne{'s' if len(internes) > 1 else ''} de {biblio} masquée{'s' if len(internes) > 1 else ''})"
     return {"lignes": lignes, "bibliotheque": biblio, "internes": len(internes), "trace": texte}
+
+
+def erreur_complete(exc: BaseException, espace: dict, fichier, nature: str | None = None) -> dict:
+    """Erreur d'une exception du joueur au contrat de R-ER-11, avant `reprendre_erreur` : explication du catalogue, pile
+    de la cellule, message d'origine et bibliothèque. Sert aux cellules et aux vérifications de mission (R-ER-17).
+
+    `nature` : ce que le bac à sable a refusé, tel que le dit `preambule_noyau.nature_refus` (« processus »,
+    « ecriture », « lecture », « reseau ») ; elle choisit l'explication et passe dans `bac`, que le serveur traduit
+    (`reprendre_erreur`). Une explication ratée ne masque jamais l'erreur : le bloc générique de R-ER-07 la remplace."""
+    pile = pile_joueur(exc, fichier)
+    message = str(exc)
+    try:
+        code_fautif = pile["lignes"][-1]["code"] if pile["lignes"] else ""
+        explique = expliquer_erreur(exc, espace, code_fautif, nature)
+    except Exception:
+        explique = {**erreurs.inconnue(type(exc).__name__), "objet": None, "suggestions": [], "colonnes": None,
+                    "df": None}
+    return {
+        **explique,
+        "type": type(exc).__name__,
+        "message": message,
+        "internes": pile["internes"],
+        "lignes": pile["lignes"],
+        "bibliotheque": pile["bibliotheque"],
+        "trace": pile["trace"],
+        "ligne": pile["lignes"][-1]["ligne"] if pile["lignes"] else None,
+        "bac": nature,
+    }

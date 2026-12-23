@@ -232,3 +232,13 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 00:12 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 00:35 · Ticket 00:12 : lints des cours (.tmp/testo/lints/test_cours_lints.py, 41 tests) : deb7be5 40 verts + 1 rouge M4 (simplifier:53, non corrigé), 8be56f6 7 rouges attendus, B1 trouvé sur e68ba0e ; relevé des causes .tmp/testo/causes-de-reprise.md (32 lignes, comptes vérifiés par grep) ; message à Piloto 00:35
 - 00:35 · FIN : ticket 00:12 fait ; fichiers à placer par Piloto dans tests/ (après merge T09) et docs/
+- 00:37 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 00:38 · DÉBUT : T26 puis T25, tests rouges (message Piloto 00:40)
+- 00:40 · T26 : worktree import-durci sans T16 (fusion en cours dans erreurs-expliquees) ; message à Piloto ; je passe d'abord à T25
+- 00:48 · T25 : tests/test_panneaux_lateraux.py écrit (6 écrans × 4 tailles + témoin) ; 1er lancement
+- 00:59 · T25 : 1er lancement arrêté à 9 min (20 F) ; témoin faux (overflow hidden défilé) et délai du cadrage corrigés ; relance par écran
+- 01:10 · T25 : cause des échecs lents = adresse avec le secret déjà échangé (session perdue) ; corrigé, relance missions + cadrage
+- 01:17 · T25 : diagnostic : panneau atteint seulement en fin de page (5976 px à 1280×720) ; critère « tardif » ajouté ; relance
+- 01:25 · T25 : c29a0bb, 25 tests (3 rouges missions, 22 verts) ; message à Piloto ; suite : relecture ee7930a
+- 01:30 · Relecture ee7930a : Python et JS de fusion relus ; test_barre_haut strict mode corrigé (.first) ; test R-ER-04 écrit (test_erreurs_lexique.py) ; lancement
+- 01:31 · ee7930a acceptée ; fc5e94a (test_erreurs_lexique 4 verts, test_barre_haut 16/17, t20[900] rouge préexistant) ; messages Piloto, Codo-1
