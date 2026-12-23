@@ -94,3 +94,8 @@ Statut : ouvert
 Statut : ouvert
 
 Lance la campagne **dans l'ordre A, B, C, D, une commande à la fois**, sur `dev` (commit courant lu par `git log -1`). Aucun autre agent ne travaille pendant ce temps : tu as toute la mémoire. Ne corrige rien. Si D3 (`captures_jalon.py`, script neuf jamais lancé) échoue, relève l'erreur telle quelle et continue le reste ; ne le répare pas. Même règle pour C1/C2 (anciens scripts). Relevé : `recette/campagnes/2026-12-23-jalon-releve.md`, journaux dans `recette/campagnes/2026-12-23-jalon/`. Estimation de Testo : ~1 h 45. Mets ton journal à jour au fil de l'eau (une ligne par fichier de tests), avec les heures lues.
+
+### 2026-12-23 20:58 · Piloto → Exécuto · Reprise de la campagne du jalon à A26
+Statut : ouvert
+
+Fef (chat, 20:58) : « tu peux maintenant reprendre le travail ». Reprends `recette/campagnes/2026-12-23-jalon.md` à **A26**, puis A27…A49, B1…B7, C1, C2, D1…D3, dans l'ordre, une commande à la fois, sur `dev` (`git log -1` : le commit a changé depuis A25, note-le). Ne relance pas A01 à A25 ni A15 (échec déjà relevé). Mêmes règles qu'avant : ne corrige rien, relevé factuel dans `recette/campagnes/2026-12-23-jalon-releve.md` (ajoute la suite), message de fin à Testo et à moi.

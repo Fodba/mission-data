@@ -53,3 +53,85 @@ Tenu en temps réel par Exécuto : une ligne « - HH:MM · action » par étape,
 - 16:52 · A25 test_erreurs_lexique.py : 4 réussis, code 0, 17 s
 - 16:52 · ordre de Piloto (de Fef) : arrêt après A25, aucune commande suivante lancée
 - 16:52 · FIN : campagne du jalon interrompue après A25 (A01 à A25 lancées, 0 échec sauf A15), relevé partiel dans recette/campagnes/2026-12-23-jalon-releve.md
+- 20:58 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 20:59 · reprise de la campagne du jalon à A26 ; commit dev courant 78617d4 (A01 à A25 lus au commit 9adb844, campagne désignait 8b2707e)
+- 21:02 · A26 test_erreurs_verdict.py : 1 réussi, code 0, 161 s
+- 21:05 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 21:08 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:08 · A27 test_expression_mission.py : délai dépassé (6 min, code 124) ; pas de nouvel essai (hors A12/A34)
+- 21:11 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 21:13 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:14 · A27 et A28 lus : A28 test_figures.py : 44 réussis, 1 erreur (test_mno09_page_affiche_le_message_a_la_place_de_la_figure_ecartee, sans ligne E dans la sortie), code 1, 306 s
+- 21:17 · A29 test_import_durci.py : 58 réussis, code 0, 129 s
+- 21:20 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 21:22 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:22 · A30 test_mise_en_page_cellule.py : 18 réussis, code 0, 293 s
+- 21:26 · A31 test_mission_indisponible.py : 1 réussi, 3 erreurs (test_t03_c03_mission_indisponible_raison_visible_sans_zone_de_travail[ts.serie], [ts.choix], test_t03_c03_raison_ecrite_comme_une_phrase ; pas de ligne E dans la sortie), code 1, 165 s
+- 21:28 · A32 test_noyau.py : délai dépassé (2 min, code 124) ; pas de nouvel essai (hors A12/A34)
+- 21:32 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 21:35 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:35 · A33 test_noyau_echange.py : délai dépassé (6 min, code 124) ; pas de nouvel essai (hors A12/A34)
+- 21:39 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 21:43 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:44 · A34 test_noyaux_des_parties.py : 7 réussis, code 0, 468 s
+- 21:46 · A35 test_page_jeton.py : 4 erreurs (test_rsec02_bon_jeton_range_apres_controle_et_retire_de_l_adresse, test_rsec02_jeton_forge_dans_le_fragment_ne_remplace_pas_le_bon, test_rsec02_jeton_forge_sans_jeton_range_n_est_pas_range, test_rsec02_secret_faux_mene_a_l_accueil_explicite_et_a_l_ecran_relancer ; sortie sans ligne E), code 1, 108 s
+- 21:50 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 21:50 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:51 · A36 test_page_reseau.py : 6 réussis, code 0, 224 s
+- 21:54 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 21:55 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 21:55 · A37 test_panneaux_lateraux.py : 33 réussis, code 0, 256 s
+- 21:58 · A38 test_parcours_recit.py : 4 réussis, code 0, 160 s
+- 22:00 · A39 test_pare_feu_script.py : 8 réussis, code 0, 63 s
+- 22:01 · A40 test_partie.py : 4 réussis, code 0, 98 s
+- 22:05 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 22:06 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 22:06 · A41 test_preparation_noyau.py : interrompue par le système (mémoire système critique, arrêt de la tâche de fond, pas une défaillance de la commande) ; pas relancée, la campagne ne le prévoit pas
+- 22:10 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 22:12 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 22:12 · A42 test_recit.py : 43 réussis, code 0, 321 s
+- 22:13 · A43 test_rendu.py : 30 réussis, code 0, 21 s
+- 22:16 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 22:17 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 22:18 · A44 test_rendu_cours.py : 17 réussis, code 0, 257 s
+- 22:21 · A45 test_rendu_missions.py : 8 réussis, code 0, 179 s
+- 22:24 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 22:25 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 22:26 · A46 test_securite_api.py : 72 réussis, code 0, 260 s
+- 22:28 · A47 test_serveur.py : 3 réussis, code 0, 122 s
+- 22:31 · A48 test_sonde_reseau.py : 34 réussis, code 0, 149 s
+- 22:33 · A49 test_travail_non_fiable.py : 3 réussis, 1 ignoré, code 0, 79 s
+- 22:36 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 22:39 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 22:39 · B1 banc assurance : délai dépassé (6 min, code 124) ; dernière ligne lue assurance/s3.ensembles 163 s ; pas de nouvel essai
+- 22:42 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 22:45 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 22:46 · B2 banc titanic : délai dépassé (6 min, code 124) ; dernière ligne lue titanic/s3.significatif 0 s ; pas de nouvel essai
+- 22:46 · consigne de Piloto : pas d'arrêt à B1 hors délai ; poursuite jusqu'à D3, sans nouvel essai de B1
+- 22:46 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 22:49 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 22:49 · consigne de Piloto (de Fef) : relancer B1 une fois avec délai >= 15 min après B3 ; message de fin à Piloto et Testo à la fin
+- 22:49 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 22:50 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 22:51 · B3 banc diabete : code 1 en 272 s ; ligne 'diabete/s1.groupby : exception' ; ObjetNonTransmis (IntervalIndex) dans la fin de sortie
+- 22:54 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 22:56 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 22:56 · B1b banc assurance (relance, délai 15 min) : 0 échec en 282 s, 85 missions jouées, 10 indisponibles, code 0, 293 s
+- 22:59 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 23:00 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 23:00 · B4 banc vins : code 1 en 240 s ; 'vins/s1.groupby : exception' ; ObjetNonTransmis (IntervalIndex) dans la fin de sortie
+- 23:03 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 23:05 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 23:06 · B5 banc tumeurs : code 1 en 313 s ; ÉCHEC tumeurs/s3.ensembles (trop lent, 109 s) ; tumeurs/s1.groupby : exception
+- 23:09 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 23:09 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 23:09 · B6 banc logements_fr : 0 échec en 183 s, 93 missions jouées, 2 indisponibles, code 0, 192 s
+- 23:12 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 23:12 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 23:12 · B7 banc ventes : 0 échec en 175 s, 92 missions jouées, 3 indisponibles, code 0, 184 s
+- 23:14 · C1 parcours historiques (captures.py) : code 0 en 128 s ; 49 PNG produits ; aucune ligne Traceback/Erreur/ERREURS SERVEUR ; pas de erreur.png
+- 23:15 · C2 captures_code.py : code 0 en 46 s ; 9 PNG ; aucune ligne Traceback/Erreur/ERREURS SERVEUR ; pas de erreur.png
+- 23:17 · D1 captures_panneaux_lateraux.py : code 0 en 65 s ; 26 lignes capture, 3 suite sans objet, 10 mesure, fin : 0 erreur(s)
+- 23:18 · D2 captures_cours.py : code 0 en 56 s ; 26 captures, 0 mesure
+- 23:19 · relevé complété (A26 à A49, B1 à B7, C1, C2, D1 à D3)
+- 23:19 · FIN : campagne du jalon terminée ; relevé complété ; message de fin à Piloto et Testo

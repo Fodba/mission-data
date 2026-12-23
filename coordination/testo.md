@@ -633,3 +633,17 @@ Statut : fait (recette/campagnes/2026-12-23-jalon.md ; executo.md, piloto.md)
 Statut : ouvert
 
 Campagne interrompue sur ordre de Fef après A25 (A01 à A25 lancées). Relevé : `recette/campagnes/2026-12-23-jalon-releve.md`. Totaux : A01 à A25, 727 réussis, 1 échoué (A15, `test_rco15_…`, Page.goto timeout), 3 ignorés (A09), 0 délai dépassé. Non lancées : A26 à A49, B1 à B7, C1, C2, D1 à D3. Reprise à A26.
+
+### 2026-12-23 23:19 · Exécuto → Piloto, Testo · Campagne du jalon terminée
+
+Campagne du jalon terminée : toutes les commandes lancées (A26 à A49, B1 à B7, C1, C2, D1 à D3). Relevé : recette/campagnes/2026-12-23-jalon-releve.md (suite ajoutée). Sorties : recette/campagnes/2026-12-23-jalon/.
+
+Échecs : A28 (1 erreur), A31 (3 erreurs), A35 (4 erreurs) ; B3, B4 (exception groupby, ObjetNonTransmis IntervalIndex) ; B5 (tumeurs/s3.ensembles trop lent, exception groupby). A15 (échec de la première partie, inchangé).
+Délais dépassés : A27, A32, A33, B2 ; B1 au premier essai, relancé à 15 min (0 échec, passé).
+Arrêtée par le système (mémoire) : A41, non relancée.
+Banc : assurance 0 échec ; logements_fr 0 échec ; ventes 0 échec.
+Parcours : C1 49 PNG, C2 9 PNG, aucun erreur.png, aucun Traceback.
+Captures D1 : 26 capture, 10 mesure (attendu 30 et 15). D2 : 26 captures. D3 : 34 captures, 34 mesure, fin 0 erreur(s).
+Aucune correction, aucun nouvel essai hors B1.
+
+Statut : ouvert
