@@ -1,7 +1,7 @@
 // Accueil (R-SC-06, maquette graphisme/maquettes/accueil-dossier.html) : les exemples présentés en dossiers
 // clients, le dépôt « Apporter votre propre dossier », les parties en cours avec leur client et leur question.
 // Au premier lancement, l'introduction s'ouvre à sa place (R-SC-05).
-import { api, esc, nombre, anneau, toast, gardeDePage, montrerErreur } from "./outils.js";
+import { api, esc, nombre, anneau, toast, gardeDePage, montrerErreur, erreurFichierTropGros, PLAFOND_IMPORT } from "./outils.js";
 import { majBarre } from "./app.js";
 import { pageIntroduction } from "./recit.js";
 
@@ -75,6 +75,10 @@ export async function pageAccueil(app) {
   const etat = depot.querySelector("[data-etat]");
   const envoyer = async (f) => {
     if (!f) return;
+    if (f.size > PLAFOND_IMPORT) {
+      montrerErreur(app.querySelector("#erreur-import"), erreurFichierTropGros());
+      return;
+    }
     const fd = new FormData();
     fd.append("fichier", f);
     etat.textContent = `Analyse de ${f.name}…`;

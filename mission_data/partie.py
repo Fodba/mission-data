@@ -83,17 +83,22 @@ class Partie:
 
     # -- création et chargement --------------------------------------------
     @classmethod
-    def creer(cls, source: Path, cible: str, nom: str | None = None, fiche: dict | None = None) -> "Partie":
+    def creer(cls, source: Path, cible: str, nom: str | None = None, fiche: dict | None = None, *,
+              fichier: str | None = None) -> "Partie":
         """Crée la partie sur une copie de `source`. Un exemple garde son dossier rédigé (la fiche est ignorée) ;
-        un fichier importé garde la fiche saisie (`recit.Fiche.propre()`, vide si « Plus tard »)."""
+        un fichier importé garde la fiche saisie (`recit.Fiche.propre()`, vide si « Plus tard »).
+
+        `fichier` : nom du fichier tel que le joueur le connaît, montré dans la partie ; celui de `source` par défaut
+        (un import est stocké sous un nom généré, R-SEC-07 : le serveur passe le nom du joueur)."""
         source = Path(source)
-        nom = nom or source.stem
+        fichier = fichier or source.name
+        nom = nom or Path(fichier).stem
         exemple = R.nom_exemple(source)
         pid = f"{_slug(nom)}-{datetime.now():%Y%m%d-%H%M%S}"
         dossier = SAUVEGARDES / pid
         dossier.mkdir(parents=True)
         shutil.copy(source, dossier / "source.csv")
-        etat = {"id": pid, "nom": nom, "fichier": source.name, "cible": cible,
+        etat = {"id": pid, "nom": nom, "fichier": fichier, "cible": cible,
                 "cree": datetime.now().isoformat(timespec="seconds"), "modifie": None,
                 "missions": {}, "derniere_mission": None,
                 "dossier": {"exemple": exemple, "fiche": {} if exemple else dict(fiche or {})},
