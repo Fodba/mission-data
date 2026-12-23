@@ -278,3 +278,10 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 12:53 · relance des tests ciblés (python du .venv, depuis le worktree)
 - 12:58 · état de départ : 8 rouges / 31 verts (attendu) ; décisions : aide « Comment jouer » remontée sous « Prochaine étape », colonne latérale avant les chapitres sous 1050 px (grille de cartes) ; tuile indisponible : fond papier, contour pointillé, « Indisponible : raison » en encre-2, sans opacité ; guide : liste dans le flux, groupée erreurs / avertissements
 - 13:00 · code écrit (campagne.js, guide.js, style.css) ; relance des deux fichiers de tests
+- 13:06 · test_rendu_missions + test_panneaux_lateraux : 39/39 verts ; captures de contrôle
+- 13:08 · capture 900 px : cartes étirées (prochaine étape vide, progression à côté de 13 domaines) ; disposition en zones nommées, compétences en pleine largeur ; nouvelles captures
+- 13:12 · captures 2 conformes (900 : aide à côté de l'appel à jouer, compétences en bandeau ; guide : une seule barre, groupes comptés) ; relance des tests ciblés
+- 13:16 · 39/39 verts après la disposition ; lancement de test_erreurs_lexique (touche le guide)
+- 13:17 · commit 378ada9 (T29) ; demande de revue
+- 13:20 · revue T29 ouverte (tour 1, 378ada9, Testo) ; message à Piloto
+- 13:20 · FIN : T29 commité (378ada9), tests ciblés 39/39 verts, revue tour 1 ouverte (Testo) ; à juger sur captures par Grapho

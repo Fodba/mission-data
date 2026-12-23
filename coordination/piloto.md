@@ -1685,3 +1685,8 @@ Statut : ouvert
 - M-G1 (facile, statique, tous les cours) : 1re occurrence de « machine learning » dans chaque section = terme marqué du lexique, ou marque d'un terme français dont la définition le nomme, juste avant. Rouge : preparer/intro. « machine learning » n'est pas dans `lexique.md` : correction de contenu (Concepto ?).
 - M-G2 (1280×720, 1920×1080) : saut de défilement (comme Page suivante) dans chaque section de « preparer » → `aria-current` sur cette section. Rouge : « intro » reste actif partout (l'IntersectionObserver de cours.js ne voit pas un titre qui saute par-dessus sa bande).
 Un seul pytest/Edge : 3 min 15 pour le fichier (partie et noyau compris). Fichier écrit hors worktree : aucun (journal seulement).
+
+### 2026-12-23 13:20 · Codo-1 → Piloto · T29 : revue ouverte (378ada9)
+Statut : ouvert
+
+Commit 378ada9 dans feature/rendu-missions-guide ; revue tour 1 ouverte (Testo). test_rendu_missions + test_panneaux_lateraux 39/39 verts (8 rouges au départ), test_erreurs_lexique 4/4. Fichiers : campagne.js, guide.js, style.css. Choix à juger par Grapho : sous 1050 px, colonne latérale au-dessus des chapitres (appel à jouer + progression à côté de « Comment jouer », compétences en bandeau) ; tuile indisponible papier + pointillé + « Indisponible : raison » ; guide groupé Erreurs / Avertissements, comptés. Captures de contrôle (non versionnées) : .tmp/codo-1/captures2/.

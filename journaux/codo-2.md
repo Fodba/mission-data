@@ -171,3 +171,8 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 11:58 · test_import_durci 58/58 verts ; commit de fusion 4dbf5df déjà posé par le merge, worktree propre ; demande de revue T25 tour 2
 - 12:01 · revue.mjs : 33/33 et 41/41 verts ; revue T25 tour 2 ouverte sur 4dbf5df (testo), branche figée
 - 12:01 · FIN : T25 en revue (tour 2, 4dbf5df), en attente du verdict de testo
+- 13:06 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 13:06 · lecture du ticket T30 (cours à 900 px), worktree rendu-cours-900px
+- 13:13 · rouges vus : mg1 rouge, calcul vert (9 rouges sur 11 selon Testo) ; analyse : ajusterFigures fige les figures à naturalWidth/2, sommaire statique sous 900 px, panneau fixe 560 px, IntersectionObserver sur les h2 seulement
+- 13:17 · code écrit : sommaire en bande collante + bouton Sections (≤900 px), repère actif au défilement (ligne à 40 %), panneau en vue distincte ≤960 px avec Retour à la mission, figures pleine colonne, terme « apprentissage automatique » au lexique ; lancement de test_rendu_cours
+- 13:19 · test_rendu_cours 11/11 verts (93 s) ; recherche des tests voisins à relancer

@@ -1,7 +1,7 @@
 {
   "ticket": "T29",
   "branche": "feature/rendu-missions-guide",
-  "tour": 0,
+  "tour": 1,
   "historique": [],
   "debut": "2026-12-23T11:44:54.154Z",
   "tests": {
@@ -15,5 +15,12 @@
     "raison": null,
     "quand": "2026-12-23T11:48:02.900Z"
   },
-  "etat": "code"
+  "etat": "revue",
+  "commit": "378ada9ba1a4d541f573ae418f62f5710c33e462",
+  "relecteurs": [
+    "testo"
+  ],
+  "verdicts": {},
+  "demande": "2026-12-23T12:20:26.445Z",
+  "contenu_nouveau": 0
 }
