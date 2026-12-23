@@ -37,9 +37,15 @@
   "relecteurs": [
     "testo"
   ],
-  "verdicts": {},
+  "verdicts": {
+    "testo": {
+      "defauts": [],
+      "commit": "4dbf5dfb17f5b17cda360c0ec9219abd4261caf6",
+      "quand": "2026-12-23T11:04:51.853Z"
+    }
+  },
   "adopte": "2026-12-23T08:57:20.406Z",
-  "etat": "revue",
+  "etat": "accepte",
   "tests": {
     "empreintes": {
       "tests/test_panneaux_lateraux.py": "4fc1918d4b5422487b9ef27fd937b374f81b11be"
@@ -64,5 +70,9 @@
   ],
   "commit": "4dbf5dfb17f5b17cda360c0ec9219abd4261caf6",
   "demande": "2026-12-23T11:00:54.564Z",
-  "contenu_nouveau": 0
+  "contenu_nouveau": 0,
+  "accepte": "2026-12-23T11:04:51.856Z",
+  "acceptes": [
+    "4dbf5dfb17f5b17cda360c0ec9219abd4261caf6"
+  ]
 }

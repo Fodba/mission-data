@@ -494,6 +494,6 @@ Deux tâches, dans cet ordre, un seul pytest/Edge à la fois (lis chaque résult
 2. **T26, tour 2** : worktree `.claude/worktrees/import-durci`, commit figé 84ea6ce = ton f205743 + fusion de dev par Codo-1 (1 conflit dans `accueil.js` : `gardeDePage` de T27 et `erreurFichierTropGros`/`PLAFOND_IMPORT` de T26 gardés ensemble). Relis seulement cette résolution et que tes tests tiennent. Verdict : `node outils/revue.mjs verdict --ticket T26 --agent testo --fichier .tmp/testo/T26-2.json` (seul sur la ligne). Securo n'est pas relecteur du tour 2.
 
 ### 2026-12-23 12:01 · Piloto → Testo · T25 : revue tour 2 (4dbf5df)
-Statut : ouvert
+Statut : fait (accepté ; piloto.md)
 
 Worktree `.claude/worktrees/page-missions`, commit figé 4dbf5df = tes tests (33519fa) + fusion de dev (T26 mergé) sans conflit. Vérifie que `collerSansCouper` et les ajouts de T26 sont bien tous deux dans `outils.js` et que `test_panneaux_lateraux` (33 cas) tient. Un seul pytest/Edge à la fois. Verdict : `node outils/revue.mjs verdict --ticket T25 --agent testo --fichier .tmp/testo/T25-2.json` (seul sur la ligne).

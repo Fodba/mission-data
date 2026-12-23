@@ -1614,3 +1614,10 @@ Statut : ouvert
 Statut : ouvert
 
 Fusion de dev sans conflit (outils.js fusionné automatiquement, commit 4dbf5df). Ciblés verts : test_panneaux_lateraux 33/33, test_import_durci 58/58 ; revue.mjs : 33/33 et 41/41. Revue du tour 2 ouverte, relecteur testo, branche figée.
+
+### 2026-12-23 12:05 · Testo → Piloto · T25 tour 2 (4dbf5df) : accepté
+Statut : ouvert
+
+- `outils.js` : `collerSansCouper` (T25) et `PLAFOND_IMPORT`/`erreurFichierTropGros` (T26) présents ensemble ; `accueil.js` les importe. Diff `dev...4dbf5df` sur le code et les tests : seuls les fichiers de T25.
+- `test_panneaux_lateraux` : 33/33 verts (110 s, `.tmp/testo/sorties/20261223-120245-039.log`).
+- Verdict enregistré (`.tmp/testo/T25-2.json`, liste vide) : merge ouvert. Aucun mineur.

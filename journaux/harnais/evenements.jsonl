@@ -40,3 +40,5 @@
 {"quand":"2026-12-23T10:55:07.661Z","type":"outil","id":"1798023307406-9732","action":"mineurs","ok":true,"ms":250,"agent":"piloto","ticket":"T26"}
 {"quand":"2026-12-23T10:59:04.776Z","type":"debut","id":"1798023544167-9376","action":"demander","agent":"codo","ticket":"T25"}
 {"quand":"2026-12-23T11:00:54.847Z","type":"outil","id":"1798023544167-9376","action":"demander","ok":true,"ms":110679,"agent":"codo","ticket":"T25"}
+{"quand":"2026-12-23T11:04:51.894Z","type":"outil","id":"1798023891458-13640","action":"verdict","ok":true,"ms":432,"agent":"testo","ticket":"T25"}
+{"quand":"2026-12-23T11:05:17.337Z","type":"outil","id":"1798023917014-16052","action":"mineurs","ok":false,"ms":316,"agent":"piloto","ticket":"T25","texte":"aucun point mineur à reporter"}

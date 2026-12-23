@@ -276,3 +276,7 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 11:51 · T26 tour 2 : résolution du conflit accueil.js relue (import fusionné, diff dev..84ea6ce = T26 seul) ; lancement ciblé
 - 11:54 · T26 tour 2 : 89/89 vert sur 84ea6ce (import_durci, partie, erreurs_jeu, barre_haut accueil tardif) ; verdict accepté
 - 11:54 · FIN : T25 tests enregistrés (33519fa) ; T26 tour 2 accepté (84ea6ce) ; prochaine action : T25 tour 2 à la demande de Piloto
+- 12:01 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 12:01 · T25 tour 2 : revue de 4dbf5df
+- 12:05 · T25 tour 2 : 33/33 verts, outils.js contient T25 et T26 ; verdict accepté enregistré
+- 12:05 · FIN : T25 tour 2 accepté, merge ouvert ; message à Piloto
