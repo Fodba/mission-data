@@ -374,3 +374,7 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 16:19 · Jalon phase 4 : conception de la campagne, début
 - 16:33 · Jalon : campagne écrite (recette/campagnes/2026-12-23-jalon.md, 61 commandes), script neuf recette/scripts/captures_jalon.py (syntaxe vérifiée), messages à Exécuto et Piloto
 - 16:33 · FIN : campagne du jalon conçue, en attente du go de Piloto à Exécuto ; rien en cours
+- 23:56 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 23:57 · jugement du jalon : relevé, sorties et code lus ; vérifications ciblées (groupby, ensembles, A32, A35, A15, A31, A28, A41), une à la fois
+- 00:08 · jalon jugé : non vert, 1 majeur (s1.groupby, T33 proposé), 3 mineurs ; A15, A27, A28 (1 test), A31, A32, A33, A35, A41, B2 relancés verts
+- 00:08 · FIN : verdict du jalon déposé dans coordination/piloto.md ; tests de T33 à écrire quand l'option (A ou B) est choisie

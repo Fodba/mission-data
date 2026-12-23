@@ -2,6 +2,15 @@
 
 Niveau de sécurité : `complet`. Analyse de l'existant sur `dev` (`78301b6`), révisée en T11 (`50f6f77`, noyau en bac à sable), puis en T11 bis (`8392d2b`) après les réponses de Fef du 19:42 : **niveaux A et B obligatoires**, **pare-feu accepté**, **fichiers extérieurs copiés dans la partie**, **plafonds et import de 100 Mo validés** ; plus la mineure 1 de la revue T10 (R-SEC-02) et les cours à schémas PNG (R-CO-14). Les lignes citées valent pour ces commits. Révisée en T13 (`5cb5cf3`) après le prototype du niveau B (`docs/securite/prototype-niveau-b.md`) : M-32 à M-35, R-SEC-17, 19, 20, 21, 25, 26, 27, §7 n° 13 à 18, §8, §9 et §10.
 
+## Tri du 2026-12-24 (exigences sans test, `dev` 27f1089)
+
+24 exigences sur 28 sont citées par un test : gardées. Les quatre autres, dont l'état du §5 est périmé :
+
+- **R-SEC-04** : non tenue (`partie.py:356-380`, appelé par `serveur.py:457`). Aucune voie d'attaque : la route exige le cookie et le jeton de page (`securite.py:117-132`). Proposée à Fef comme risque à accepter.
+- **R-SEC-08** : non tenue à 5 lignes, `missions/semaine1.py:947, 950, 953, 960, 1051` (titres de graphiques des solutions). Tenue ailleurs, dont le code que le serveur évalue lui-même (`donnees.py:406-426`, `semaine2.py:1288-1302, 1335, 1346`). « Copier le code » d'un fichier de la partie : sans objet, l'ajout de fichiers (R-NO-16) n'est pas construit. À corriger.
+- **R-SEC-10** : absente (aucun en-tête posé, `securite.py:173-182`). La page est déjà compatible. À construire.
+- **R-SEC-15** : partielle. Versions directes figées et CodeMirror versionné ; pytest, httpx et playwright encore installés chez le joueur ; audit des vulnérabilités jamais lancé. À finir.
+
 ## 1. Périmètre et hypothèses
 
 - Application locale : serveur FastAPI/uvicorn sur `127.0.0.1:<port>` (`__main__.py`, port 8765 ou le suivant libre), interface web servie par ce même serveur, un noyau Python par partie, un noyau d'entraînement (ADR-0001) et un noyau de génération des cours (`outils/cours/generer.py`, R-CO-13).

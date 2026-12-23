@@ -1910,3 +1910,82 @@ Captures D1 : 26 capture, 10 mesure (attendu 30 et 15). D2 : 26 captures. D3 : 3
 Aucune correction, aucun nouvel essai hors B1.
 
 Statut : ouvert
+
+### 2026-12-24 00:07 · Securo → Piloto · R-SEC-04, 08, 10, 15 : aucune entièrement construite
+Statut : ouvert
+
+Lu sur `dev` 27f1089. **0 déjà construite, 3 à construire (2 petits tickets), 1 risque à proposer à Fef. Aucun défaut grave.** Tri ajouté en tête de `docs/securite/menaces.md` (à commiter par toi).
+
+| Exigence | Constat | Classe / gravité | Suite |
+|---|---|---|---|
+| R-SEC-08 | nom de colonne collé entre apostrophes sans `repr()` : `missions/semaine1.py:947, 950, 953, 960, 1051` | courant / majeur | ticket A |
+| R-SEC-10 | aucune CSP ni `nosniff` (`securite.py:173-182`) ; aucune injection connue, c'est un second rempart | rare / majeur (règle du niveau « léger ») | ticket B |
+| R-SEC-15 | `requirements.txt` installe pytest, httpx, playwright chez le joueur ; pas de `requirements-dev.txt` | rare / majeur (même règle) | ticket B |
+| R-SEC-04 | `GET …/missions/{mid}` écrit `partie.json` (`serveur.py:457`, `partie.py:356-380`) ; inatteignable sans cookie et jeton | rare | risque à accepter |
+
+**Ticket A · R-SEC-08** · courant, `sensible` · `mission_data/missions/semaine1.py` (« contenu » : Concepto relit aussi).
+- Effet réel : une colonne « prix d'achat » suffit à rendre fausse la solution officielle de `s1.graph_distribution` ou `s1.graph_relation` (erreur de syntaxe). Un CSV piégé pourrait y glisser du code, exécuté seulement si le joueur insère puis lance la solution, et dans le noyau confiné.
+- Correction : passer tout le titre par `repr()`.
+- Test : les 7 jeux de `tests/jeux/`, colonnes et modalités renommées avec apostrophe, guillemets, accolades et retour à la ligne ; pour chaque mission de code, solution, réponse fausse et cellule proposée s'analysent (`ast.parse`) et le repère n'apparaît que dans des chaînes. Rouge attendu : ces 2 missions, sur les 7 jeux. Sans noyau, moins d'une minute. Plus le banc de ces 2 missions sur un CSV à colonne « prix d'achat ».
+- Contrôle fait ainsi (`.tmp/securo/rsec08_dynamique.py`) : rien d'autre trouvé. Les textes affichés (énoncés, indices) n'ont pas été contrôlés.
+
+**Ticket B · R-SEC-10 et R-SEC-15** · courant, `sensible` · `mission_data/securite.py`, `requirements.txt`, `requirements-dev.txt`, `README.md` (« Vérifier »).
+- En-têtes posés dans `MiddlewareGarde`, refus 400/401/403/415 compris. La page est compatible à la lecture : aucun script en ligne, aucun `on…=`, aucun `eval`, images `self` ou `data:`. Pas essayé dans un navigateur.
+- `requirements.txt` sans les 3 paquets de test ; `requirements-dev.txt` = `-r requirements.txt` + ces 3 paquets, versions figées. `lancer.bat` ne change pas.
+- Tests : les deux en-têtes exacts sur `/`, `/static/js/app.js`, une route `/api/*`, un 401 et un 404 ; parcours accueil, mission (éditeur, figure), cours sans violation CSP dans la console ; aucun paquet de test dans `requirements.txt`.
+- À surveiller : `wait_for_function` de Playwright (`test_page_reseau.py:90`, `test_rendu_cours.py:313, 684`, `outils/captures_code.py:82`) peut être gêné par la CSP ; adapter le test, jamais la CSP.
+
+**Question pour Fef (R-SEC-04)**
+> **Ouvrir une mission enregistre « en cours », alors qu'une simple lecture ne devrait rien écrire.** Cela arrive à chaque ouverture, par le jeu lui-même ; un site web ou un autre compte ne peut pas le provoquer. Conséquence : aucune perte, la mission est seulement marquée commencée. Corriger demande : un petit ticket, qui retouche la page de mission et une quinzaine d'appels dans 11 fichiers de tests. **Conseil : accepter.**
+
+Entrée prête : `{ "quoi": "ouvrir une mission enregistre « en cours » par une requête de lecture", "pourquoi": "aucune voie d'attaque : cookie et jeton de page exigés ; aucune perte", "classe": "rare", "exigence": "R-SEC-04" }`.
+**Attention** : `revue.mjs securite` refuse un risque accepté tant que le projet est au niveau « léger » ; il faut choisir une sévérité dans la même demande (les cinq questions de `conseil`). Si Fef ne veut pas en changer maintenant, ajoute R-SEC-04 au ticket B (`serveur.py`, `partie.py`, `web/js/mission.js:459, 642`).
+
+**Pièce sécurité** : `.tmp/securo/securite.json`, `construites` vide (aucune des quatre ne l'est), `defauts` vide. Elle n'est juste qu'une fois les tickets A et B au plan et R-SEC-04 réglée ; relance-moi alors pour `accepter`. Rien n'est enregistré.
+
+**Non vérifié** : vulnérabilités des dépendances (`pip-audit` absent du `.venv`, `npm audit` de l'éditeur non lancé) : à faire à l'audit T06, qui aura besoin du réseau. Mineur à noter : 17 versions directes figées, mais 57 paquets installés ; les indirects (starlette, pydantic) ne le sont pas.
+**Hors sujet, à trancher** : EF-16 / R-NO-16 (ajout de fichiers à la partie) est au cahier des charges, sans route dans le code ni ticket trouvé au plan.
+
+### 2026-12-24 00:08 · Testo → Piloto · Jalon phase 4 : jugement du relevé, non vert (1 majeur, T33 proposé)
+Statut : ouvert
+
+**Jalon : non vert. Un seul défaut de produit, `majeur` (T33 ci-dessous) ; aucun `bloquant`.** Tous les autres échecs du relevé ne se reproduisent pas : je les ai relancés un par un cette nuit, sur le même code (`mission_data/` et `tests/` identiques entre 8b2707e et HEAD).
+
+| Relevé | Relance (Testo, 23:58 à 00:06) | Jugement |
+|---|---|---|
+| B3, B4, B5 `s1.groupby` : ObjetNonTransmis | reproduit sur `diabete`, `vins`, `tumeurs` | **majeur**, cause `code` : T33 |
+| B5 `tumeurs/s3.ensembles` 109 s (seuil 90) | 11 s | environnement |
+| A15 (`Page.goto` 15 s) | 4 verts, 41 s | environnement |
+| A28, A31, A35 : 8 erreurs, toutes « le serveur n'a pas donné son adresse en 60 s » (la ligne `E` est dans `.tmp/executo/sorties/`) | A28 : le test en erreur, vert ; A31 : 4 verts ; A35 : 4 verts en 17 s | environnement ; délai du test déjà noté (M-T14) |
+| A27, A32, A33 hors délai | 15 verts en 79 s ; 10 verts en 11 s ; 21 verts en 89 s | environnement |
+| A41 arrêtée (mémoire) | 7 verts, 60 s | environnement |
+| B1, B2 hors délai | B1 : déjà vert (B1b) ; B2 titanic : 0 échec, 82 missions, 86 s | environnement |
+| D1 « 26 captures, 10 mesures » | rien ne manque : la sortie complète a 39 captures (30 + 9 `suite`), 15 mesures, 6 « sans objet » ; les 39 PNG existent | erreur de comptage : relevé fait sur les 40 dernières lignes (mon `--lignes 40`) |
+| D1 guide des erreurs « JAMAIS lu en entier » | bas de liste atteint sur `panneau-guide-erreurs-fin-1280x720` : le bloc (1490 px) est plus haut que la fenêtre | limite de la mesure, pas un défaut |
+
+Environnement : pendant la reprise du soir (à partir de 20:59), les mêmes fichiers ont pris 3 à 10 fois leur durée habituelle (A40 98 s pour 13 estimées, A46 260 s pour 27), et A41 a été arrêtée pour mémoire critique. Le manque de mémoire est la cause probable, je ne l'ai pas prouvé.
+
+**Bilan, relevé + relances** : pytest 1187 tests, 1183 réussis, 0 échec, 4 ignorés (3 dans A09 : session et station de Fef ; 1 dans A49 : lien symbolique impossible sans privilège). Banc : 4 jeux sur 7 à 0 échec ; `diabete`, `vins`, `tumeurs` ont ce seul échec. Aucun lancement unique n'a été vert de bout en bout. Parcours C1 et C2 passés.
+
+**Ticket à ajouter au plan : T33, « Écarts de groupes » (`s1.groupby`) refuse sa propre solution sur un fichier sans variable catégorielle** (majeur, courant, non sensible avec l'option B)
+- Constat : `mission_data/missions/semaine1.py:666-687`. L'indice 2 et la solution officielle donnent `groupby(pd.qcut(…, 4))`, dont l'index est un IntervalIndex, refusé par `echange.py:300` (R-NO-10). Le joueur qui recopie l'indice ou la solution reçoit M-NO-06, alors que `tableau` est bien une Series. A-NO-05 (« banc complet vert ») n'est pas tenu.
+- Pas `bloquant` : l'essai n'est pas compté, « Voir la solution » laisse avancer, et `tableau.index.astype(str)` est accepté (essayé sur les 3 jeux). Mais rien ne le dit au joueur.
+- Choix pour Concepto : **B, conseillée** : étiqueter les quartiles (`labels=['Q1', 'Q2', 'Q3', 'Q4']`, comme `at.tranches`) dans l'énoncé, la consigne, l'indice, la solution, la fausse et la vérification ; R-NO-10 inchangée. A : admettre les intervalles dans le format d'échange ; plus souple, mais ticket `sensible` (Securo).
+- Tests d'abord (moi) : sur les 3 jeux, dans le vrai noyau, solution acceptée, code de l'indice 2 accepté, réponse fausse refusée.
+- Pourquoi c'est passé : je n'ai trouvé dans les journaux de T11 que des bancs `titanic`, qui a des catégories. Règle proposée : tout ticket qui touche `missions/`, `echange.py`, `noyau.py` ou `verif.py` passe le banc sur les 7 jeux avant merge.
+
+**Mineurs à noter**
+1. `mission_data/noyau.py:535` (M-NO-06) : pour une Series dont seul l'index est refusé, le message dit que `tableau` « est un objet IntervalIndex » et demande une Series. Correction : nommer l'index et proposer `tableau.index.astype(str)`. Test : texte exact sur une Series à index d'intervalles.
+2. `outils/captures.py:35` (60 s) et `tests/test_cours_page.py:27` (15 s) : délais trop courts sur machine chargée ; à joindre à M-T14 (120 s et 60 s). Test : les fichiers A15, A28, A31, A35 verts.
+3. `tests/banc.py`, seuils 30 et 90 s : ils mesurent aussi la charge de la machine (109 s puis 11 s). Correction : rejouer une fois une mission « trop lente » avant de la déclarer en échec. Test : mission lente au 1er essai seulement, 0 échec.
+
+**Exécuto** : aucune relance maintenant. Après le merge de T33 : banc des 7 jeux, un à la fois, délai 15 min chacun, sans autre programme lourd ; compter dans la sortie complète (`.tmp/executo/sorties/`), pas dans l'extrait affiché. Le jalon sera vert si les 7 sont à 0 échec.
+
+**Grapho** peut juger dès maintenant : 99 PNG dans `recette/captures/2026-12-23-jalon/`, 49 dans `parcours/`, 9 dans `code/`, tableau des défauts dans `recette/campagnes/2026-12-23-jalon.md`. Je n'en ai ouvert que 4 : le rendu n'est pas jugé.
+
+Non prouvé : les points « ne couvre pas » de la campagne, inchangés. À commiter par toi : `coordination/`, `journaux/`.
+
+### 2026-12-24 00:08 · Testo → Piloto · Rectificatif : titre de la mission de T33
+Statut : ouvert
+
+Dans mon message précédent, le titre donné à `s1.groupby` est faux : la mission s appelle « Quel groupe se démarque ? » (`semaine1.py:626`). Le reste est inchangé.

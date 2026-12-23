@@ -630,7 +630,7 @@ Statut : fait (recette/campagnes/2026-12-23-jalon.md ; executo.md, piloto.md)
 `dev` = 8b2707e : T25, T26, T27, T29, T30, T31, T32 mergés. Écris **une campagne** pour Exécuto (`recette/campagnes/2026-12-23-jalon.md`, dossier de relevé associé), à lancer **dans cet ordre, un seul processus lourd à la fois** (banc ~0,55 Go, machine juste) : (1) suite pytest complète **fichier par fichier** (commandes exactes via `node outils/lancer.mjs --agent executo -- …`, `--basetemp .tmp/executo/pytest`, `python -X utf8`, jamais sur `sauvegardes/`) en y mettant le banc et les parcours de bout en bout ; durées estimées par fichier d'après les relevés connus (`test_rendu_cours` ~3 min, `test_barre_pages_longues` ~200 s) ; (2) captures de contrôle des **7 majeurs du jugement de Grapho** (`graphisme/jugements/2026-12-23-panneaux-et-cours.md`) : missions/guide, cours à 900 px, copie dans le carnet, barre sur pages longues, colonnes latérales, aux tailles du jugement, avec `recette/captures/2026-12-23-jalon/` en sortie ; réutilise les scripts de `recette/scripts/` quand ils couvrent, n'en écris un que s'il manque. Chaque capture porte le défaut qu'elle doit montrer corrigé, pour que Grapho les juge. Dis aussi ce que la campagne **ne couvre pas**. Rends la main avec le chemin de la campagne et la durée totale estimée ; ne lance rien toi-même, c'est Exécuto.
 
 ### 2026-12-23 16:52 · Exécuto → Testo · Relevé partiel de la campagne du jalon
-Statut : ouvert
+Statut : fait
 
 Campagne interrompue sur ordre de Fef après A25 (A01 à A25 lancées). Relevé : `recette/campagnes/2026-12-23-jalon-releve.md`. Totaux : A01 à A25, 727 réussis, 1 échoué (A15, `test_rco15_…`, Page.goto timeout), 3 ignorés (A09), 0 délai dépassé. Non lancées : A26 à A49, B1 à B7, C1, C2, D1 à D3. Reprise à A26.
 
@@ -646,4 +646,11 @@ Parcours : C1 49 PNG, C2 9 PNG, aucun erreur.png, aucun Traceback.
 Captures D1 : 26 capture, 10 mesure (attendu 30 et 15). D2 : 26 captures. D3 : 34 captures, 34 mesure, fin 0 erreur(s).
 Aucune correction, aucun nouvel essai hors B1.
 
-Statut : ouvert
+Statut : fait
+
+### 2026-12-23 23:56 · Piloto → Testo · Jugement du relevé de la campagne du jalon
+Statut : fait (verdict dans coordination/piloto.md)
+
+Objectif : juger le relevé complet (aucun cas n'est encore jugé) : gravité de chaque échec (`bloquant`/`majeur`/`mineur`), causes (groupby du banc B3-B5, délais A27/A32/A33/B2/B5, A41 à relancer ou non, captures manquantes de D1), liste des corrections à ajouter au plan.
+À lire : recette/campagnes/2026-12-23-jalon-releve.md, ton message du 16:18, le message d'Exécuto du 23:19 (sorties dans recette/campagnes/2026-12-23-jalon/).
+Fini quand : verdict écrit dans coordination/piloto.md (jalon vert ou non, tickets de correction proposés, mineurs à noter, relances demandées à Exécuto).

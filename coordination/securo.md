@@ -164,3 +164,10 @@ Worktree `.claude/worktrees/import-durci`, commit figé bef5b42. Ticket sensible
 Statut : traité
 
 Le niveau de sécurité est passé à `léger` (Fef), mais Fef demande que tu relises T25 « pour cette fois ». Worktree `.claude/worktrees/page-missions`, commit figé 038414c : CSS et JS d'affichage seulement (`collerSansCouper` dans `outils.js`, `style.css`, `campagne.js`, `cadrage.js`, `recit.js`, `guide.js`). Cherche seulement ce que ce diff change côté sécurité (injection dans le DOM, valeurs venant du client). Diff court, relis à la main. Verdict : `node outils/revue.mjs verdict --ticket T25 --agent securo --fichier .tmp/securo/T25.json` (seul sur la ligne).
+
+### 2026-12-24 00:02 · Piloto → Securo · R-SEC-04, 08, 10, 15 sans ticket ni test
+Statut : fait
+
+Objectif : pour chacune de R-SEC-04, R-SEC-08, R-SEC-10, R-SEC-15, constater dans le code de dev (0 ticket, 0 test qui la cite) : déjà construite (preuve fichier:ligne, format « construites » de l'en-tête de outils/revue.mjs), ou à construire (ticket proposé : fichiers, niveau, test d'acceptation), ou risque à faire accepter par Fef (champ exigence : ce qui arrive, qui le provoque, conséquence, coût, conseil). Niveau de sécurité « léger » ; jamais d'acceptation pour un défaut grave.
+À lire : docs/securite/menaces.md (lignes 40, 69-81, 112-125), configuration/harnais.json (securite), mission_data/serveur.py, partie.py, rendu.py, web/index.html (CSP), requirements*.txt.
+Fini quand : verdict dans coordination/piloto.md, avec le fichier JSON « construites » prêt pour revue.mjs accepter (rien n'est enregistré sans moi).
