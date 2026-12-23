@@ -662,3 +662,10 @@ Objectif : écrire les tests de T35 (A-MI-01, R-MI-01, R-MI-02), les voir rouges
 À lire : docs/specs/missions.md, ton verdict du jalon (coordination/piloto.md, 2026-12-24 00:08 et rectificatif), mission_data/missions/semaine1.py:660-690, tests/banc.py.
 Worktree : .claude/worktrees/groupby-quartiles (feature/groupby-quartiles). Banc avant merge : `python -X utf8 -m tests.banc tous s1.groupby` (une seule fois, par un seul agent).
 Fini quand : tests rouges commités et enregistrés, message à Piloto pour lancer Codo.
+
+### 2026-12-24 00:35 · Piloto → Testo · T35 : revue tour 1 (411aa7e)
+Statut : ouvert
+
+Objectif : relire T35 sur le commit figé 411aa7e (verdict par `revue.mjs`, en ton nom). Lis aussi le banc : `tests.banc tous s1.groupby` une seule fois, sur ce commit, par toi seul, si tu acceptes (A-MI-02).
+À lire : docs/specs/missions.md, diff de 411aa7e dans .claude/worktrees/groupby-quartiles, message de Codo-1 du 00:33 (coordination/piloto.md).
+Fini quand : verdict rendu et message à Piloto.
