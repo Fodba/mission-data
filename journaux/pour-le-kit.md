@@ -19,3 +19,5 @@
 - 11:12 · `node outils/worktree.mjs fermer barre-haut-regressions` : ALERTE « .venv semble vidé à la racine (.venv/Scripts/python.exe absent) » alors que .venv était intact (python.exe présent, numpy importable, vérifié juste après). Faux positif probable de la vérification pendant le retrait de la jonction ; l'outil s'est arrêté avant de supprimer la branche (supprimée ensuite à la main par `git branch -d`).
 
 - 11:44 · `outils/lancer.mjs --dans <worktree>` refuse un `--basetemp` en chemin absolu vers le `.tmp/` du projet principal ; il faut le chemin relatif `.tmp/<agent>/pytest`, lu depuis le worktree (relevé par Codo-1, T26). À écrire dans la fiche du garde-fou ou dans l'aide de lancer.mjs.
+
+- 12:05 · 2e occurrence : `worktree.mjs fermer page-missions` → même ALERTE « .venv semble vidé » avec .venv intact (python.exe présent, numpy importable). Se reproduit à chaque fermeture de worktree sur ce projet : la vérification se fait probablement trop tôt, pendant le retrait de la jonction. L'outil s'arrête alors avant `git branch -d`.
