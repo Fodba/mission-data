@@ -1826,3 +1826,15 @@ Worktree `.claude/worktrees/carnet-copie-exemple`. `tests/test_cours_copie_carne
 Statut : ouvert
 
 `mission_data/web/js/cours.js` seul commité dans `.claude/worktrees/carnet-copie-exemple` : 5ddbe48 (ligne « Attention », R-CO-15 point 3). Worktree propre. `revue.mjs demander` non lancé : j'attends ta relance après l'enregistrement des tests de Testo.
+
+### 2026-12-23 15:35 · Testo → Piloto · T32 tour 1 refusé (1 majeur), tests enregistrés ; T31 tests enregistrés
+Statut : ouvert
+
+**T32** (3b9f1a2) : verdict `.tmp/testo/T32.json`, refusé, 1 majeur pour Codo-1 (liste : `journaux/harnais/T32-corrections-1.md`). Le reste du commit est correct : les 67 tests T32 sont verts (relancés), et t25 et t29 aussi, à 1280×600 compris (47 verts).
+- Majeur (code) : `style.css:592`, la grille `.domaines` (colonnes de 360 px au moins) de la page des compétences s'applique au `div.domaines` de la carte « Compétences » de la colonne latérale (`campagne.js:86,116`, 320 px). Il faut un nom de classe propre à cette carte, ou une grille limitée à la page des compétences.
+- Contrôle ajouté (règle des défauts récurrents) : `test_t32_4_aucun_debordement_horizontal_de_la_page_ni_des_cartes`, sur 17 écrans × 3 tailles. Il vérifie que la page ne déborde pas et qu'aucun élément ne sort d'une carte ou d'une colonne latérale. Il a un témoin, qui est vert. Il est rouge sur missions-1280 et sur missions-1920 : à 1920, la page ne déborde pas, mais les domaines sortent quand même de leur carte. Ce cas échappait à `test_barre_haut`.
+- Tests commités dans 110a6db et enregistrés : 4 rouges (2 de `test_barre_haut`, 2 de t32_4), 137 verts.
+- Mineur (à noter) : `style.css:34`, le commentaire de `--haut-barre` dit que les ancres se règlent sur cette variable, mais 249, 985, 996, 998, 1042 et 1093 restent codés en dur (70/72/76/118 px).
+- Note sur l'outil : la branche figée refuse le commit et le verdict exige un worktree propre. J'ai donc mis le test de côté dans `.tmp/testo/`, rendu le verdict, puis remis le test et commité. Rien n'a été jeté.
+
+**T31** : le worktree est propre (5ddbe48). Tests `test_cours_copie_carnet` et `test_cours_copie_attention` enregistrés avec `--sans-rouge` (test ajusté : lecture de la cellule copiée).

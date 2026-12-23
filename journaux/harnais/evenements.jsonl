@@ -106,3 +106,11 @@
 {"quand":"2026-12-23T14:10:42.854Z","type":"outil","id":"1798034815188-8544","action":"demander","ok":true,"ms":227666,"agent":"codo","ticket":"T32"}
 {"quand":"2026-12-23T14:16:28.842Z","type":"debut","id":"1798035388667-7772","action":"tests","agent":"testo","ticket":"T31"}
 {"quand":"2026-12-23T14:16:29.198Z","type":"outil","id":"1798035388667-7772","action":"tests","ok":false,"ms":531,"agent":"testo","ticket":"T31","texte":"tout doit être commité dans le worktree ; il reste : M mission_data/web/js/cours.js"}
+{"quand":"2026-12-23T14:28:44.121Z","type":"refus","agent":"testo","ticket":"T32","regle":"harnais","texte":"Harnais : git commit refusé, la branche de T32 est figée sur 3b9f1a2 pendant la revue ; attends les verdicts (testo)."}
+{"quand":"2026-12-23T14:29:13.058Z","type":"outil","id":"1798036152575-15952","action":"verdict","ok":false,"ms":483,"agent":"testo","ticket":"T32","texte":"tout doit être commité dans le worktree ; il reste : M tests/test_barre_pages_longues.py"}
+{"quand":"2026-12-23T14:29:26.058Z","type":"outil","id":"1798036165630-16200","action":"verdict","ok":true,"ms":427,"agent":"testo","ticket":"T32"}
+{"quand":"2026-12-23T14:29:49.818Z","type":"debut","id":"1798036189648-2812","action":"tests","agent":"testo","ticket":"T32"}
+{"quand":"2026-12-23T14:35:25.735Z","type":"outil","id":"1798036189648-2812","action":"tests","ok":true,"ms":336086,"agent":"testo","ticket":"T32"}
+{"quand":"2026-12-23T14:35:34.019Z","type":"refus","agent":"testo","ticket":"T31","regle":"harnais","texte":"Harnais : outils/revue.mjs se lance seule sur la ligne, écrite en clair (node outils/revue.mjs <action> …), ni dans un script, ni par un autre outil."}
+{"quand":"2026-12-23T14:35:47.236Z","type":"debut","id":"1798036547034-14792","action":"tests","agent":"testo","ticket":"T31"}
+{"quand":"2026-12-23T14:35:47.843Z","type":"outil","id":"1798036547034-14792","action":"tests","ok":true,"ms":808,"agent":"testo","ticket":"T31"}

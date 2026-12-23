@@ -6,15 +6,15 @@
   "debut": "2026-12-23T13:16:59.850Z",
   "tests": {
     "empreintes": {
-      "tests/test_cours_copie_carnet.py": "7b52c874f97cd502e29ad09e54d2af54ee802bd9",
+      "tests/test_cours_copie_carnet.py": "dbd1478f67cecbfef44c4027109153e65750cb6c",
       "tests/test_cours_page.py": "7379663af4a1b619682ba5dc0b94e4dd2b6e5e6e",
       "tests/test_cours_copie_attention.py": "de99196deb4e28e4d9258768e2bc56049a70e215"
     },
-    "commit": "8ed4000099f9cd4bc5c487c31085af40d948c525",
+    "commit": "5ddbe48be327d168dd3414698d6fab35a7bcfdd1",
     "tour": 1,
-    "rouge": true,
-    "raison": null,
-    "quand": "2026-12-23T14:00:07.295Z"
+    "rouge": false,
+    "raison": "test ajusté : lecture de la cellule copiée",
+    "quand": "2026-12-23T14:35:47.813Z"
   },
   "etat": "corrections",
   "commit": "ae911ee4984b329fd8f1316a4935d771074c12aa",
@@ -61,5 +61,12 @@
     }
   },
   "demande": "2026-12-23T13:33:15.477Z",
-  "contenu_nouveau": 0
+  "contenu_nouveau": 0,
+  "sans_rouge": [
+    {
+      "raison": "test ajusté : lecture de la cellule copiée",
+      "tour": 1,
+      "quand": "2026-12-23T14:35:47.813Z"
+    }
+  ]
 }

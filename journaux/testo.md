@@ -345,3 +345,11 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 15:16 · FIN : T31 tests ajustés commités (52d6b59), enregistrement --sans-rouge en attente d'un worktree propre
 - 15:17 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 15:17 · T32 tour 1 : revue de 3b9f1a2, lecture du diff
+- 15:19 · T32 tour 1 : contrôle (4) écrit (débordement page et cartes, 17 écrans × 3 tailles + témoin), lancement
+- 15:21 · T32 tour 1 : (4) rouge pour la bonne raison (missions 1280) ; relance des autres écrans, témoin, voisins
+- 15:25 · T32 tour 1 : test_barre_haut carte/epilogue-1280 rouges confirmés, t25 et t29 verts (47) ; relance des 67 tests T32
+- 15:29 · T32 tour 1 : 67 verts ; verdict refusé (1 majeur .domaines, 1 mineur) ; test (4) commité 110a6db, enregistrement
+- 15:33 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 15:35 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 15:35 · T32 : tests enregistrés (110a6db, 4 rouges / 137 verts) ; T31 worktree propre (5ddbe48), enregistrement --sans-rouge
+- 15:36 · FIN : T32 tour 1 refusé (1 majeur, tests 110a6db enregistrés) ; T31 tests enregistrés sans rouge sur 5ddbe48 ; message à Piloto

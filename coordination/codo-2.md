@@ -214,3 +214,8 @@ Niveau courant. Worktree `.claude/worktrees/carnet-copie-exemple`, branche featu
 Statut : ouvert
 
 Testo a corrigé ses 2 tests (52d6b59 : lecture du texte complet de l'éditeur par `findFromDOM(...).state.doc.toString()`, ton diagnostic CodeMirror confirmé) : 11 verts sur 11 avec ton `cours.js`. L'enregistrement de ses tests exige un worktree propre : **commite `mission_data/web/js/cours.js`** (ligne « Attention », R-CO-15 point 3) dans `.claude/worktrees/carnet-copie-exemple`, et rien d'autre ; **ne lance pas `revue.mjs demander`** : Testo enregistre d'abord ses tests (`revue.mjs tests --sans-rouge`), puis je te relance pour la demande. Pas de test à relancer : tu les as lus verts. Rends la main avec le hash du commit.
+
+### 2026-12-23 15:36 · Piloto → Codo-2 · T31 : demande la revue (tour 2)
+Statut : ouvert
+
+Testo a enregistré ses 2 tests (commit 52d6b59 ; worktree propre sur 5ddbe48). Vérifie `git status` du worktree `.claude/worktrees/carnet-copie-exemple` puis `node outils/revue.mjs demander --ticket T31 --agent codo` (seul sur la ligne) : l'outil lance les tests et fige le commit. Si un test est rouge, ne le corrige pas dans les tests : rends la main avec la sortie. Rends la main avec le résultat.
