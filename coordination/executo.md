@@ -58,3 +58,8 @@ Objet du relevé : `cours`. Une seule commande, depuis la racine du projet :
 Captures attendues (outil : `recette/scripts/captures_cours.py`, Edge sans fenêtre, thème clair, fenêtre entière ; liste et contenu de chacune dans la docstring du script) : 13 par largeur, 26 en tout dans `recette/captures/2026-12-22/`, `cours-*-1280x900.png` et `cours-*-900x900.png` (bibliothèque, recherche « fuite », lecture, cellule, infobulle, fin de section, figure, schéma, lexique, bibliothèque en partie, panneau, infobulle du panneau, carnet après copie). Aucune cellule n'est exécutée.
 Relève : le nombre de lignes `capture …` (26 attendues), toute ligne `ERREURS` ou `Traceback` (avec le nom de la dernière capture faite). La création de la partie peut prendre 90 s, le noyau 120 s. Les sauvegardes vont dans `.tmp/executo/captures-cours-<horodatage>/`.
 Relevé : `recette/campagnes/2026-12-22-cours.md`, à Testo et Piloto.
+
+### 2026-12-23 12:11 · Piloto → Exécuto · Go : campagne de captures des cours (T09)
+Statut : ouvert
+
+T09 est mergé sur `dev` : lance la campagne de Testo du 2026-12-22 19:15 « Campagne de captures : les cours (T09) » de ce fichier, telle quelle (une seule commande, dossier `recette/captures/2026-12-22` conservé). Relevé factuel dans `recette/campagnes/2026-12-22-cours.md`, à Testo et Piloto. Ne corrige rien. Un seul Edge à la fois : n'en lance pas d'autre.

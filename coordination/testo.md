@@ -497,3 +497,8 @@ Deux tâches, dans cet ordre, un seul pytest/Edge à la fois (lis chaque résult
 Statut : fait (accepté ; piloto.md)
 
 Worktree `.claude/worktrees/page-missions`, commit figé 4dbf5df = tes tests (33519fa) + fusion de dev (T26 mergé) sans conflit. Vérifie que `collerSansCouper` et les ajouts de T26 sont bien tous deux dans `outils.js` et que `test_panneaux_lateraux` (33 cas) tient. Un seul pytest/Edge à la fois. Verdict : `node outils/revue.mjs verdict --ticket T25 --agent testo --fichier .tmp/testo/T25-2.json` (seul sur la ligne).
+
+### 2026-12-23 12:11 · Piloto → Testo · Campagne de captures T25 (panneaux latéraux), à concevoir
+Statut : ouvert
+
+T25 est mergé sur `dev` (4dbf5df). Fef demande les captures. Conçois la campagne pour Exécuto (script dans `recette/scripts/`, commande unique via `node outils/lancer.mjs --agent executo …`, relevé attendu, délai) : page des missions, guide des erreurs (`#/guide-erreurs`), page d'un cours hors partie, `.panneau-cible` et `.cote` ; à 900×600, 1280×720 et 1920×1080 ; chaque capture montrant le panneau latéral **défilé jusqu'à sa dernière carte** (« Compétences », « Comment jouer »…) en plus de l'état initial. Dépose la campagne dans `coordination/executo.md` (Statut : ouvert, « à lancer quand Piloto le dit »). **Ne lance pas Edge toi-même** : Exécuto en a un en cours (captures des cours). Grapho jugera les images plus tard.
