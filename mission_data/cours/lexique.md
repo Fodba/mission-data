@@ -104,7 +104,7 @@ Définition : Graphique qui résume une colonne par son centre, son étalement e
 Thème : liens/eda.graph_bivarie
 
 ## apprentissage automatique
-Définition : En anglais machine learning : l'ordinateur apprend une règle de prévision à partir d'exemples dont on connaît déjà la réponse, au lieu qu'on la lui écrive à la main.
+Définition : Méthode où l'ordinateur tire lui-même une règle d'un grand nombre d'exemples, au lieu qu'on la lui écrive à la main ; le plus souvent pour prévoir une [[cible]], parfois pour trouver des groupes dans les données. En anglais : machine learning.
 Analogie : C'est apprendre à reconnaître un champignon comestible en regardant des centaines de photos déjà triées, plutôt qu'en lisant une liste de règles.
 Thème : preparer/intro
 
