@@ -380,18 +380,17 @@ def test_aco05_panneau_lateral_depuis_une_mission(jeu, page, partie):
     _verifier_infobulle(page, panneau, "lire", "pd.lecture")
 
     panneau.get_by_role("button", name=re.compile("Copier dans mon carnet")).first.click()
-    expect(page.locator(".toast").filter(has_text=M_CO["05"][:40])).to_be_visible()
+    # Le texte de la cellule et du message (fichier du cours remplacé par CHEMIN ou signalé) est jugé par
+    # test_cours_copie_carnet.py (T31) : ici, la cellule ajoutée, son en-tête d'exemple et la confirmation.
+    expect(page.locator(".toast").filter(has_text="carnet")).to_be_visible()
     expect(_cellules(page)).to_have_count(n_avant + 1)
     derniere = _cellules(page).last
     # Texte de la cellule ligne à ligne (`.cm-line`) : `inner_text` rend une ligne vide de CodeMirror par
     # plusieurs sauts de ligne, et le test ne pourrait pas passer pour un code qui en contient.
     texte = derniere.locator(".cm-content").evaluate(
         "(e) => [...e.querySelectorAll('.cm-line')].map((l) => l.textContent).join('\\n')").replace("\u00a0", " ")
-    entete = "# Exemple du cours « Ouvrir et parcourir un tableau » : adaptez les noms de colonnes à votre fichier"
-    premiere, _, reste = texte.partition("\n")
-    assert premiere.strip() == entete, premiere
-    codes = [c.code.strip() for c in lire_cours("lire").cellules]
-    assert reste.strip() in codes, "la cellule ajoutée n'est pas le code d'une cellule du cours"
+    premiere = texte.partition("\n")[0]
+    assert premiere.startswith("# Exemple du cours « Ouvrir et parcourir un tableau »"), premiere
     assert "vierge" in (derniere.get_attribute("class") or ""), "la cellule copiée a été exécutée"
 
     page.keyboard.press("Escape")
