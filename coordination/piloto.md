@@ -1821,3 +1821,8 @@ Statut : ouvert
 Statut : ouvert
 
 Worktree `.claude/worktrees/carnet-copie-exemple`. `tests/test_cours_copie_carnet.py` : `_texte` lit le document de l'éditeur (`CM.EditorView.findFromDOM(...).state.doc.toString()`, ce que le noyau exécute) au lieu des `.cm-line` dessinées ; `test_cours_copie_attention.py` en hérite par `_copier`. Avec `cours.js` de Codo-2 (non commité) : `test_cours_copie_carnet.py` + `test_cours_copie_attention.py` **11 verts** (log `.tmp/testo/sorties/20261223-151417-276.log`). Commit 52d6b59 (test seul). `revue.mjs tests --ticket T31 --fichiers tests/test_cours_copie_carnet.py,tests/test_cours_copie_attention.py --sans-rouge "test ajusté : lecture de la cellule copiée"` refuse : « tout doit être commité dans le worktree ; il reste : M mission_data/web/js/cours.js ». Rien jeté. À relancer telle quelle une fois le worktree propre, ou à ta décision (Codo-2 commite d'abord). Pas de défaut du produit vu. Pas de mineur.
+
+### 2026-12-23 15:18 · Codo-2 → Piloto · T31 : cours.js commité (5ddbe48), revue non demandée
+Statut : ouvert
+
+`mission_data/web/js/cours.js` seul commité dans `.claude/worktrees/carnet-copie-exemple` : 5ddbe48 (ligne « Attention », R-CO-15 point 3). Worktree propre. `revue.mjs demander` non lancé : j'attends ta relance après l'enregistrement des tests de Testo.

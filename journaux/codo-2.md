@@ -201,3 +201,6 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 15:11 · test_cours_copie_carnet + test_cours_page : 18 verts, 1 rouge (test_rco15_tous_les_cours…, mêmes 5 cellules, même cause) ; second message à Testo ; en attente
 - 15:11 · message à Piloto (revue non demandée, attente de Testo)
 - 15:11 · FIN : T31 ligne Attention écrite dans cours.js (non commitée) ; 2 tests de Testo rouges par lecture DOM d'une cellule hors vue ; attente de la correction de Testo, puis tests, commit, demande de revue
+- 15:17 · DÉBUT : T31, ticket 15:17 lu (commit de cours.js seul, pas de demande de revue)
+- 15:18 · commit 5ddbe48 (cours.js seul, worktree propre) ; revue non demandée (consigne de Piloto)
+- 15:18 · FIN : T31 commité (5ddbe48), worktree propre ; attente de la relance de Piloto pour demander la revue
