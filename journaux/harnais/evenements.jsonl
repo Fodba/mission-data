@@ -114,3 +114,5 @@
 {"quand":"2026-12-23T14:35:34.019Z","type":"refus","agent":"testo","ticket":"T31","regle":"harnais","texte":"Harnais : outils/revue.mjs se lance seule sur la ligne, écrite en clair (node outils/revue.mjs <action> …), ni dans un script, ni par un autre outil."}
 {"quand":"2026-12-23T14:35:47.236Z","type":"debut","id":"1798036547034-14792","action":"tests","agent":"testo","ticket":"T31"}
 {"quand":"2026-12-23T14:35:47.843Z","type":"outil","id":"1798036547034-14792","action":"tests","ok":true,"ms":808,"agent":"testo","ticket":"T31"}
+{"quand":"2026-12-23T14:37:04.407Z","type":"debut","id":"1798036624164-1072","action":"demander","agent":"codo","ticket":"T31"}
+{"quand":"2026-12-23T14:41:34.808Z","type":"outil","id":"1798036624164-1072","action":"demander","ok":true,"ms":270643,"agent":"codo","ticket":"T31"}

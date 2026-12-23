@@ -316,3 +316,8 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 15:06 · commit 3b9f1a2 ; demande de revue
 - 15:12 · revue T32 tour 1 ouverte (3b9f1a2, testo) ; message à Piloto (revue + débordement préexistant de T29)
 - 15:12 · FIN : T32 en revue (3b9f1a2), branche figée jusqu'aux verdicts ; test_barre_haut 2 rouges préexistants signalés
+- 15:36 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 15:37 · lecture du ticket T32 corrections tour 1 (majeur .domaines, commentaire --haut-barre)
+- 15:38 · classe .jauges-domaines pour la carte latérale ; script de remplacement des décalages fixes écrit
+- 15:38 · décalages fixes passés sur --haut-barre (valeurs calculées identiques) ; lancement de test_barre_pages_longues
+- 15:42 · FIN : l'agent a rendu la main (marque posée par le garde-fou)

@@ -1,8 +1,56 @@
 {
   "ticket": "T31",
   "branche": "feature/carnet-copie-exemple",
-  "tour": 1,
-  "historique": [],
+  "tour": 2,
+  "historique": [
+    {
+      "tour": 1,
+      "commit": "ae911ee4984b329fd8f1316a4935d771074c12aa",
+      "relecteurs": [
+        "testo",
+        "concepto"
+      ],
+      "verdicts": {
+        "concepto": {
+          "defauts": [
+            {
+              "gravite": "majeur",
+              "cause": "spécification",
+              "fichier": "mission_data/web/js/cours.js:288",
+              "constat": "Forme A : la cellule copiée lit maintenant vraiment le dossier client. Exécutée dans une mission, elle réaffecte le nom lu (decrire.md:24 `df = pd.read_csv(CHEMIN)`) et remplace sans prévenir le `df` du joueur, ou le `df` fourni par la mission (annexe.py:96, « les données nettoyées »), par la version abîmée, non nettoyée. Comme la cellule est ajoutée à la fin du carnet, « Tout exécuter » la relance en dernier. Avant T31, la lecture de \"assurance.csv\" échouait sans rien toucher. C'est un piège silencieux, tendu par l'aide elle-même, pour le joueur débutant visé.",
+              "correction": "R-CO-15 (point 3, réécrit dans docs/specs/cours.md:64) : pour chaque nom affecté par une lecture remplacée (motif `^\\s*([A-Za-z_]\\w*)\\s*=\\s*pd\\.read_csv\\(CHEMIN`, ligne par ligne, noms distincts dans l'ordre), ajouter après la ligne 2 de l'en-tête : `# Attention : exécutée, cette cellule remplace « df » par le fichier de votre mission tel qu'il est, avant nettoyage.` Plusieurs noms : « t » et « v ». Aucune ligne si aucun nom n'est affecté.",
+              "test": "tests/test_cours_copie_carnet.py : dans une mission, « Copier dans mon carnet » sur la cellule de decrire.md donne une cellule qui contient `# Attention : exécutée, cette cellule remplace « df » par le fichier de votre mission tel qu'il est, avant nettoyage.` avant `df = pd.read_csv(CHEMIN)`. La cellule de temps.md:28 cite « v ». Une cellule sans lecture n'a aucune ligne « Attention »."
+            },
+            {
+              "gravite": "mineur",
+              "cause": "contenu",
+              "fichier": "mission_data/web/js/cours.js:16",
+              "constat": "« CHEMIN, le fichier de votre mission » (M-CO-05 a et ligne 2 de l'en-tête) : le glossaire et le message d'erreur existant (erreurs.py:230, « CHEMIN désigne le fichier du dossier client ») disent « dossier client ». Le libellé est compréhensible mais n'est pas aligné.",
+              "correction": "Plus tard : « CHEMIN, le fichier de votre dossier client » dans M-CO-05 a, dans la ligne 2 et dans la ligne 3 de R-CO-15 (la spécification sera alignée en même temps).",
+              "non_automatisable": "choix de libellé, à reprendre avec la liste des mineurs"
+            }
+          ],
+          "commit": "ae911ee4984b329fd8f1316a4935d771074c12aa",
+          "quand": "2026-12-23T13:38:23.905Z"
+        },
+        "testo": {
+          "defauts": [
+            {
+              "gravite": "majeur",
+              "cause": "spécification",
+              "fichier": "mission_data/web/js/cours.js:288",
+              "constat": "Même point que le majeur de Concepto (une seule correction) : celluleCopiee n'écrit pas la ligne (3) de R-CO-15 réécrite (docs/specs/cours.md:64). Les 21 cellules des 20 cours qui lisent un fichier du cours affectent un nom (df, t, titanic, assurance, v, d, charges) sans prévenir qu'exécutée, la cellule remplace ce nom par le fichier abîmé. Le reste de la cellule (en-tête, ligne des fichiers au singulier et au pluriel, substitution) et M-CO-05 a/b sont déjà exacts.",
+              "correction": "Dans celluleCopiee, après la ligne des fichiers : noms distincts, dans l'ordre, des lignes `^[ \\t]*nom = pd.read_csv(CHEMIN` du code substitué ; s'il y en a, une seule ligne `# Attention : exécutée, cette cellule remplace « df » par le fichier de votre mission tel qu'il est, avant nettoyage.`, plusieurs noms joints par « et » (« t » et « v ») ; aucune ligne sinon.",
+              "test": "tests/test_cours_copie_attention.py (vus rouges) : texte exact des 21 cellules copiées depuis la mission ; cellule de synthèse à deux noms (t réaffecté, v indenté, lecture sans affectation) : une seule ligne citant « t » et « v » ; gardes vertes : aucune ligne « Attention » sans lecture remplacée (cellule sans fichier, relecture de fumeurs.csv), M-CO-05 a et b au texte exact."
+            }
+          ],
+          "commit": "ae911ee4984b329fd8f1316a4935d771074c12aa",
+          "quand": "2026-12-23T13:58:40.333Z"
+        }
+      },
+      "demande": "2026-12-23T13:33:15.477Z"
+    }
+  ],
   "debut": "2026-12-23T13:16:59.850Z",
   "tests": {
     "empreintes": {
@@ -16,51 +64,14 @@
     "raison": "test ajusté : lecture de la cellule copiée",
     "quand": "2026-12-23T14:35:47.813Z"
   },
-  "etat": "corrections",
-  "commit": "ae911ee4984b329fd8f1316a4935d771074c12aa",
+  "etat": "revue",
+  "commit": "5ddbe48be327d168dd3414698d6fab35a7bcfdd1",
   "relecteurs": [
     "testo",
     "concepto"
   ],
-  "verdicts": {
-    "concepto": {
-      "defauts": [
-        {
-          "gravite": "majeur",
-          "cause": "spécification",
-          "fichier": "mission_data/web/js/cours.js:288",
-          "constat": "Forme A : la cellule copiée lit maintenant vraiment le dossier client. Exécutée dans une mission, elle réaffecte le nom lu (decrire.md:24 `df = pd.read_csv(CHEMIN)`) et remplace sans prévenir le `df` du joueur, ou le `df` fourni par la mission (annexe.py:96, « les données nettoyées »), par la version abîmée, non nettoyée. Comme la cellule est ajoutée à la fin du carnet, « Tout exécuter » la relance en dernier. Avant T31, la lecture de \"assurance.csv\" échouait sans rien toucher. C'est un piège silencieux, tendu par l'aide elle-même, pour le joueur débutant visé.",
-          "correction": "R-CO-15 (point 3, réécrit dans docs/specs/cours.md:64) : pour chaque nom affecté par une lecture remplacée (motif `^\\s*([A-Za-z_]\\w*)\\s*=\\s*pd\\.read_csv\\(CHEMIN`, ligne par ligne, noms distincts dans l'ordre), ajouter après la ligne 2 de l'en-tête : `# Attention : exécutée, cette cellule remplace « df » par le fichier de votre mission tel qu'il est, avant nettoyage.` Plusieurs noms : « t » et « v ». Aucune ligne si aucun nom n'est affecté.",
-          "test": "tests/test_cours_copie_carnet.py : dans une mission, « Copier dans mon carnet » sur la cellule de decrire.md donne une cellule qui contient `# Attention : exécutée, cette cellule remplace « df » par le fichier de votre mission tel qu'il est, avant nettoyage.` avant `df = pd.read_csv(CHEMIN)`. La cellule de temps.md:28 cite « v ». Une cellule sans lecture n'a aucune ligne « Attention »."
-        },
-        {
-          "gravite": "mineur",
-          "cause": "contenu",
-          "fichier": "mission_data/web/js/cours.js:16",
-          "constat": "« CHEMIN, le fichier de votre mission » (M-CO-05 a et ligne 2 de l'en-tête) : le glossaire et le message d'erreur existant (erreurs.py:230, « CHEMIN désigne le fichier du dossier client ») disent « dossier client ». Le libellé est compréhensible mais n'est pas aligné.",
-          "correction": "Plus tard : « CHEMIN, le fichier de votre dossier client » dans M-CO-05 a, dans la ligne 2 et dans la ligne 3 de R-CO-15 (la spécification sera alignée en même temps).",
-          "non_automatisable": "choix de libellé, à reprendre avec la liste des mineurs"
-        }
-      ],
-      "commit": "ae911ee4984b329fd8f1316a4935d771074c12aa",
-      "quand": "2026-12-23T13:38:23.905Z"
-    },
-    "testo": {
-      "defauts": [
-        {
-          "gravite": "majeur",
-          "cause": "spécification",
-          "fichier": "mission_data/web/js/cours.js:288",
-          "constat": "Même point que le majeur de Concepto (une seule correction) : celluleCopiee n'écrit pas la ligne (3) de R-CO-15 réécrite (docs/specs/cours.md:64). Les 21 cellules des 20 cours qui lisent un fichier du cours affectent un nom (df, t, titanic, assurance, v, d, charges) sans prévenir qu'exécutée, la cellule remplace ce nom par le fichier abîmé. Le reste de la cellule (en-tête, ligne des fichiers au singulier et au pluriel, substitution) et M-CO-05 a/b sont déjà exacts.",
-          "correction": "Dans celluleCopiee, après la ligne des fichiers : noms distincts, dans l'ordre, des lignes `^[ \\t]*nom = pd.read_csv(CHEMIN` du code substitué ; s'il y en a, une seule ligne `# Attention : exécutée, cette cellule remplace « df » par le fichier de votre mission tel qu'il est, avant nettoyage.`, plusieurs noms joints par « et » (« t » et « v ») ; aucune ligne sinon.",
-          "test": "tests/test_cours_copie_attention.py (vus rouges) : texte exact des 21 cellules copiées depuis la mission ; cellule de synthèse à deux noms (t réaffecté, v indenté, lecture sans affectation) : une seule ligne citant « t » et « v » ; gardes vertes : aucune ligne « Attention » sans lecture remplacée (cellule sans fichier, relecture de fumeurs.csv), M-CO-05 a et b au texte exact."
-        }
-      ],
-      "commit": "ae911ee4984b329fd8f1316a4935d771074c12aa",
-      "quand": "2026-12-23T13:58:40.333Z"
-    }
-  },
-  "demande": "2026-12-23T13:33:15.477Z",
+  "verdicts": {},
+  "demande": "2026-12-23T14:41:34.322Z",
   "contenu_nouveau": 0,
   "sans_rouge": [
     {
