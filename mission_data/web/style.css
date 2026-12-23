@@ -33,7 +33,7 @@
   --focus: #1d6b66;
   /* Hauteur de la barre du haut, bordure comprise : tout ce qui se colle sous elle (bande du sommaire, bandeau d'état
      global, panneau de cours, colonnes latérales et sommaire collants, arrivée sur une ancre) se règle sur cette
-   valeur, plus sa propre marge. */
+     valeur, plus sa propre marge. */
   --haut-barre: 52px;
 }
 
