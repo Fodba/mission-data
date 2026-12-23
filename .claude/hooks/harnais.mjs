@@ -284,6 +284,17 @@ export function ecrireFiche(racine, nom, fiche) {
   }
 }
 
+/**
+ * Fichiers d'un dossier et de ses sous-dossiers, en chemins relatifs. Pas l'option « recursive » de readdirSync : un Node
+ * d'avant 18.17 l'ignore sans rien dire, et le garde-fou peut tourner avec un autre Node que l'outil.
+ */
+export function fichiersSous(dossier, rel = '') {
+  return fs.readdirSync(path.join(dossier, rel), { withFileTypes: true }).flatMap((e) => {
+    const f = path.join(rel, e.name);
+    return e.isDirectory() ? fichiersSous(dossier, f) : [f];
+  });
+}
+
 /** Toutes les fiches de tickets (périmètre et branche de développement à part). */
 export function lireFiches(racine) {
   const noms = new Set();
@@ -428,7 +439,7 @@ export const APPEL = /^\s*node(?:\.exe)?[ \t]+(?:\.[\\/])?outils[\\/]revue\.mjs(
 const CD = /^\s*cd[ \t]+("[^"$`]+"|'[^']+'|[^\s;&|"'$`]+)[ \t]*(?:&&|;)[ \t]*/;
 const COUPE = /(?:[ \t]+2>&1)?(?:[ \t]*\|[ \t]*(?:(?:tail|head)(?:[ \t]+(?:-n[ \t]*)?-?\d+)?|Select-Object[ \t]+-(?:First|Last)[ \t]+\d+))?[ \t]*$/i;
 const DEMANDE_AIDE = /^(--?aide|aide|--help|-h|2>&1)$/;
-const memeDossier = (a, b) => {
+export const memeDossier = (a, b) => {
   const f = (d) => path.resolve(d.replace(/^["']|["']$/g, '').replace(/^\/([A-Za-z])(?=\/|$)/, process.platform === 'win32' ? '$1:' : '/$1'));
   return process.platform === 'win32' ? f(a).toLowerCase() === f(b).toLowerCase() : f(a) === f(b);
 };

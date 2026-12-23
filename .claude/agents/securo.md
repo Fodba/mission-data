@@ -1,7 +1,7 @@
 ---
 name: securo
 description: Sécurité — analyse des menaces et exigences de sécurité (R-SEC) en conception, avis sur les tickets sensibles du plan, revue de sécurité des tickets désignés par l'outil en parallèle de Testo, audit de sécurité en recette. Ne corrige jamais le code : ses verdicts vont à Piloto. À lancer selon la sévérité de sécurité du projet (configuration/phases.md).
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 color: red
 tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell, Skill

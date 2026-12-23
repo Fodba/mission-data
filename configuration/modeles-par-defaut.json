@@ -1,11 +1,11 @@
 {
-  "_lisezmoi": "Répartition par défaut des modèles entre les agents Claude (choix de Fef, 2026-11-13). Le générateur du kit l'applique à chaque projet, sauf choix contraire de Fef au lancement (--modele rôle=modèle[:effort]). Les modèles réellement employés sont dans .claude/agents/ et dans les fiches de configuration/agents/ ; le vérificateur signale chaque écart avec cette répartition. Pour changer un modèle en cours de projet : outils/modele-agent.mjs, avec l'accord de Fef.",
+  "_lisezmoi": "Répartition par défaut des modèles entre les agents Claude (choix de Fef, 2026-11-13, revu le 2026-12-23). Le générateur du kit l'applique à chaque projet, sauf choix contraire de Fef au lancement (--modele rôle=modèle[:effort]). Les modèles réellement employés sont dans .claude/agents/ et dans les fiches de configuration/agents/ ; le vérificateur signale chaque écart avec cette répartition. Pour changer un modèle en cours de projet : outils/modele-agent.mjs, avec l'accord de Fef.",
   "piloto": { "modele": "claude-sonnet-5-5", "effort": "medium", "pourquoi": "routage, suivi du plan et merges ; réveillé souvent avec un long contexte, chaque tour coûte" },
-  "concepto": { "modele": "claude-opus-5-5", "effort": "high", "pourquoi": "peu d'appels, mais tout le projet dépend de la qualité des spécifications" },
-  "testo": { "modele": "claude-opus-5-5", "effort": "high", "pourquoi": "garde-fou du métier : tests et revues ; c'est lui qui rend sûr un Codo moins coûteux" },
-  "codo": { "modele": "claude-sonnet-5-5", "effort": "medium", "pourquoi": "gros du volume ; cible fixée par les tests de Testo, code relu par Testo" },
-  "codo-renfort": { "modele": "claude-opus-5-5", "effort": "high", "pourquoi": "tickets de niveau renfort (noyau, concurrence, intégration) et tickets refusés deux fois en revue au niveau courant" },
-  "securo": { "modele": "claude-opus-5-5", "effort": "high", "pourquoi": "sécurité : jugement sur des tâches courtes et bornées (menaces, revue des tickets sensibles, audit) ; Fable seulement sur choix de Fef (--modele securo=fable) ou en recours" },
+  "concepto": { "modele": "claude-opus-5-6", "effort": "high", "pourquoi": "peu d'appels, mais tout le projet dépend de la qualité des spécifications" },
+  "testo": { "modele": "claude-opus-5-6", "effort": "high", "pourquoi": "garde-fou du métier : tests et revues ; la plupart des reprises relevées viennent des tests" },
+  "codo": { "modele": "claude-opus-5-6", "effort": "medium", "pourquoi": "gros du volume ; cible fixée par les tests de Testo ; Opus à l'essai (choix de Fef, 2026-12-23), à revoir début janvier 2027 sur le bilan des reprises, sinon Sonnet" },
+  "codo-renfort": { "modele": "claude-opus-5-6", "effort": "high", "pourquoi": "tickets de niveau renfort (noyau, concurrence, intégration) et tickets refusés deux fois en revue au niveau courant" },
+  "securo": { "modele": "claude-opus-5-6", "effort": "high", "pourquoi": "sécurité : jugement sur des tâches courtes et bornées (menaces, revue des tickets sensibles, audit) ; Fable seulement sur choix de Fef (--modele securo=fable) ou en recours" },
   "executo": { "modele": "claude-haiku-5-5", "effort": "low", "pourquoi": "exécution mécanique des campagnes de tests et des captures ; ne rend qu'un verdict" },
   "grapho": { "modele": "claude-opus-5-5", "effort": "high", "pourquoi": "Grapho incarné par Claude : charte, maquettes et jugement visuel" },
   "grapho-releve": { "modele": "claude-opus-5-5", "effort": "high", "pourquoi": "relève de Grapho-Codex : jugement visuel" }

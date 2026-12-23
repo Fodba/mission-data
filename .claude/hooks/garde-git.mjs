@@ -9,12 +9,13 @@
 //   ou branche_developpement de zones.json) sont réservées à Piloto.
 // - Pour tous : alias et options -c qui pourraient cacher une commande.
 
+import fs from 'node:fs';
 import path from 'node:path';
 import { affectationsLocales, appelLancer, argumentCd, brancheCourante, cibleCd, cle, commandeEffective, commandesDifferees, developper, gitLire, heredocs, LANCEURS, LECTURE, lireCommande, NOMMENT, nomVerbe, resoudre, suiviDossiers, textes, variableRestante, variablesReaffectees } from './garde-commun.mjs';
 // T23 (revue de Securo du lot B, n-10, n-11, n-14).
 import { cheminReel, dedans, JOURNAL_GARDE, relatif } from './garde-commun.mjs';
 import { fichesCloses } from './harnais-version.mjs';
-import { appelRevue, barriereBranche, barriereMerge, controleDev, lireFiche, lireFiches, horsRevueRefuses, lireHarnais, ticketDeBranche } from './harnais.mjs';
+import { appelRevue, memeDossier, barriereBranche, barriereMerge, controleDev, lireFiche, lireFiches, horsRevueRefuses, lireHarnais, ticketDeBranche } from './harnais.mjs';
 import { manquesRecette, texteManques } from './harnais-recette.mjs';
 import { rappelLivraison, reglagesSecurite } from './harnais-securite.mjs';
 
@@ -636,21 +637,89 @@ const MOT_EN_CLAIR = {
 const LIGNE_SIMPLE = /^[\w\s./:=@^~%+,;|>-]*$/;
 
 /**
+ * Lecteurs de fichiers admis dans le shell de Concepto (accord de Fef, 2026-12-23), avec les seules options admises : pas
+ * de lecture sans fin (tail -f), pas de liste de fichiers ou de motifs lue ailleurs (grep -f, wc --files0-from), pas de
+ * réglage de l'heure (date -s). Aucun de ces programmes n'écrit ni n'en lance un autre.
+ */
+const LECTEURS = {
+  date: /^\+[\w%:. /-]*$/,
+  echo: /^/,
+  pwd: /^-[LP]$/,
+  ls: /^-[1AaFhlRrSt]+$/,
+  wc: /^-[clmw]+$/,
+  cat: /^-[AbEnsTv]+$/,
+  head: /^-(\d+|[nc]\d*|[qv])$/,
+  tail: /^-(\d+|[nc]\+?\d*|[qv])$/,
+  grep: /^-([cEFHhiLlnoqrsvwx]+|[cEFHhiLlnoqrsvwx]*[ABCm]\d*|[cEFHhiLlnoqrsvwx]*e)$/,
+};
+/** Mot admis : lettres (accents compris), chiffres et ponctuation de chemin, ou une chaîne que le shell ne transforme pas. */
+const MOT_LECTURE = /^(?:[\p{L}\p{M}\d_./:@%+,=-]+|"[^"$\\`!\n\r]*"|'[^'\n\r]*')$/u;
+/** Mot d'une lecture par git : révisions (HEAD~2, HEAD^) et option="chaîne" en plus ; lecturesGit juge la sous-commande. */
+const MOT_GIT = /^(?:[\p{L}\p{M}\d_./:@%+,=~^-]|"[^"$\\`!\n\r]*"|'[^'"\n\r]*')+$/u;
+
+/**
+ * Chemin absolu refusé à Concepto (revue de Securo du 2026-12-23) : dossiers du système de Git Bash (/proc/self/root ramène
+ * à tout le disque, /dev/zero ne finit pas), et « .. » dans un chemin absolu. Restent /c/… et C:/…, que les autres règles jugent.
+ */
+const horsLecture = (m) => /^\/(?![A-Za-z](\/|$))/.test(m) || (/^(\/|[A-Za-z]:)/.test(m) && m.split('/').includes('..'));
+
+const sansGuillemets = (m) => m.replace(/^(["'])([\s\S]*)\1$/, '$2');
+
+/** Cible de `cd` avant une lecture par git (un worktree). Absente ou « - », le shell n'irait pas là où le garde-fou le juge. */
+function dossierExistant(cible, racine) {
+  if (cible.startsWith('-') || horsLecture(cible)) return false;
+  const c = process.platform === 'win32' ? cible.replace(/^\/([A-Za-z])(?=\/|$)/, '$1:') : cible;
+  return fs.statSync(path.resolve(racine, c), { throwIfNoEntry: false })?.isDirectory() === true;
+}
+
+/**
+ * La ligne ENTIÈRE est-elle faite de lectures simples, séparées par ; && || un tube ou une fin de ligne, avec au plus un
+ * `cd <racine>` devant ? `avecGit` : lectures par git admises aussi, et `cd` vers un autre dossier (un worktree).
+ * Tout ce qui n'est pas reconnu refuse : redirection (sauf 2>&1 et 2>/dev/null), &, groupe, fonction, variable, substitution,
+ * affectation, joker, échappement. Les chemins sont jugés par les autres règles, qui voient la même commande.
+ */
+function lecturesSimples(commande, racine, avecGit = false) {
+  const cd = /^[ \t]*cd[ \t]+("[^"$\\`]+"|'[^']+'|[\p{L}\p{M}\d_./:-]+)[ \t]*(?:&&|;|\n)/u.exec(commande);
+  if (cd && !(avecGit ? dossierExistant(sansGuillemets(cd[1]), racine) : /^["']?(\/|[A-Za-z]:\/)/.test(cd[1]) && memeDossier(cd[1], racine))) return false;
+  const jetons = (cd ? commande.slice(cd[0].length) : commande).trim().match(/[ \t]*\n[ \t\n]*|2>(?:&1|\/dev\/null)(?=[ \t\n;|]|$)|&&|\|\||[;|]|(?:"[^"]*"|'[^']*'|[^\s;|&"'])+|[^ \t]/g) || [];
+  const segments = [[]];
+  for (const j of jetons) {
+    if (/^(&&|\|\||;|\|)$/.test(j) || /^\s+$/.test(j)) segments.push([]);
+    else if (/^2>(&1|\/dev\/null)$/.test(j)) continue;
+    else if (MOT_LECTURE.test(j) || (avecGit && segments.at(-1)[0] === 'git' && MOT_GIT.test(j))) segments.at(-1).push(j);
+    else return false;
+  }
+  return segments.every(([programme, ...mots]) => {
+    // Une option entre guillemets reste une option.
+    const options = mots.map(sansGuillemets);
+    if (avecGit && programme === 'git') return !options.some(horsLecture);
+    if (!programme || !Object.hasOwn(LECTEURS, programme)) return false;
+    if (programme === 'date') return options.every((m) => LECTEURS.date.test(m));
+    // Ancienne syntaxe de tail : « +1f » suit le fichier sans fin ; « + » n'est admis qu'après -n ou -c.
+    if (programme === 'tail' && options.some((m, i) => m.startsWith('+') && !/^-[nc]$/.test(options[i - 1] || ''))) return false;
+    return options.every((m) => !horsLecture(m) && (!/^-./.test(m) || LECTEURS[programme].test(m)));
+  });
+}
+
+/**
  * Concepto n'a un shell que pour ses revues de contenu (revue C de Securo : relecteur obligatoire, il n'avait
- * aucun moyen de rendre son verdict) : lire l'historique par git, lire l'heure, lancer l'outil de revue.
+ * aucun moyen de rendre son verdict) : lire l'historique par git, des fichiers et l'heure, lancer l'outil de revue.
  */
 export function shellDeConcepto(commande, genre, racine) {
   if (appelRevue(commande, racine)) return true; // seul sur la ligne ; la suite est jugée par harnais.mjs
-  if (/^[ \t]*(date|Get-Date)([ \t]+[\w%:+"'. -]*)?[ \t]*$/.test(commande)) return true;
-  // Lecture d'un fichier nommé en clair, seule sur la ligne (essais du 2026-12-23) ; ses chemins sont jugés par les autres règles.
-  if (/^[ \t]*(tail|head|cat|wc)([ \t]+-[\w]+)*([ \t]+\d+)?([ \t]+[\w./@À-ÿ-]+)+[ \t]*$/.test(commande)) return true;
+  // PowerShell a d'autres commandes sous les mêmes noms : seule l'heure y est admise.
+  if (genre === 'PowerShell' ? /^[ \t]*Get-Date([ \t]+-(Format|UFormat)[ \t]+["']?[\w%:+./ -]*["']?)?[ \t]*$/i.test(commande) : lecturesSimples(commande, racine)) return true;
   // Ligne de journal, telle que CLAUDE.md la donne (règle 12) ; une seule des commandes permises ici peut la suivre.
   const journal = genre === 'Bash' && /^[ \t]*echo "[^"`$\\\n]*(\$\(date \+%H:%M\))?[^"`$\\\n]*" >> journaux\/concepto\.md[ \t]*(?:&&([^\n]*))?$/.exec(commande);
   if (journal) return journal[2] === undefined || (!/^[ \t]*echo\b/.test(journal[2]) && shellDeConcepto(journal[2], genre, racine));
   // Accents, et barres inverses de PowerShell : écriture ordinaire d'un chemin ; les autres règles jugent la vraie ligne.
   const simple = commande.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe');
   const lue = genre === 'PowerShell' ? simple.replaceAll('\\', '/') : simple;
-  return lecturesGit(lireCommande(lue, genre), lue, genre).size > 0;
+  const segs = lireCommande(lue, genre);
+  if (!lecturesGit(segs, lue, genre).size) return false;
+  // lecturesGit juge les sous-commandes de git ; ses voisines gardent ici leurs propres règles (seconde revue de Securo).
+  if (genre !== 'PowerShell') return lecturesSimples(commande, racine, true);
+  return !lue.replace(/"[^"]*"|'[^']*'/g, 'Q').replace(/2>&1/g, '').includes('>') && segs.every((s) => /^(git(\.exe)?|Select-Object|Get-Date)$/i.test(s.mots[0]?.brut || '') && !s.mots.some((w) => horsLecture(w.texte)));
 }
 
 /**

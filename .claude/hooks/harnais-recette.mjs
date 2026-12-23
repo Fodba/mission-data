@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { masquer } from './garde-commun.mjs';
-import { CAUSES, GRAVITES, avecVerrou, correspond, ecrireFiche, fichiersEntre, git, horsRevueRefuses, lireFiche, lireHarnais } from './harnais.mjs';
+import { CAUSES, GRAVITES, avecVerrou, correspond, ecrireFiche, fichiersEntre, fichiersSous, git, horsRevueRefuses, lireFiche, lireHarnais } from './harnais.mjs';
 import { CLASSES, SEVERITES, graviteDe, motifsAttention, questionsSecurite, reglagesSecurite } from './harnais-securite.mjs';
 
 export const FICHE = 'recette';
@@ -168,7 +168,7 @@ export function verifierCaptures(racine, dossier) {
   const base = path.join(racine, 'recette', 'captures');
   const d = path.resolve(racine, dossier || '');
   if (!dossier || !d.startsWith(base + path.sep) || !fs.existsSync(d)) throw new Error('--dossier attend un dossier existant de recette/captures/');
-  const images = fs.readdirSync(d, { recursive: true }).map(String).filter((x) => IMAGE.test(x)).sort();
+  const images = fichiersSous(d).filter((x) => IMAGE.test(x)).sort();
   if (!images.length) throw new Error(`aucune image dans ${dossier}`);
   const enCours = lignes(git(racine, '-c', 'core.quotepath=off', 'diff', '--name-only', 'HEAD')).filter((x) => correspond(x, c.interface));
   if (enCours.length) throw new Error(`interface modifiée et pas commitée : ${extrait(enCours)}`);

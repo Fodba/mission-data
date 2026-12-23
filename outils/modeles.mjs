@@ -15,7 +15,7 @@ export class ErreurModele extends Error {}
 /** Noms courts admis, et le modèle actuel qu'ils désignent. */
 export const ALIAS = {
   fable: 'claude-fable-5-2',
-  opus: 'claude-opus-5-5',
+  opus: 'claude-opus-5-6',
   sonnet: 'claude-sonnet-5-5',
   haiku: 'claude-haiku-5-5',
 };
@@ -43,7 +43,7 @@ export const ROLES = {
 /** Rôles Claude d'un projet selon le moteur de Grapho (« codex » ou « claude »). */
 export const rolesDuProjet = (moteur) => Object.keys(ROLES).filter((r) => !ROLES[r].variante || ROLES[r].variante === moteur);
 
-/** « opus » ou « claude-opus-5-5 » → identifiant complet ; refuse le reste. */
+/** « opus » ou « claude-opus-5-6 » → identifiant complet ; refuse le reste. */
 export function resoudreModele(texte) {
   const t = String(texte || '').trim().toLowerCase();
   if (ALIAS[t]) return ALIAS[t];

@@ -1,7 +1,7 @@
 ---
 name: codo-renfort
 description: Code, niveau renfort — mêmes consignes que codo, sur un modèle plus fort. À lancer à la place de codo pour un ticket de niveau « renfort » dans configuration/plan.md (noyau partagé, concurrence, intégration entre lots, algorithme délicat) ou pour un ticket refusé deux fois en revue au niveau courant. L'instance (Codo-N) est donnée par le ticket.
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 color: orange
 tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell, Skill, WebSearch, WebFetch
