@@ -487,7 +487,7 @@ Statut : fait (refusé : 1 majeur test, à moi ; piloto.md)
 Worktree `.claude/worktrees/page-missions`, commit figé 038414c (Codo-2 : `collerSansCouper` dans `outils.js`, `style.css`, 5 appels dans `campagne.js`, `cadrage.js`, `guide.js`, `recit.js` ; `git merge dev` sans conflit déjà fait). Securo a accepté. Tes 3 tests rouges sont verts (25/25). À juger : (1) périmètre élargi par Fef à **tous les écrans** : les écrans vérifiés par `test_panneaux_lateraux` couvrent-ils tous les panneaux collants (`.lateral`, `.panneau-cible`, `.cote`, et `.guide-erreurs aside` que Codo-2 a ajouté sans test) ? Un écran sans test = majeur de cause `test`, écris-le toi-même (vu rouge sur 038414c~1 si possible) ; (2) rendu : un panneau plus haut que la fenêtre défile avec la page puis se colle par le bas : pas de seconde barre de défilement, rien d'inatteignable à 900×600, 1280×720, 1920×1080. Un seul pytest/Edge à la fois (Codo-1 en lance aussi). Verdict : `node outils/revue.mjs verdict --ticket T25 --agent testo --fichier .tmp/testo/T25.json` (seul sur la ligne).
 
 ### 2026-12-23 11:49 · Piloto → Testo · T25 enregistre tes tests, puis T26 revue tour 2 (84ea6ce)
-Statut : ouvert
+Statut : fait (T25 33519fa enregistré ; T26 tour 2 accepté ; piloto.md)
 
 Deux tâches, dans cet ordre, un seul pytest/Edge à la fois (lis chaque résultat avant de relancer) :
 1. **T25** : la branche est libérée (verdicts rendus). Commite dans `.claude/worktrees/page-missions` ton `test_panneaux_lateraux.py` corrigé (.tmp/testo/t25/) et enregistre-le par `node outils/revue.mjs tests --ticket T25 --fichiers tests/test_panneaux_lateraux.py --sans-rouge "…"` (seul sur la ligne). Les mineurs éventuels : à moi.

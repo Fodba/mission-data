@@ -32,19 +32,24 @@
   "etat": "corrections",
   "tests": {
     "empreintes": {
-      "tests/test_panneaux_lateraux.py": "b9b6126330a8379bb4fe121199ec413e23608ee8"
+      "tests/test_panneaux_lateraux.py": "4fc1918d4b5422487b9ef27fd937b374f81b11be"
     },
-    "commit": "ede4130d42df3d3328b7b881fae32124fb575c0f",
-    "tour": 0,
+    "commit": "33519fa8db181eca11d6f65b02cee3c32d176f3f",
+    "tour": 1,
     "rouge": false,
-    "raison": "commencé avant le harnais",
-    "quand": "2026-12-23T08:57:20.490Z"
+    "raison": "Correction de test du tour 1 (majeur cause test) : 8 cas ajoutés pour le guide des erreurs et les cours hors partie ; le code de 038414c les fait déjà passer et ils passent aussi sur 038414c~1 (le panneau du guide n'y dépasse jamais la fenêtre), donc aucun rouge possible",
+    "quand": "2026-12-23T10:50:28.933Z"
   },
   "sans_rouge": [
     {
       "raison": "commencé avant le harnais",
       "tour": 0,
       "quand": "2026-12-23T08:57:20.490Z"
+    },
+    {
+      "raison": "Correction de test du tour 1 (majeur cause test) : 8 cas ajoutés pour le guide des erreurs et les cours hors partie ; le code de 038414c les fait déjà passer et ils passent aussi sur 038414c~1 (le panneau du guide n'y dépasse jamais la fenêtre), donc aucun rouge possible",
+      "tour": 1,
+      "quand": "2026-12-23T10:50:28.933Z"
     }
   ],
   "commit": "038414cd65126d7dcbd0788960cb6f804fb8fac3",

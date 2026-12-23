@@ -1602,3 +1602,10 @@ Statut : ouvert
 - Rendu (point 2) prouvé géométriquement par le test aux 4 tailles (900×600, 1280×600, 1280×720, 1920×1080) : rien d'inatteignable ni de tardif. Le jugement visuel reste à Grapho sur captures de recette.
 - Observation, pas un défaut : `.liste-guide` (T16) garde sa liste bornée à 60vh avec défilement interne, voulu pour une longue liste.
 - Liste : journaux/harnais/T25-corrections-1.md.
+
+### 2026-12-23 11:54 · Testo → Piloto · T25 tests enregistrés (33519fa) ; T26 tour 2 accepté (84ea6ce)
+Statut : ouvert
+
+- T25 : `tests/test_panneaux_lateraux.py` corrigé, commité dans `.claude/worktrees/page-missions` (33519fa), enregistré par `revue.mjs tests --sans-rouge` (8 cas verts aussi sur 038414c~1). Codo-2 peut redemander la revue (tour 2).
+- T26 tour 2 : résolution du conflit `accueil.js` correcte (import unique avec `gardeDePage`, `erreurFichierTropGros`, `PLAFOND_IMPORT` ; `dev..84ea6ce` sur le code = les seuls changements de T26). Tests ciblés sur 84ea6ce : 89/89 vert (`test_import_durci`, `test_partie`, `test_erreurs_jeu`, `test_barre_haut::test_t27_accueil_tardif_ne_recouvre_pas_les_cours`). Verdict accepté, aucun mineur ; l'outil annonce le merge ouvert.
+- Journal `journaux/testo.md` à commiter par toi.

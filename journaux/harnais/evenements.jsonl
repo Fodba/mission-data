@@ -34,3 +34,7 @@
 {"quand":"2026-12-23T10:42:58.886Z","type":"debut","id":"1798022578501-14816","action":"demander","agent":"codo-renfort","ticket":"T26"}
 {"quand":"2026-12-23T10:44:17.875Z","type":"outil","id":"1798022578501-14816","action":"demander","ok":true,"ms":79373,"agent":"codo-renfort","ticket":"T26"}
 {"quand":"2026-12-23T10:49:04.492Z","type":"outil","id":"1798022944067-4236","action":"verdict","ok":true,"ms":424,"agent":"testo","ticket":"T25"}
+{"quand":"2026-12-23T10:50:28.519Z","type":"debut","id":"1798023028359-8640","action":"tests","agent":"testo","ticket":"T25"}
+{"quand":"2026-12-23T10:50:28.963Z","type":"outil","id":"1798023028359-8640","action":"tests","ok":true,"ms":604,"agent":"testo","ticket":"T25"}
+{"quand":"2026-12-23T10:54:33.608Z","type":"outil","id":"1798023272731-17012","action":"verdict","ok":true,"ms":871,"agent":"testo","ticket":"T26"}
+{"quand":"2026-12-23T10:55:07.661Z","type":"outil","id":"1798023307406-9732","action":"mineurs","ok":true,"ms":250,"agent":"piloto","ticket":"T26"}

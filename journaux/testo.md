@@ -271,3 +271,8 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 11:46 · T25 : 8 cas ajoutés verts sur la branche, verts aussi sur 038414c~1 (panneau du guide jamais plus haut que la fenêtre) ; lancement du fichier entier
 - 11:49 · T25 : 33/33 vert ; test sauvegardé .tmp/testo/t25/, worktree propre ; verdict refusé (1 majeur test, à moi) ; message à Piloto
 - 11:49 · FIN : T25 tour 1 rendu ; prochaine action : commiter .tmp/testo/t25/test_panneaux_lateraux.py et revue.mjs tests --sans-rouge quand Piloto libère la branche
+- 11:49 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 11:50 · T25 : test_panneaux_lateraux corrigé commité (33519fa) ; enregistrement revue.mjs tests --sans-rouge
+- 11:51 · T26 tour 2 : résolution du conflit accueil.js relue (import fusionné, diff dev..84ea6ce = T26 seul) ; lancement ciblé
+- 11:54 · T26 tour 2 : 89/89 vert sur 84ea6ce (import_durci, partie, erreurs_jeu, barre_haut accueil tardif) ; verdict accepté
+- 11:54 · FIN : T25 tests enregistrés (33519fa) ; T26 tour 2 accepté (84ea6ce) ; prochaine action : T25 tour 2 à la demande de Piloto
