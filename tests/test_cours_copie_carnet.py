@@ -37,13 +37,16 @@ from .outils_cours import IDS, TITRES, lire_cours
 from .test_cours_page import _cellules, _ouvrir, jeu, navigateur, page, partie  # noqa: F401
 
 FICHIER_DU_COURS = re.compile(r"""(["'])(assurance|titanic|ventes)\.csv\1""")
-TEXTE_CM = "(e) => [...e.querySelectorAll('.cm-line')].map((l) => l.textContent).join('\\n')"
+# Texte du document de l'éditeur (celui que le noyau exécute), pas les lignes dessinées (`.cm-line`) : CodeMirror ne
+# dessine que les lignes de sa fenêtre d'affichage estimée, et les copies s'empilent sous la fenêtre du navigateur.
+TEXTE_CM = ("(e) => { const v = window.CM.EditorView.findFromDOM(e.closest('.cm-editor'));"
+            " if (!v) throw new Error('éditeur CodeMirror introuvable'); return v.state.doc.toString(); }")
 COURS_DU_BRIEF = re.compile(r".*/api/cours/lire(\?.*)?$")
 
 
 def _texte(locator) -> str:
-    """Texte d'un éditeur CodeMirror, ligne à ligne (`.cm-line`), espaces insécables rendus en espaces."""
-    return locator.locator(".cm-content").evaluate(TEXTE_CM).replace("\u00a0", " ")
+    """Texte complet de l'éditeur CodeMirror contenu dans `locator`, lu dans l'état de l'éditeur."""
+    return locator.locator(".cm-content").evaluate(TEXTE_CM)
 
 
 def _decomposer(copie: str, attendu: str) -> list[str] | None:
