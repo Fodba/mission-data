@@ -302,3 +302,10 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 14:30 · test_cours_contenu : 27 verts ; README mis à jour ; commit ae911ee ; demande de revue
 - 14:33 · revue T31 tour 1 ouverte (testo, concepto) ; message à Piloto
 - 14:33 · FIN : T31 en revue (ae911ee), branche figée jusqu'aux verdicts
+- 14:49 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 14:49 · lecture du ticket T32 (barre du haut sur les pages longues)
+- 14:50 · lancement rouge (sous-ensemble 3a, 3b, chapitres, témoin)
+- 14:52 · rouge vu : 8 échecs sur 10 (3a, 3b, chapitres 1280 et 1920) ; témoin vert
+- 14:53 · correction : body min-height, --haut-barre, scroll-margin des chapitres, bandeau sous la barre, caler supprimé ; lancement de test_barre_pages_longues
+- 14:56 · test_barre_pages_longues : 67 verts ; lancement de test_barre_haut
+- 14:58 · test_barre_haut : 2 échecs (carte et epilogue à 1280 : débordement horizontal de la page) ; diagnostic

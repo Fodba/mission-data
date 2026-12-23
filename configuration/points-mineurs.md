@@ -23,5 +23,6 @@ Consigne de Fef : pendant le développement, seuls les défauts `bloquant` et `m
 | M-G1 | T09 | Grapho, `graphisme/jugements/2026-12-23-panneaux-et-cours.md` n°8 | `mission_data/cours/` (« Préparer les données pour un modèle ») | La première phrase introduit « machine learning » sans définition ni infobulle, alors que le cours s'adresse aussi à un non-développeur | mineur | non testé | noté |
 | M-G2 | T25 | Grapho, même rapport n°9 | sommaire du cours (`cours.js`) | À 1920 px, après défilement dans « Combler les cases vides », le sommaire garde « Ouverture » comme section active | mineur | non testé | noté |
 | M-T31a | T31 | Codo-1 | `graphisme/maquettes/cours.html` | La maquette garde l'ancien texte de copie (fichier non remplacé) ; à aligner sur la forme A de T31 (CHEMIN) | mineur | non testé | noté |
+| M-T31b | T31 | Concepto | `mission_data/web/js/cours.js:16` et en-tête de la cellule copiée | Dit « le fichier de votre mission » alors que le glossaire et `erreurs.py:230` disent « dossier client » (la spécification R-CO-15/M-CO-05 reprend la même formule) | mineur | non testé | noté |
 
 Statuts : `noté` (à trier avant la recette), `repris : Txx` (ticket de reprise), `reporté : <phase ou version>`, `corrigé`.

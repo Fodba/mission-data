@@ -7,15 +7,16 @@
   "tests": {
     "empreintes": {
       "tests/test_cours_copie_carnet.py": "7b52c874f97cd502e29ad09e54d2af54ee802bd9",
-      "tests/test_cours_page.py": "7379663af4a1b619682ba5dc0b94e4dd2b6e5e6e"
+      "tests/test_cours_page.py": "7379663af4a1b619682ba5dc0b94e4dd2b6e5e6e",
+      "tests/test_cours_copie_attention.py": "de99196deb4e28e4d9258768e2bc56049a70e215"
     },
-    "commit": "448b738ae231dde796edaa9fbb03e80e27d9e3a4",
-    "tour": 0,
+    "commit": "8ed4000099f9cd4bc5c487c31085af40d948c525",
+    "tour": 1,
     "rouge": true,
     "raison": null,
-    "quand": "2026-12-23T13:19:23.385Z"
+    "quand": "2026-12-23T14:00:07.295Z"
   },
-  "etat": "revue",
+  "etat": "corrections",
   "commit": "ae911ee4984b329fd8f1316a4935d771074c12aa",
   "relecteurs": [
     "testo",
@@ -43,6 +44,20 @@
       ],
       "commit": "ae911ee4984b329fd8f1316a4935d771074c12aa",
       "quand": "2026-12-23T13:38:23.905Z"
+    },
+    "testo": {
+      "defauts": [
+        {
+          "gravite": "majeur",
+          "cause": "spécification",
+          "fichier": "mission_data/web/js/cours.js:288",
+          "constat": "Même point que le majeur de Concepto (une seule correction) : celluleCopiee n'écrit pas la ligne (3) de R-CO-15 réécrite (docs/specs/cours.md:64). Les 21 cellules des 20 cours qui lisent un fichier du cours affectent un nom (df, t, titanic, assurance, v, d, charges) sans prévenir qu'exécutée, la cellule remplace ce nom par le fichier abîmé. Le reste de la cellule (en-tête, ligne des fichiers au singulier et au pluriel, substitution) et M-CO-05 a/b sont déjà exacts.",
+          "correction": "Dans celluleCopiee, après la ligne des fichiers : noms distincts, dans l'ordre, des lignes `^[ \\t]*nom = pd.read_csv(CHEMIN` du code substitué ; s'il y en a, une seule ligne `# Attention : exécutée, cette cellule remplace « df » par le fichier de votre mission tel qu'il est, avant nettoyage.`, plusieurs noms joints par « et » (« t » et « v ») ; aucune ligne sinon.",
+          "test": "tests/test_cours_copie_attention.py (vus rouges) : texte exact des 21 cellules copiées depuis la mission ; cellule de synthèse à deux noms (t réaffecté, v indenté, lecture sans affectation) : une seule ligne citant « t » et « v » ; gardes vertes : aucune ligne « Attention » sans lecture remplacée (cellule sans fichier, relecture de fumeurs.csv), M-CO-05 a et b au texte exact."
+        }
+      ],
+      "commit": "ae911ee4984b329fd8f1316a4935d771074c12aa",
+      "quand": "2026-12-23T13:58:40.333Z"
     }
   },
   "demande": "2026-12-23T13:33:15.477Z",

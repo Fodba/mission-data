@@ -334,3 +334,8 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 14:42 · T32 : 62 rouges pour la bonne raison, 8 verts (ancres de cours, chapitres 900, témoin) ; épilogue retiré (renvoie aux missions) ; commit
 - 14:48 · T32 : tests enregistrés par revue.mjs (vus rouges, 8a67cda) ; message à Piloto
 - 14:48 · FIN : T32 tests rouges enregistrés (8a67cda), Codo peut coder
+- 14:49 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 14:49 · T31 tour 1 : lecture du verdict de Concepto et du diff ae911ee
+- 14:56 · T31 tour 1 : 8 tests T31 verts sur ae911ee, 118 verts contenu/lints/api ; nouveau fichier test_cours_copie_attention.py (4 tests), lancement
+- 15:00 · T31 tour 1 : verdict refusé (1 majeur = Concepto), tests 8ed4000 enregistrés (2 rouges, 2 verts), message à Piloto
+- 15:00 · FIN : T31 tour 1 rendu, Codo peut corriger ; question à Concepto sur la ligne à plusieurs noms

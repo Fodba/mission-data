@@ -1793,3 +1793,10 @@ Statut : ouvert
 - Témoin `test_t32_les_mesures_voient_les_defauts` : vert, indépendant de la correction (barre en `relative`, barre `fixed` recouverte par un calque, titres sans marge d'ancre).
 - Non-régression à relancer par Codo après correction, un fichier à la fois : `test_barre_haut`, `test_panneaux_lateraux`, `test_rendu_cours`, `test_rendu_missions`. Leurs mesures prennent la zone visible sous `max(0, bas de la barre)`. La barre occupera désormais toujours 52 px : à surveiller surtout `test_t29_comment_jouer_et_bareme_dans_les_deux_premiers_ecrans` et `test_t25_…` à 1280×600.
 - Hors worktree : `journaux/testo.md`, `coordination/testo.md` (statut), ce message, à commiter par toi.
+
+### 2026-12-23 15:00 · Testo → Piloto · T31 tour 1 : verdict refusé (1 majeur, celui de Concepto), tests de la correction enregistrés (8ed4000)
+Statut : ouvert
+
+- Verdict (`.tmp/testo/T31.json`) : ae911ee tient mes 7 tests + `test_aco05` (8 verts) ; non-régression `test_cours_contenu`, `test_cours_lints`, `test_cours_api` : 118 verts. Un seul majeur, **le même que Concepto** (ligne « Attention » de R-CO-15 (3) absente) : une seule correction pour Codo, malgré deux entrées dans `journaux/harnais/T31-corrections-1.md`. Aucun mineur de ma part.
+- Tests de la correction : `tests/test_cours_copie_attention.py`, commit 8ed4000, enregistré par `revue.mjs tests` (2 rouges pour la bonne raison, 2 gardes vertes) : texte exact des 21 cellules copiées (seule la ligne « Attention » manque aujourd'hui) ; cellule de synthèse à deux noms (`t` réaffecté, `v` indenté, lecture sans affectation) ; aucune ligne « Attention » sans lecture remplacée (cellule sans fichier, `fumeurs.csv`) + M-CO-05 b exact ; M-CO-05 a exact.
+- Point à faire trancher par Concepto (avant Codo si possible) : plusieurs noms = **une seule ligne** « remplace « t » et « v » … » (lecture de son verdict, retenue par mon test) ; R-CO-15 dit « pour chaque nom », lisible aussi comme une ligne par nom. Aucune cellule réelle n'a deux noms : seul `test_rco15_plusieurs_noms_lus_une_seule_ligne_attention` en dépend. À écrire sans ambiguïté dans la spec.
