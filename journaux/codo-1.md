@@ -234,3 +234,14 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 00:29 · test_cours_contenu + test_cours_api 77/77 verts ; commit
 - 00:30 · commit f4e0d0f ; messages Concepto et Piloto déposés
 - 00:30 · FIN : T09 M4 corrigé (f4e0d0f), 77 verts ; en attente relecture Concepto
+- 00:35 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 00:36 · DÉBUT : ticket T16 (00:36) lu : merge dev, liens cours, WinError 10013, R-ER-04
+- 00:58 · merge dev : 15 conflits résolus (noyau, worker, rendu, serveur, app.js, mission.js, sorties.js, style.css, README) ; WinError 10013 : _nature retiré, nature_refus seul (+ suit URLError.reason) ; liens cours #/cours/… (panneau en mission) ; R-ER-04 : marques [[terme]] + infobulle ; lancement tests ciblés
+- 01:02 · test_erreurs_jeu + test_erreurs_verdict : 24 verts ; lancement test_erreurs_cellules + test_sonde_reseau
+- 01:04 · test_erreurs_cellules + test_sonde_reseau : 70 verts ; lancement test_erreurs_client + test_page_reseau
+- 01:07 · test_erreurs_client + test_page_reseau : 11 verts ; vérif navigateur à la main (.tmp/codo/verif)
+- 01:10 · vérif navigateur OK (infobulle 'valeur manquante', panneau prep.imputation en mission, guide → #/cours/lire/pd.selection) ; lancement test_barre_haut
+- 01:14 · test_barre_haut : 15 verts, 2 rouges (t20 nom long 900 px, t24 strict mode .lien-barre) ; contrôle sur dev des 2 mêmes tests
+- 01:15 · les 2 mêmes rouges sur dev (déjà présents, pas de la fusion) ; lancement test_cours_page
+- 01:20 · commit ee7930a (fusion + liens cours + 10013 + R-ER-04) ; ciblés : erreurs_jeu+verdict 24, erreurs_cellules+sonde_reseau 70, erreurs_client+page_reseau 11, cours_page 12 (1 instable vert seul), barre_haut 15/17 (2 rouges déjà sur dev)
+- 01:20 · FIN : T16 fusion de dev commitée (ee7930a), ciblés verts sauf 2 rouges déjà sur dev ; relecture demandée à Testo, Piloto prévenu

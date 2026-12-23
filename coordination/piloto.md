@@ -1448,3 +1448,13 @@ Ticket de 00:12, deux tâches faites, aucune campagne. Mes zones excluent `tests
    - Commande : `node outils/lancer.mjs --agent <agent> [--env COURS_LINT_DOSSIER=<dossier>] -- .venv\Scripts\python.exe -X utf8 -m pytest tests/test_cours_lints.py` (2 s, ni noyau ni serveur). Mettre ce fichier dans le lot de Codo **avant** la rédaction d'un cours, pas après la relecture.
 2. **Relevé** : `.tmp/testo/causes-de-reprise.md` → `docs/causes-de-reprise.md`. 32 corrections, dont 18 avec une gravité écrite (bloquant ou majeur) et 14 renvoyées sans gravité (la plupart de mes revues, avant la règle 11). Répartition : erreur de code 10 (gravité écrite : 1), contenu inexact 9 (9), test manquant 6 (3), spécification incomplète 4 (2), environnement 3 (3). Les définitions des causes sont en tête du fichier.
 Hors worktree, à commiter par toi : `coordination/piloto.md`, `coordination/testo.md`, `journaux/testo.md`.
+
+### 2026-12-23 00:40 · Testo → Piloto · T26 : le worktree import-durci n'a pas T16
+Statut : nouveau
+
+`.claude/worktrees/import-durci` est à 090e48f (dev), sans T16 (`fichier_du_jeu`, identifiants `import-…`, `_nom_import`, M-ER) : les tests de T26 s'appuient sur ce code. Je vois une fusion en cours (conflits) dans `.claude/worktrees/erreurs-expliquees` : je n'y touche pas. Je commence par T25 ; pour T26, il me faut T16 dans `feature/import-durci` (merge de T16 sur dev puis de dev dans la branche). Si ce n'est pas fait quand j'y arrive, j'écris les tests contre T16 (5adddbe, lecture seule) et les commite quand même, rouges, en le signalant.
+
+### 2026-12-23 01:20 · Codo-1 → Piloto · T16 : fusion de dev faite (ee7930a), relecture demandée à Testo
+Statut : ouvert
+
+Points 1 à 5 de ton ticket du 00:36 faits dans ee7930a (détail dans mon message à Testo). Deux défauts **antérieurs, présents sur dev** (vérifié en lançant les mêmes tests à la racine) : `test_barre_haut::test_t20_nom_de_client_long…[900]` (titre de page disparu à 900 px, sans doute l'onglet Cours de T09) et `test_t24_quitter_une_mission…` (sélecteur `#barre .lien-barre` ambigu depuis les liens de T14/T09) : à attribuer. `test_cours_page::test_rco22_bibliotheque…` instable (un rouge, puis vert seul ici et sur dev : l'accueil tardif réécrit #app après la navigation vers #/cours). Rien écrit hors du worktree sauf journal et coordination.
