@@ -1,0 +1,18 @@
+{
+  "ticket": "T30",
+  "branche": "feature/rendu-cours-900px",
+  "tour": 0,
+  "historique": [],
+  "debut": "2026-12-23T12:01:48.234Z",
+  "tests": {
+    "empreintes": {
+      "tests/test_rendu_cours.py": "aeb4d8a34b5ec69d82cbb35a957cf6009ccbd578"
+    },
+    "commit": "a498c790ae78033fae5ceff02ed7b9d7b6114cf2",
+    "tour": 0,
+    "rouge": true,
+    "raison": null,
+    "quand": "2026-12-23T12:05:05.631Z"
+  },
+  "etat": "code"
+}

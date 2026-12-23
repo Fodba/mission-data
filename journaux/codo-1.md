@@ -272,3 +272,9 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 11:42 · commit 84ea6ce (fusion de dev) ; demande de revue tour 2
 - 11:44 · revue T26 tour 2 ouverte (84ea6ce, Testo) ; message à Piloto
 - 11:44 · FIN : T26 tour 2 — dev fusionné (84ea6ce, conflit d'import accueil.js résolu en gardant les deux côtés), tests ciblés verts, revue ouverte (Testo)
+- 12:49 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 12:50 · lecture du ticket T29 (page des missions, guide des erreurs)
+- 12:52 · lancement de test_rendu_missions et test_panneaux_lateraux (état de départ)
+- 12:53 · relance des tests ciblés (python du .venv, depuis le worktree)
+- 12:58 · état de départ : 8 rouges / 31 verts (attendu) ; décisions : aide « Comment jouer » remontée sous « Prochaine étape », colonne latérale avant les chapitres sous 1050 px (grille de cartes) ; tuile indisponible : fond papier, contour pointillé, « Indisponible : raison » en encre-2, sans opacité ; guide : liste dans le flux, groupée erreurs / avertissements
+- 13:00 · code écrit (campagne.js, guide.js, style.css) ; relance des deux fichiers de tests

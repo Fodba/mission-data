@@ -291,3 +291,8 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 12:40 · T29 : tests écrits (test_rendu_missions.py, mesure des descendants dans test_panneaux_lateraux.py) ; 1er lancement
 - 12:44 · T29 : vus rouges (missions 4/6 : aide 3 tailles + indisponibles ; guide 4/4, témoin vert) ; commit
 - 12:48 · FIN : T29 tests rouges enregistrés (98b60f1, 8 rouges / 31 verts) ; message à Piloto (seuil : deux premiers écrans, 4 tailles, à confirmer)
+- 12:49 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 12:57 · T30 : ticket, jugement de Grapho et code des cours lus ; tests écrits (tests/test_rendu_cours.py) ; 1er lancement
+- 13:05 · T30 : 13 tests, vus rouges 10 (4 : 900×600/900×900 ; 5 : 900×600/900×900 ; 6 : 900/1280 ; M-G1 ; M-G2 1280/1920), verts 3 (4 à 1280×720, témoin du calcul, après fix) ; commit a498c79 ; enregistrement revue.mjs en cours
+- 13:05 · T30 enregistré (rouges sur a498c79), message à Piloto
+- 13:05 · FIN : T30 tests rouges enregistrés (a498c79, 9 rouges / 2 verts) ; Codo peut coder ; seuil de bande 25 % à confirmer

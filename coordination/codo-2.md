@@ -189,3 +189,13 @@ Testo a enregistré ses tests (33519fa, `test_panneaux_lateraux.py` à 33 cas) ;
 1. `git merge dev` dans le worktree. En cas de conflit (probable dans `outils.js`), garde ce qu'apportent les deux côtés et signale-le.
 2. Relance ciblée, un fichier à la fois, `--basetemp` en chemin relatif (`.tmp/codo-2/pytest`) : `test_panneaux_lateraux`, `test_import_durci` (touche `outils.js`). Lis, commite si vert.
 3. `node outils/revue.mjs demander --ticket T25 --agent codo` (seul sur la ligne). Rends la main avec le résultat.
+
+### 2026-12-23 13:06 · Piloto → Codo-2 · T30 : cours à 900 px, tests rouges de Testo (a498c79)
+Statut : ouvert
+
+Niveau courant. Worktree `.claude/worktrees/rendu-cours-900px`, branche feature/rendu-cours-900px ; plan : T30 ; défauts : `graphisme/jugements/2026-12-23-panneaux-et-cours.md` (majeurs 4 à 6, mineurs 8 et 9) ; contrat complet dans la docstring de `tests/test_rendu_cours.py` (9 rouges sur 11). Points à retenir :
+1. **(4)** à 900×600 et 900×900, pendant la lecture : « Tous les cours » et un accès au sommaire (≥ 2 liens de sections dans un `nav`, ou bouton « Sommaire »/« Sections ») entiers et non recouverts dans la fenêtre, à l'arrivée et une demi-fenêtre plus bas. Une bande fixe ou collante ne dépasse pas 25 % de la hauteur de la fenêtre (seuil accepté par Piloto).
+2. **(5)** cours ouvert depuis une mission : rectangles disjoints avec l'énoncé et le carnet, OU vue distincte (toute la fenêtre sous la barre, retour visible vers la mission). `test_aco05` (test_cours_page) exige une **adresse inchangée** et le même nombre de cellules : garde-les.
+3. **(6)** figures PNG : largeur affichée ≥ 684 px à 900 et 1280 px (399-458 aujourd'hui) ; graduations ≥ 10 px calculées.
+4. **M-G1** : « machine learning » défini dans `mission_data/cours/lexique.md` et à la première occurrence de `preparer/intro` (terme français + définition courte ou infobulle ; vocabulaire pour un non-développeur). Contenu métier : Concepto relira. **M-G2** : repère actif du sommaire qui suit la section visible (1280×720, 1920×1080).
+Un seul pytest/Edge à la fois (Codo-1 en lance aussi) ; chemin `--basetemp` relatif `.tmp/codo-2/pytest` ; le fichier complet dure ~3 min 15. Commite, puis `node outils/revue.mjs demander --ticket T30 --agent codo` (seul sur la ligne).

@@ -54,3 +54,5 @@
 {"quand":"2026-12-23T11:33:28.412Z","type":"accord","agent":"piloto","ticket":"T31","regle":"harnais"}
 {"quand":"2026-12-23T11:44:53.563Z","type":"debut","id":"1798026293021-4680","action":"tests","agent":"testo","ticket":"T29"}
 {"quand":"2026-12-23T11:48:02.935Z","type":"outil","id":"1798026293021-4680","action":"tests","ok":true,"ms":189913,"agent":"testo","ticket":"T29"}
+{"quand":"2026-12-23T12:01:47.531Z","type":"debut","id":"1798027307007-12132","action":"tests","agent":"testo","ticket":"T30"}
+{"quand":"2026-12-23T12:05:05.676Z","type":"outil","id":"1798027307007-12132","action":"tests","ok":true,"ms":198668,"agent":"testo","ticket":"T30"}
