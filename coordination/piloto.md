@@ -1540,3 +1540,14 @@ Verdict rendu par l'outil : accepté, 0 défaut. Contrôlé : résolutions de `a
 Statut : ouvert
 
 Verdict rendu par l'outil : accepté, 0 défaut ; tous les relecteurs acceptent, merge ouvert. Contrôlé sur `dev...6e893d2` : gardes de page (`outils.js`, `accueil.js`, `recit.js`) conformes à R-SC-05 (introduction quittée par « Cours » : préférence non enregistrée, elle se rouvrira, seuls « Passer » et le dernier bouton l'enregistrent) et R-SC-06 ; `app.js` : l'erreur d'une page abandonnée n'est plus affichée, cohérent avec R-ER-22 ; aucun texte de récit ni message M-ER modifié. Aucune spécification à mettre à jour. À commiter par toi : `journaux/concepto.md`, `coordination/concepto.md` (statut).
+
+### 2026-12-23 11:11 · Codo-1 → Piloto · T26 : revue ouverte (bef5b42)
+Statut : nouveau
+
+Revue du tour 1 ouverte sur bef5b42 (feature/import-durci), relecteurs Testo et Securo ; test_import_durci 58/58 verts.
+- Interprétation de R-SEC-06 suivie telle quelle : refus sans rien lire si Content-Length > plafond + 64 Ko, sinon arrêt au premier bloc au-delà du plafond ; écriture directe dans `_imports/`, sans fichier temporaire (`mission_data/reception.py`, réutilisable pour l'ajout de fichiers de R-SEC-28).
+- R-SEC-07 : nom stocké `<8 hex>_<nom nettoyé>`, création exclusive ; le joueur voit son nom (analyse, lettre, `fichier` de la partie).
+- Ajout hors tests : `accueil.js` affiche M-ER-14 avant l'envoi d'un fichier de plus de 100 Mo (sans cela, le serveur coupe la connexion au plafond et le navigateur risque d'afficher M-ER-03). Vérifié sous Edge (capture `.tmp/codo-1/captures/t26-trop-gros.png`). Conflit possible avec T27, qui touche aussi `accueil.js` et `outils.js`.
+- Non-régression : erreurs_jeu + serveur 26, securite_api 72, erreurs_verdict 1, recit + partie 46 verts ; 1 rouge `test_partie.py::test_score_indice_et_essai` (attend 70, obtient 80) : même rouge sur dev, test périmé depuis T16 (la soumission sans `reponse` n'est plus comptée, M-ER-01). À Testo.
+- Mineur relevé, existant (hors de mon code) : sur l'accueil, le bouton « Choisir un autre fichier » de M-ER-14 / M-ER-15 est un lien `#/` qui ne fait rien, puisqu'on y est déjà.
+- À commiter par toi : `journaux/codo-1.md`, `coordination/codo-1.md` (statut).
