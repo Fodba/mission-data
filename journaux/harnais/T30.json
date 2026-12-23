@@ -1,8 +1,72 @@
 {
   "ticket": "T30",
   "branche": "feature/rendu-cours-900px",
-  "tour": 1,
-  "historique": [],
+  "tour": 2,
+  "historique": [
+    {
+      "tour": 1,
+      "commit": "0f4fbed8c34dc4925ec7367af06d09622f4322e1",
+      "relecteurs": [
+        "testo",
+        "concepto"
+      ],
+      "verdicts": {
+        "concepto": {
+          "defauts": [
+            {
+              "gravite": "majeur",
+              "cause": "contenu",
+              "fichier": "mission_data/cours/lexique.md:106-109",
+              "constat": "R-CO-07 (définition juste) : la définition de « apprentissage automatique » (« à partir d'exemples dont on connaît déjà la réponse ») ne décrit que l'apprentissage supervisé. Elle contredit l'entrée « apprentissage non supervisé » du même lexique (« Apprentissage sans réponse fournie », ligne 286) et le chapitre « Non supervisé » du jeu (docs/GLOSSAIRE.md:27) : le joueur qui lit les deux infobulles conclut que le non supervisé n'est pas de l'apprentissage automatique. Accessoirement, la définition s'ouvre sur « En anglais machine learning : », redite du texte de preparer.md qui donne déjà le terme anglais après le terme français (R-CO-07) ; aucune autre entrée du lexique ne commence ainsi.",
+              "correction": "Remplacer la ligne Définition par : « Définition : Méthode où l'ordinateur tire lui-même une règle d'un grand nombre d'exemples, au lieu qu'on la lui écrive à la main ; le plus souvent pour prévoir une [[cible]], parfois pour trouver des groupes dans les données. En anglais : machine learning. » L'analogie (photos déjà triées) peut rester : elle illustre le cas le plus courant, annoncé par « le plus souvent ». Ne pas toucher à preparer.md (marquage et terme anglais conformes).",
+              "non_automatisable": "L'exactitude d'une définition est un jugement de fond ; Concepto la vérifie à la relecture du tour suivant."
+            }
+          ],
+          "commit": "0f4fbed8c34dc4925ec7367af06d09622f4322e1",
+          "quand": "2026-12-23T12:40:20.973Z"
+        },
+        "testo": {
+          "defauts": [
+            {
+              "gravite": "majeur",
+              "cause": "test",
+              "fichier": "mission_data/web/js/cours.js:504",
+              "constat": "Comportement nouveau non testé (R-CO-23, ≤ 900 px) : bouton « Sections » qui porte le nom de la section courante, aria-expanded, repli au choix d'une section, par un clic hors du sommaire et par Échap avec retour du focus au bouton, titre atteint qui s'arrête sous la bande. test_t30_4 n'ouvre la liste qu'une fois et ne vérifie aucun repli.",
+              "correction": "Aucune dans le code : Testo a écrit le test (tests/test_rendu_cours.py), vu rouge sur le code de dev, vert sur 0f4fbed ; à enregistrer par revue.mjs tests.",
+              "test": "test_t30_bouton_sections_porte_la_section_lue_et_se_replie (900×700, nettoyer/pd.manquants) : nom de la section sur le bouton à l'arrivée et après choix ; aria-expanded et liens visibles après chaque dépliage ; repli après clic sur un point neutre, Échap (focus = bouton) et choix d'une section ; adresse, aria-current, haut du titre ≥ bas de la bande et titre non recouvert."
+            },
+            {
+              "gravite": "majeur",
+              "cause": "test",
+              "fichier": "mission_data/web/js/cours.js:574",
+              "constat": "Comportement nouveau non testé (R-CO-21) : focus rendu à l'élément qui a ouvert le cours, quelle que soit la largeur et la fermeture ; Échap qui ferme la vue distincte ; frontière de 960 px (vue distincte avec retour et sans croix à 960 px, panneau latéral avec croix et sans retour à 961 px). test_t30_5 admet deux formes et ne regarde ni le focus ni Échap.",
+              "correction": "Aucune dans le code : Testo a écrit le test, vu rouge sur dev (panneau non plein à 960 px, focus sur body à 961 px), vert sur 0f4fbed.",
+              "test": "test_t30_panneau_du_cours_forme_selon_la_largeur_et_focus_rendu[960px, 961px] : cours ouvert au clavier par « Cours » de la fiche ; forme du panneau et boutons visibles selon la largeur ; fermeture par retour ou croix puis par Échap : focus sur le bouton ouvrant, adresse et nombre de cellules inchangés."
+            },
+            {
+              "gravite": "majeur",
+              "cause": "test",
+              "fichier": "mission_data/web/js/cours.js:541",
+              "constat": "Comportement nouveau non testé (R-CO-23) : la ligne de lecture est à 40 % (test_mg2 place la ligne à 60 % de la hauteur d'une section, une ligne à 30 % ou 50 % passerait aussi) et la section désignée par l'adresse ou le sommaire reste marquée tant que la page n'a pas défilé.",
+              "correction": "Aucune dans le code : Testo a écrit le test, vu rouge sur dev (repère resté sur « sources »), vert sur 0f4fbed.",
+              "test": "test_t30_repere_ligne_a_40_pourcent_et_section_designee_tant_que_rien_ne_defile (1280×720, preparer) : haut de 3 sections à +20 px puis −20 px de la ligne de 40 % → section précédente puis elle ; dernière section (témoin : la ligne ne la traverse pas) marquée à l'arrivée par l'adresse et après choix dans le sommaire ; premier défilement → section traversée."
+            },
+            {
+              "gravite": "majeur",
+              "cause": "test",
+              "fichier": "mission_data/web/style.css:976",
+              "constat": "Borne nouvelle non testée (R-CO-23) : la figure ne dépasse ni sa taille naturelle ni la hauteur utile de la fenêtre. test_t30_6 ne tourne qu'à 900 px de haut, où la borne de hauteur ne joue presque pas, et ne vérifie aucune borne haute ; sous ~830 px de haut (relevé de Codo-2), rien ne garantit ni la largeur ni les graduations.",
+              "correction": "Aucune dans le code : Testo a écrit le test, vu rouge sur dev (figures à la moitié de la colonne), vert sur 0f4fbed.",
+              "test": "test_t30_figures_des_cours_tiennent_dans_la_hauteur_utile[1280x720, 900x600] : chaque figure de chaque cours ≤ largeur naturelle, ≤ hauteur utile (fenêtre − barre − bande du sommaire ≤ 900 px), et ≥ 90 % de min(colonne, naturelle) ou ≥ 80 % de la hauteur utile ; graduations ≥ 10 px ; témoin : à 600 px de haut, au moins une figure est bornée par la hauteur."
+            }
+          ],
+          "commit": "0f4fbed8c34dc4925ec7367af06d09622f4322e1",
+          "quand": "2026-12-23T12:57:00.862Z"
+        }
+      },
+      "demande": "2026-12-23T12:37:40.912Z"
+    }
+  ],
   "debut": "2026-12-23T12:01:48.234Z",
   "tests": {
     "empreintes": {
@@ -14,67 +78,14 @@
     "raison": "code déjà conforme (0f4fbed) ; les 6 cas ont été vus rouges sur le code de dev, copie du test dans .tmp/testo/rouge",
     "quand": "2026-12-23T12:57:23.380Z"
   },
-  "etat": "corrections",
-  "commit": "0f4fbed8c34dc4925ec7367af06d09622f4322e1",
+  "etat": "revue",
+  "commit": "9eb7fd44e20bc9c0119e74bd479bf9c6be805b7a",
   "relecteurs": [
     "testo",
     "concepto"
   ],
-  "verdicts": {
-    "concepto": {
-      "defauts": [
-        {
-          "gravite": "majeur",
-          "cause": "contenu",
-          "fichier": "mission_data/cours/lexique.md:106-109",
-          "constat": "R-CO-07 (définition juste) : la définition de « apprentissage automatique » (« à partir d'exemples dont on connaît déjà la réponse ») ne décrit que l'apprentissage supervisé. Elle contredit l'entrée « apprentissage non supervisé » du même lexique (« Apprentissage sans réponse fournie », ligne 286) et le chapitre « Non supervisé » du jeu (docs/GLOSSAIRE.md:27) : le joueur qui lit les deux infobulles conclut que le non supervisé n'est pas de l'apprentissage automatique. Accessoirement, la définition s'ouvre sur « En anglais machine learning : », redite du texte de preparer.md qui donne déjà le terme anglais après le terme français (R-CO-07) ; aucune autre entrée du lexique ne commence ainsi.",
-          "correction": "Remplacer la ligne Définition par : « Définition : Méthode où l'ordinateur tire lui-même une règle d'un grand nombre d'exemples, au lieu qu'on la lui écrive à la main ; le plus souvent pour prévoir une [[cible]], parfois pour trouver des groupes dans les données. En anglais : machine learning. » L'analogie (photos déjà triées) peut rester : elle illustre le cas le plus courant, annoncé par « le plus souvent ». Ne pas toucher à preparer.md (marquage et terme anglais conformes).",
-          "non_automatisable": "L'exactitude d'une définition est un jugement de fond ; Concepto la vérifie à la relecture du tour suivant."
-        }
-      ],
-      "commit": "0f4fbed8c34dc4925ec7367af06d09622f4322e1",
-      "quand": "2026-12-23T12:40:20.973Z"
-    },
-    "testo": {
-      "defauts": [
-        {
-          "gravite": "majeur",
-          "cause": "test",
-          "fichier": "mission_data/web/js/cours.js:504",
-          "constat": "Comportement nouveau non testé (R-CO-23, ≤ 900 px) : bouton « Sections » qui porte le nom de la section courante, aria-expanded, repli au choix d'une section, par un clic hors du sommaire et par Échap avec retour du focus au bouton, titre atteint qui s'arrête sous la bande. test_t30_4 n'ouvre la liste qu'une fois et ne vérifie aucun repli.",
-          "correction": "Aucune dans le code : Testo a écrit le test (tests/test_rendu_cours.py), vu rouge sur le code de dev, vert sur 0f4fbed ; à enregistrer par revue.mjs tests.",
-          "test": "test_t30_bouton_sections_porte_la_section_lue_et_se_replie (900×700, nettoyer/pd.manquants) : nom de la section sur le bouton à l'arrivée et après choix ; aria-expanded et liens visibles après chaque dépliage ; repli après clic sur un point neutre, Échap (focus = bouton) et choix d'une section ; adresse, aria-current, haut du titre ≥ bas de la bande et titre non recouvert."
-        },
-        {
-          "gravite": "majeur",
-          "cause": "test",
-          "fichier": "mission_data/web/js/cours.js:574",
-          "constat": "Comportement nouveau non testé (R-CO-21) : focus rendu à l'élément qui a ouvert le cours, quelle que soit la largeur et la fermeture ; Échap qui ferme la vue distincte ; frontière de 960 px (vue distincte avec retour et sans croix à 960 px, panneau latéral avec croix et sans retour à 961 px). test_t30_5 admet deux formes et ne regarde ni le focus ni Échap.",
-          "correction": "Aucune dans le code : Testo a écrit le test, vu rouge sur dev (panneau non plein à 960 px, focus sur body à 961 px), vert sur 0f4fbed.",
-          "test": "test_t30_panneau_du_cours_forme_selon_la_largeur_et_focus_rendu[960px, 961px] : cours ouvert au clavier par « Cours » de la fiche ; forme du panneau et boutons visibles selon la largeur ; fermeture par retour ou croix puis par Échap : focus sur le bouton ouvrant, adresse et nombre de cellules inchangés."
-        },
-        {
-          "gravite": "majeur",
-          "cause": "test",
-          "fichier": "mission_data/web/js/cours.js:541",
-          "constat": "Comportement nouveau non testé (R-CO-23) : la ligne de lecture est à 40 % (test_mg2 place la ligne à 60 % de la hauteur d'une section, une ligne à 30 % ou 50 % passerait aussi) et la section désignée par l'adresse ou le sommaire reste marquée tant que la page n'a pas défilé.",
-          "correction": "Aucune dans le code : Testo a écrit le test, vu rouge sur dev (repère resté sur « sources »), vert sur 0f4fbed.",
-          "test": "test_t30_repere_ligne_a_40_pourcent_et_section_designee_tant_que_rien_ne_defile (1280×720, preparer) : haut de 3 sections à +20 px puis −20 px de la ligne de 40 % → section précédente puis elle ; dernière section (témoin : la ligne ne la traverse pas) marquée à l'arrivée par l'adresse et après choix dans le sommaire ; premier défilement → section traversée."
-        },
-        {
-          "gravite": "majeur",
-          "cause": "test",
-          "fichier": "mission_data/web/style.css:976",
-          "constat": "Borne nouvelle non testée (R-CO-23) : la figure ne dépasse ni sa taille naturelle ni la hauteur utile de la fenêtre. test_t30_6 ne tourne qu'à 900 px de haut, où la borne de hauteur ne joue presque pas, et ne vérifie aucune borne haute ; sous ~830 px de haut (relevé de Codo-2), rien ne garantit ni la largeur ni les graduations.",
-          "correction": "Aucune dans le code : Testo a écrit le test, vu rouge sur dev (figures à la moitié de la colonne), vert sur 0f4fbed.",
-          "test": "test_t30_figures_des_cours_tiennent_dans_la_hauteur_utile[1280x720, 900x600] : chaque figure de chaque cours ≤ largeur naturelle, ≤ hauteur utile (fenêtre − barre − bande du sommaire ≤ 900 px), et ≥ 90 % de min(colonne, naturelle) ou ≥ 80 % de la hauteur utile ; graduations ≥ 10 px ; témoin : à 600 px de haut, au moins une figure est bornée par la hauteur."
-        }
-      ],
-      "commit": "0f4fbed8c34dc4925ec7367af06d09622f4322e1",
-      "quand": "2026-12-23T12:57:00.862Z"
-    }
-  },
-  "demande": "2026-12-23T12:37:40.912Z",
+  "verdicts": {},
+  "demande": "2026-12-23T13:05:05.578Z",
   "contenu_nouveau": 0,
   "sans_rouge": [
     {

@@ -316,3 +316,5 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 14:02 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 14:03 · T29 tour 2 : 41 tests ciblés verts sur 431d7ea (test_rendu_missions, test_panneaux_lateraux), dont les 2 tests du tour 1 ; aucun changement de code depuis 378ada9 ; verdict accepté
 - 14:03 · FIN : T29 tour 2 accepté, merge ouvert ; message à Piloto
+- 14:04 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 14:05 · T31 : lecture du ticket, défaut 7, code de copie du cours

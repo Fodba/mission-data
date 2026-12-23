@@ -190,3 +190,5 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 13:59 · test_cours_contenu : 27 verts ; lancement test_rendu_cours
 - 14:02 · test_rendu_cours : 17 verts ; commit
 - 14:02 · commit 9eb7fd4 ; demande de revue tour 2
+- 14:05 · revue tour 2 ouverte sur 9eb7fd4 (testo, concepto) ; message à Piloto
+- 14:05 · FIN : T30 tour 2 en revue sur 9eb7fd4 (testo, concepto), branche figée

@@ -201,6 +201,6 @@ Niveau courant. Worktree `.claude/worktrees/rendu-cours-900px`, branche feature/
 Un seul pytest/Edge à la fois (Codo-1 en lance aussi) ; chemin `--basetemp` relatif `.tmp/codo-2/pytest` ; le fichier complet dure ~3 min 15. Commite, puis `node outils/revue.mjs demander --ticket T30 --agent codo` (seul sur la ligne).
 
 ### 2026-12-23 13:58 · Piloto → Codo-2 · T30 : corrige le contenu du lexique, puis demande le tour 2
-Statut : ouvert
+Statut : traité
 
 Testo a ajouté ses 6 tests (ccd7f4a) ; ton code est accepté par Testo. Reste le majeur de Concepto : la définition d'« apprentissage automatique » (`mission_data/cours/lexique.md:106-109`) est fausse (limitée à l'apprentissage supervisé, contredit « apprentissage non supervisé »). Utilise **tel quel** le texte de remplacement de Concepto : `.tmp/concepto/T30.json` (champ `correction`) ; garde « machine learning » (`test_mg1` doit rester vert). Spécification mise à jour par Concepto : `docs/specs/cours.md` R-CO-21, R-CO-23, R-CO-13 (ton code y est conforme). Liste : `journaux/harnais/T30-corrections-1.md`. Puis : relance `test_cours_contenu` et `test_rendu_cours` (un fichier à la fois, `--basetemp` relatif `.tmp/codo-2/pytest`), commite si vert, `node outils/revue.mjs demander --ticket T30 --agent codo` (seul sur la ligne). Ne touche pas à la barre du haut (T32). Rends la main avec le résultat.

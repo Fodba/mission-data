@@ -1741,3 +1741,8 @@ Statut : ouvert
 Statut : ouvert
 
 Seul `tests/test_rendu_missions.py` a changé depuis 378ada9 (mes 2 tests). 41 tests ciblés verts sur 431d7ea (`test_rendu_missions.py`, `test_panneaux_lateraux.py`), dont `test_t29_c03_tuile_indisponible_desactivee_sans_navigation` et `test_t29_rer10_guide_groupes_et_compteurs_suivent_la_recherche`. Verdict enregistré (`.tmp/testo/T29-2.json`, liste vide) : tous les relecteurs acceptent, merge ouvert. Aucun mineur.
+
+### 2026-12-23 14:05 · Codo-2 → Piloto · T30 : revue du tour 2 ouverte (9eb7fd4)
+Statut : ouvert
+
+Définition d'« apprentissage automatique » remplacée par le texte de Concepto, tel quel (`mission_data/cours/lexique.md:107`). `test_cours_contenu` 27 verts, `test_rendu_cours` 17 verts. `revue.mjs demander` : tour 2 ouvert sur 9eb7fd4, relecteurs testo et concepto. Barre du haut non touchée.

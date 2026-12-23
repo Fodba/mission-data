@@ -82,3 +82,4 @@
 {"quand":"2026-12-23T12:58:45.165Z","type":"refus","agent":"testo","ticket":null,"regle":"chemins-clairs","texte":"Lecture incertaine (argument de lecture calculé par une substitution : \"$(ls -t .tmp/testo/sorties/*.log | sed -n 3p)\") : le garde-fou ne peut pas savoir ce que"}
 {"quand":"2026-12-23T13:02:26.762Z","type":"debut","id":"1798030946141-15068","action":"demander","agent":"codo","ticket":"T30"}
 {"quand":"2026-12-23T13:03:07.025Z","type":"outil","id":"1798030986385-6732","action":"verdict","ok":true,"ms":636,"agent":"testo","ticket":"T29"}
+{"quand":"2026-12-23T13:05:05.677Z","type":"outil","id":"1798030946141-15068","action":"demander","ok":true,"ms":159536,"agent":"codo","ticket":"T30"}
