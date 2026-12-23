@@ -258,3 +258,13 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 10:58 · T27 tour 2 : test_barre_haut 22/22 vert sur 6e893d2 ; lancement de test_erreurs_client (routeur M-ER-03 de dev)
 - 11:01 · T27 tour 2 : test_erreurs_client 5/5 ; verdict accepté enregistré ; message à Piloto
 - 11:02 · FIN : T27 tour 2 accepté (6e893d2) ; prochaine action : selon Piloto
+- 11:13 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 11:15 · T26 revue tour 1 (bef5b42) : lecture du diff, tests ciblés
+- 11:32 · FIN : T26 tour 1 refusé (1 majeur, test périmé test_partie:47, à corriger par Testo), 4 mineurs ; message à Piloto
+- 11:34 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 11:35 · T26 : test_partie:test_score_indice_et_essai corrigé (80, essais 0 puis 1, M-ER-01) ; lancement ciblé
+- 11:37 · T26 : test_partie 4/4 vert, commit f205743, enregistré --sans-rouge ; message à Piloto
+- 11:37 · FIN : T26 test corrigé enregistré (f205743) ; prochaine action : revue tour 2 à la demande de Piloto
+- 11:38 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 11:38 · T25 revue tour 1 (038414c) : début
+- 11:42 · T25 : diff relu ; guide des erreurs et cours hors partie absents du test : ajoutés (+ pas de défilement propre) ; lancement ciblé sur la branche

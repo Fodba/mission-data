@@ -89,3 +89,4 @@
 - 2026-12-23 11:06 · ✋ concepto · harnais : Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Glob, Write, ou un message à Piloto.
 - 2026-12-23 11:08 · ✋ concepto · harnais : Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Glob, Write, ou un message à Piloto.
 - 2026-12-23 11:08 · ✋ concepto · harnais : Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Glob, Write, ou un message à Piloto.
+- 2026-12-23 11:32 · ✋ testo · heures : Heure non lue : 2026-12-23 11:13, alors qu'il est 11:32 (2026-12-23). Une ligne de journal ou un titre de message porte l'heure de son écriture. Fais-la lire par la commande : echo "- $(date +%H:%M) ·

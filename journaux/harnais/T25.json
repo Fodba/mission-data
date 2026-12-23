@@ -1,12 +1,21 @@
 {
   "ticket": "T25",
   "branche": "feature/page-missions",
-  "tour": 0,
+  "tour": 1,
   "historique": [],
-  "relecteurs": [],
-  "verdicts": {},
+  "relecteurs": [
+    "testo",
+    "securo"
+  ],
+  "verdicts": {
+    "securo": {
+      "defauts": [],
+      "commit": "038414cd65126d7dcbd0788960cb6f804fb8fac3",
+      "quand": "2026-12-23T10:36:57.791Z"
+    }
+  },
   "adopte": "2026-12-23T08:57:20.406Z",
-  "etat": "code",
+  "etat": "revue",
   "tests": {
     "empreintes": {
       "tests/test_panneaux_lateraux.py": "b9b6126330a8379bb4fe121199ec413e23608ee8"
@@ -23,5 +32,8 @@
       "tour": 0,
       "quand": "2026-12-23T08:57:20.490Z"
     }
-  ]
+  ],
+  "commit": "038414cd65126d7dcbd0788960cb6f804fb8fac3",
+  "demande": "2026-12-23T10:26:39.685Z",
+  "contenu_nouveau": 0
 }

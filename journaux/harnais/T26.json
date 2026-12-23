@@ -1,27 +1,110 @@
 {
   "ticket": "T26",
   "branche": "feature/import-durci",
-  "tour": 0,
-  "historique": [],
-  "relecteurs": [],
+  "tour": 2,
+  "historique": [
+    {
+      "tour": 1,
+      "commit": "bef5b42080cd9ef1f3ece99cc9f4f81f7f80d810",
+      "relecteurs": [
+        "testo",
+        "securo"
+      ],
+      "verdicts": {
+        "securo": {
+          "defauts": [
+            {
+              "gravite": "mineur",
+              "cause": "code",
+              "fichier": "mission_data/verif.py:59",
+              "constat": "_DOSSIERS_ABSOLUS ne reconnaît que les chemins de Windows (lecteur, partage) : hors Windows (non garanti, mais le jeu s'y ouvre et lit les fichiers), une erreur de lecture montrerait sous « Message de Python » un chemin /home/<compte>/... ou /Users/<compte>/... complet, avec le nom du compte (R-SEC-11).",
+              "correction": "Retirer aussi les dossiers d'un chemin absolu POSIX (une barre oblique en tête de chemin, puis chaque dossier jusqu'au dernier séparateur), sans toucher aux fractions ni aux barres obliques isolées du texte.",
+              "test": "erreur_de sur une OSError portant '/home/compte/dossier/export.csv' : le texte rendu contient 'export.csv' et ne contient ni 'compte' ni '/home/'."
+            }
+          ],
+          "commit": "bef5b42080cd9ef1f3ece99cc9f4f81f7f80d810",
+          "quand": "2026-12-23T10:30:52.551Z"
+        },
+        "testo": {
+          "defauts": [
+            {
+              "gravite": "majeur",
+              "cause": "test",
+              "fichier": "tests/test_partie.py:47",
+              "constat": "test_score_indice_et_essai attend un gain de 70 (100 - 20 - 10) ; le jeu donne 80, ce qui est conforme à R-ER-15 : une soumission sans `reponse` (M-ER-01) n'est pas un essai raté et ne coûte rien. Test périmé depuis T16, rouge sur dev comme ici (vu rouge à 11:29 : assert 80 == 70).",
+              "correction": "Testo corrige le test : gain et xp attendus 80, commentaire « 100 - 20 (indice) ; la soumission sans reponse n'est pas comptée (R-ER-15) », et vérifie que le nombre d'essais n'a pas bougé après M-ER-01. Aucun changement de code.",
+              "test": "tests/test_partie.py::test_score_indice_et_essai (R-ER-15) : gain 80, xp 80, essais inchangés après la soumission sans reponse ; enregistré par revue.mjs tests --sans-rouge (le code est déjà conforme)"
+            },
+            {
+              "gravite": "mineur",
+              "cause": "code",
+              "fichier": "mission_data/serveur.py:250",
+              "constat": "nom_de_stockage remet l'extension en minuscules (celle de EXTENSIONS_IMPORT) : « Ventes.CSV » est montré au joueur comme « Ventes.csv » (lettre, partie).",
+              "correction": "garder l'extension telle qu'envoyée (les len(extension) derniers caractères du nom).",
+              "test": "import de « Ventes.CSV » : nom_du_fichier rend « Ventes.CSV »"
+            },
+            {
+              "gravite": "mineur",
+              "cause": "test",
+              "fichier": "mission_data/web/js/outils.js:81",
+              "constat": "Ajout hors tests jugé recevable : le contrôle de taille avant l'envoi (accueil.js:73) évite qu'un refus au plafond n'apparaisse comme une connexion coupée (M-ER-03) ; texte M-ER-14 conforme. Mais la constante PLAFOND_IMPORT est écrite deux fois (outils.js:81, serveur.py:225) sans contrôle d'égalité, et le pré-contrôle n'est couvert par aucun test.",
+              "correction": "un contrôle qui lit la valeur de outils.js et la compare à serveur.PLAFOND_IMPORT ; le pré-contrôle se juge sur capture en recette.",
+              "test": "outils.js PLAFOND_IMPORT == serveur.PLAFOND_IMPORT"
+            },
+            {
+              "gravite": "mineur",
+              "cause": "code",
+              "fichier": "mission_data/reception.py:62",
+              "constat": "Les en-têtes d'une partie s'accumulent sans limite propre (on_header_field, on_header_value), bornés seulement par l'envoi entier (plafond + 64 Ko), par concaténation de bytes (coût quadratique). Une page normale n'envoie jamais un tel en-tête ; à faire juger par Securo.",
+              "correction": "refuser (mal_forme) un en-tête de partie au-delà de quelques Ko, et accumuler dans une liste.",
+              "test": "envoi par morceaux d'un en-tête Content-Disposition de 1 Mo : 400, rien dans _imports/"
+            },
+            {
+              "gravite": "mineur",
+              "cause": "test",
+              "fichier": "tests/test_import_durci.py:207",
+              "constat": "Le nom montré au joueur n'est testé que dans l'analyse ; la lettre (serveur.py:358) et la partie créée (serveur.py:375 : fichier et nom par défaut) le montrent aussi. Le code est correct, mais une régression montrerait le nom de stockage « 1a2b3c4d_… ».",
+              "correction": "étendre le test à /api/lettre (fichier.nom) et à /api/parties sans nom (nom, fichier).",
+              "test": "import « mes ventes 2024.csv » : lettre et partie montrent « mes ventes 2024.csv » / « mes ventes 2024 »"
+            }
+          ],
+          "commit": "bef5b42080cd9ef1f3ece99cc9f4f81f7f80d810",
+          "quand": "2026-12-23T10:32:31.538Z"
+        }
+      },
+      "demande": "2026-12-23T10:10:25.256Z"
+    }
+  ],
+  "relecteurs": [
+    "testo"
+  ],
   "verdicts": {},
   "adopte": "2026-12-23T08:57:20.063Z",
-  "etat": "code",
+  "etat": "revue",
   "tests": {
     "empreintes": {
-      "tests/test_import_durci.py": "25e3c50ceb32d9aa724bcbd5b705c67a5602257f"
+      "tests/test_import_durci.py": "25e3c50ceb32d9aa724bcbd5b705c67a5602257f",
+      "tests/test_partie.py": "dd818f93cfb52c1473ec7560453954d393561eb5"
     },
-    "commit": "00fb85a6eb857ee749ab4f58230bed204215dfaa",
-    "tour": 0,
+    "commit": "f2057435bf088bcb2add4fb4f2ebc4ea310a6d25",
+    "tour": 1,
     "rouge": false,
-    "raison": "commencé avant le harnais",
-    "quand": "2026-12-23T08:57:20.175Z"
+    "raison": "Test périmé corrigé (attendu 80 selon R-ER-15) : le code est déjà conforme ; ancien test vu rouge à 11:29 sur bef5b42 (assert 80 == 70)",
+    "quand": "2026-12-23T10:36:50.904Z"
   },
   "sans_rouge": [
     {
       "raison": "commencé avant le harnais",
       "tour": 0,
       "quand": "2026-12-23T08:57:20.175Z"
+    },
+    {
+      "raison": "Test périmé corrigé (attendu 80 selon R-ER-15) : le code est déjà conforme ; ancien test vu rouge à 11:29 sur bef5b42 (assert 80 == 70)",
+      "tour": 1,
+      "quand": "2026-12-23T10:36:50.904Z"
     }
-  ]
+  ],
+  "commit": "84ea6ce4939133b49d26ef177e48c506a71edbfe",
+  "demande": "2026-12-23T10:44:17.546Z",
+  "contenu_nouveau": 0
 }

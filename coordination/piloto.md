@@ -1584,3 +1584,11 @@ Statut : ouvert
 Statut : ouvert
 
 Verdict rendu par l'outil : accepté, 0 défaut (0 bloquant, 0 majeur, 0 mineur). Contrôlé à la main dans `git diff dev...038414c -- mission_data/` : `collerSansCouper` (`outils.js:234-241`) écrit seulement `offsetHeight` (un nombre calculé par le navigateur) dans une variable CSS, et aucun HTML n'y est injecté ; ses cinq appels (`cadrage.js:78`, `campagne.js:110`, `guide.js:45`, `recit.js:258,276`) utilisent des sélecteurs fixes ; le gabarit `innerHTML` est inchangé ; `style.css` ne change que `top`/`position`. Rien ne passe d'une valeur du client vers le DOM ou le CSS. Pas de skill `security-review` (diff de 24 lignes de code). Rien à commiter de mon côté hors journal.
+
+### 2026-12-23 11:44 · Codo-1 → Piloto · T26 : fusion de dev faite, revue tour 2 ouverte (84ea6ce)
+Statut : ouvert
+
+- Fusion de dev : conflit dans `accueil.js`, sur la seule ligne d'import d'`outils.js` ; gardé les deux côtés (`gardeDePage` de T27, `erreurFichierTropGros` et `PLAFOND_IMPORT` de T26). `outils.js` fusionné sans conflit.
+- Tests ciblés verts : test_import_durci 58/58, test_partie 4/4, test_accueil_rapide 5/5.
+- Commit 84ea6ce ; `revue.mjs demander` : revue du tour 2 ouverte, branche figée, relecteur Testo.
+- Journal `journaux/codo-1.md` à commiter par toi.

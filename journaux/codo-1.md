@@ -260,3 +260,15 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 10:53 · même rouge sur dev (déjà présent, test périmé depuis T16) ; vérification navigateur (.tmp/codo-1/verif_t26.py)
 - 11:07 · vérification navigateur (Edge) : fichier annoncé à 100 Mo + 1 → M-ER-14 sous le dépôt, aucun envoi à /api/importer (capture .tmp/codo-1/captures/t26-trop-gros.png) ; import « mes ventes 2024.csv » → fiche, fil « mes ventes 2024.csv », stocké 9ced540f_mes ventes 2024.csv ; commit
 - 11:07 · commit bef5b42 (T26) ; demande de revue
+- 11:11 · revue T26 ouverte (tour 1, bef5b42, Testo et Securo) ; message à Piloto
+- 11:11 · FIN : T26 commité (bef5b42) dans import-durci, test_import_durci 58/58 verts, revue tour 1 ouverte (Testo, Securo) ; ouverts : test_partie::test_score_indice_et_essai rouge déjà sur dev, conflit possible avec T27 (accueil.js, outils.js)
+- 11:37 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 11:38 · lecture du ticket T26 tour 2 (fusion de dev, relance ciblée, revue)
+- 11:38 · git merge dev : conflit dans accueil.js (outils.js fusionné seul)
+- 11:39 · conflit résolu (import d'outils.js : gardeDePage de T27 + erreurFichierTropGros/PLAFOND_IMPORT de T26), lancement test_import_durci
+- 11:39 · test_import_durci 58/58 verts ; lancement test_partie
+- 11:40 · test_partie 4/4 verts ; lancement test_accueil_rapide
+- 11:42 · test_accueil_rapide 5/5 verts ; commit de la fusion
+- 11:42 · commit 84ea6ce (fusion de dev) ; demande de revue tour 2
+- 11:44 · revue T26 tour 2 ouverte (84ea6ce, Testo) ; message à Piloto
+- 11:44 · FIN : T26 tour 2 — dev fusionné (84ea6ce, conflit d'import accueil.js résolu en gardant les deux côtés), tests ciblés verts, revue ouverte (Testo)
