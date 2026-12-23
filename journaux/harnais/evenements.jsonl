@@ -104,3 +104,5 @@
 {"quand":"2026-12-23T14:06:55.441Z","type":"debut","id":"1798034815188-8544","action":"demander","agent":"codo","ticket":"T32"}
 {"quand":"2026-12-23T14:10:26.336Z","type":"refus","agent":"codo","ticket":null,"regle":"hors-projet","texte":"Commande refusée : C:\\Users\\fef\\AppData\\Local\\Temp\\claude\\d396aaa47c9419c3\\c1114c8b-3c1a-4cb9-b503-99c3e4d42507\\tasks\\bd0wu52h5.output est en lecture seule (sor"}
 {"quand":"2026-12-23T14:10:42.854Z","type":"outil","id":"1798034815188-8544","action":"demander","ok":true,"ms":227666,"agent":"codo","ticket":"T32"}
+{"quand":"2026-12-23T14:16:28.842Z","type":"debut","id":"1798035388667-7772","action":"tests","agent":"testo","ticket":"T31"}
+{"quand":"2026-12-23T14:16:29.198Z","type":"outil","id":"1798035388667-7772","action":"tests","ok":false,"ms":531,"agent":"testo","ticket":"T31","texte":"tout doit être commité dans le worktree ; il reste : M mission_data/web/js/cours.js"}

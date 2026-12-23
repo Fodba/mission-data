@@ -341,3 +341,5 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 15:00 · FIN : T31 tour 1 rendu, Codo peut corriger ; question à Concepto sur la ligne à plusieurs noms
 - 15:12 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 15:12 · T31 : correction de la lecture des cellules copiées (2 tests), début
+- 15:16 · T31 : _texte lit l'état CodeMirror, 11 verts, commit 52d6b59 ; enregistrement refusé (cours.js de Codo-2 non commité), signalé à Piloto
+- 15:16 · FIN : T31 tests ajustés commités (52d6b59), enregistrement --sans-rouge en attente d'un worktree propre
