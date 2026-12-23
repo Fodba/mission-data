@@ -24,3 +24,32 @@ Tenu en temps réel par Exécuto : une ligne « - HH:MM · action » par étape,
 - 12:20 · lancement campagne 2 (cours T09, script réparé), délai 8 min
 - 12:20 · campagne 2 (cours) : code 0 en 54 s, 26/26 captures, 0 erreur
 - 12:21 · FIN : campagnes panneaux-lateraux et cours exécutées (2/2 code 0) ; relevés recette/campagnes/2026-12-23-panneaux-lateraux.md et recette/campagnes/2026-12-23-cours.md écrits ; à Testo et Piloto
+- 16:33 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 16:33 · début de la campagne du jalon (recette/campagnes/2026-12-23-jalon.md)
+- 16:35 · A01 test_accueil_rapide.py : 5 réussis, 0 échec, code 0, 46 s
+- 16:35 · A02 test_aide_bac.py : 27 réussis, code 0, 3 s
+- 16:35 · A03 test_aucun_mode_non_confine.py : 2 réussis, code 0, 5 s
+- 16:35 · A04 test_bac_confinement.py : 40 réussis, code 0, 13 s
+- 16:36 · A05 test_bac_droits.py : 22 réussis, code 0, 30 s
+- 16:37 · A06 test_bac_lancement.py : 27 réussis, code 0, 71 s
+- 16:37 · A07 test_bac_prealables.py : 15 réussis, code 0, 18 s
+- 16:38 · A08 test_bac_preambule.py : 16 réussis, code 0, 11 s
+- 16:38 · A09 test_bac_session.py : 6 réussis, 3 ignorés, code 0, 15 s
+- 16:39 · A10 test_barre_haut.py : 22 réussis, code 0, 53 s
+- 16:43 · A11 test_barre_pages_longues.py : 144 réussis, code 0, 230 s
+- 16:46 · A12 test_canal_noyau.py : 82 réussis, code 0, 148 s
+- 16:46 · A13 test_cours_api.py : 50 réussis, code 0, 9 s
+- 16:46 · A14 test_cours_contenu.py : 27 réussis, code 0, 4 s
+- 16:47 · A15 test_cours_copie_attention.py : 3 réussis, 1 échec (test_rco15_ligne_attention_exacte_sur_toutes_les_cellules_qui_lisent_un_fichier : Page.goto Timeout 15000ms), code 1, 46 s
+- 16:48 · A16 test_cours_copie_carnet.py : 7 réussis, code 0, 39 s
+- 16:48 · A17 test_cours_generer.py : 2 réussis, code 0, 11 s
+- 16:48 · A18 test_cours_lints.py : 41 réussis, code 0, 3 s
+- 16:49 · A19 test_cours_page.py : 12 réussis, code 0, 34 s
+- 16:50 · A20 test_demarrage_noyau.py : 12 réussis, code 0, 63 s
+- 16:50 · A21 test_echange.py : 97 réussis, code 0, 5 s
+- 16:50 · A22 test_erreurs_cellules.py : 36 réussis, code 0, 17 s
+- 16:51 · A23 test_erreurs_client.py : 5 réussis, code 0, 21 s
+- 16:51 · A24 test_erreurs_jeu.py : 23 réussis, code 0, 47 s
+- 16:52 · A25 test_erreurs_lexique.py : 4 réussis, code 0, 17 s
+- 16:52 · ordre de Piloto (de Fef) : arrêt après A25, aucune commande suivante lancée
+- 16:52 · FIN : campagne du jalon interrompue après A25 (A01 à A25 lancées, 0 échec sauf A15), relevé partiel dans recette/campagnes/2026-12-23-jalon-releve.md

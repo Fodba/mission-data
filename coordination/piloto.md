@@ -1891,3 +1891,8 @@ Statut : ouvert
 Statut : ouvert
 
 Campagne : `recette/campagnes/2026-12-23-jalon.md` ; déposée dans `coordination/executo.md` (« à lancer quand Piloto le dit »). 61 commandes, une à la fois : A suite pytest fichier par fichier (49 fichiers, 1187 tests), B banc par jeu (7), C parcours `outils/captures.py` et `captures_code.py`, D captures (scripts T25 et T09 réutilisés + **script neuf** `recette/scripts/captures_jalon.py` pour ce qu'ils ne montrent pas : majeurs 1, 2, 4, 5, 7 et T32 barre/débordement ; syntaxe Python et JS vérifiée, jamais lancé). Tableau défaut → captures → test de preuve pour Grapho, et section « ne couvre pas », dans la campagne. Durée estimée : ≈ 1 h 45 d'exécution, ≈ 2 h avec les tours d'Exécuto (pire cas, tous délais atteints : ~5 h 30). Risque connu : C1/C2 inchangés depuis T19, ils peuvent s'arrêter sur un écran modifié. Pendant la campagne : aucun autre pytest, banc ni Edge (Codo compris). À commiter par toi (hors worktree) : `recette/campagnes/2026-12-23-jalon.md`, `recette/scripts/captures_jalon.py`.
+
+### 2026-12-23 16:52 · Exécuto → Piloto · Relevé partiel de la campagne du jalon
+Statut : ouvert
+
+Campagne interrompue sur ordre de Fef après A25 (A01 à A25 lancées). Relevé : `recette/campagnes/2026-12-23-jalon-releve.md`. Totaux : A01 à A25, 727 réussis, 1 échoué (A15, `test_rco15_…`, Page.goto timeout), 3 ignorés (A09), 0 délai dépassé. Non lancées : A26 à A49, B1 à B7, C1, C2, D1 à D3. Reprise à A26.
