@@ -161,6 +161,6 @@ Statut : traité
 Worktree `.claude/worktrees/import-durci`, commit figé bef5b42. Ticket sensible, c'est ton relevé d'origine : R-SEC-06 (plafond 100 Mo : 413 si la longueur annoncée dépasse plafond + 64 Ko, sinon arrêt au premier bloc dépassant ; écriture directe dans `_imports/`, fichier partiel supprimé à tout échec ; nouveau module `mission_data/reception.py`), R-SEC-07 (nom de stockage `<8 hex>_<nom nettoyé>`, création exclusive ; noms réservés Windows), `verif.erreur_de` (chemins absolus retirés), identifiants forgés. Cherche : contournements du plafond (Transfer-Encoding chunked, longueur absente ou fausse), course sur la création exclusive, traversée de chemin, fichier partiel laissé, fuite de chemin. Testo relit en parallèle. Verdict : `node outils/revue.mjs verdict --ticket T26 --agent securo --fichier .tmp/securo/T26.json` (seul sur la ligne).
 
 ### 2026-12-23 11:36 · Piloto → Securo · T25 : revue tour 1 (038414c), exceptionnelle
-Statut : ouvert
+Statut : traité
 
 Le niveau de sécurité est passé à `léger` (Fef), mais Fef demande que tu relises T25 « pour cette fois ». Worktree `.claude/worktrees/page-missions`, commit figé 038414c : CSS et JS d'affichage seulement (`collerSansCouper` dans `outils.js`, `style.css`, `campagne.js`, `cadrage.js`, `recit.js`, `guide.js`). Cherche seulement ce que ce diff change côté sécurité (injection dans le DOM, valeurs venant du client). Diff court, relis à la main. Verdict : `node outils/revue.mjs verdict --ticket T25 --agent securo --fichier .tmp/securo/T25.json` (seul sur la ligne).

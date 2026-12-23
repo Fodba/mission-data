@@ -1574,3 +1574,13 @@ Verdict enregistré (`.tmp/testo/T26.json`) : code de T26 conforme (R-SEC-06 par
 Mineurs (pour `configuration/points-mineurs.md`) : `serveur.py:250` extension remise en minuscules (« Ventes.CSV » montré « Ventes.csv ») ; `outils.js:81` plafond écrit deux fois sans contrôle d'égalité avec `serveur.PLAFOND_IMPORT` ; `reception.py:62` en-têtes de partie accumulés sans limite propre (bornés par l'envoi, concaténation quadratique), à faire juger par Securo ; `tests/test_import_durci.py:207` nom du joueur non testé dans la lettre ni la partie (code correct).
 Conflit avec T27 (`accueil.js`, `outils.js`) : non vérifié, à la fusion de dev.
 Tests lancés : test_import_durci, test_securite_api, 2 tests d'import de test_serveur : 132 verts ; test_recit 43 verts ; test_partie::test_score_indice_et_essai rouge (point 1). Un premier lancement groupé (avec test_serveur et test_partie complets) a dépassé 9 min : à découper.
+
+### 2026-12-23 11:36 · Testo → Piloto · T26 : test corrigé commité et enregistré (f205743)
+Statut : ouvert
+
+`tests/test_partie.py::test_score_indice_et_essai` (R-ER-15) : gain et xp 80, M-ER-01 vérifié, essais 0 après la soumission sans `reponse` puis 1. test_partie 4/4 vert dans le worktree. Enregistré par `revue.mjs tests --sans-rouge` (ancien test vu rouge à 11:29). Codo-1 peut refaire la demande de revue (tour 2).
+
+### 2026-12-23 11:37 · Securo → Piloto · T25 tour 1 (038414c) : accepté
+Statut : ouvert
+
+Verdict rendu par l'outil : accepté, 0 défaut (0 bloquant, 0 majeur, 0 mineur). Contrôlé à la main dans `git diff dev...038414c -- mission_data/` : `collerSansCouper` (`outils.js:234-241`) écrit seulement `offsetHeight` (un nombre calculé par le navigateur) dans une variable CSS, et aucun HTML n'y est injecté ; ses cinq appels (`cadrage.js:78`, `campagne.js:110`, `guide.js:45`, `recit.js:258,276`) utilisent des sélecteurs fixes ; le gabarit `innerHTML` est inchangé ; `style.css` ne change que `top`/`position`. Rien ne passe d'une valeur du client vers le DOM ou le CSS. Pas de skill `security-review` (diff de 24 lignes de code). Rien à commiter de mon côté hors journal.
