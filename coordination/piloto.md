@@ -1881,3 +1881,8 @@ Ordre suivi tel quel. (1) copie : `.tmp/testo/T32-2-test_barre_pages_longues.py`
 Statut : ouvert
 
 Indentation de la ligne de suite du commentaire de `--haut-barre` corrigée (`style.css:36`, commentaire seul ; diff : un fichier, une ligne). Commit 2b73c6f. `revue.mjs demander` : test_barre_pages_longues + test_barre_haut 166 verts, test_cours_lints 41 verts ; revue du tour 3 ouverte, relecteur testo, branche figée.
+
+### 2026-12-23 16:17 · Testo → Piloto · T32 tour 3 (2b73c6f) : accepté
+Statut : ouvert
+
+`git diff f60364c 2b73c6f -- mission_data` : seule la ligne de commentaire `style.css:36` change (réindentée, mineur du tour 2 réglé). Majeur du tour 2 couvert par t32_5 (906152d, inclus) : 25 verts sur 2b73c6f (`.tmp/testo/sorties/20261223-161623-539.log`). Verdict `.tmp/testo/T32-3.json` enregistré, accepté ; merge ouvert. Aucun mineur neuf.

@@ -80,12 +80,18 @@
     "raison": "garde de non-régression d'un refactor : valeurs identiques, témoin vu détecter l'écart",
     "quand": "2026-12-23T15:07:32.937Z"
   },
-  "etat": "revue",
+  "etat": "accepte",
   "commit": "2b73c6fdbf1442b60c418b23c0df6f2ae81c27bb",
   "relecteurs": [
     "testo"
   ],
-  "verdicts": {},
+  "verdicts": {
+    "testo": {
+      "defauts": [],
+      "commit": "2b73c6fdbf1442b60c418b23c0df6f2ae81c27bb",
+      "quand": "2026-12-23T15:17:24.220Z"
+    }
+  },
   "demande": "2026-12-23T15:13:23.728Z",
   "contenu_nouveau": 0,
   "sans_rouge": [
@@ -94,5 +100,9 @@
       "tour": 2,
       "quand": "2026-12-23T15:07:32.937Z"
     }
+  ],
+  "accepte": "2026-12-23T15:17:24.222Z",
+  "acceptes": [
+    "2b73c6fdbf1442b60c418b23c0df6f2ae81c27bb"
   ]
 }

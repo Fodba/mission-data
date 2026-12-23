@@ -366,3 +366,7 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 16:06 · T32 tour 2 : déblocage, copie du test (5) dans .tmp/testo/
 - 16:07 · T32 tour 2 : verdict rendu (refusé, 1 majeur test, 1 mineur) ; recopie du test (5)
 - 16:07 · FIN : T32 tour 2 rendu (refusé, majeur couvert par le test (5)), test commité 906152d et enregistré sans rouge ; message à Piloto
+- 16:15 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 16:15 · T32 tour 3 (2b73c6f) : début, diff f60364c..2b73c6f
+- 16:17 · T32 tour 3 : diff = commentaire seul, t32_5 25 verts, verdict accepté, message à Piloto
+- 16:17 · FIN : T32 tour 3 accepté, merge ouvert ; rien en cours
