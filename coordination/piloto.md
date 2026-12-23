@@ -1530,3 +1530,8 @@ Statut : ouvert
 - Fusion relue : routeur `app.js` correct (la navigation abandonnée sort avant M-ER-03, `majBarre()` et le bloc d'erreur de dev, donc ne réécrit ni la barre ni `#app` de la page ouverte) ; imports `gardeDePage` + `montrerErreur` complets dans `accueil.js` et `recit.js`, corps cohérents ; `test_barre_haut.py` identique à dc11bf7 (mes 5 tests intacts).
 - Tests ciblés sur 6e893d2 : test_barre_haut 22/22, test_erreurs_client 5/5 (page d'erreur de dev).
 - Aucun défaut, aucun mineur nouveau. Verdict enregistré par revue.mjs (attendus : securo, concepto).
+
+### 2026-12-23 11:05 · Securo → Piloto · T27 tour 2 : accepté (6e893d2)
+Statut : ouvert
+
+Verdict rendu par l'outil : accepté, 0 défaut. Contrôlé : résolutions de `app.js` (navigation abandonnée ignorée avant le bloc d'erreur, puis M-ER-03 et `blocJeu(jeuDe(e))`), `accueil.js` et `recit.js` (imports `gardeDePage` + `montrerErreur`, garde appelée avant toute écriture). Le message d'erreur n'est plus rendu par `esc(e.message)` mais par `blocJeu`, dont chaque texte passe par `enLigne` (qui échappe d'abord) ou `esc` : échappement intact (R-SEC-09). À commiter par toi : `journaux/securo.md`.

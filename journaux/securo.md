@@ -102,3 +102,6 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 10:25 · T27 tour 1 : début revue sécurité (8977684)
 - 10:26 · T27 tour 1 : verdict accepté, 0 défaut ; message à Piloto
 - 10:26 · FIN : T27 tour 1 rendu (accepté) ; rien en attente
+- 11:03 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 11:04 · T27 tour 2 (6e893d2) : résolutions app.js, accueil.js, recit.js relues ; messages d'erreur échappés (blocJeu via enLigne/esc) ; aucun défaut
+- 11:05 · FIN : T27 tour 2 accepté, message à Piloto
