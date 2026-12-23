@@ -18,17 +18,21 @@ Contrat fixé par ces tests, pour chaque écran et chaque taille de fenêtre :
   page a défilé de (bas du bloc à l'ouverture − hauteur de la fenêtre), à un pas de mesure près ; sinon il est
   « tardif » (le joueur doit parcourir toute la colonne principale pour le lire). Un panneau qui tient dans la
   fenêtre, qui défile avec la page ou qui défile lui-même passe ; un panneau collant plus haut que la fenêtre,
-  non.
+  non ;
+- les panneaux collés par `collerSansCouper` (`PANNEAUX_SANS_DEFILEMENT`) n'ont pas leur propre barre de défilement :
+  le joueur fait défiler la page, rien d'autre (critère de rendu de Piloto, revue T25).
 
-Écrans à colonne latérale (relevé de style.css et des pages, 2026-12-23) :
+Écrans à colonne latérale (relevé de style.css et des routes de app.js, revue T25 du 2026-12-23) :
 - lettre du client avant le cadrage `#/lettre` et relue depuis la partie `#/p/<pid>/lettre` : `.cote` (collant) ;
 - cadrage `#/cadrage`, cible choisie : `.panneau-cible` (collant au-delà de 1050 px) ;
 - page des missions `#/p/<pid>` : `.lateral` (collant au-delà de 1050 px) ;
-- page d'un cours `#/p/<pid>/cours/<id>` : `.sommaire` (collant, hauteur bornée, défilant) ;
+- guide des erreurs `#/guide-erreurs` : liste de recherche `.guide > aside` (collante au-delà de 850 px) ;
+- page d'un cours, dans la partie `#/p/<pid>/cours/<id>` et hors partie `#/cours/<id>` : `.sommaire` (collant,
+  hauteur bornée, défilant) ;
 - mission `#/p/<pid>/m/<mid>` : consignes `.brief`, variables `.variables`, panneau du cours `.panneau-cours`
   (colonnes défilantes de la grille, panneau fixe).
-Les autres écrans (accueil, fiche, ordre de mission, données, compétences, épilogue) n'ont pas de colonne
-latérale collante ni fixe : la page défile normalement.
+Les autres écrans (accueil, introduction, fiche, ordre de mission, données, compétences, épilogue, bibliothèque des
+cours, lexique, aide du bac à sable) n'ont pas de colonne latérale collante ni fixe : la page défile normalement.
 
 Tailles : 900×600, 1280×600, 1280×720, 1920×1080 (demande de Piloto, plus 1280×600, où les panneaux sont collants
 et la fenêtre la plus basse). Jeu lancé comme par `lancer.bat`, Edge du système sans fenêtre (même lancement que
@@ -136,6 +140,7 @@ MESURE = """(selecteur) => {
   const p0 = panneaux[0];
   return {
     absent: false, blocs: blocs.length, inatteignables, tardifs,
+    defileLuiMeme: panneaux.some((p) => getComputedStyle(p).overflowY !== 'visible'),
     position: getComputedStyle(p0).position,
     hauteurPanneau: Math.round(p0.getBoundingClientRect().height), fenetre: window.innerHeight,
   };
@@ -227,24 +232,35 @@ def _ouvrir_cours_dans_la_mission(page) -> None:
     page.wait_for_selector(".panneau-cours .corps-panneau h1")
 
 
+GUIDE = ".guide-erreurs .guide > aside"
+"""Liste de recherche du guide des erreurs (guide.js)."""
+
 ECRANS = {
     # nom : (fragment d'adresse, attente de l'écran, panneaux mesurés, délai, préparation après affichage)
     "lettre": (lambda p: p["lettre"], ".courrier-page .cote", (".cote",), DELAI, None),
     "cadrage": (lambda p: p["cadrage"], ".panneau-cible #lancer", (".panneau-cible",), DELAI_PARTIE, None),
     "missions": (lambda p: f"#/p/{p['pid']}", ".campagne .lateral", (".lateral",), DELAI, None),
     "lettre-partie": (lambda p: f"#/p/{p['pid']}/lettre", ".courrier-page .cote", (".cote",), DELAI, None),
+    "guide-erreurs": (lambda p: "#/guide-erreurs", f"{GUIDE} .liste-guide a", (GUIDE,), DELAI, None),
     "cours": (lambda p: f"#/p/{p['pid']}/cours/{COURS}", ".sommaire a", (".sommaire",), DELAI, None),
+    "cours-hors-partie": (lambda p: f"#/cours/{COURS}", ".sommaire a", (".sommaire",), DELAI, None),
     "mission": (lambda p: f"#/p/{p['pid']}/m/{MISSION}", ".mission .brief", (".brief", ".variables", ".panneau-cours .corps-panneau"),
                 DELAI_PARTIE, _ouvrir_cours_dans_la_mission),
 }
+HORS_PARTIE = {"guide-erreurs", "cours-hors-partie"}
+"""Écrans ouverts sans partie : la partie (création longue, noyau) ne leur sert pas."""
+PANNEAUX_SANS_DEFILEMENT = {".cote", ".panneau-cible", ".lateral", GUIDE}
+"""Panneaux collés par `collerSansCouper` (outils.js) : ils défilent avec la page, jamais en eux-mêmes."""
 
 
 @pytest.mark.parametrize("taille", TAILLES, ids=lambda t: f"{t[0]}x{t[1]}")
 @pytest.mark.parametrize("ecran", sorted(ECRANS))
-def test_t25_chaque_bloc_du_panneau_lateral_est_atteignable(jeu, navigateur, partie, ecran, taille):
+def test_t25_chaque_bloc_du_panneau_lateral_est_atteignable(request, jeu, navigateur, ecran, taille):
     """T25 : aucun bloc d'un panneau latéral n'est coupé (colonne sans défilement) ni repoussé en fin de page (panneau
-    collant plus haut que la fenêtre) : chacun se lit en entier au plus tard là où une page ordinaire le montrerait."""
+    collant plus haut que la fenêtre) : chacun se lit en entier au plus tard là où une page ordinaire le montrerait.
+    Un panneau de `PANNEAUX_SANS_DEFILEMENT` n'a pas sa propre barre de défilement."""
     fragment, attente, panneaux, delai, preparer = ECRANS[ecran]
+    partie = None if ecran in HORS_PARTIE else request.getfixturevalue("partie")
     largeur, hauteur = taille
     contexte, page = _nouvelle_page(navigateur, largeur, hauteur)
     try:
@@ -267,6 +283,10 @@ def test_t25_chaque_bloc_du_panneau_lateral_est_atteignable(jeu, navigateur, par
                 f"{ecran} {largeur}×{hauteur} : {selecteur} ({m['position']}, {m['hauteurPanneau']} px pour une "
                 f"fenêtre de {m['fenetre']} px), blocs jamais lus en entier : {m['inatteignables']} ; "
                 f"lus seulement en fin de colonne : {m['tardifs']}")
+            if selecteur in PANNEAUX_SANS_DEFILEMENT:
+                assert not m["defileLuiMeme"], (
+                    f"{ecran} {largeur}×{hauteur} : {selecteur} coupe ou fait défiler son contenu (overflow) : "
+                    "seconde barre de défilement")
     finally:
         contexte.close()
 
