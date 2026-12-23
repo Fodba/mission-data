@@ -38,14 +38,19 @@ def test_sauvegardes_concurrentes_sans_erreur(partie):
 
 
 def test_score_indice_et_essai(partie):
+    """R-ER-15 : une soumission sans `reponse` (M-ER-01) n'est pas un essai raté et ne coûte rien ; seul
+    l'indice retire des points."""
     partie.ouvrir("s1.doublons")
     partie.indice("s1.doublons")
-    r = partie.soumettre("s1.doublons")  # rien n'est défini : échec
+    r = partie.soumettre("s1.doublons")  # `reponse` n'est pas définie : non évaluée
     assert not r["ok"] and r["gain"] == 0
+    assert r["message_jeu"]["id"] == "M-ER-01"
+    assert r["suivi"]["essais"] == 0  # pas compté comme un essai (R-ER-15)
     partie.noyau.executer("reponse = int(df_brut.duplicated().sum())")
     r = partie.soumettre("s1.doublons")
-    assert r["ok"] and r["gain"] == 70  # 100 - 20 (indice) - 10 (un essai raté)
-    assert partie.xp() == 70
+    assert r["ok"] and r["gain"] == 80  # 100 - 20 (indice) ; la soumission sans reponse n'est pas comptée (R-ER-15)
+    assert r["suivi"]["essais"] == 1
+    assert partie.xp() == 80
 
 
 def test_solution_vue_ne_rapporte_rien(partie):

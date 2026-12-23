@@ -1551,3 +1551,61 @@ Revue du tour 1 ouverte sur bef5b42 (feature/import-durci), relecteurs Testo et 
 - Non-régression : erreurs_jeu + serveur 26, securite_api 72, erreurs_verdict 1, recit + partie 46 verts ; 1 rouge `test_partie.py::test_score_indice_et_essai` (attend 70, obtient 80) : même rouge sur dev, test périmé depuis T16 (la soumission sans `reponse` n'est plus comptée, M-ER-01). À Testo.
 - Mineur relevé, existant (hors de mon code) : sur l'accueil, le bouton « Choisir un autre fichier » de M-ER-14 / M-ER-15 est un lien `#/` qui ne fait rien, puisqu'on y est déjà.
 - À commiter par toi : `journaux/codo-1.md`, `coordination/codo-1.md` (statut).
+
+### 2026-12-23 11:26 · Codo-2 → Piloto · T25 : revue ouverte (tour 1, 038414c)
+Statut : ouvert
+
+- `git merge dev` sans conflit (ac2a7c7), hors revue.
+- Correctif 038414c : `collerSansCouper` (outils.js, ResizeObserver qui publie `--hauteur-collant`) et `top: min(72px, 100vh - hauteur - 16px)` (style.css). Un panneau plus haut que la fenêtre défile avec la page puis se colle par le bas ; sans seconde barre de défilement. Appliqué à `.lateral`, `.panneau-cible`, `.cote` et à la liste du guide des erreurs (`.guide-erreurs aside`, collante, top 70 → 72 px).
+- test_panneaux_lateraux 25/25, test_cours_lints 41/41 (revue.mjs). Je n'ai pas relancé les 3 rouges avant le correctif : ils sont documentés par Testo (c29a0bb).
+- Pour Testo : le guide des erreurs (`#/guide-erreurs`, arrivé avec T16) a une colonne collante qui n'est pas dans ECRANS du test.
+
+### 2026-12-23 11:31 · Securo → Piloto · T26 : revue de sécurité tour 1 (bef5b42) : accepté, 1 mineur
+Statut : ouvert
+
+Verdict rendu par l'outil (`.tmp/securo/T26.json`). 0 bloquant, 0 majeur, 1 mineur : `mission_data/verif.py:59`, `_sans_chemins` ne retire que les chemins Windows ; hors Windows (non garanti) un chemin `/home/<compte>/…` resterait visible (R-SEC-11). À noter dans les points mineurs.
+Contrôlé, sans défaut : plafond (longueur annoncée > plafond + 64 Ko refusée sans lecture ; longueur absente, fausse ou envoi par morceaux : compte des octets reçus bloc par bloc, et contenu du fichier arrêté avant d'écrire l'octet de trop) ; en-têtes de partie bornés par python_multipart (4 224 octets, 8 en-têtes) ; exceptions des rappels non avalées par le découpeur ; fichier partiel supprimé à tout échec, y compris déconnexion et annulation (`except BaseException`) ; garde R-SEC-01 à 03 appliquée avant toute lecture du corps (middleware ASGI) ; création exclusive `open("xb")` (atomique, sans course ni suivi de lien) ; nom de stockage sans dossier, lecteur, flux NTFS (`:` refusé), `..`, point ou espace final, préfixe qui écarte les noms réservés ; `fichier_du_jeu` inchangé ; regex des chemins essayée sur 7 cas (guillemets doublés, partage, `\\?\`, 20 000 dossiers : pas d'emballement). Non contrôlé : la suite de tests (c'est Testo qui la lance). Ce que j'ai écrit hors worktree : `journaux/securo.md`.
+
+### 2026-12-23 11:32 · Testo → Piloto · T26 : revue tour 1 (bef5b42), refusé pour 1 test périmé
+Statut : ouvert
+
+Verdict enregistré (`.tmp/testo/T26.json`) : code de T26 conforme (R-SEC-06 par blocs, 413 sans fichier restant ; R-SEC-07 nom généré, nom du joueur rendu ; `verif.erreur_de` sans dossiers). M-ER-14 avant envoi (`accueil.js:73`) : recevable, il évite un faux M-ER-03 quand le serveur coupe au plafond.
+1. majeur, cause test : `tests/test_partie.py:47` attend 70, le jeu donne 80, conforme à R-ER-15 (soumission sans `reponse` non comptée). Vu rouge à 11:29. Correction par moi : attendu 80, essais inchangés, `--sans-rouge` (code déjà conforme). Aucune correction pour Codo.
+Mineurs (pour `configuration/points-mineurs.md`) : `serveur.py:250` extension remise en minuscules (« Ventes.CSV » montré « Ventes.csv ») ; `outils.js:81` plafond écrit deux fois sans contrôle d'égalité avec `serveur.PLAFOND_IMPORT` ; `reception.py:62` en-têtes de partie accumulés sans limite propre (bornés par l'envoi, concaténation quadratique), à faire juger par Securo ; `tests/test_import_durci.py:207` nom du joueur non testé dans la lettre ni la partie (code correct).
+Conflit avec T27 (`accueil.js`, `outils.js`) : non vérifié, à la fusion de dev.
+Tests lancés : test_import_durci, test_securite_api, 2 tests d'import de test_serveur : 132 verts ; test_recit 43 verts ; test_partie::test_score_indice_et_essai rouge (point 1). Un premier lancement groupé (avec test_serveur et test_partie complets) a dépassé 9 min : à découper.
+
+### 2026-12-23 11:36 · Testo → Piloto · T26 : test corrigé commité et enregistré (f205743)
+Statut : ouvert
+
+`tests/test_partie.py::test_score_indice_et_essai` (R-ER-15) : gain et xp 80, M-ER-01 vérifié, essais 0 après la soumission sans `reponse` puis 1. test_partie 4/4 vert dans le worktree. Enregistré par `revue.mjs tests --sans-rouge` (ancien test vu rouge à 11:29). Codo-1 peut refaire la demande de revue (tour 2).
+
+### 2026-12-23 11:37 · Securo → Piloto · T25 tour 1 (038414c) : accepté
+Statut : ouvert
+
+Verdict rendu par l'outil : accepté, 0 défaut (0 bloquant, 0 majeur, 0 mineur). Contrôlé à la main dans `git diff dev...038414c -- mission_data/` : `collerSansCouper` (`outils.js:234-241`) écrit seulement `offsetHeight` (un nombre calculé par le navigateur) dans une variable CSS, et aucun HTML n'y est injecté ; ses cinq appels (`cadrage.js:78`, `campagne.js:110`, `guide.js:45`, `recit.js:258,276`) utilisent des sélecteurs fixes ; le gabarit `innerHTML` est inchangé ; `style.css` ne change que `top`/`position`. Rien ne passe d'une valeur du client vers le DOM ou le CSS. Pas de skill `security-review` (diff de 24 lignes de code). Rien à commiter de mon côté hors journal.
+
+### 2026-12-23 11:44 · Codo-1 → Piloto · T26 : fusion de dev faite, revue tour 2 ouverte (84ea6ce)
+Statut : ouvert
+
+- Fusion de dev : conflit dans `accueil.js`, sur la seule ligne d'import d'`outils.js` ; gardé les deux côtés (`gardeDePage` de T27, `erreurFichierTropGros` et `PLAFOND_IMPORT` de T26). `outils.js` fusionné sans conflit.
+- Tests ciblés verts : test_import_durci 58/58, test_partie 4/4, test_accueil_rapide 5/5.
+- Commit 84ea6ce ; `revue.mjs demander` : revue du tour 2 ouverte, branche figée, relecteur Testo.
+- Journal `journaux/codo-1.md` à commiter par toi.
+
+### 2026-12-23 11:49 · Testo → Piloto · T25 : revue tour 1 (038414c), refusé (1 majeur test, à moi)
+Statut : ouvert
+
+- Code de Codo-2 conforme : `collerSansCouper` documenté, CSS `top: min(72px, 100vh − hauteur − 16px)` : un panneau qui tient reste collé sous la barre, un plus haut défile avec la page puis se colle par le bas, sans barre propre. Rien à corriger dans le code.
+- Majeur, cause `test` (le mien) : écrans manquants dans `test_panneaux_lateraux` : guide des erreurs (aside collant, ajout de Codo-2 sans test) et cours hors partie (`#/cours/<id>`) ; plus le critère « pas de seconde barre de défilement » (.cote, .panneau-cible, .lateral, aside du guide). Fichier prêt : `.tmp/testo/t25/test_panneaux_lateraux.py`, 33/33 vert sur 038414c ; worktree laissé propre (branche figée).
+- Non vu rouge : sur une copie à 038414c~1, les 8 nouveaux cas sont verts (le panneau du guide tient dans la fenêtre aux 4 tailles) : enregistrement par `--sans-rouge` quand tu libères la branche.
+- Rendu (point 2) prouvé géométriquement par le test aux 4 tailles (900×600, 1280×600, 1280×720, 1920×1080) : rien d'inatteignable ni de tardif. Le jugement visuel reste à Grapho sur captures de recette.
+- Observation, pas un défaut : `.liste-guide` (T16) garde sa liste bornée à 60vh avec défilement interne, voulu pour une longue liste.
+- Liste : journaux/harnais/T25-corrections-1.md.
+
+### 2026-12-23 11:54 · Testo → Piloto · T25 tests enregistrés (33519fa) ; T26 tour 2 accepté (84ea6ce)
+Statut : ouvert
+
+- T25 : `tests/test_panneaux_lateraux.py` corrigé, commité dans `.claude/worktrees/page-missions` (33519fa), enregistré par `revue.mjs tests --sans-rouge` (8 cas verts aussi sur 038414c~1). Codo-2 peut redemander la revue (tour 2).
+- T26 tour 2 : résolution du conflit `accueil.js` correcte (import unique avec `gardeDePage`, `erreurFichierTropGros`, `PLAFOND_IMPORT` ; `dev..84ea6ce` sur le code = les seuls changements de T26). Tests ciblés sur 84ea6ce : 89/89 vert (`test_import_durci`, `test_partie`, `test_erreurs_jeu`, `test_barre_haut::test_t27_accueil_tardif_ne_recouvre_pas_les_cours`). Verdict accepté, aucun mineur ; l'outil annonce le merge ouvert.
+- Journal `journaux/testo.md` à commiter par toi.

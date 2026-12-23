@@ -258,3 +258,21 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 10:58 · T27 tour 2 : test_barre_haut 22/22 vert sur 6e893d2 ; lancement de test_erreurs_client (routeur M-ER-03 de dev)
 - 11:01 · T27 tour 2 : test_erreurs_client 5/5 ; verdict accepté enregistré ; message à Piloto
 - 11:02 · FIN : T27 tour 2 accepté (6e893d2) ; prochaine action : selon Piloto
+- 11:13 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 11:15 · T26 revue tour 1 (bef5b42) : lecture du diff, tests ciblés
+- 11:32 · FIN : T26 tour 1 refusé (1 majeur, test périmé test_partie:47, à corriger par Testo), 4 mineurs ; message à Piloto
+- 11:34 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 11:35 · T26 : test_partie:test_score_indice_et_essai corrigé (80, essais 0 puis 1, M-ER-01) ; lancement ciblé
+- 11:37 · T26 : test_partie 4/4 vert, commit f205743, enregistré --sans-rouge ; message à Piloto
+- 11:37 · FIN : T26 test corrigé enregistré (f205743) ; prochaine action : revue tour 2 à la demande de Piloto
+- 11:38 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 11:38 · T25 revue tour 1 (038414c) : début
+- 11:42 · T25 : diff relu ; guide des erreurs et cours hors partie absents du test : ajoutés (+ pas de défilement propre) ; lancement ciblé sur la branche
+- 11:46 · T25 : 8 cas ajoutés verts sur la branche, verts aussi sur 038414c~1 (panneau du guide jamais plus haut que la fenêtre) ; lancement du fichier entier
+- 11:49 · T25 : 33/33 vert ; test sauvegardé .tmp/testo/t25/, worktree propre ; verdict refusé (1 majeur test, à moi) ; message à Piloto
+- 11:49 · FIN : T25 tour 1 rendu ; prochaine action : commiter .tmp/testo/t25/test_panneaux_lateraux.py et revue.mjs tests --sans-rouge quand Piloto libère la branche
+- 11:49 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 11:50 · T25 : test_panneaux_lateraux corrigé commité (33519fa) ; enregistrement revue.mjs tests --sans-rouge
+- 11:51 · T26 tour 2 : résolution du conflit accueil.js relue (import fusionné, diff dev..84ea6ce = T26 seul) ; lancement ciblé
+- 11:54 · T26 tour 2 : 89/89 vert sur 84ea6ce (import_durci, partie, erreurs_jeu, barre_haut accueil tardif) ; verdict accepté
+- 11:54 · FIN : T25 tests enregistrés (33519fa) ; T26 tour 2 accepté (84ea6ce) ; prochaine action : T25 tour 2 à la demande de Piloto

@@ -76,7 +76,7 @@ powershell -ExecutionPolicy Bypass -File "C:\chemin\du\jeu\outils\pare-feu-noyau
 ## Jouer
 
 1. **Premier jour au cabinet** : au premier lancement, une introduction en trois volets présente le cabinet Clairval Conseil, Inès Garnier (votre cheffe de projet), le déroulé d'une mission et vos outils. Elle ne s'ouvre qu'une fois (préférence dans `sauvegardes/preferences.json`) ; « Revoir l'introduction », dans la barre de l'accueil, la rouvre.
-2. **Accueil** : choisissez un dossier client (Mutuelle Horizon Santé sur `exemples/assurance.csv`, Fondation Mémoire de l'Atlantique sur `exemples/titanic.csv`, Fournil Saint-Martin sur `exemples/ventes.csv` : ventes quotidiennes sur trois ans, le seul exemple avec une date, pour le chapitre Séries temporelles), ou « Apportez votre propre dossier » : un CSV, dont séparateur, décimale et encodage sont détectés, puis une fiche facultative (nom du client, secteur, ce que représente une ligne, décision à éclairer).
+2. **Accueil** : choisissez un dossier client (Mutuelle Horizon Santé sur `exemples/assurance.csv`, Fondation Mémoire de l'Atlantique sur `exemples/titanic.csv`, Fournil Saint-Martin sur `exemples/ventes.csv` : ventes quotidiennes sur trois ans, le seul exemple avec une date, pour le chapitre Séries temporelles), ou « Apportez votre propre dossier » : un CSV de 100 Mo au plus, dont séparateur, décimale et encodage sont détectés (le jeu le range dans `sauvegardes/_imports/` sous un nom à lui, préfixé de 8 caractères : deux fichiers du même nom ne s'écrasent pas), puis une fiche facultative (nom du client, secteur, ce que représente une ligne, décision à éclairer).
 3. **Lettre du client** : le client expose sa question et sa décision ; Inès annonce le fichier brut. Pour un fichier importé, la lettre est construite d'après la fiche, sans rien inventer sur le sujet.
 4. **Cadrage** : cliquez sur la colonne à prédire (pour un exemple, celle du dossier est suggérée, et le sens de chaque colonne s'affiche en infobulle). Le jeu en déduit le type de problème (régression ou classification), repère les colonnes pièges (identifiant, texte libre, date, constante, fuite) et prépare une tâche annexe de l'autre type. L'**ordre de mission** récapitule le tout avant la semaine 1.
 5. **Missions** : la carte présente le dossier et neuf chapitres, chacun avec sa phrase de récit ; Inès ouvre chaque chapitre d'une courte bulle. Lettre et ordre de mission restent relisibles depuis la carte. Dans une mission, le brief est à gauche, les cellules de code au centre (`Maj+Entrée` exécute), les variables à droite. **Soumettre** vérifie ; un indice coûte 20 points, un essai raté 10 ; la solution reste consultable mais ne rapporte rien.
@@ -109,6 +109,7 @@ mission_data/
   __main__.py        lancement (secret du lancement, serveur, navigateur)
   serveur.py         API FastAPI et interface
   securite.py        garde de l'API locale : hôte, session, requêtes intersites (R-SEC-01 à 03)
+  reception.py       réception d'un fichier envoyé, par blocs, sous plafond, sans fichier temporaire (R-SEC-06)
   partie.py          parties, score, maîtrise, sauvegarde (sauvegardes/<id>/)
   recit.py           récit : dossier du client, fiche, lettre, ordre de mission, bulles, jury, épilogue
   preferences.py     préférences de l'installation (introduction vue)

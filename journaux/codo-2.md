@@ -153,3 +153,14 @@ Tenu en temps réel par Codo-2 : une ligne « - HH:MM · action » par étape, �
 - 10:48 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
 - 10:48 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 10:48 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 11:12 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 11:13 · lecture du ticket T25 (panneaux latéraux, 3 tests rouges c29a0bb)
+- 11:13 · git merge dev sans conflit : ac2a7c7
+- 11:17 · correctif écrit : collerSansCouper (outils.js, ResizeObserver -> --hauteur-collant) + top min(72px, 100vh - h - 16px) pour .lateral, .panneau-cible, .cote, .guide-erreurs aside ; lancement test_panneaux_lateraux
+- 11:21 · test_panneaux_lateraux en cours (commande passée en fond par Claude Code, j'attends)
+- 11:22 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 11:22 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 11:23 · test_panneaux_lateraux 25/25 verts (266 s) ; rouges non relancés avant correctif (3 rouges documentés par Testo, c29a0bb)
+- 11:23 · commit 038414c ; lancement de revue.mjs demander T25
+- 11:26 · revue.mjs : 25/25 et 41/41 verts ; revue du tour 1 ouverte sur 038414c (testo, securo) ; message à Piloto, statut du ticket passé à traité
+- 11:26 · FIN : T25 en revue (tour 1, 038414c), en attente des verdicts

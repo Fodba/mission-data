@@ -22,3 +22,19 @@
 {"quand":"2026-12-23T10:08:21.848Z","type":"refus","agent":"concepto","ticket":null,"regle":"harnais","texte":"Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Gl"}
 {"quand":"2026-12-23T10:08:26.515Z","type":"refus","agent":"concepto","ticket":null,"regle":"harnais","texte":"Harnais : Concepto n'a le shell que pour lire l'historique par git, lire l'heure et rendre son verdict (node outils/revue.mjs …). Pour le reste : Read, Grep, Gl"}
 {"quand":"2026-12-23T10:09:44.528Z","type":"outil","id":"1798020583794-9124","action":"mineurs","ok":true,"ms":716,"agent":"piloto","ticket":"T27"}
+{"quand":"2026-12-23T10:10:26.674Z","type":"outil","id":"1798020488595-16064","action":"demander","ok":true,"ms":138077,"agent":"codo-renfort","ticket":"T26"}
+{"quand":"2026-12-23T10:23:51.686Z","type":"debut","id":"1798021430905-17172","action":"demander","agent":"codo","ticket":"T25"}
+{"quand":"2026-12-23T10:26:39.902Z","type":"outil","id":"1798021430905-17172","action":"demander","ok":true,"ms":168996,"agent":"codo","ticket":"T25"}
+{"quand":"2026-12-23T10:30:52.595Z","type":"outil","id":"1798021851790-14560","action":"verdict","ok":true,"ms":804,"agent":"securo","ticket":"T26"}
+{"quand":"2026-12-23T10:32:31.584Z","type":"outil","id":"1798021951141-16500","action":"verdict","ok":true,"ms":442,"agent":"testo","ticket":"T26"}
+{"quand":"2026-12-23T10:32:43.594Z","type":"refus","agent":"testo","ticket":null,"regle":"heures","texte":"Heure non lue : 2026-12-23 11:13, alors qu'il est 11:32 (2026-12-23). Une ligne de journal ou un titre de message porte l'heure de son écriture. Fais-la lire pa"}
+{"quand":"2026-12-23T10:36:50.053Z","type":"debut","id":"1798022209786-15648","action":"tests","agent":"testo","ticket":"T26"}
+{"quand":"2026-12-23T10:36:50.952Z","type":"outil","id":"1798022209786-15648","action":"tests","ok":true,"ms":1165,"agent":"testo","ticket":"T26"}
+{"quand":"2026-12-23T10:36:57.858Z","type":"outil","id":"1798022216994-11216","action":"verdict","ok":true,"ms":845,"agent":"securo","ticket":"T25"}
+{"quand":"2026-12-23T10:42:58.886Z","type":"debut","id":"1798022578501-14816","action":"demander","agent":"codo-renfort","ticket":"T26"}
+{"quand":"2026-12-23T10:44:17.875Z","type":"outil","id":"1798022578501-14816","action":"demander","ok":true,"ms":79373,"agent":"codo-renfort","ticket":"T26"}
+{"quand":"2026-12-23T10:49:04.492Z","type":"outil","id":"1798022944067-4236","action":"verdict","ok":true,"ms":424,"agent":"testo","ticket":"T25"}
+{"quand":"2026-12-23T10:50:28.519Z","type":"debut","id":"1798023028359-8640","action":"tests","agent":"testo","ticket":"T25"}
+{"quand":"2026-12-23T10:50:28.963Z","type":"outil","id":"1798023028359-8640","action":"tests","ok":true,"ms":604,"agent":"testo","ticket":"T25"}
+{"quand":"2026-12-23T10:54:33.608Z","type":"outil","id":"1798023272731-17012","action":"verdict","ok":true,"ms":871,"agent":"testo","ticket":"T26"}
+{"quand":"2026-12-23T10:55:07.661Z","type":"outil","id":"1798023307406-9732","action":"mineurs","ok":true,"ms":250,"agent":"piloto","ticket":"T26"}

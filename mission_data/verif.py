@@ -6,6 +6,7 @@ sans dévoiler la bonne valeur tant que la mission n'est pas réussie.
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -46,12 +47,35 @@ def erreur_de(exc: BaseException) -> dict | None:
 
     Exception du code du joueur évalué dans le noyau (`ErreurJoueur`) : l'explication calculée par le noyau. Autre
     exception du serveur (lecture d'un fichier du joueur, entraînement sur ses variables) : le catalogue lui est
-    appliqué ici, sans ligne de cellule. Un échec du noyau lui-même (délai, arrêt) n'a pas d'erreur de joueur."""
+    appliqué ici, sans ligne de cellule, et ses textes perdent les dossiers des chemins de la machine
+    (`_sans_chemins`). Un échec du noyau lui-même (délai, arrêt) n'a pas d'erreur de joueur."""
     if isinstance(exc, ErreurJoueur):
         return exc.erreur
     if isinstance(exc, ErreurNoyau):
         return None
-    return rendu.reprendre_erreur(rendu.erreur_complete(exc, {}, lambda _fichier: False))
+    return _sans_chemins(rendu.reprendre_erreur(rendu.erreur_complete(exc, {}, lambda _fichier: False)))
+
+
+_DOSSIERS_ABSOLUS = re.compile(r"(?:(?<![A-Za-z])[A-Za-z]:[\\/]+|(?:\\){2,})(?:[^\\/\n'\"<>|?*:]*[\\/]+)*")
+"""Partie « dossiers » d'un chemin absolu de Windows dans un texte : lecteur (`C:\\`) ou partage (`\\\\serveur\\`),
+puis chaque dossier jusqu'au dernier séparateur ; séparateurs simples ou doublés (le texte d'une `OSError` montre
+le chemin entre guillemets, à la façon de `repr`). Le nom du fichier, qui suit, n'en fait pas partie."""
+
+
+def _sans_chemins(valeur):
+    """`valeur` dont chaque texte a perdu les dossiers de ses chemins absolus (`C:\\Users\\…\\export.csv` devient
+    `export.csv`), dans les listes et les dictionnaires imbriqués aussi.
+
+    Une exception du serveur (lecture d'un fichier qui échoue) parle de chemins de la machine : son texte, repris
+    sous « Message de Python », montrerait au joueur le dossier personnel et l'arborescence (R-SEC-11, mineur 1 de
+    Securo). Le nom du fichier suffit à se repérer et reste ; l'explication du catalogue, calculée avant, est gardée."""
+    if isinstance(valeur, str):
+        return _DOSSIERS_ABSOLUS.sub("", valeur)
+    if isinstance(valeur, list):
+        return [_sans_chemins(v) for v in valeur]
+    if isinstance(valeur, dict):
+        return {k: _sans_chemins(v) for k, v in valeur.items()}
+    return valeur
 
 
 def titre_erreur(erreur: dict | None) -> str:

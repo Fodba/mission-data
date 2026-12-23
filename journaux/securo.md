@@ -105,3 +105,10 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 11:03 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 11:04 · T27 tour 2 (6e893d2) : résolutions app.js, accueil.js, recit.js relues ; messages d'erreur échappés (blocJeu via enLigne/esc) ; aucun défaut
 - 11:05 · FIN : T27 tour 2 accepté, message à Piloto
+- 11:27 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 11:27 · T26 tour 1 : début revue sécurité bef5b42
+- 11:31 · T26 tour 1 : verdict accepté, 1 mineur (verif.py:59, chemins POSIX). Message à Piloto.
+- 11:31 · FIN : T26 tour 1 rendu ; attend un éventuel tour 2.
+- 11:36 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 11:36 · T25 tour 1 (038414c) : début revue exceptionnelle
+- 11:37 · FIN : T25 tour 1 accepté (0 défaut), verdict rendu, message à Piloto

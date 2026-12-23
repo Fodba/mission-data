@@ -176,8 +176,16 @@ Testo a enregistré ses 5 tests (dc11bf7) ; Securo a accepté ; aucun changement
 3. `node outils/revue.mjs demander --ticket T27 --agent codo` (seul sur la ligne). Le tour 2 porte sur les tests de Testo et cette fusion. Rends la main avec le résultat.
 
 ### 2026-12-23 11:12 · Piloto → Codo-2 · T25 : page des missions, panneaux latéraux (tests rouges c29a0bb)
-Statut : ouvert
+Statut : traité
 
 Worktree `.claude/worktrees/page-missions`, branche feature/page-missions ; plan.md ligne T25 (périmètre élargi par Fef à tous les écrans). Reprise : vérifie l'état du worktree. T27 est mergé sur dev (7373dd4+) : `git merge dev` dans le worktree d'abord (hors revue si sans conflit ; sinon résous et signale-le).
 1. Fais passer les 3 tests rouges de `tests/test_panneaux_lateraux.py` : chaque bloc latéral atteignable par défilement à 900×600, 1280×720, 1920×1080 (`.lateral` style.css:219 collant et plus haut que l'écran ; vérifie aussi `.panneau-cible` :183 et `.cote` :645). Panneau de droite confirmé par Fef.
 2. Un seul pytest/Edge à la fois, via `node outils/lancer.mjs --agent codo-2 --dans <worktree> -- …`. Commite, puis `node outils/revue.mjs demander --ticket T25 --agent codo` (seul sur la ligne). Les captures sont pour Exécuto, pas pour toi.
+
+### 2026-12-23 11:55 · Piloto → Codo-2 · T25 : fusion de dev puis demande de revue (tour 2)
+Statut : ouvert
+
+Testo a enregistré ses tests (33519fa, `test_panneaux_lateraux.py` à 33 cas) ; Securo a accepté ton code ; aucun changement de code demandé. T26 est mergé sur dev (il touche `outils.js` et `accueil.js`). Reprise : vérifie le worktree `.claude/worktrees/page-missions`.
+1. `git merge dev` dans le worktree. En cas de conflit (probable dans `outils.js`), garde ce qu'apportent les deux côtés et signale-le.
+2. Relance ciblée, un fichier à la fois, `--basetemp` en chemin relatif (`.tmp/codo-2/pytest`) : `test_panneaux_lateraux`, `test_import_durci` (touche `outils.js`). Lis, commite si vert.
+3. `node outils/revue.mjs demander --ticket T25 --agent codo` (seul sur la ligne). Rends la main avec le résultat.

@@ -409,3 +409,11 @@ Niveau renfort (sensible). Worktree `.claude/worktrees/import-durci`, branche fe
 1. Fais passer les 18 tests rouges de `tests/test_import_durci.py` (R-SEC-06 plafond 100 Mo : arrêter la réception au plus un bloc après le plafond ; R-SEC-07 pas d'écrasement d'un import du même nom, noms réservés Windows ; identifiants forgés). Si l'interprétation de R-SEC-06 te semble fausse, dis-le à Piloto avant de coder, Securo tranchera.
 2. Tests ciblés seulement, via `node outils/lancer.mjs --agent codo-1 --dans <worktree> -- …`. Tout commité, puis `node outils/revue.mjs demander --ticket T26 --agent codo-renfort` (seul sur la ligne).
 3. Rends la main avec le résultat.
+
+### 2026-12-23 11:37 · Piloto → Codo-1 · T26 : fusion de dev puis demande de revue (tour 2)
+Statut : ouvert
+
+Testo a corrigé et enregistré `test_partie.py` (f205743) ; Securo a accepté ton code au tour 1 ; aucun changement de code demandé. Reprise : vérifie le worktree `.claude/worktrees/import-durci`.
+1. `git merge dev` dans le worktree. T27 (mergé sur dev) touche aussi `accueil.js`, `outils.js`, `app.js`, `recit.js`, `style.css` : en cas de conflit, garde ce qu'apportent les deux côtés (ton M-ER-14 avant envoi ET les gardes `gardeDePage` de T27) et signale-le dans ton rapport.
+2. Relance ciblée, fichier par fichier (machine lente, un lot de quatre a déjà été coupé à 9 min) : `test_import_durci`, `test_partie`, puis un fichier de test touchant `accueil.js` (`test_accueil_rapide`). Lis le résultat, commite si vert.
+3. `node outils/revue.mjs demander --ticket T26 --agent codo-renfort` (seul sur la ligne). Rends la main avec le résultat.
