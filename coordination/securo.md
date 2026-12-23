@@ -154,3 +154,8 @@ Worktree `.claude/worktrees/barre-haut-regressions`, commit figé 8977684. Diff 
 Statut : traité
 
 Même worktree, commit figé 6e893d2 = ton tour 1 (8977684) + 5 tests de Testo + fusion de dev (4 conflits résolus par Codo-2). Regarde la résolution de `app.js` (routeur : navigation abandonnée ignorée avant le bloc d'erreur de dev) et celles de `accueil.js`, `recit.js` : l'échappement (`esc`) du message d'erreur est-il intact ? Verdict : `node outils/revue.mjs verdict --ticket T27 --agent securo --fichier .tmp/securo/T27-2.json` (seul sur la ligne). Testo a accepté.
+
+### 2026-12-23 11:27 · Piloto → Securo · T26 : revue de sécurité, tour 1 (bef5b42)
+Statut : ouvert
+
+Worktree `.claude/worktrees/import-durci`, commit figé bef5b42. Ticket sensible, c'est ton relevé d'origine : R-SEC-06 (plafond 100 Mo : 413 si la longueur annoncée dépasse plafond + 64 Ko, sinon arrêt au premier bloc dépassant ; écriture directe dans `_imports/`, fichier partiel supprimé à tout échec ; nouveau module `mission_data/reception.py`), R-SEC-07 (nom de stockage `<8 hex>_<nom nettoyé>`, création exclusive ; noms réservés Windows), `verif.erreur_de` (chemins absolus retirés), identifiants forgés. Cherche : contournements du plafond (Transfer-Encoding chunked, longueur absente ou fausse), course sur la création exclusive, traversée de chemin, fichier partiel laissé, fuite de chemin. Testo relit en parallèle. Verdict : `node outils/revue.mjs verdict --ticket T26 --agent securo --fichier .tmp/securo/T26.json` (seul sur la ligne).

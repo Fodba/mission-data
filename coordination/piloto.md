@@ -1551,3 +1551,11 @@ Revue du tour 1 ouverte sur bef5b42 (feature/import-durci), relecteurs Testo et 
 - Non-régression : erreurs_jeu + serveur 26, securite_api 72, erreurs_verdict 1, recit + partie 46 verts ; 1 rouge `test_partie.py::test_score_indice_et_essai` (attend 70, obtient 80) : même rouge sur dev, test périmé depuis T16 (la soumission sans `reponse` n'est plus comptée, M-ER-01). À Testo.
 - Mineur relevé, existant (hors de mon code) : sur l'accueil, le bouton « Choisir un autre fichier » de M-ER-14 / M-ER-15 est un lien `#/` qui ne fait rien, puisqu'on y est déjà.
 - À commiter par toi : `journaux/codo-1.md`, `coordination/codo-1.md` (statut).
+
+### 2026-12-23 11:26 · Codo-2 → Piloto · T25 : revue ouverte (tour 1, 038414c)
+Statut : ouvert
+
+- `git merge dev` sans conflit (ac2a7c7), hors revue.
+- Correctif 038414c : `collerSansCouper` (outils.js, ResizeObserver qui publie `--hauteur-collant`) et `top: min(72px, 100vh - hauteur - 16px)` (style.css). Un panneau plus haut que la fenêtre défile avec la page puis se colle par le bas ; sans seconde barre de défilement. Appliqué à `.lateral`, `.panneau-cible`, `.cote` et à la liste du guide des erreurs (`.guide-erreurs aside`, collante, top 70 → 72 px).
+- test_panneaux_lateraux 25/25, test_cours_lints 41/41 (revue.mjs). Je n'ai pas relancé les 3 rouges avant le correctif : ils sont documentés par Testo (c29a0bb).
+- Pour Testo : le guide des erreurs (`#/guide-erreurs`, arrivé avec T16) a une colonne collante qui n'est pas dans ECRANS du test.
