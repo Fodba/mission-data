@@ -83,5 +83,49 @@
     "mission_data/web/style.css",
     "mission_data/web/js/**",
     "mission_data/recit.py"
-  ]
+  ],
+  "securite": {
+    "severite": "essentielle",
+    "reponses": {
+      "usage": "moi",
+      "internet": "non",
+      "apports": "code",
+      "garde": "rien",
+      "perte": "travail"
+    },
+    "reglages": {},
+    "attention": [
+      {
+        "nom": "exécution de code venu d'ailleurs",
+        "fichiers": null
+      }
+    ],
+    "risques": [
+      {
+        "id": "RA-01",
+        "quoi": "ouvrir une mission enregistre « en cours » par une requête de lecture (GET …/missions/{mid} écrit partie.json)",
+        "pourquoi": "aucune voie d'attaque : cookie et jeton de page exigés, un site externe ne peut pas le provoquer ; aucune perte, la mission est seulement marquée commencée ; corriger demande une quinzaine d'appels dans 11 fichiers de tests",
+        "classe": "rare",
+        "exigence": "R-SEC-4",
+        "jusqua": null,
+        "quand": "2026-12-23T23:25:02.704Z"
+      }
+    ],
+    "dernier_risque": 1,
+    "historique": [
+      {
+        "quand": "2026-12-23T23:24:48.546Z",
+        "de": "niveau léger",
+        "vers": "essentielle",
+        "allege": true,
+        "raison": "Fef (chat, 2026-12-24) : usage par lui seul, peut-être des collègues de formation plus tard ; local, pas d'Internet ; il exécute son propre code Python dans le noyau confiné ; rien de sensible conservé ; au pire, perte de ses parties. Questions à repasser avant tout partage à des collègues."
+      },
+      {
+        "quand": "2026-12-23T23:25:02.704Z",
+        "de": "essentielle",
+        "vers": "essentielle",
+        "raison": "Fef (chat, 2026-12-24) accepte le risque R-SEC-04, conseil de Securo."
+      }
+    ]
+  }
 }
