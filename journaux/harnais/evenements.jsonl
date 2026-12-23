@@ -89,3 +89,5 @@
 {"quand":"2026-12-23T13:16:59.605Z","type":"debut","id":"1798031819371-7212","action":"tests","agent":"testo","ticket":"T31"}
 {"quand":"2026-12-23T13:19:23.420Z","type":"outil","id":"1798031819371-7212","action":"tests","ok":true,"ms":144048,"agent":"testo","ticket":"T31"}
 {"quand":"2026-12-23T13:24:39.519Z","type":"outil","id":"1798032278726-3968","action":"verdict","ok":true,"ms":783,"agent":"testo","ticket":"T30"}
+{"quand":"2026-12-23T13:30:45.905Z","type":"debut","id":"1798032645641-18344","action":"demander","agent":"codo","ticket":"T31"}
+{"quand":"2026-12-23T13:33:15.660Z","type":"outil","id":"1798032645641-18344","action":"demander","ok":true,"ms":150018,"agent":"codo","ticket":"T31"}

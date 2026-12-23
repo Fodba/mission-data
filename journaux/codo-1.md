@@ -297,3 +297,8 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 14:20 · T31 : ticket lu (exemple copié dans le carnet, worktree carnet-copie-exemple)
 - 14:23 · python système sans pytest : relance avec le python du .venv
 - 14:25 · tests T31 : 3 rouges attendus, 4 verts ; choix forme A (substitution par CHEMIN) : la cellule copiée lit le fichier de la mission ; commentaires « fichier d'exemple » de lire.md et mission.md à rendre neutres (régénération des sorties de ces 2 cours)
+- 14:26 · cours.js : celluleCopiee (substitution par CHEMIN + ligne qui nomme le fichier remplacé), M-CO-05 avec CHEMIN ; lire.md et mission.md : commentaire « fichier d'exemple » rendu neutre ; régénération des sorties lire et mission
+- 14:30 · test_cours_copie_carnet + test_cours_page : 19 verts ; contrôle du contenu des cours (sorties à jour)
+- 14:30 · test_cours_contenu : 27 verts ; README mis à jour ; commit ae911ee ; demande de revue
+- 14:33 · revue T31 tour 1 ouverte (testo, concepto) ; message à Piloto
+- 14:33 · FIN : T31 en revue (ae911ee), branche figée jusqu'aux verdicts

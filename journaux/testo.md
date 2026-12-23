@@ -327,3 +327,5 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 14:21 · T30 tour 2 : test_cours_contenu + test_cours_lints : 68 verts ; lancement de test_rendu_cours
 - 14:24 · T30 tour 2 : test_rendu_cours 17 verts ; verdict accepté (merge ouvert) ; message à Piloto
 - 14:24 · FIN : T30 tour 2 accepté, merge ouvert
+- 14:26 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 14:26 · T32 : début, tests rouges (barre du haut, pages longues)

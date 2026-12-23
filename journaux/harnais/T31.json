@@ -1,7 +1,7 @@
 {
   "ticket": "T31",
   "branche": "feature/carnet-copie-exemple",
-  "tour": 0,
+  "tour": 1,
   "historique": [],
   "debut": "2026-12-23T13:16:59.850Z",
   "tests": {
@@ -15,5 +15,13 @@
     "raison": null,
     "quand": "2026-12-23T13:19:23.385Z"
   },
-  "etat": "code"
+  "etat": "revue",
+  "commit": "ae911ee4984b329fd8f1316a4935d771074c12aa",
+  "relecteurs": [
+    "testo",
+    "concepto"
+  ],
+  "verdicts": {},
+  "demande": "2026-12-23T13:33:15.477Z",
+  "contenu_nouveau": 0
 }

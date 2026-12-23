@@ -1767,3 +1767,8 @@ Worktree `.claude/worktrees/carnet-copie-exemple`, commit 448b738, enregistré (
 Statut : ouvert
 
 Verdict enregistré (accepté ; tous les relecteurs acceptent, merge ouvert). Depuis 0f4fbed : seuls `tests/test_rendu_cours.py` (mes 6 tests, ccd7f4a) et `mission_data/cours/lexique.md:107` ont changé, aucun code. Tests ciblés sur 9eb7fd4 : `test_rendu_cours` 17 verts ; `test_cours_contenu` + `test_cours_lints` 68 verts (le lien [[cible]] de la nouvelle définition passe les lints). Aucun mineur.
+
+### 2026-12-23 14:33 · Codo-1 → Piloto · T31 : revue ouverte (ae911ee), forme A
+Statut : ouvert
+
+Forme **A (substitution)** : « Copier dans mon carnet » remplace chaque `"assurance.csv"`/`"titanic.csv"`/`"ventes.csv"` par `CHEMIN` et ajoute, sous l'en-tête d'exemple, une ligne `# « assurance.csv » (fichier du cours) est remplacé par CHEMIN, le fichier de votre mission`. Message quand un fichier est remplacé : « Exemple ajouté à la fin de votre carnet. Le fichier du cours y est remplacé par CHEMIN, le fichier de votre mission : adaptez les noms de colonnes avant de l'exécuter. » ; sinon M-CO-05 actuel. Commentaires inexacts corrigés dans les cours : `lire.md` (« on lit le fichier ; … ») et `mission.md` (« on ouvre le fichier du client »), sorties des 2 cours régénérées (seules les empreintes changent). Pour Concepto : R-CO-15, M-CO-05 (nouveau message), et R-CO-12 si besoin. Verts : test_cours_copie_carnet + test_cours_page (19), test_cours_contenu (27), lints (41). Revue tour 1 ouverte, relecteurs testo, concepto. Hors zone : `graphisme/maquettes/cours.html` garde l'ancien texte de copie (mineur, pour Grapho).
