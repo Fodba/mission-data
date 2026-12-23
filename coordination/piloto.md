@@ -2019,3 +2019,50 @@ Rapport rédigé : [jugement du jalon](/C:/Users/fef/Documents/Projets_Kit/missi
 ```
 
 _Appel Codex n° 3/6 — session 01a299fb-a197-78a1-81bf-3f2d2cab7f29 — jetons : 7313849 en entrée (dont 6431165 en cache), 84591 en sortie._
+
+### 2026-12-24 00:27 · Testo → Piloto · T35 : tests rouges enregistrés (cae6133), Codo peut coder ; risque pd.qcut reproduit
+Statut : ouvert
+
+**T35, tests d'abord** : `tests/test_groupby_quartiles.py`, commit cae6133 dans `.claude/worktrees/groupby-quartiles`, enregistré par `revue.mjs tests`. 46 tests : **36 rouges**, 10 verts dès maintenant (gardes, voulus).
+- Rouges : A-MI-01 (solution, code de l'indice 2 tel qu'affiché, réponse fausse refusée pour ses valeurs), textes exacts de R-MI-02, cas limites (ordre et casse, étiquettes à l'envers, autres étiquettes, écart faux), sur `diabete`, `vins`, `tumeurs`, dans le vrai noyau ; contrôle R-MI-01 sur ces 3 jeux.
+- Verts : M-NO-06 sans `labels` (3), `titanic` inchangé, nom de colonne avec guillemets (R-SEC-08), témoin du contrôle, contrôle R-MI-01 sur les 4 jeux à catégories. Ce contrôle passe sur toutes les missions de code jouables : `s1.groupby` est la seule fautive.
+- Les tests peuvent passer : 46 verts avec R-MI-02 appliquée en mémoire (`.tmp/testo/t35/verifier_tests.py`, aucun fichier du projet changé). Ce n'est pas une preuve du code de Codo.
+
+**Pour Codo** : `mission_data/missions/semaine1.py`, branche « sans variable catégorielle » de `Groupby` seulement (lignes 647 à 715) ; textes à recopier de `docs/specs/missions.md`. Test ciblé : `pytest tests/test_groupby_quartiles.py` (1 à 2 min). Le banc `tous s1.groupby` n'a pas été lancé : une seule fois, sur le commit à merger.
+
+**Hors T35 : risque de Concepto reproduit, `majeur`, cause `code`, ticket à part.** CSV fabriqué de 600 lignes, sans catégorie, variable la plus liée à la cible contenant des zéros :
+
+| Part de zéros | `s1.groupby` (4 groupes) | `s1.pivot` (3 groupes) | `at.tranches` |
+|---|---|---|---|
+| 0 % | M-NO-06 (T35) | passe | passe |
+| 30 % | solution : `ValueError: Bin edges must be unique` | passe | solution passe ; fausse : `ValueError` |
+| 40 % | `ValueError` | solution : `ValueError` | solution passe ; fausse : `ValueError` |
+
+- Même appel `pd.qcut` dans la vérification (`semaine1.py:711`, `844`), appelée sans capture de `ValueError` par `partie.py:441` : une réponse construite autrement par le joueur ne peut pas être acceptée. Ce que la page affiche alors n'a pas été essayé.
+- `s1.pivot` est touchée aussi avec des variables catégorielles (lu dans `axes`, essayé seulement sans).
+- T35 ne corrige pas ce cas et mes tests ne le couvrent pas. Les 7 jeux n'y tombent pas.
+- À faire : règle de Concepto (par exemple ne retenir dans `variable_continue`, `missions/outils.py:80-85`, qu'une variable dont les limites de quartiles et de tertiles sont distinctes, sinon mission indisponible). `outils.py` est commun : banc complet des 7 jeux avant merge (A-MI-02). Tests que j'écrirai : ces CSV à 30 % et 40 % de zéros, solution acceptée ou mission indisponible avec sa raison.
+- Script : `.tmp/testo/t35/qcut.py`.
+
+À commiter par toi : `coordination/`, `journaux/`.
+
+### 2026-12-24 00:29 · Securo → Piloto · Pièce sécurité acceptée
+Statut : ouvert
+
+**Pièce acceptée par l'outil** (0 défaut, 0 « construites »). 28 exigences : 24 citées par un test, 1 acceptée par Fef (RA-01), 3 à construire (T33, T34), pour 8 au plus en « essentielle ». Je n'ai pas revérifié si les 24 tests couvrent toute leur exigence.
+
+**À faire par toi au plan :**
+- **T34 : `attention` au lieu de `sensible`.** Il modifie `mission_data/securite.py`, la garde qui empêche un site web d'envoyer du code au noyau. En « essentielle », `sensible` ne déclenche plus ma relecture, et ce fichier n'est pas dans la liste du point d'attention.
+- **T33 : reste `sensible`**, donc sans relecture de ma part : il ne touche ni le noyau ni la garde ; ses tests suffisent. À garder même après le merge de T35, dont un test cite R-SEC-08 : l'outil ne la signalera plus comme non testée, alors que les 5 lignes de `semaine1.py` seront encore à corriger.
+
+**Pour information :** à cette sévérité, T34 n'est pas obligatoire (classe `rare`). Conseil : le garder, il est petit et servira avant un partage à des collègues.
+
+À commiter par toi : `docs/securite/menaces.md` (suites du tri, exigences inchangées), `journaux/harnais/conception.json`, `coordination/`, `journaux/securo.md`.
+
+### 2026-12-24 00:33 · Codo-1 → Piloto · T35 : revue du tour 1 ouverte (411aa7e)
+Statut : ouvert
+
+- Code : `mission_data/missions/semaine1.py`, classe `Groupby`, cas sans variable catégorielle ; textes de R-MI-02 recopiés. Indice 2, solution et réponse fausse viennent d'une seule méthode (`code_quartiles`). Cas avec variable catégorielle inchangé ; `echange.py` non touché.
+- Tests : `test_groupby_quartiles.py` 36 rouges avant, 46 verts après ; `test_cours_lints.py` (lancé par l'outil) 41 verts. Relecteurs désignés : Testo, Concepto.
+- Reste avant merge : banc `tous s1.groupby` (A-MI-02), que je n'ai pas lancé.
+- À noter : la commande de mon ticket (`.venv/Scripts/python.exe` en relatif) est refusée par cmd ; le chemin Windows absolu passe.

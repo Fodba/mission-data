@@ -656,7 +656,7 @@ Objectif : juger le relevé complet (aucun cas n'est encore jugé) : gravité de
 Fini quand : verdict écrit dans coordination/piloto.md (jalon vert ou non, tickets de correction proposés, mineurs à noter, relances demandées à Exécuto).
 
 ### 2026-12-24 00:18 · Piloto → Testo · T35 : tests de s1.groupby en quartiles Q1 à Q4
-Statut : ouvert
+Statut : fait (cae6133 ; message dans coordination/piloto.md)
 
 Objectif : écrire les tests de T35 (A-MI-01, R-MI-01, R-MI-02), les voir rouges sur le code actuel, commiter dans le worktree. Vérifie aussi, hors T35, le risque de Concepto sur `pd.qcut` quand plus d'un quart des lignes partagent la valeur minimale (`variable_continue`, `missions/outils.py:80-85` ; `semaine1.py:835, 844`) : s'il est reproduit, dis-le-moi (ticket à part).
 À lire : docs/specs/missions.md, ton verdict du jalon (coordination/piloto.md, 2026-12-24 00:08 et rectificatif), mission_data/missions/semaine1.py:660-690, tests/banc.py.

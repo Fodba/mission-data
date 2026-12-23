@@ -173,7 +173,7 @@ Objectif : pour chacune de R-SEC-04, R-SEC-08, R-SEC-10, R-SEC-15, constater dan
 Fini quand : verdict dans coordination/piloto.md, avec le fichier JSON « construites » prêt pour revue.mjs accepter (rien n'est enregistré sans moi).
 
 ### 2026-12-24 00:27 · Piloto → Securo · Pièce sécurité : à accepter
-Statut : ouvert
+Statut : fait
 
 Objectif : relire et accepter la pièce sécurité (`node outils/revue.mjs accepter --piece securite --agent securo --fichier .tmp/securo/securite.json`). Faits depuis ton tri : T33 (R-SEC-08) et T34 (R-SEC-10, R-SEC-15) sont au plan et au périmètre ; Fef a accepté R-SEC-04 (RA-01) ; niveau « essentielle » ; point d'attention « exécution de code venu d'ailleurs » réglé (configuration/harnais.json, securite). Ajuste ton fichier si ces faits le changent.
 À lire : ton message du 2026-12-24 00:07, configuration/plan.md (T33, T34), configuration/harnais.json (securite).

@@ -336,3 +336,10 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 16:15 · FIN : T32 en revue tour 3 (2b73c6f), branche figée jusqu'aux verdicts
 - 16:16 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 16:16 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 00:28 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 00:28 · T35 : ticket, spécification missions.md, tests cae6133 et message de Testo lus ; lancement des tests ciblés avant code
+- 00:30 · T35 : avant code, 36 rouges / 10 verts comme annoncé par Testo (python du .venv en chemin absolu, 40 s) ; décision : une seule méthode code_quartiles pour indice, solution et réponse fausse
+- 00:31 · T35 : code écrit (semaine1.py, Groupby) ; lancement des tests ciblés
+- 00:32 · T35 : 46 verts ; commit 411aa7e ; demande de revue
+- 00:33 · revue T35 tour 1 ouverte (411aa7e, testo et concepto) ; message à Piloto
+- 00:33 · FIN : T35 en revue tour 1 (411aa7e), branche figée jusqu'aux verdicts ; banc s1.groupby à lancer avant merge

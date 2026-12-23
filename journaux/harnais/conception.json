@@ -1,0 +1,38 @@
+{
+  "securite": {
+    "par": "securo",
+    "defauts": [],
+    "vues": {
+      "R-SEC-1": "bca6a000425a8ae8",
+      "R-SEC-2": "2bd85dd0cb86a977",
+      "R-SEC-3": "cdbbed111922a336",
+      "R-SEC-4": "16d6f655502f49b1",
+      "R-SEC-5": "3d20cc0aa27b6b4b",
+      "R-SEC-6": "aa73ea3f3e67bd00",
+      "R-SEC-7": "a140ef32c7cf5b11",
+      "R-SEC-8": "03dca3402b9dd7a3",
+      "R-SEC-9": "af0d4e000b78809a",
+      "R-SEC-10": "18d37df339c79abc",
+      "R-SEC-11": "c97b40c0aa515da9",
+      "R-SEC-12": "a70a719b32854b35",
+      "R-SEC-13": "e41fff71dff4eb74",
+      "R-SEC-14": "12814db24458bb53",
+      "R-SEC-15": "0bcdb54d9f7a77d9",
+      "R-SEC-16": "3fcd081fb9bde88e",
+      "R-SEC-17": "92f96ed4fba113fd",
+      "R-SEC-18": "47f6b0ccd73e25ab",
+      "R-SEC-19": "e024a117119c2dc2",
+      "R-SEC-20": "16fdc3f69b3616e1",
+      "R-SEC-21": "e919c9ab01e69584",
+      "R-SEC-22": "9327a6a0ae0c12f4",
+      "R-SEC-23": "efda89d5f4986e55",
+      "R-SEC-24": "5a322c6a662fa9f2",
+      "R-SEC-25": "982f11ede2c3fafb",
+      "R-SEC-26": "a164c4cf0f19b589",
+      "R-SEC-27": "013f88be73c66f2f",
+      "R-SEC-28": "de6bd123e71c54a2"
+    },
+    "construites": {},
+    "quand": "2026-12-23T23:29:03.588Z"
+  }
+}

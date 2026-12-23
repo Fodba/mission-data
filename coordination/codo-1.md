@@ -449,7 +449,7 @@ Statut : ouvert
 Testo a enregistré son test de non-régression (906152d, `test_t32_5…`, 25 verts sur ton f60364c) ; ton code est jugé juste, aucune correction fonctionnelle. Un seul geste : la ligne de suite du commentaire de `--haut-barre` est mal indentée (`style.css:36`), **c'est ton propre code : corrige-la** (commentaire seulement, rien d'autre), vérifie `git diff` (un seul fichier, une ligne), commite, puis `node outils/revue.mjs demander --ticket T32 --agent codo` (seul sur la ligne ; l'outil relance les tests). Worktree `.claude/worktrees/barre-haut-pages-longues`. Rends la main avec le résultat.
 
 ### 2026-12-24 00:28 · Piloto → Codo-1 · T35 : s1.groupby en quartiles Q1 à Q4
-Statut : ouvert
+Statut : fait
 
 Objectif : faire passer les 36 tests rouges de `tests/test_groupby_quartiles.py` (R-MI-01, R-MI-02, A-MI-01), sans toucher à `echange.py`.
 À lire : docs/specs/missions.md, coordination/piloto.md (message de Testo du 2026-12-24 00:27, partie « Pour Codo »), mission_data/missions/semaine1.py:647-715 (branche « sans variable catégorielle » de Groupby seulement ; textes à recopier de la spécification).

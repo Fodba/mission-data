@@ -6,7 +6,9 @@ Niveau de sécurité : `complet`. Analyse de l'existant sur `dev` (`78301b6`), r
 
 24 exigences sur 28 sont citées par un test : gardées. Les quatre autres, dont l'état du §5 est périmé :
 
-- **R-SEC-04** : non tenue (`partie.py:356-380`, appelé par `serveur.py:457`). Aucune voie d'attaque : la route exige le cookie et le jeton de page (`securite.py:117-132`). Proposée à Fef comme risque à accepter.
+Suites décidées depuis : sévérité `essentielle` (Fef, 2026-12-24) ; R-SEC-04 acceptée par Fef (RA-01) ; R-SEC-08 dans T33 ; R-SEC-10 et R-SEC-15 dans T34. Point d'attention « exécution de code venu d'ailleurs » : fichiers dans `configuration/harnais.json`.
+
+- **R-SEC-04** : non tenue (`partie.py:356-380`, appelé par `serveur.py:457`). Aucune voie d'attaque : la route exige le cookie et le jeton de page (`securite.py:117-132`). **Risque accepté par Fef : RA-01.**
 - **R-SEC-08** : non tenue à 5 lignes, `missions/semaine1.py:947, 950, 953, 960, 1051` (titres de graphiques des solutions). Tenue ailleurs, dont le code que le serveur évalue lui-même (`donnees.py:406-426`, `semaine2.py:1288-1302, 1335, 1346`). « Copier le code » d'un fichier de la partie : sans objet, l'ajout de fichiers (R-NO-16) n'est pas construit. À corriger.
 - **R-SEC-10** : absente (aucun en-tête posé, `securite.py:173-182`). La page est déjà compatible. À construire.
 - **R-SEC-15** : partielle. Versions directes figées et CodeMirror versionné ; pytest, httpx et playwright encore installés chez le joueur ; audit des vulnérabilités jamais lancé. À finir.

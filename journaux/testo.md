@@ -378,3 +378,7 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 23:57 · jugement du jalon : relevé, sorties et code lus ; vérifications ciblées (groupby, ensembles, A32, A35, A15, A31, A28, A41), une à la fois
 - 00:08 · jalon jugé : non vert, 1 majeur (s1.groupby, T33 proposé), 3 mineurs ; A15, A27, A28 (1 test), A31, A32, A33, A35, A41, B2 relancés verts
 - 00:08 · FIN : verdict du jalon déposé dans coordination/piloto.md ; tests de T33 à écrire quand l'option (A ou B) est choisie
+- 00:18 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 00:20 · T35 : ticket, spécification et code lus ; écriture de tests/test_groupby_quartiles.py et essai du risque pd.qcut
+- 00:27 · T35 : 46 tests (36 rouges, 10 gardes verts) commités cae6133 et enregistrés ; vus verts avec la règle appliquée en mémoire ; risque pd.qcut reproduit (s1.groupby, s1.pivot), message à Piloto
+- 00:27 · FIN : T35 tests d'abord rendus, Codo peut coder ; ticket à part proposé pour pd.qcut ; rien en cours
