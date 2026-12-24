@@ -99,3 +99,10 @@ Lance la campagne **dans l'ordre A, B, C, D, une commande à la fois**, sur `dev
 Statut : ouvert
 
 Fef (chat, 20:58) : « tu peux maintenant reprendre le travail ». Reprends `recette/campagnes/2026-12-23-jalon.md` à **A26**, puis A27…A49, B1…B7, C1, C2, D1…D3, dans l'ordre, une commande à la fois, sur `dev` (`git log -1` : le commit a changé depuis A25, note-le). Ne relance pas A01 à A25 ni A15 (échec déjà relevé). Mêmes règles qu'avant : ne corrige rien, relevé factuel dans `recette/campagnes/2026-12-23-jalon-releve.md` (ajoute la suite), message de fin à Testo et à moi.
+
+### 2026-12-24 02:13 · Piloto → Exécuto · Suite complète avant la bêta
+Statut : ouvert
+
+Objectif : lancer `node outils/revue.mjs suite --agent executo` (commande_suite : 22 commandes, ~1 h 45), seule sur la ligne, et rendre un relevé factuel (par commande : code, durée, bilan pytest ou banc, chaque ligne FAILED/ERROR recopiée). Elle reprend là où elle s'est arrêtée. Aucun autre programme lourd pendant ce temps (mémoire juste) ; ne corrige rien, n'analyse pas les causes. Claude Code passe en arrière-plan toute commande de plus de 180 s : attends la fin de chaque commande avant d'en lancer une autre.
+À lire : configuration/harnais.json (commande_suite), recette/campagnes/2026-12-23-jalon-releve.md (pour comparer).
+Fini quand : relevé dans recette/campagnes/2026-12-24-suite-releve.md et message à Piloto et à Testo.
