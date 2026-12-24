@@ -192,3 +192,10 @@ Statut : fait
 Objectif : audit de sécurité court sur `dev` (4c0edfc) : verdict « livrable » ou « bloqué » par `revue.mjs` (audit de Securo sur la branche de développement), rapport dans `recette/securite/`. Depuis ton tri : T33 (R-SEC-08), T34 (R-SEC-10, R-SEC-15) mergés ; RA-01 (R-SEC-04) accepté par Fef ; met à jour l'état de ces exigences dans `docs/securite/menaces.md`. Audit des vulnérabilités des dépendances (R-SEC-15) : si `pip-audit` n'est pas dans le .venv, dis-moi ce qu'il faut (installation et réseau = accord de Fef) ; ne l'installe pas toi-même.
 À lire : docs/securite/menaces.md, configuration/harnais.json (securite), tes messages du 2026-12-24 00:07 et 00:29, `node outils/revue.mjs etat`.
 Fini quand : verdict enregistré, rapport écrit, message à Piloto.
+
+### 2026-12-24 02:23 · Piloto → Securo · R-SEC-15 : audit des vulnérabilités des dépendances (accord de Fef, chat)
+Statut : ouvert
+
+Objectif : avec l'accord de Fef (chat, 02:23), (1) installer `pip-audit` dans un environnement à part `.tmp/securo/venv-audit/` (jamais dans le .venv du jeu) et le lancer sur les paquets du jeu (requirements.txt et requirements-dev.txt) ; (2) `npm audit --package-lock-only` dans `outils/editeur/`. Seuls des noms et versions de paquets publics sortent de la machine. Une suite complète tourne en ce moment (Exécuto) : ne lance rien de lourd.
+Si le garde-fou refuse une commande, ne la contourne pas : dis-le-moi.
+Fini quand : résultat ajouté à `recette/securite/rapport-2026-12-24.md` (section « dépendances »), verdict mis à jour si un défaut `bloquant` ou `majeur` apparaît (sinon inchangé), message à Piloto.
