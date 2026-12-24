@@ -343,3 +343,10 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 00:32 · T35 : 46 verts ; commit 411aa7e ; demande de revue
 - 00:33 · revue T35 tour 1 ouverte (411aa7e, testo et concepto) ; message à Piloto
 - 00:33 · FIN : T35 en revue tour 1 (411aa7e), branche figée jusqu'aux verdicts ; banc s1.groupby à lancer avant merge
+- 00:52 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 00:52 · T36 : ticket lu ; lecture de la spécification, du message de Testo et du code
+- 00:54 · T36 : avant code, 35 rouges / 66 verts sur les deux fichiers (77 s), comme annoncé ; décision : outils.py gagne decoupable(ctx, v, n) et variable_decoupable(ctx, n), même calcul de limites que pd.qcut ; variable_continue intacte
+- 00:54 · T36 : code écrit (outils.py, semaine1.py, atelier.py) ; lancement des tests ciblés
+- 00:56 · T36 : 101 verts ; code commité ; demande de revue
+- 01:00 · revue T36 tour 1 ouverte (5f4818c, testo et concepto ; 55 + 46 + 41 verts) ; message à Piloto
+- 01:00 · FIN : T36 en revue tour 1 (5f4818c), branche figée jusqu'aux verdicts ; banc complet à lancer par Testo avant merge

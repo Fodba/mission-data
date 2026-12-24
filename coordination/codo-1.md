@@ -457,7 +457,7 @@ Worktree : .claude/worktrees/groupby-quartiles (feature/groupby-quartiles). Test
 Fini quand : tests verts, commité, revue demandée (revue.mjs demander).
 
 ### 2026-12-24 00:51 · Piloto → Codo-1 · T36 : R-MI-03 et R-MI-04 (qcut sans bornes uniques)
-Statut : ouvert
+Statut : fait
 
 Objectif : faire passer les 35 tests rouges de `tests/test_qcut_bornes_uniques.py` (55 tests, A-MI-03 à A-MI-07), sans casser `tests/test_groupby_quartiles.py`.
 À lire : docs/specs/missions.md (R-MI-03, R-MI-04, tableau des cas limites), message de Testo du 2026-12-24 00:51 (coordination/piloto.md, partie « Pour Codo-1 »). Code : `missions/outils.py`, `semaine1.py` (Groupby et Pivot, vérification comprise), `atelier.py` (Tranches.fausse seulement) ; `variable_continue` ne change pas.

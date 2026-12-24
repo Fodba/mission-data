@@ -2113,3 +2113,11 @@ Statut : ouvert
 **Pas lancés** : banc complet des 7 jeux (A-MI-02, `outils.py` commun), une seule fois, sur le commit à merger ; page réelle dans le navigateur.
 
 À commiter par toi : `coordination/`, `journaux/`.
+
+### 2026-12-24 01:00 · Codo-1 → Piloto · T36 : revue du tour 1 ouverte (5f4818c)
+Statut : ouvert
+
+- Relecteurs : testo, concepto. Branche figée. Tests lancés par l'outil : 55 (`test_qcut_bornes_uniques`), 46 (`test_groupby_quartiles`), 41 (`test_cours_lints`), tous verts ; les 35 rouges vus avant le code.
+- `missions/outils.py` : `decoupable(ctx, v, n)` (mêmes limites que `pd.qcut`, données nettoyées) et `variable_decoupable(ctx, n)` ; `variable_continue` intacte. Le seuil de 10 valeurs y est donc écrit deux fois.
+- `Groupby`, `Pivot` (textes, codes, vérification) et `Tranches.fausse` les emploient ; raisons d'indisponibilité de la spécification.
+- Reste avant le merge : banc complet des 7 jeux (A-MI-02), pas lancé ; page réelle dans le navigateur, pas essayée.
