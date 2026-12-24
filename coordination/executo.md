@@ -106,3 +106,10 @@ Statut : ouvert
 Objectif : lancer `node outils/revue.mjs suite --agent executo` (commande_suite : 22 commandes, ~1 h 45), seule sur la ligne, et rendre un relevé factuel (par commande : code, durée, bilan pytest ou banc, chaque ligne FAILED/ERROR recopiée). Elle reprend là où elle s'est arrêtée. Aucun autre programme lourd pendant ce temps (mémoire juste) ; ne corrige rien, n'analyse pas les causes. Claude Code passe en arrière-plan toute commande de plus de 180 s : attends la fin de chaque commande avant d'en lancer une autre.
 À lire : configuration/harnais.json (commande_suite), recette/campagnes/2026-12-23-jalon-releve.md (pour comparer).
 Fini quand : relevé dans recette/campagnes/2026-12-24-suite-releve.md et message à Piloto et à Testo.
+
+### 2026-12-24 03:01 · Piloto → Exécuto · Suite complète : relance (23 commandes)
+Statut : ouvert
+
+Objectif : l'ancien lancement a été arrêté par Fef ; `commande_suite` compte maintenant 23 commandes (ajout des tests de T33 à T36, commit 80b9218). Relance `node outils/revue.mjs suite --agent executo`, seule sur la ligne ; elle repart de la partie 1. Aucun autre programme lourd pendant ce temps. Claude Code met en arrière-plan toute commande de plus de 180 s : attends la fin avant d'enchaîner ; ne relance pas une partie hors délai à la main sans me le dire.
+Relevé factuel : par commande, code, durée, bilan, chaque ligne FAILED/ERROR recopiée. Ne corrige rien.
+Fini quand : relevé dans recette/campagnes/2026-12-24-suite-releve.md et message à Piloto et à Testo.
