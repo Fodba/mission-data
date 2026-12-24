@@ -147,7 +147,10 @@ noyau-polices/       cache des polices des graphiques, construit par le jeu pour
 
 ## Vérifier
 
+Les outils de test (pytest, httpx, Playwright) ne sont pas installés chez le joueur ; ils s'ajoutent à l'environnement du jeu par `requirements-dev.txt`. Les parcours utilisent le navigateur Edge du système.
+
 ```bash
+.venv\Scripts\python -m pip install -r requirements-dev.txt   # une fois : le jeu et ses outils de test
 .venv\Scripts\python -m pytest -q tests                      # noyau, parties
 .venv\Scripts\python -X utf8 -m tests.banc tous              # toutes les missions, 7 fichiers (long)
 .venv\Scripts\python -X utf8 -m tests.banc titanic s2.baseline s3.cv   # missions ciblées

@@ -36,7 +36,7 @@ from .missions import prechauffer
 from .missions.base import CHAPITRES
 from .noyau import ErreurNoyau, Noyau, derniere_sonde
 from .partie import COUT_ESSAI, COUT_INDICE, PLANCHER, POINTS_BASE, SAUVEGARDES, Partie, PartieSupprimee, Registre
-from .securite import Garde, MiddlewareGarde
+from .securite import ENTETES_PROTECTION, Garde, MiddlewareGarde
 
 warnings.filterwarnings("ignore", category=UserWarning)
 warnings.filterwarnings("ignore", category=FutureWarning)
@@ -72,9 +72,12 @@ def _partie_supprimee(_requete, _exc):
 @app.exception_handler(Exception)
 def _erreur_imprevue(_requete, _exc):
     """Toute exception que personne n'a prévue : M-ER-09, jamais sa trace ni son texte (R-ER-21, R-SEC-11). La trace
-    va dans la console du jeu, que seul le joueur voit."""
+    va dans la console du jeu, que seul le joueur voit.
+
+    Les en-têtes de protection sont posés ici (R-SEC-10) : Starlette envoie cette réponse sans repasser par
+    `MiddlewareGarde`."""
     traceback.print_exc()
-    return JSONResponse({"detail": MSG.detail("M-ER-09")}, status_code=500)
+    return JSONResponse({"detail": MSG.detail("M-ER-09")}, status_code=500, headers=ENTETES_PROTECTION)
 
 
 def configurer(port: int, secret: str) -> None:
