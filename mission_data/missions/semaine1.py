@@ -8,8 +8,8 @@ from ..donnees import NOMS_SEPARATEURS
 from ..verif import (Verdict, comparer_dict_nombres, comparer_ensemble, comparer_nombre, comparer_series,
                      comparer_tableau, comparer_texte, en_series, normaliser_texte, nombre, proche)
 from .base import Mission, code, lire_ou_echec, q_choix, q_nombre
-from .outils import (variable_continue, classe_reference, code_y_code, ecarts_groupes, fmt, liens, liste_code, meilleure_categorie,
-                     nom_statistique, variable_asymetrique, y_code)
+from .outils import (classe_reference, code_y_code, ecarts_groupes, fmt, liens, liste_code, meilleure_categorie,
+                     nom_statistique, variable_asymetrique, variable_continue, variable_decoupable, y_code)
 
 S = "s1"
 
@@ -638,8 +638,17 @@ class Groupby(Mission):
     def avec_cat(self, ctx):
         return len(ecarts_groupes(ctx)) > 0
 
+    def variable(self, ctx):
+        """Variable découpée en quartiles, la même dans les textes, les codes et la vérification (R-MI-03)."""
+        return variable_decoupable(ctx, len(self.QUARTILES))
+
     def disponible(self, ctx):
-        return None if self.avec_cat(ctx) or variable_continue(ctx) else "ni variable catégorielle ni numérique continue"
+        if self.avec_cat(ctx) or self.variable(ctx):
+            return None
+        if variable_continue(ctx) is None:
+            return "ni variable catégorielle ni numérique continue"
+        return ("aucune variable catégorielle, et aucune variable numérique ne se découpe en quatre groupes de même "
+                "effectif (trop de valeurs identiques)")
 
     def enonce(self, ctx):
         stat = nom_statistique(ctx)
@@ -649,7 +658,7 @@ class Groupby(Mission):
                     f"({cats}), calculez {stat} par modalité.\n\n"
                     "Trouvez **la variable dont les groupes s'écartent le plus** (plus grand écart entre la plus "
                     "haute et la plus basse valeur de groupe), et gardez son tableau par modalité.")
-        v = variable_continue(ctx)
+        v = self.variable(ctx)
         return (f"Ce fichier n'a pas de variable catégorielle. Découpez `{v}` en quatre groupes de même effectif "
                 "(quartiles) avec `pd.qcut`, et nommez-les `Q1` (valeurs les plus basses) à `Q4` (valeurs les plus "
                 f"hautes). Puis calculez {stat} dans chaque groupe.\n\n"
@@ -669,7 +678,7 @@ class Groupby(Mission):
         Une seule source pour l'indice, la solution et la réponse fausse (`agregat="sum"`) : ils ne peuvent pas
         diverger. Le nom de la variable est inséré par `repr()` (R-SEC-08).
         """
-        decoupe = f"pd.qcut(df[{variable_continue(ctx)!r}], 4, labels={self.QUARTILES!r})"
+        decoupe = f"pd.qcut(df[{self.variable(ctx)!r}], 4, labels={self.QUARTILES!r})"
         return (f"tableau = {self.code_y(ctx)}.groupby({decoupe}, observed=True).{agregat}()",
                 "reponse = tableau.max() - tableau.min()")
 
@@ -719,7 +728,7 @@ class Groupby(Mission):
                 return r2
             return Verdict.reussite(f"`{meilleure}` sépare le plus : de {fmt(attendu.min())} à {fmt(attendu.max())}.",
                                     resultat={"variable": meilleure, "tableau": {str(k): float(x) for k, x in attendu.items()}})
-        v = variable_continue(ctx)
+        v = self.variable(ctx)
         attendu = y.groupby(pd.qcut(df[v], 4, labels=self.QUARTILES), observed=True).mean()
         r2 = comparer_series(tab, attendu, "`tableau`")
         if not r2.ok:
@@ -801,14 +810,18 @@ class Pivot(Mission):
     competences = ("pd.pivot", "pd.selection")
 
     def axes(self, ctx):
+        """Variable catégorielle des lignes (ou None) et variable découpée en trois tranches (R-MI-03)."""
         e = ecarts_groupes(ctx)
         lignes = e.index[0] if len(e) else None
-        v = variable_continue(ctx)
-        return lignes, v
+        return lignes, variable_decoupable(ctx, 3)
 
     def disponible(self, ctx):
-        lignes, v = self.axes(ctx)
-        return None if v is not None else "aucune variable numérique pour faire des tranches"
+        _, v = self.axes(ctx)
+        if v is not None:
+            return None
+        if variable_continue(ctx) is None:
+            return "aucune variable numérique pour faire des tranches"
+        return "aucune variable numérique ne se découpe en trois groupes de même effectif (trop de valeurs identiques)"
 
     def fournies(self, ctx):
         return {"df": (ctx.propre, "les données nettoyées")}
