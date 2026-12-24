@@ -29,13 +29,8 @@ export function runLance(racine) {
   }
 }
 
-/**
- * Minutes depuis le dernier message de Fef, d'après la transcription ; null si on ne peut pas le savoir. L'origine
- * « human » est posée par Claude Code : le texte d'un agent ou d'une tâche de fond ne peut pas l'imiter.
- */
-export function minutesDepuisFef(transcription, maintenant = Date.now()) {
-  let texte;
-  let entier;
+/** Fin de la transcription : { texte, lignes, entier }, ou null si elle ne se lit pas. */
+function finTranscription(transcription) {
   try {
     const taille = fs.statSync(transcription).size;
     const debut = Math.max(0, taille - LECTURE);
@@ -43,16 +38,26 @@ export function minutesDepuisFef(transcription, maintenant = Date.now()) {
     try {
       const b = Buffer.alloc(taille - debut);
       fs.readSync(fd, b, 0, b.length, debut);
-      texte = b.toString('utf8');
+      const texte = b.toString('utf8');
+      const lignes = texte.split('\n');
+      if (debut) lignes.shift(); // coupée
+      return { texte, lignes, entier: debut === 0 };
     } finally {
       fs.closeSync(fd);
     }
-    entier = debut === 0;
   } catch {
     return null;
   }
-  const lignes = texte.split('\n');
-  if (!entier) lignes.shift(); // coupée
+}
+
+/**
+ * Minutes depuis le dernier message de Fef, d'après la transcription ; null si on ne peut pas le savoir. L'origine
+ * « human » est posée par Claude Code : le texte d'un agent ou d'une tâche de fond ne peut pas l'imiter.
+ */
+export function minutesDepuisFef(transcription, maintenant = Date.now()) {
+  const fin = finTranscription(transcription);
+  if (!fin) return null;
+  const { texte, lignes, entier } = fin;
   let plusAncien = null;
   for (let i = lignes.length - 1; i >= 0; i--) {
     if (!lignes[i].includes('"timestamp"')) continue;
@@ -84,6 +89,62 @@ const depuisAccord = (racine) => {
   return s ? (Date.now() - s.mtimeMs) / 60000 : Infinity;
 };
 
+/** Fef a-t-il parlé depuis que cette question est posée ? Il a pu répondre puis repartir. Présence illisible : oui, comme ailleurs. */
+export function aReponduDepuis(racine, id, transcription) {
+  const m = minutesDepuisFef(transcription);
+  const posee = Date.parse(lireQuestions(racine).find((q) => q.id === id)?.quand || '');
+  return m === null || !posee || Date.now() - m * 60000 >= posee;
+}
+
+const EXPLICATION = 120; // caractères, hors code : ce qui est demandé, pourquoi, l'effet d'un refus
+export const SANS_EXPLICATION = "Harnais : cette demande n'a pas été expliquée à Fef. Écris-lui d'abord, dans le chat et dans ses mots : ce que tu vas faire, pourquoi maintenant, ce que cela change, ce qui se passe s'il refuse, ton conseil ; puis relance la même action dans le même message. La question lui sera alors posée. Ce qui lui sera demandé :";
+const derniereDemande = (racine) => path.join(etatHarnais(racine), 'derniere-demande.json');
+
+/** Une demande vient d'être posée à Fef : son explication ne resservira pas, sauf aux actions parties avec elle. */
+export function noterDemande(racine, appel = null) {
+  fs.mkdirSync(etatHarnais(racine), { recursive: true });
+  fs.writeFileSync(derniereDemande(racine), JSON.stringify({ quand: Date.now(), appel }));
+}
+
+/**
+ * La demande que va poser l'action `appel` a-t-elle été expliquée ? Compte le dernier texte de Piloto, ou celui qui
+ * précède le dernier message de Fef (il vient d'y répondre), s'il est plus récent que la demande d'avant. L'outil voit
+ * qu'un texte existe, pas qu'il est clair. null : transcription illisible, on ne sait pas.
+ */
+export function demandeExpliquee(racine, transcription, appel) {
+  const entrees = (finTranscription(transcription)?.lignes || []).flatMap((l) => {
+    try {
+      const e = JSON.parse(l);
+      return e.message || e.attachment ? [e] : [];
+    } catch {
+      return [];
+    }
+  });
+  const blocs = (e) => (Array.isArray(e.message?.content) ? e.message.content : []);
+  const porte = (id) => entrees.findLastIndex((e) => e.type === 'assistant' && blocs(e).some((b) => b.type === 'tool_use' && b.id === id));
+  const i = porte(appel);
+  if (i === -1) return null;
+  let avant = { quand: 0, appel: null };
+  try {
+    avant = JSON.parse(fs.readFileSync(derniereDemande(racine), 'utf8'));
+  } catch {
+    /* première demande */
+  }
+  const ensemble = avant.appel && entrees[porte(avant.appel)]?.message.id === entrees[i].message.id;
+  const deFef = (e) => (e.origin?.kind || e.attachment?.origin?.kind) === 'human';
+  const texteAvant = (n) => entrees.slice(0, n).findLast((e) => e.type === 'assistant' && blocs(e).some((b) => b.type === 'text' && b.text.trim()));
+  const fef = entrees.slice(0, i).findLastIndex(deFef);
+  // Le texte d'avant son message compte seulement s'il vient de dire oui : « continue » après un bilan n'accepte rien.
+  const c = entrees[fef]?.message?.content ?? entrees[fef]?.attachment?.prompt ?? '';
+  const mot = (typeof c === 'string' ? c : c.filter?.((b) => b.type === 'text').map((b) => b.text).join(' ') || '').trim();
+  const oui = mot.length < 200 && /(^|[^\p{L}])(oui|ok|d['’]accord|vas-y|allez|j['’]accepte|je valide|validé|go|fais-le|lance|lance-la|lance-le)(?!\p{L})/iu.test(mot) && !/(^|[^\p{L}])(non|pas|attends|stop)(?!\p{L})/iu.test(mot);
+  const dernier = texteAvant(i);
+  return [entrees.indexOf(dernier) > fef ? dernier : null, fef > 0 && oui ? texteAvant(fef) : null].some((e) => {
+    if (!e || (!ensemble && Date.parse(e.timestamp || '') <= avant.quand)) return false;
+    return blocs(e).filter((b) => b.type === 'text').map((b) => b.text).join('\n').replace(/```[\s\S]*?(```|$)/g, '').trim().length >= EXPLICATION;
+  });
+}
+
 /** Fef est-il absent d'un run lancé ? Rend les minutes, ou null. */
 export function absence(racine, transcription) {
   if (!runLance(racine)) return null;
@@ -106,9 +167,24 @@ const lireTexte = (f) => {
     throw e;
   }
 };
+const lireListe = (texte) => {
+  try {
+    const l = JSON.parse(texte);
+    return Array.isArray(l) ? l : null;
+  } catch {
+    return null;
+  }
+};
+/** File en cours ; vide ou tronquée, elle est reprise de l'archive. Archive abîmée aussi : rien n'est écrasé. */
 export function lireQuestions(racine) {
-  const texte = lireTexte(fichier(racine)) ?? (surDeveloppement(racine) ? lireTexte(path.join(racine, ARCHIVE)) : git(racine, 'show', `refs/heads/${brancheDeveloppement(racine)}:${ARCHIVE}`));
-  return texte ? JSON.parse(texte) : [];
+  const etat = lireTexte(fichier(racine));
+  const lue = lireListe(etat);
+  if (lue) return lue;
+  const archive = surDeveloppement(racine) ? lireTexte(path.join(racine, ARCHIVE)) : git(racine, 'show', `refs/heads/${brancheDeveloppement(racine)}:${ARCHIVE}`);
+  const reprise = lireListe(archive);
+  if (reprise) return reprise;
+  if (archive || etat) throw new Error(`file des questions illisible (${ARCHIVE}), rien n'a été écrasé. Seul Fef peut la remettre, dans son terminal : git checkout -- ${ARCHIVE}. Demande-le-lui`);
+  return [];
 }
 const uneLigne = (t, n = 500) => masquer(String(t ?? '')).replace(/\s+/g, ' ').trim().slice(0, n);
 export const enAttente = (racine) => lireQuestions(racine).filter((q) => q.etat === 'attente');
@@ -203,7 +279,11 @@ export function questionsEnFile(racine, minutes, entree) {
 
 /** Défauts à corriger (pas les mineurs, qui se notent) trouvés par l'origine citée : un ticket relu, ou « captures » / « audit » de la recette. */
 function defautsTrouves(racine, origine) {
-  if (['captures', 'audit'].includes(origine)) return graves(lireFiche(racine, 'recette')?.[origine]?.defauts).length;
+  if (['captures', 'audit'].includes(origine)) {
+    // Tous les jugements de la version : les tickets déjà ajoutés sont comptés sur la même durée.
+    const r = lireFiche(racine, 'recette');
+    return [r?.[origine], ...(r?.historique || []).filter((x) => x.type === origine)].flatMap((x) => graves(x?.defauts)).length;
+  }
   if (!/^[A-Za-z][\w-]{0,30}$/.test(origine || '')) return 0;
   const f = lireFiche(racine, origine);
   return f?.verdicts ? toursDe(f).flatMap((t) => Object.values(t.verdicts || {}).flatMap((v) => graves(v.defauts))).length : 0;
@@ -214,6 +294,7 @@ export const ajoutsSousMandat = (p) => (p?.ajouts || []).filter((a) => a.mandat)
 export function sousMandat(racine, ids, origine) {
   const max = Number(autonomie(racine).corrections_max) || 0;
   const p = lireFiche(racine, 'perimetre');
+  if (!p) return false; // pas de version en cours : en ouvrir une demande Fef
   // Un ticket par défaut trouvé, au plus : au-delà, ce n'est plus la correction de cette revue.
   const deja = (p?.ajouts || []).filter((a) => a.mandat && a.origine === origine).length;
   return !!origine && ids.length > 0 && ajoutsSousMandat(p).length + ids.length <= max && deja + ids.length <= defautsTrouves(racine, origine);

@@ -107,6 +107,7 @@ Adapte la liste à la stack de `docs/stack.md` :
 
 ## Règles
 
+- Un essai qui lance l'application (sonde, capture, démarrage) passe par `node outils/lancer.mjs --agent <toi>`, jamais en direct : l'outil pose les variables d'isolement de `configuration/lancer.json`. Avant le premier essai, vérifie que chaque dossier de la machine que l'application lit ou écrit y a sa variable ; il en manque une : n'essaie pas, écris à Piloto.
 - **Défensif seulement.** Tu décris la faille, son emplacement, sa gravité et sa correction. Tu n'écris jamais d'exploit, de charge malveillante ni de code d'attaque, même pour prouver une faille : la preuve est le test que Testo écrira à partir de ta description.
 - **Tu ne corriges jamais le code** et tu n'écris pas de tests : les corrections vont à Codo, les tests à Testo.
 - **Rien d'affirmé sans contrôle.** Chaque défaut cite un fichier et une ligne. « Aucune faille » s'écrit seulement avec la liste de ce qui a été vérifié.

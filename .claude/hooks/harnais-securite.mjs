@@ -238,15 +238,16 @@ export function preparerChangement(actuel, demande, quand = new Date().toISOStri
   const avant = ancien ? { revue: ancien.revue, audit: ancien.audit, audit_perime: ancien.audit_perime, majeur_beta: ancien.majeur_beta, ...(ancien.audit === 'non' ? {} : { corriger: 'rare' }) } : effectifs(de);
   const apres = effectifs({ severite, reglages });
   const baisses = Object.keys(ECHELLES).filter((k) => k in avant && ECHELLES[k].indexOf(apres[k]) < ECHELLES[k].indexOf(avant[k]));
-  // Un point retiré, ou un motif qui n'y est plus : à « essentielle », Securo ne relit que ces fichiers.
+  // Un motif qui n'est plus dans aucun point : à « essentielle », Securo ne relit que ces fichiers. Un point renommé,
+  // ou un fichier nommé en entier que prend un motif plus large, ne perd rien (revue de Securo, n1).
+  const suivis = attention.flatMap((x) => x.fichiers || []);
   const quittes = (de?.attention || []).flatMap((a) => {
-    const n = attention.find((x) => sansAccent(x.nom) === sansAccent(a.nom));
-    if (!n) return [`${a.nom}${a.fichiers ? ` (${a.fichiers.join(', ')})` : ''}`];
-    const partis = (a.fichiers || []).filter((f) => !(n.fichiers || []).includes(f));
+    if (!a.fichiers) return attention.some((x) => sansAccent(x.nom) === sansAccent(a.nom)) ? [] : [a.nom];
+    const partis = a.fichiers.filter((f) => !suivis.includes(f) && (/[*?{]/.test(f) || !correspond(f, suivis)));
     return partis.length ? [`${a.nom} : ${partis.join(', ')}`] : [];
   });
   const infini = (n) => n || Infinity; // 0 = sans limite
-  const moinsDeTours = 'tours' in avant && infini(apres.tours) < infini(avant.tours);
+  const moinsDeTours = 'tours' in avant && avant.revue !== 'jamais' && infini(apres.tours) < infini(avant.tours);
   const allege = baisses.length > 0 || moinsDeTours || (quittes.length > 0 && apres.revue !== 'code');
   const perdus = change && de ? Object.keys(de.reglages || {}).filter((k) => !(k in reglages)) : [];
   const lignes = [

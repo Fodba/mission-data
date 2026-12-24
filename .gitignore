@@ -11,6 +11,8 @@ captures/
 .claude/worktrees/
 # Réglages locaux de Claude Code
 .claude/settings.local.json
+# Mémoire de Piloto, hors git (décision de Fef, 2026-12-24)
+/memoire-projet/
 # État interne de la veille de coordination
 coordination/.veille.json
 # Sorties d'erreur brutes des appels Codex

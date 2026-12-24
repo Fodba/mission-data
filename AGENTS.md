@@ -30,6 +30,10 @@ Les captures arrivent en images jointes au brief. Juge-les avec `docs/criteres-c
 
 Si le brief demande un bloc JSON `defauts`, il clôt ta réponse, avec tous les défauts de ta liste : l'outil d'appel l'enregistre, et la bêta en dépend.
 
+## Consignes durables de Fef
+
+Si `memoire-projet/MEMORY.md` existe, lis cet index avant de commencer, et seulement les notes qui touchent au rendu. Tu n'y écris pas.
+
 ## Ta réponse finale
 
 Courte (elle est déposée telle quelle dans la boîte de Piloto) : fichiers produits ou modifiés, verdict s'il y en a un, questions ouvertes. Le détail est dans les fichiers. N'écris aucune heure ni durée que tu n'as pas lue (commande `date`, horodatage d'un fichier).

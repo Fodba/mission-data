@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { brancheDeveloppement } from './branches.mjs';
-import { journalAltere } from '../.claude/hooks/garde-commun.mjs';
+import { dossierEtat, journalAltere } from '../.claude/hooks/garde-commun.mjs';
 import { controleDev, estFait, graves, lireFiches, lireHarnais, mineursAReporter, tableau, toursDe } from '../.claude/hooks/harnais.mjs';
 import { retardsPlan } from '../.claude/hooks/harnais-plan.mjs';
 import { lignesRecette } from '../.claude/hooks/harnais-recette.mjs';
@@ -249,6 +249,9 @@ function main() {
   // refus répété par un agent veut dire que sa fiche ne suffit pas : à remonter
   // au kit, qui doit fournir un outil ou corriger une règle.
   const fichierGarde = path.join(racine, 'journaux', 'garde-fou.md');
+  // Node du garde-fou, noté par lui : Claude Code peut en prendre un autre que celui du shell (2026-12-23 : 18.3 et 20).
+  const nodeGarde = fs.existsSync(path.join(dossierEtat(racine), 'node-garde')) ? fs.readFileSync(path.join(dossierEtat(racine), 'node-garde'), 'utf8') : '';
+  if (nodeGarde && Number(nodeGarde.slice(1).split('.')[0]) < 20) alerte(`garde-fou lancé par Node ${nodeGarde}, plus ancien que celui des tests du kit (20) : certains contrôles peuvent se comporter autrement. Dis à Fef d'installer Node 20 ou plus dans Windows (nodejs.org), puis de relancer Claude Code.`);
   // Copie du journal (dossier d'état du garde-fou) : une ligne absente du journal = journal altéré (R-GARDE-17).
   const manquantes = journalAltere(racine);
   if (manquantes.length) alerte(`journal du garde-fou altéré : ${manquantes.length} ligne(s) notée(s) par le garde-fou manquent à journaux/garde-fou.md ou à coordination/piloto.md. Préviens Fef ; ne rien réparer. Première : ${manquantes[0].slice(0, 160)}`);

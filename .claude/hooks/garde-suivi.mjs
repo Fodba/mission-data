@@ -24,7 +24,9 @@ import { ajouterAuProjet, cle, dansZones, dossierEtat, gitLire, gitLireBrut, jou
 // .git/hooks : un hook git déposé s'exécuterait au prochain commit ou merge,
 // hors de tout contrôle. .git/config : alias, core.hooksPath…
 const CONFIG = ['.claude/settings.json', '.claude/settings.local.json', '.git/config'];
-const DOSSIERS_CONFIG = ['.claude/hooks', '.claude/agents', '.git/hooks'];
+// memoire-projet : ignorée par git, donc invisible au contrôle des fichiers ; Piloto seul y écrit.
+const MEMOIRE = 'memoire-projet';
+const DOSSIERS_CONFIG = ['.claude/hooks', '.claude/agents', '.git/hooks', MEMOIRE];
 
 /** Fichier d'une commande au registre : `cmd` (en cours), `fin` (terminée) ou `fond` (tâche de fond). */
 function fichierEtat(racine, id, genre = 'cmd') {
@@ -59,7 +61,7 @@ function fichierEtat(racine, id, genre = 'cmd') {
 
 const MARGE = 100; // ms : la fenêtre [t0, t1] encadre déjà la commande ; dates des fichiers à la ms
 const DUREE_MAX_COMMANDE = 15 * 60000; // Bash s'arrête à 10 min : au-delà, commande interrompue
-const FENETRE_FOND = 2 * 3600000; // tâche de fond : jusqu'à la fin de son agent, 2 h au plus
+const FENETRE_FOND = 2 * 3600000; // tâche de fond : jusqu'à la fin de son agent, ou la sienne s'il l'attend, 2 h au plus
 const CONSERVATION = 6 * 3600000;
 const RECENCE_ECRITURE = 15 * 60000; // ms : écritures par outil prises en compte avant le début de la commande
 
@@ -216,12 +218,18 @@ function lireActivites(racine, depuis) {
   return res;
 }
 
+/** Le registre écrit les chemins en minuscules sous Windows (relatif), git et le disque gardent leur casse (README.md). */
+const memeRel = (a, b) => a === b || (process.platform === 'win32' && a.toLowerCase() === b.toLowerCase());
+
 /** Fin de la fenêtre d'une commande (ms). */
 function finActivite(x, maintenant, agents) {
   if (x.t1) return x.t1;
   if (x.fond) {
     const plafond = x.t0 + FENETRE_FOND;
     if (x.agent === 'piloto') return Math.min(plafond, maintenant);
+    // Agent arrêté en attendant cette tâche : elle écrit encore (Claude Code l'a dit à son arrêt).
+    const dernier = agents.dernierArret?.[x.agentId];
+    if (dernier && x.t0 <= dernier.t) return Math.min(plafond, x.tache && dernier.taches.includes(x.tache) ? maintenant : dernier.t);
     const arret = agents.arrets?.[x.agentId];
     if (arret) return Math.min(plafond, arret);
     if (x.agentId && x.agentId in (agents.actifs || {})) return Math.min(plafond, maintenant);
@@ -403,7 +411,7 @@ export function ecarts(ctx, avant, traces = [], finCmd = Date.now()) {
   // Écriture d'un autre agent par ses outils, terminée pendant la commande, et
   // pas de modification du fichier depuis.
   const parUnAutre = (e) => !(e.agent === avant.agent && e.agentId === avant.agentId);
-  const ecritsParAutres = (rel) => ecrs.some((e) => e.rel === rel && parUnAutre(e) && explique(ctx.racine, e, debutCmd));
+  const ecritsParAutres = (rel) => ecrs.some((e) => memeRel(e.rel, rel) && parUnAutre(e) && explique(ctx.racine, e, debutCmd));
   const dates = (rel) => {
     try {
       const s = fs.statSync(path.join(ctx.racine, rel));
@@ -422,7 +430,7 @@ export function ecarts(ctx, avant, traces = [], finCmd = Date.now()) {
   // Temporaire d'une écriture atomique (x.md.tmp.<n>.<n>) d'un autre agent, déjà renommé.
   const temporaireDUnAutre = (rel, d) => {
     const base = /^(.+)\.tmp\.[\w.-]+$/.exec(rel)?.[1];
-    return !!base && !d && ecrs.some((e) => e.rel === base && parUnAutre(e) && e.t >= debutCmd - RECENCE_ECRITURE);
+    return !!base && !d && ecrs.some((e) => memeRel(e.rel, base) && parUnAutre(e) && e.t >= debutCmd - RECENCE_ECRITURE);
   };
 
   // Mouvement d'une branche expliqué par les commandes de Piloto `cmdsPiloto` : chaque
@@ -467,7 +475,7 @@ export function ecarts(ctx, avant, traces = [], finCmd = Date.now()) {
   let fautifs = ctx.principal
     ? avant.decision === 'ask'
       ? []
-      : modifies.filter((k) => !k.startsWith('.claude/agents/') && k !== '.git/config')
+      : modifies.filter((k) => !k.startsWith('.claude/agents/') && !k.startsWith(`${MEMOIRE}/`) && k !== '.git/config')
     : modifies;
   // Retour sur la branche de développement depuis des hooks différents : ceux du disque sont ceux qu'elle porte
   // depuis avant la commande, personne ne les a modifiés (revue E, m3).
@@ -480,14 +488,17 @@ export function ecarts(ctx, avant, traces = [], finCmd = Date.now()) {
     // contrôle après coup le juge selon ses règles).
     fautifs = fautifs.filter((k) => {
       const m = mtime(k);
-      if (ecrs.some((e) => e.agent === 'piloto' && e.rel === k && explique(ctx.racine, e, debutCmd))) return false;
-      const piloto = pilotoPremierPlan.find((x) => (x.decision === 'ask' || k.startsWith('.claude/agents/') || k === '.git/config') && dansFenetre(m, x, finLecture));
+      if (ecrs.some((e) => e.agent === 'piloto' && memeRel(e.rel, k) && explique(ctx.racine, e, debutCmd))) return false;
+      const piloto = pilotoPremierPlan.find((x) => (x.decision === 'ask' || k.startsWith('.claude/agents/') || k.startsWith(`${MEMOIRE}/`) || k === '.git/config') && dansFenetre(m, x, finLecture));
       if (!piloto) return true;
       traces.push(`${k} (configuration) modifié pendant la commande de ${ctx.type}, attribué à Piloto (commande en cours, permise pour lui).`);
       return false;
     });
   }
-  if (fautifs.length) res.push(`configuration du garde-fou modifiée : ${fautifs.join(', ')}.`);
+  const memoire = fautifs.filter((k) => k.startsWith(`${MEMOIRE}/`));
+  const configs = fautifs.filter((k) => !memoire.includes(k));
+  if (configs.length) res.push(`configuration du garde-fou modifiée : ${configs.join(', ')}.`);
+  if (memoire.length) res.push(`mémoire de Piloto modifiée : ${memoire.join(', ')}. Lui seul y écrit.`);
 
   if (!ctx.principal && avant.statut === null && fs.existsSync(path.join(ctx.racine, '.git'))) {
     traces.push(`état des fichiers illisible avant la commande de ${ctx.type} (git n'a pas répondu) : écritures hors zone non contrôlées pour cette commande.`);
@@ -580,8 +591,17 @@ export function controlerApres(ctx, entree) {
   // jusqu'à la fin de son agent (voir finActivite).
   // mainFin, devFin : état des branches laissé par une commande de Piloto (attribution exacte de ses merges).
   const { main: mainFin, dev: devFin } = ctx.principal ? refs(ctx.racine, ctx.branchePrincipale, ctx.brancheDev) : {};
-  const { t0, agent, agentId, zones, fond, decision } = avant;
-  fs.writeFileSync(fichierEtat(ctx.racine, entree.tool_use_id, fond ? 'fond' : 'fin'), JSON.stringify({ t0, agent, agentId, zones, fond, decision, t1: fond ? null : Date.now(), mainFin, devFin }));
+  const { t0, agent, agentId, decision } = avant;
+  // Trop longue au premier plan, une commande passe d'elle-même en arrière-plan : elle tourne encore, comme une tâche de fond.
+  const tache = entree.tool_response?.backgroundTaskId || null;
+  const fond = avant.fond || !!tache;
+  const bascule = fond && !avant.fond;
+  const zones = bascule ? zonesActivite(ctx, entree, true) : avant.zones;
+  // Deux fenêtres pour une commande basculée : au premier plan jusqu'ici, avec ses droits d'origine, puis en tâche de fond
+  // (Securo, bêta 4, M1 : ce que Piloto avait fait avant était imputé à l'agent qui travaillait en même temps).
+  const passage = Date.now();
+  if (bascule) fs.writeFileSync(fichierEtat(ctx.racine, entree.tool_use_id, 'fin'), JSON.stringify({ t0, agent, agentId, zones: avant.zones, fond: false, decision, t1: passage, mainFin, devFin }));
+  fs.writeFileSync(fichierEtat(ctx.racine, entree.tool_use_id, fond ? 'fond' : 'fin'), JSON.stringify({ t0: bascule ? passage : t0, agent, agentId, zones, fond, ...(tache ? { tache } : {}), decision, t1: fond ? null : Date.now(), mainFin, devFin }));
   fs.rmSync(f, { force: true });
 
   // Ce hook n'est lancé qu'une fois la commande terminée : son propre démarrage borne

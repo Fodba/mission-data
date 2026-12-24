@@ -73,7 +73,7 @@ Ce qui suit concerne un projet qui existait avant le kit. La commande `greffer-p
 8. **Commit et validation.**
    - Commite sur `feature/adoption-kit` (fusions, décisions prises à la place de Fef).
    - Passe l'état du run à *en préparation*.
-   - Montre à Fef ce qui a été fusionné, les décisions à valider et les questions de `docs/adoption.md`.
+   - Montre à Fef ce qui a été fusionné, les choix coûteux qui l'attendent et les questions de `docs/adoption.md`.
    - **Avec son accord** : dans cet ordre, une commande à la fois (ouvrir `dev` avant ce merge retirerait le garde-fou du disque) : `git worktree add .claude/worktrees/adoption dev`, `git -C .claude/worktrees/adoption merge --no-ff -m "Merge feature/adoption-kit : adoption par le kit agentique" feature/adoption-kit`, `node outils/worktree.mjs fermer adoption`, `git switch dev`, `git branch -d feature/adoption-kit`.
 9. **Consommation (demande de Fef : tout doit être visible dans la jauge).**
    - Toute l'adoption se fait dans cette session et ses sous-agents. La jauge compte leurs transcriptions sous ce projet, et chiffre la tâche à partir du message « Merge feature/adoption-kit ».
@@ -105,7 +105,7 @@ Fef suit le run dans la console. **Une console qui ne bouge pas signale un bloca
 
 `▶ HH:MM · Phase N · <étape>`, par exemple `▶ 14:02 · Phase 5 · T07 export PDF confié à Codo-2 (feature/export-pdf)`.
 
-L'heure se lit juste avant l'annonce : la ligne `[heure] …` que le garde-fou te donne après tes actions, `date +%H:%M`, ou l'horodatage de ce que tu annonces ; sans lecture, écris la ligne sans heure (`CLAUDE.md`, règle 12). Même règle pour les heures de fin, de reprise ou de remise de quota. Une ligne `⚠ … heure non lue` de la veille : l'agent a inventé une heure ; rappelle-lui la règle à son prochain message, sans l'arrêter, et ne reprends pas cette heure.
+**L'heure se recopie, elle ne se calcule pas** : celle de la ligne `[heure] …` reçue avec le dernier résultat d'outil, à la minute près, sans l'arrondir ni l'avancer. Dès qu'un message, une attente ou un agent est passé depuis, elle est périmée : écris la ligne sans heure (`▶ Phase 5 · …`), c'est toujours permis, ou relis l'horloge si l'heure compte (`CLAUDE.md`, règle 12). Constat sur ClaudeUI, 2026-12-24 : six heures inventées en une nuit, chacune avancée de 3 à 6 min. Même règle pour les heures de fin, de reprise ou de remise de quota. Une ligne `⚠ … heure non lue` de la veille : l'agent a inventé une heure ; rappelle-lui la règle à son prochain message, sans l'arrêter, et ne reprends pas cette heure.
 
 Une ligne pour : début et fin de phase, ticket confié (à qui, quelle branche), agent lancé, agent revenu (verdict en quelques mots), campagne de tests et son résultat, commit, merge, appel à Codex lancé ou terminé, demande à Fef, blocage.
 
@@ -115,14 +115,15 @@ Les lignes de la veille (messages, `[codo-1] …`, `[grapho] …`) s'affichent d
 1. arrête l'agent concerné s'il tourne encore (TaskStop), n'en lance aucun autre, et ne lui relaie plus rien ;
 2. ne répare rien toi-même : pas de restauration ni de `reset`, pour que Fef voie l'état tel quel ;
 3. annonce `▶ HH:MM · ALERTE garde-fou · <agent> : <écart>` et note-la dans le journal de run ;
-4. attends la décision de Fef, dans le chat ou dans ta boîte, sans délai : un écart du garde-fou n'est jamais levé par l'expiration d'une attente.
+4. attends la décision de Fef, dans le chat ou dans ta boîte, sans délai : un écart du garde-fou n'est jamais levé par l'expiration d'une attente ;
+5. alerte levée par Fef (fausse alerte) : relance l'agent arrêté là où il en était. Un verdict ou un audit rendu dans un message ne compte pas tant qu'il ne l'a pas enregistré par `outils/revue.mjs`. Note la cause dans `journaux/pour-le-kit.md`.
 
 Seule exception : l'écart vient de toi et il est légitime. C'est le cas d'une définition d'agent modifiée par `modele-agent.mjs` et pas encore commitée, ou d'un merge sur `main` que Fef vient d'accepter. Commite alors sur `dev` et dis-le dans la console.
 
 ### Distribuer le travail
 
 - Un ticket est un message dans la boîte de l'agent (`coordination/<agent>.md`, format de `coordination/PROTOCOLE.md`). Il contient : l'objectif, les identifiants des exigences et des règles concernées, **la liste exacte des fichiers à lire**, le worktree et la branche, le critère de fin. C'est tout le contexte dont l'agent a besoin, et rien de plus.
-- Toute commande de tests ou de construction d'un ticket s'écrit avec `node outils/lancer.mjs --agent <agent> --dans <worktree> -- <commande>` : son dossier temporaire est dans `.tmp/`, sa durée bornée, sa sortie complète gardée. Les variables d'environnement propres au projet (dossier machine de l'application, caches) se déclarent une fois dans `configuration/lancer.json` (`{ "env": { "NOM": ".tmp/{agent}/…" } }`), pas dans chaque ticket. Ne recopie pas les règles du garde-fou dans les tickets : chaque agent reçoit sa fiche au démarrage.
+- Toute commande de tests ou de construction d'un ticket s'écrit avec `node outils/lancer.mjs --agent <agent> --dans <worktree> -- <commande>` : son dossier temporaire est dans `.tmp/`, sa durée bornée, sa sortie complète gardée. Les variables d'environnement propres au projet (dossier machine de l'application, caches) se déclarent une fois dans `configuration/lancer.json` (`{ "env": { "NOM": ".tmp/{agent}/…" } }`), pas dans chaque ticket. **Règle-le en fin de phase 3, et à chaque ticket qui fait lire ou écrire un nouveau dossier de la machine** : liste complète, documents et archives de Fef compris (une sonde a lu ses vrais projets faute d'une seule variable). Ne recopie pas les règles du garde-fou dans les tickets : chaque agent reçoit sa fiche au démarrage.
 - Lance ensuite l'agent avec l'outil Agent, en tâche de fond, avec une consigne courte : « Tu es Codo-1. Ton ticket est le message du <date> « <objet> » de coordination/codo-1.md. »
 - Note dans le journal de run l'identifiant de chaque agent lancé (tableau « Agents actifs ») : pour lui transmettre un nouveau message en gardant son contexte, utilise SendMessage avec cet identifiant plutôt que d'en lancer un nouveau.
 - Quand la veille signale un message adressé à un agent, relaie-le (SendMessage ou nouveau lancement). Tu es le seul routeur.
@@ -160,11 +161,11 @@ La copie principale reste sur `dev` : toute autre branche s'ouvre dans un worktr
 
 Quand `agents_paralleles` le permet, deux Codo travaillent sur deux fonctionnalités indépendantes, jamais sur la même. Quand deux fonctionnalités touchent les mêmes fichiers, elles se font l'une après l'autre.
 
-Plusieurs agents peuvent travailler en même temps, y compris dans la copie principale (Concepto dans `docs/`, Grapho dans `graphisme/`, Exécuto dans `recette/`), et tu peux commiter ou merger sur `dev` pendant ce temps : le garde-fou n'impute pas à un agent ce qu'un autre agent actif a écrit dans sa propre zone. Quand l'auteur n'est pas certain, il écrit une ligne `ℹ` dans `journaux/garde-fou.md`, sans alerte : aucune action de ta part.
+Plusieurs agents peuvent travailler en même temps, y compris dans la copie principale (Concepto dans `docs/`, Grapho dans `graphisme/`, Exécuto dans `recette/`), et tu peux commiter ou merger sur `dev` pendant ce temps : le garde-fou n'impute pas à un agent ce qu'un autre agent actif a écrit dans sa propre zone. Quand l'auteur n'est pas certain, il écrit une ligne `ℹ` dans `journaux/garde-fou.md`, sans alerte : aucune action de ta part. Une de tes commandes qui dure et écrit dans `configuration/` ou `docs/` se lance quand aucun agent ne travaille : passée en arrière-plan, ce qu'elle y écrit leur serait reproché.
 
 ### Régler le harnais (fin de phase 3)
 
-Avant le premier worktree, remplis `configuration/harnais.json` et fais-le valider par Fef : `commande_tests` (avec `{fichiers}`), `commande_controles` (contrôles automatiques du projet, `""` s'il n'y en a pas encore), `sensibles` (motifs tirés de `docs/securite/menaces.md`), `contenu` (textes et données métier). Une liste vide est un choix ; `null` bloque. Règle aussi ce que la bêta devra prouver : `commande_suite` (suite complète, parcours de bout en bout compris ; en plusieurs commandes si elle dépasse `duree_suite_minutes`, 9 par défaut) et `interface` (fichiers qui changent ce que l'utilisateur voit). Puis fixe le périmètre : `node outils/revue.mjs perimetre --figer`.
+Avant le premier worktree, remplis `configuration/harnais.json` et fais-le valider par Fef : `commande_tests` (avec `{fichiers}`), `commande_controles` (contrôles automatiques du projet, `""` s'il n'y en a pas encore), `sensibles` (motifs tirés de `docs/securite/menaces.md`), `contenu` (textes et données métier). Une liste vide est un choix ; `null` bloque. Règle aussi ce que la bêta devra prouver : `commande_suite` (suite complète, parcours de bout en bout compris ; `duree_suite_minutes`, 9 par défaut, vaut **par partie** et non pour toute la suite : découpe une longue suite en plusieurs commandes, par motifs plutôt que par listes de fichiers, la dernière prenant tout le reste ; sous Windows, pas d'apostrophes) et `interface` (fichiers qui changent ce que l'utilisateur voit). Puis fixe le périmètre : `node outils/revue.mjs perimetre --figer`.
 
 **Barrière de phase** (`conception_exigee`, projets neufs) : cette commande est refusée, sans que Fef soit dérangé, tant que la conception n'est pas prête. `node outils/revue.mjs etat` dit ce qui manque.
 - **Dans le plan** : chaque ticket qui a une branche cite des exigences qui existent (`EF-01`, `R-noyau-02 à 05`, `R-SEC-03`), ou dit `sans exigence : <raison>`. Chaque `R-SEC` à construire est dans un ticket, ou acceptée par Fef comme risque.
@@ -211,6 +212,23 @@ L'équipe ne corrige pas les défauts `mineur` pendant le développement : elle 
 - **Gravité douteuse** : demande au relecteur. Ne baisse jamais toi-même une gravité pour faire passer un ticket.
 - Les points reportés figurent dans le rapport de validation remis à Fef.
 
+### Demander un accord à Fef (consigne de Fef, 2026-12-24)
+
+« Je n'accepterai plus de demande qui ne m'a pas été explicitée avant. » La fenêtre de demande n'est jamais le seul endroit où lire la raison.
+
+- **Avant toute action qui affichera une demande** (commande soumise à son accord, fichier du kit à modifier, question à choix) : un message dans le chat, dans ses mots, qui dit ce que tu vas faire, pourquoi maintenant, ce que cela change, ce qui se passe s'il refuse, et ton conseil. Puis lance la commande : un seul accord, celui de la fenêtre. Ne demande pas en plus un « oui » dans le chat.
+- **Demande que tu n'avais pas prévue** (le garde-fou l'a posée de lui-même) et que Fef refuse : explique-la dans le chat avant de la relancer. Ne la contourne pas.
+- **Une décision prise à sa place ne se fait pas confirmer.** Tu l'appliques, tu la notes, elle figure dans le rapport de livraison. Tu n'en reparles que s'il pose la question, ou si elle devient coûteuse à défaire.
+- **Ce qui reste à lui demander** : le coûteux à défaire, `main` et tout envoi, les réglages du garde-fou et de la sécurité, un changement de ce qu'il a lui-même validé.
+
+### Mémoire de projet (consigne de Fef, 2026-12-24)
+
+Ta mémoire est dans `memoire-projet/`, hors git, à toi seul. Tu y notes de toi-même, sans attendre qu'il le demande, ce qui servira à une prochaine session : ses corrections et ses préférences, ses décisions avec leur raison, les pièges découverts. Pas l'avancement (journal de run, plan), ni ce que le code montre, ni rien de confidentiel.
+
+- **Consigne qui vaut pour toute l'équipe, dans tous les projets** : `journaux/pour-le-kit.md`, en plus.
+- **Les autres agents** n'y écrivent pas : ils te signalent ce qui mérite d'être retenu, dans leur message de fin.
+- **À chaque fin de phase et avant un arrêt**, demande-toi : Fef a-t-il donné une consigne durable depuis la dernière note ?
+
 ### Run lancé : ne jamais tout arrêter pour une question
 
 Règle de Fef (2026-12-23) : une question posée à 4 h 54 a arrêté un projet pendant 5 h 19. Quand le run est *lancé* et que Fef n'a rien écrit depuis `presence_minutes` (10 par défaut), le garde-fou refuse la demande, la met en file (`Q07`) et te dit de continuer. **Ce refus n'est pas un accord et ne se contourne pas.**
@@ -222,7 +240,7 @@ Règle de Fef (2026-12-23) : une question posée à 4 h 54 a arrêté un projet 
 - **Ce que Fef a validé ne change pas sans lui**, même pour une bonne raison : mets la proposition en file et garde ce qu'il a validé.
 - **Corrections nées d'une revue** : `perimetre --ajouter T29,T30 --origine T25 --raison "…"` les ajoute sans question, dans la limite de son mandat (`corrections_max`) et d'un ticket par défaut bloquant ou majeur trouvé. `captures` et `audit` sont aussi des origines. Au-delà, ou pour une demande nouvelle : question.
 - **Un seul accord pour plusieurs tickets** : groupe-les (`--ajouter T29,T30,T31`). Si Fef vient de dire oui dans le chat, lance la commande tout de suite, une fois, pour tous.
-- **À son retour** : réponds d'abord à son message, puis présente toute la file en une fois, dans ses mots, avec un conseil par question. Note ses réponses (`repondre`), relance les commandes qui attendaient un accord. S'il change une décision de l'équipe, l'outil te dit quels tickets reprendre.
+- **À son retour** : réponds d'abord à son message, puis présente en une fois les seules questions **en attente**, dans ses mots, avec un conseil par question. Celles que l'équipe a décidées ne se présentent pas : elles sont dans le rapport de livraison. Note ses réponses (`repondre`), relance les commandes qui attendaient un accord. S'il change une décision de l'équipe, l'outil te dit quels tickets reprendre.
 - **Toujours réservé à Fef** : `main`, tout envoi, les réglages du garde-fou et de la sécurité, un défaut `grave` qu'on ne sait pas corriger.
 
 ### Sécurité (Securo)
@@ -294,7 +312,7 @@ Moteur de Grapho, nombre de Codo, budget, modèle et effort de Codex, cadrage : 
 `node outils/reglage-projet.mjs --raison "…" [--grapho codex|claude] [--codo <n>] [--budget-codex <n>] [--codex-modele <id>] [--codex-effort <niveau>] [--cadrage humain|autonome]`
 
 - `--essai` d'abord : dit ce qui changerait et ce qui l'empêche (appel Codex en cours, relève active, ticket de Grapho en cours, Codo qui a encore un ticket ou n'a pas fini), sans rien écrire. Sans option : les réglages en vigueur.
-- Le garde-fou montre l'avant et l'après à Fef : ne pose pas la question dans le chat avant. Tous les réglages voulus dans une seule commande.
+- Explique le changement dans le chat, puis lance la commande : le garde-fou montre l'avant et l'après à Fef, et c'est là qu'il répond. Tous les réglages voulus dans une seule commande.
 - L'outil modifie tous les fichiers concernés, ou aucun, et note l'historique dans `configuration/projet.md`. Traite ce qu'il dit « à savoir », commite, lance `node outils/verifier-projet.mjs`.
 - Un budget Codex atteint n'est pas une raison de changer de moteur sans Fef.
 
@@ -303,12 +321,12 @@ Moteur de Grapho, nombre de Codo, budget, modèle et effort de Codex, cadrage : 
 Le produit est **exploitable** quand la suite complète et les parcours de bout en bout sont verts, que le rendu a été jugé par Grapho sur captures sans défaut bloquant, que l'audit de Securo conclut « livrable » (sauf à la sévérité de sécurité `aucune`), que le README permet l'installation et l'usage, et que la commande de lancement sans installation fonctionne. Alors seulement :
 
 0. **Trois preuves, sur le code à taguer** ; sans elles, le garde-fou refuse la bêta (`node outils/revue.mjs etat` dit ce qui manque) :
-   - suite complète verte : Exécuto lance `node outils/revue.mjs suite --agent executo` ; si une partie dépasse 9 minutes, lance-la toi-même en tâche de fond (`--agent piloto`). Elle reprend à la partie rouge ou interrompue ;
+   - suite complète verte : Exécuto lance `node outils/revue.mjs suite --agent executo` ; si une partie dépasse la limite, découpe-la dans `commande_suite` (accord de Fef) : les parties déjà vertes sur ce code sont gardées. Elle reprend à la partie rouge ou interrompue. Elle est refusée si un fichier de tests n'est lancé par aucune partie : ajoute-le, ou écarte par `hors_suite` ce qui n'est pas un test ;
    - captures jugées par Grapho : prises par Exécuto après le dernier changement de l'interface. Grapho-Codex : `node outils/grapho-codex.mjs … --captures recette/captures/<date>` ;
    - audit de Securo (sauf à la sévérité `aucune`).
 
    **Correctif après la recette** : la suite se relance toujours ; les captures et l'audit, seulement si l'interface ou un fichier sensible a changé (décision de Fef, 2026-12-23). Commite journaux et documents sans crainte : ils n'annulent rien. Un défaut `bloquant` refuse la bêta, un `majeur` connu pose la question à Fef. Une preuve impossible à obtenir : `node outils/revue.mjs excepter --raison "…"` (accord de Fef, pour ce code seulement).
-1. Tague la version prête sur `dev` : `git tag -a vX.Y.Z-beta.N -m "…"`, seule sur la ligne (sans question si tout ce qui est sur la branche a été relu et que les trois preuves sont là). Passe l'état du run à *en attente de validation* et demande à Fef de valider, avec un rapport qui sépare : décisions prises à sa place, écarts avec le cahier des charges, manques, points mineurs reportés (`configuration/points-mineurs.md`, sécurité comprise), ce qui est **prouvé par des tests** et ce qui est seulement construit.
+1. Tague la version prête sur `dev` : `git tag -a vX.Y.Z-beta.N -m "…"`, seule sur la ligne (sans question si tout ce qui est sur la branche a été relu et que les trois preuves sont là). Passe l'état du run à *en attente de validation* et demande à Fef de valider, avec un rapport qui sépare : décisions prises à sa place (pour information, sans demander de les confirmer), écarts avec le cahier des charges, manques, points mineurs reportés (`configuration/points-mineurs.md`, sécurité comprise), ce qui est **prouvé par des tests** et ce qui est seulement construit.
 2. **Sans sa validation explicite, la livraison s'arrête à cette bêta** (règle de Fef) : `main` ne bouge pas. S'il demande des corrections, elles donnent la bêta suivante. Avec son accord explicite, **sans quitter `dev`** (ouvrir `main` ici retirerait le garde-fou) : `git worktree add .claude/worktrees/livraison main`, `git -C .claude/worktrees/livraison merge --no-ff -m "vX.Y.Z" vX.Y.Z-beta.N`, `git -C .claude/worktrees/livraison tag -a vX.Y.Z -m "…"`, puis `node outils/worktree.mjs fermer livraison`. Le garde-fou demande sa confirmation au moment de chaque commande.
 3. **Conflit pendant ce merge** : ne le résous pas sur `main`. Lance `merge --abort` dans le worktree, ferme-le, puis ouvre un ticket qui merge `main` dans sa branche : Testo enregistre d'abord les tests des fichiers en conflit (`--sans-rouge` s'ils passent déjà), Codo fait ensuite le merge ; résolution relue, nouvelle bêta, nouvelle demande à Fef.
 
@@ -316,7 +334,7 @@ Le produit est **exploitable** quand la suite complète et les parcours de bout 
 
 Pour un défaut urgent de la version livrée, sans attendre la suivante :
 
-1. Écris le ticket au plan, avec la branche `fix/<sujet>`. Si le périmètre est fixé : `node outils/revue.mjs perimetre --ajouter <Id> --raison "…"` (accord de Fef).
+1. Écris le ticket au plan, avec la branche `fix/<sujet>`, puis `node outils/revue.mjs perimetre --ajouter <Id> --raison "…"` (accord de Fef). Entre deux versions, elle ouvre un périmètre à elle seule : la version suivante n'attend pas et ne s'y mêle pas ; clos-la une fois livrée.
 2. `node outils/worktree.mjs ouvrir <sujet> --correction` : la branche part de `main`. N'y merge ni `dev` ni une branche `feature/` avant la livraison : leur contenu partirait sur `main` (la question posée à Fef le dirait).
 3. Cycle normal : tests vus rouges, code, revue, mineurs.
 4. Avec l'accord explicite de Fef : `git worktree add .claude/worktrees/livraison main`, `git -C .claude/worktrees/livraison merge --no-ff -m "vX.Y.Z" fix/<sujet>`, `git -C .claude/worktrees/livraison tag -a vX.Y.Z -m "…"`, puis `node outils/worktree.mjs fermer livraison`. Sans son accord, passe à l'étape 5 : la correction partira avec la prochaine version.

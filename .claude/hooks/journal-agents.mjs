@@ -117,7 +117,11 @@ function traiter(entree) {
   // agent peut avoir écrit (garde-suivi.mjs, agents en parallèle).
   etat.actifs = etat.actifs || {};
   etat.arrets = Object.fromEntries(Object.entries(etat.arrets || {}).filter(([, t]) => maintenant - t < 86400000));
-  const arreter = (id) => {
+  // Dernier arrêt de chaque agent, avec ses tâches de fond encore en cours à ce moment : elles seules peuvent encore
+  // écrire. Gardé quand l'agent est relancé : ses anciennes tâches ne redeviennent pas actives avec lui.
+  etat.dernierArret = Object.fromEntries(Object.entries(etat.dernierArret || {}).filter(([, x]) => maintenant - x.t < 86400000));
+  const arreter = (id, taches = []) => {
+    if (id in etat.actifs || etat.dernierArret[id]) etat.dernierArret[id] = { t: maintenant, taches };
     if (!(id in etat.actifs)) return;
     delete etat.actifs[id];
     etat.arrets[id] = maintenant;
@@ -154,12 +158,13 @@ function traiter(entree) {
     }
     case 'SubagentStop': {
       const type = entree.agent_type;
-      arreter(entree.agent_id);
+      const taches = (entree.background_tasks || []).filter((t) => t.status === 'running').map((t) => t.id);
+      arreter(entree.agent_id, taches);
       if (!ROLES.has(type)) break;
       const journal = etat.agents[entree.agent_id] || journalDeTranscription(entree.agent_transcript_path) || UNIQUE[type] || null;
       if (!journal) return;
       etat.agents[entree.agent_id] = journal;
-      fermer(racine, journal, "l'agent a rendu la main", true);
+      fermer(racine, journal, taches.length ? "l'agent s'est arrêté en attendant sa tâche de fond, il reprendra à sa fin" : "l'agent a rendu la main", true);
       break;
     }
     case 'PostToolUse': {
@@ -169,6 +174,7 @@ function traiter(entree) {
       if (entree.tool_name !== 'TaskStop') return;
       const id = entree.tool_input?.task_id || entree.tool_input?.shell_id;
       arreter(id);
+      for (const x of Object.values(etat.dernierArret)) x.taches = x.taches.filter((t) => t !== id);
       const journal = etat.agents[id];
       if (journal) fermer(racine, journal, 'arrêté par Piloto');
       break;
@@ -182,6 +188,7 @@ function traiter(entree) {
         if (journal) fermer(racine, journal, 'session de Piloto relancée, agent arrêté avec elle');
       }
       for (const id of Object.keys(etat.actifs)) arreter(id);
+      for (const x of Object.values(etat.dernierArret)) if (x.taches.length) Object.assign(x, { t: maintenant, taches: [] });
       break;
     }
     default:

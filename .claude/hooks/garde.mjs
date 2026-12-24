@@ -92,7 +92,7 @@ import { noterDecision, noterReponse, noterSignal } from './harnais-bilan.mjs';
 import { retenirNiveau } from './harnais-securite.mjs';
 import { changementModele, changementReglage, lancementFable, noterAccordModele } from './harnais-modeles.mjs';
 import { barrierePlan } from './harnais-plan.mjs';
-import { absence, demandeEnFile, noterPresence, questionsEnFile } from './harnais-autonomie.mjs';
+import { SANS_EXPLICATION, aReponduDepuis, absence, demandeEnFile, demandeExpliquee, noterDemande, noterPresence, questionsEnFile } from './harnais-autonomie.mjs';
 import { contenuAttendu, controlerApres, noterAvant, noterEcriture } from './garde-suivi.mjs';
 import { TOLERANCE, actuelle, dateDe, ecritUnJournal, heureDe, heuresLues, lignesAjoutees, lignesDatees } from './garde-heures.mjs';
 // Lot B, T10 (R-GARDE-35 à 38, 45 ; revue de Securo du lot A, G-03, G-06, G-07, G-08 e et g).
@@ -215,8 +215,17 @@ function conseilInterne(p) {
   return dedans(p, os.tmpdir()) || /^[\\/]tmp([\\/]|$)/.test(p) ? ' Dans un script ou une commande lancée, utilise $TMPDIR (réglé par lancer dans .tmp/) ou un chemin de .tmp/.' : '';
 }
 
+/** Ce dossier est-il cité par une commande qui a pu le créer, avant le `cd` ? */
+function creeAvant(commande, dossier) {
+  const avant = commande.slice(0, commande.search(/\b(cd|pushd|chdir)\b(?![\s\S]*\b(?:cd|pushd|chdir)\b)/));
+  const sujet = /outils[\\/]worktree\.mjs\s+ouvrir\s+([\w.-]+)/.exec(avant)?.[1];
+  if (sujet && new RegExp(`\\.claude[\\\\/]worktrees[\\\\/]${sujet.replace(/\./g, '\\.')}([\\\\/]|$)`).test(dossier)) return true;
+  return /\b(mkdir|md|New-Item|ni|worktree|clone|cp|mv|tar|unzip|Expand-Archive)\b/i.test(avant) && avant.includes(dossier.replace(/\/+$/, ''));
+}
+
 /** Indication ajoutée à un refus qui vise le dossier temporaire du système. */
 function conseilTemp(p) {
+  if (/[\\/]\.claude[\\/]projects[\\/][^\\/]+[\\/]memory([\\/]|$)/i.test(p)) return ' La mémoire de ce projet est dans memoire-projet/ (Piloto seul) ; une consigne qui vaut pour toute l\'équipe va dans journaux/pour-le-kit.md.';
   return dedans(p, os.tmpdir())
     ? ' Un programme qui écrit dans le dossier temporaire du système (tests, compilateur) se lance par `node outils/lancer.mjs --agent <toi> -- <commande>` : son dossier temporaire est alors dans .tmp/.'
     : '';
@@ -2323,6 +2332,11 @@ function verifierShell(ctx, commandeBrute, outil, v, profondeur = 0, cwdDepart =
         if (montre) v.ajouter('deny', `Commande refusée : elle quitte le dossier du projet (${montre}).`);
         else for (const cible of lieux(ctx, s)) if (!dedans(cible, ctx.racine)) v.ajouter('deny', `Commande refusée : elle quitte le dossier du projet (${cible}).`);
       }
+      // Le shell resterait où il est, et la suite serait jugée ailleurs. Enchaînée par &&, elle ne s'exécute pas.
+      if (!ctx.principal && genre === 'Bash' && dep.arg === '-') v.ajouter('deny', "Commande refusée : « cd - » mène à un dossier que le garde-fou ne connaît pas. Écris le chemin du dossier.");
+      else if (!ctx.principal && dep.arg && possibles.length && !v.interne && /[;\n]|\|\|/.test(commande.replace(/"[^"]*"|'[^']*'/g, '')) && !fs.statSync(possibles[0].lexical, { throwIfNoEntry: false })?.isDirectory() && !creeAvant(commande, dep.arg)) {
+        v.ajouter('deny', `Commande refusée : ${dep.arg} n'est pas un dossier qui existe, et la suite s'exécuterait dans un autre dossier que celui que tu crois. Crée-le d'abord, ou enchaîne avec &&.`);
+      }
       if (possibles.length) deplacement = { cible: possibles[0].lexical, empile: dep.empile };
     }
 
@@ -2493,8 +2507,9 @@ function verifierShell(ctx, commandeBrute, outil, v, profondeur = 0, cwdDepart =
     if (modele) v.ajouter(modele.decision, modele.raison);
     // Une « réponse de Fef » ne se note que par Piloto, et pas quand Fef n'est pas là pour l'avoir donnée.
     if (lanceOutil(effective, 'questions.mjs')?.[0] === 'repondre') {
+      const id = /^Q\d+$/.exec(effective[effective.indexOf('--id') + 1] || '')?.[0];
       if (!ctx.principal) v.ajouter('deny', "Harnais : noter une réponse de Fef revient à Piloto. Écris-lui dans coordination/piloto.md.");
-      else if (absence(ctx.racine, ctx.transcription) !== null) v.ajouter('deny', "Harnais : Fef est absent, il n'a pas pu répondre. Une réponse se note après son message ; en attendant, « decider » si le choix se défait à peu de frais.");
+      else if (absence(ctx.racine, ctx.transcription) !== null && !(id && aReponduDepuis(ctx.racine, id, ctx.transcription))) v.ajouter('deny', "Harnais : Fef n'a rien écrit depuis que cette question est posée, il n'a pas pu y répondre. Une réponse se note après son message ; en attendant, « decider » si le choix se défait à peu de frais.");
     }
     // T18 : l'outil d'ajout au journal central écrit hors du projet, ce que le contrôle après coup
     // ne suit pas ; réservé à Piloto. Un mot qui le nomme (sans blanc : pas une phrase citée), dans
@@ -2836,10 +2851,22 @@ function repondre(decision, raison) {
 }
 
 const APRES = new Set(['PostToolUse', 'PostToolUseFailure']);
+/** Claude Code peut lancer le garde-fou avec un autre Node que celui du shell : sa version est notée pour etat-run.mjs. */
+function noterNode(racine) {
+  const f = path.join(dossierEtat(racine), 'node-garde');
+  try {
+    if (fs.existsSync(f) && fs.readFileSync(f, 'utf8') === process.version) return;
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, process.version);
+  } catch {
+    /* simple information */
+  }
+}
 let entree = {};
 try {
   entree = lireEntree();
   const ctx = contexte(entree);
+  noterNode(ctx.racine);
   ctx.appel = entree.tool_use_id;
   ctx.transcription = entree.transcript_path;
   try {
@@ -2876,6 +2903,15 @@ try {
         v.raisons = [demandeEnFile(ctx.racine, minutes, v.raisons.join(' '), entree.tool_input?.command || entree.tool_input?.file_path)];
         oublierAccords(ctx.racine);
       }
+    }
+    // Fef présent : toute demande lui est expliquée dans le chat avant de s'afficher (sa consigne du 2026-12-24).
+    if (ctx.principal && (v.decision === 'ask' || (v.decision === 'aucune' && entree.tool_name === 'AskUserQuestion'))) {
+      if (demandeExpliquee(ctx.racine, entree.transcript_path, entree.tool_use_id) === false) {
+        const demandes = v.raisons.join(' ') || (entree.tool_input?.questions || []).map((q) => q.question).join(' ');
+        v.decision = 'deny';
+        v.raisons = [`${SANS_EXPLICATION} ${demandes}`];
+        oublierAccords(ctx.racine);
+      } else noterDemande(ctx.racine, entree.tool_use_id);
     }
     if (v.decision !== 'aucune') {
       repondre(v.decision, v.raisons.join(' '));
