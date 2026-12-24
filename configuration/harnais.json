@@ -75,7 +75,8 @@
     ".venv\\Scripts\\python.exe -X utf8 -B -m tests.banc logements_fr",
     ".venv\\Scripts\\python.exe -X utf8 -B -m tests.banc ventes",
     ".venv\\Scripts\\python.exe -X utf8 -B outils/captures.py .tmp/suite/parcours",
-    ".venv\\Scripts\\python.exe -X utf8 -B outils/captures_code.py .tmp/suite/code"
+    ".venv\\Scripts\\python.exe -X utf8 -B outils/captures_code.py .tmp/suite/code",
+    ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_csp_dependances.py tests/test_groupby_quartiles.py tests/test_noms_hostiles.py tests/test_qcut_bornes_uniques.py"
   ],
   "duree_suite_minutes": 9,
   "interface": [
