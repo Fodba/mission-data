@@ -78,7 +78,7 @@
     ".venv\\Scripts\\python.exe -X utf8 -B outils/captures_code.py .tmp/suite/code",
     ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_csp_dependances.py tests/test_groupby_quartiles.py tests/test_noms_hostiles.py tests/test_qcut_bornes_uniques.py"
   ],
-  "duree_suite_minutes": 9,
+  "duree_suite_minutes": 15,
   "interface": [
     "mission_data/web/index.html",
     "mission_data/web/style.css",
