@@ -405,3 +405,8 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 01:32 · T34 tour 1 (169d52c) : revue commencée
 - 01:39 · T34 tour 1 : 26 + 153 tests verts relancés, 136 voisins lus dans la sortie de l'outil, essai sans paquets de test ; verdict accepté, message à Piloto
 - 01:39 · FIN : T34 accepté (169d52c), merge ouvert ; rien en cours
+- 01:40 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 01:40 · T33 : début, lecture du ticket (tests de R-SEC-08)
+- 01:46 · T33 : tests/test_noms_hostiles.py écrit, premier lancement ; 6e endroit trouvé (annexe.py:109, consigne de ap.cible)
+- 01:54 · T33 : 20 rouges, 9 verts d'emblée, commit 5c223bb, enregistrés par revue.mjs ; message à Piloto
+- 01:54 · FIN : tests de T33 enregistrés, Codo-1 peut coder (semaine1.py et annexe.py:109) ; rien en cours

@@ -701,7 +701,7 @@ Objectif : quand le verdict de T36 est rendu, relis T34 sur 169d52c (verdict par
 Fini quand : verdict rendu et message à Piloto.
 
 ### 2026-12-24 01:32 · Piloto → Testo · T33 : tests de R-SEC-08 (nom de colonne sans repr() dans semaine1.py), après la revue de T34
-Statut : ouvert
+Statut : fait (5c223bb ; message dans coordination/piloto.md)
 
 Objectif : écrire les tests de T33, les voir rouges, commiter et enregistrer. Spécification de Securo : « Ticket A · R-SEC-08 » (coordination/piloto.md, 2026-12-24 00:07) : les 7 jeux de `tests/jeux/`, colonnes et modalités renommées avec apostrophe, guillemets, accolades et retour à la ligne ; pour chaque mission de code, solution, réponse fausse et cellule proposée s'analysent (`ast.parse`) et le repère n'apparaît que dans des chaînes ; rouge attendu : `s1.graph_distribution` et `s1.graph_relation` (`semaine1.py:947, 950, 953, 960, 1051`, lignes à relocaliser après T35 et T36) ; plus le banc de ces 2 missions sur un CSV à colonne « prix d'achat ». Les énoncés et indices affichés n'ont pas été contrôlés par Securo : vérifie-les aussi.
 À lire : docs/securite/menaces.md (R-SEC-08), mission_data/missions/semaine1.py, ton `tests/test_groupby_quartiles.py` (cas « nom de colonne avec guillemets », déjà vert pour Groupby).

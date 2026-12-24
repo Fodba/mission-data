@@ -1,0 +1,18 @@
+{
+  "ticket": "T33",
+  "branche": "feature/securite-repr-colonnes",
+  "tour": 0,
+  "historique": [],
+  "debut": "2026-12-24T00:52:11.911Z",
+  "tests": {
+    "empreintes": {
+      "tests/test_noms_hostiles.py": "6db1bf123d2913e4279c22e0376efc46d755bc9a"
+    },
+    "commit": "5c223bb2541b09436b39d3c135364caab3561dc2",
+    "tour": 0,
+    "rouge": true,
+    "raison": null,
+    "quand": "2026-12-24T00:54:36.444Z"
+  },
+  "etat": "code"
+}

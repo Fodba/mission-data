@@ -200,3 +200,5 @@
 {"quand":"2026-12-24T00:39:31.725Z","type":"outil","id":"1798072771376-12872","action":"verdict","ok":true,"ms":345,"agent":"testo","ticket":"T34"}
 {"quand":"2026-12-24T00:39:48.678Z","type":"refus","agent":"piloto","ticket":"T34","regle":"harnais","texte":"Harnais : outils/revue.mjs se lance seule sur la ligne, écrite en clair (node outils/revue.mjs <action> …), ni dans un script, ni par un autre outil."}
 {"quand":"2026-12-24T00:39:52.308Z","type":"outil","id":"1798072791958-13808","action":"mineurs","ok":false,"ms":344,"agent":"piloto","ticket":"T34","texte":"aucun point mineur à reporter"}
+{"quand":"2026-12-24T00:52:11.597Z","type":"debut","id":"1798073531315-11436","action":"tests","agent":"testo","ticket":"T33"}
+{"quand":"2026-12-24T00:54:36.482Z","type":"outil","id":"1798073531315-11436","action":"tests","ok":true,"ms":145166,"agent":"testo","ticket":"T33"}

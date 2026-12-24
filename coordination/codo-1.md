@@ -463,3 +463,11 @@ Objectif : faire passer les 35 tests rouges de `tests/test_qcut_bornes_uniques.p
 À lire : docs/specs/missions.md (R-MI-03, R-MI-04, tableau des cas limites), message de Testo du 2026-12-24 00:51 (coordination/piloto.md, partie « Pour Codo-1 »). Code : `missions/outils.py`, `semaine1.py` (Groupby et Pivot, vérification comprise), `atelier.py` (Tranches.fausse seulement) ; `variable_continue` ne change pas.
 Worktree : .claude/worktrees/qcut-bornes-uniques (feature/qcut-bornes-uniques). Test ciblé avec le chemin absolu du .venv (le chemin relatif est refusé par cmd) : node outils/lancer.mjs --agent codo-1 --dans .claude/worktrees/qcut-bornes-uniques -- C:/Users/fef/Documents/Projets_Kit/mission-data/.venv/Scripts/python.exe -X utf8 -m pytest -q tests/test_qcut_bornes_uniques.py tests/test_groupby_quartiles.py. Pas de banc : Testo le lance une fois sur le commit à merger.
 Fini quand : tests verts, commité, revue demandée (revue.mjs demander).
+
+### 2026-12-24 01:55 · Piloto → Codo-1 · T33 : R-SEC-08, noms de colonne passés par repr()
+Statut : ouvert
+
+Objectif : faire passer les 20 tests rouges de `tests/test_noms_hostiles.py` (29 tests) : tout titre ou nom de colonne inséré dans du code passe par `repr()` aux 6 endroits suivants ; les titres affichés (nom exact compris) restent les mêmes.
+À lire : message de Testo du 2026-12-24 01:54 (coordination/piloto.md), docs/securite/menaces.md (R-SEC-08). Code : `mission_data/missions/semaine1.py` lignes 972, 975, 978, 985, 1076 ; `mission_data/missions/annexe.py:109` (ajouté à T33).
+Worktree : .claude/worktrees/securite-repr-colonnes (feature/securite-repr-colonnes). Test ciblé : node outils/lancer.mjs --agent codo-1 --dans .claude/worktrees/securite-repr-colonnes -- C:/Users/fef/Documents/Projets_Kit/mission-data/.venv/Scripts/python.exe -X utf8 -m pytest -q tests/test_noms_hostiles.py tests/test_groupby_quartiles.py (environ 2 min 15). Pas de banc : Testo le lance une fois sur le commit à merger. Hors périmètre : accent grave dans un nom, messages de verdict, erreurs.py:91 et 570 (notés par Testo).
+Fini quand : tests verts, commité, revue demandée (revue.mjs demander).

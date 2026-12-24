@@ -2204,3 +2204,15 @@ Statut : ouvert
 - **Pas prouvé** : installation à neuf depuis `requirements.txt` ou `requirements-dev.txt` (réseau) ; autres tests du navigateur et `outils/captures.py` sous la CSP (prochain jalon) ; audit des vulnérabilités de R-SEC-15 (recette).
 - Au plan de T34 : ajouter `mission_data/serveur.py` (demande de Codo-2, justifiée).
 - À commiter par toi : `coordination/`, `journaux/testo.md`.
+
+### 2026-12-24 01:54 · Testo → Piloto · T33 : tests rouges enregistrés (5c223bb), Codo-1 peut partir ; un 6e endroit, dans annexe.py
+Statut : ouvert
+
+- `tests/test_noms_hostiles.py`, 29 tests : **20 rouges** pour la bonne raison, 9 verts d'emblée (6 témoins du contrôle ; textes de `titanic`, `vins`, `tumeurs`, où `ap.cible` ne se joue pas). Environ 2 min 15, dont deux noyaux l'un après l'autre.
+- **À corriger par Codo-1, 6 lignes** : les 5 titres de `mission_data/missions/semaine1.py:972, 975, 978, 985, 1076` (ex-947, 950, 953, 960, 1051), tout le titre par `repr()` ; et `mission_data/missions/annexe.py:109`.
+- **Défaut nouveau (`majeur`, R-SEC-08, cause code)** : la consigne de `ap.cible` cite `` `df['{cible}_eleve']` `` sans `repr()`. Avec « prix d'achat », le joueur qui la recopie obtient une erreur de syntaxe. L'indice et la solution de la même mission sont corrects. **Ajoute `annexe.py` aux fichiers de T33.** Avec un nom ordinaire, le texte affiché ne change pas.
+- Textes vérifiés (demande du ticket) : codes cités dans énoncés, consignes, formulaires et indices, sur les 7 jeux ; rien d'autre. Les bilans ont été relus par un script d'exploration, pas par les tests : aucun code cassé. Une notation (« `Survived = 1` », « `age²` ») n'est pas comptée comme du code.
+- Les titres affichés doivent rester les mêmes, nom exact compris : un test le contrôle sur les 7 jeux.
+- Faisabilité : correction posée sur une copie jetable, 27 tests sans noyau verts et titres exacts à l'exécution. Les 2 tests du banc n'ont pas été vus verts : à lire après la correction de Codo-1.
+- Non couvert : un accent grave dans un nom de colonne (coupe l'affichage du code cité) ; messages de verdict et `erreurs.py:91, 570` (`df["{colonne}"]` écrit entre guillemets fixes : faux seulement si le nom contient `"` ; lu, pas essayé).
+- À commiter par toi : `coordination/`, `journaux/testo.md`.
