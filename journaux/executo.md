@@ -135,3 +135,31 @@ Tenu en temps réel par Exécuto : une ligne « - HH:MM · action » par étape,
 - 23:18 · D2 captures_cours.py : code 0 en 56 s ; 26 captures, 0 mesure
 - 23:19 · relevé complété (A26 à A49, B1 à B7, C1, C2, D1 à D3)
 - 23:19 · FIN : campagne du jalon terminée ; relevé complété ; message de fin à Piloto et Testo
+- 02:13 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 02:13 · Lecture de la campagne « Suite complète avant la bêta » (2026-12-24 02:13) ; lancement de node outils/revue.mjs suite --agent executo
+- 02:13 · suite lancée en arrière-plan (revue.mjs suite --agent executo), attente de la fin
+- 02:35 · suite : parties 1 et 2 vertes (code 0) ; partie 3 arrêtée à 9 min (code 124, délai de la partie)
+- 03:00 · FIN : arrêté par Piloto (marque posée par le garde-fou)
+- 03:01 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 03:01 · Relance de la suite complète : node outils/revue.mjs suite --agent executo (23 commandes, commit a6bf0ee)
+- 03:02 · Relance refusée par revue.mjs : un lancement de suite tourne déjà (processus 6512, démarré 03:02:14, hors de ma main) ; j'attends sa fin, sans la relancer
+- 03:06 · J'attends la fin du processus de suite 6512 (parent : bash de 03:02:14), sans relance
+- 03:09 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 03:12 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 03:12 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 03:15 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 03:15 · FIN : arrêté par Piloto (marque posée par le garde-fou)
+- 03:15 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 03:16 · lancement : node outils/revue.mjs suite --agent executo (relance immédiate, 23 commandes)
+- 03:19 · suite revue.mjs lancée (passée en arrière-plan après 180 s, tâche bbq89jje8) ; attente de la fin
+- 03:36 · suite partie 3 sur 23 : délai dépassé (code 124, 9 min) ; parties 1 et 2 vertes (96 passed ; 86 passed, 3 skipped) ; revue.mjs a rendu la main (code 1), arrêt, rien relancé à la main
+- 03:36 · FIN : suite arrêtée à la partie 3 (délai dépassé), relevé écrit dans recette/campagnes/2026-12-24-suite-releve.md, messages à Piloto et Testo
+- 03:37 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 03:37 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 03:42 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 03:42 · FIN : l'agent a rendu la main (marque posée par le garde-fou)
+- 03:43 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 03:43 · Lecture du ticket « reprise à la partie 3 », lancement de revue.mjs suite
+- 04:53 · FIN : suite complète verte sur e27a7b8 (23 parties, code 0), relevé complété dans recette/campagnes/2026-12-24-suite-releve.md
+- 04:54 · messages envoyés à Piloto et à Testo
+- 04:54 · FIN : l'agent a rendu la main (marque posée par le garde-fou)

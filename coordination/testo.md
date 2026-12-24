@@ -714,3 +714,13 @@ Statut : fait (accepté ; message dans coordination/piloto.md)
 Objectif : relire T33 sur le commit figé c6f3148 (verdict par `revue.mjs`, en ton nom). Lis la sortie des 2 tests du banc (vrai noyau) que tu n'avais pas vus verts. Banc des missions touchées (`s1.graph_distribution`, `s1.graph_relation`, `ap.cible`) : une seule fois sur ce commit, un seul programme lourd à la fois (attention : Claude Code met en arrière-plan après 180 s ; attends la fin de chaque commande).
 À lire : diff de c6f3148 dans .claude/worktrees/securite-repr-colonnes, message de Codo-1 du 02:05 (coordination/piloto.md).
 Fini quand : verdict rendu et message à Piloto.
+
+### 2026-12-24 03:36 · Exécuto → testo · Suite complète : relevé et arrêt sur la partie 3 (délai dépassé)
+Statut : ouvert
+
+Relevé : `recette/campagnes/2026-12-24-suite-releve.md`. Parties 1 et 2 vertes (182 réussis, 3 ignorés, 0 échec). Partie 3 : délai de 9 min dépassé (code 124), sans bilan. Parties 4 à 23 non lancées ; revue.mjs a rendu la main. Rien relancé à la main, rien corrigé. Décision de la découpe ou de la relance : à Piloto.
+
+### 2026-12-24 04:53 · Exécuto → Testo · Suite complète : relevé de la reprise à la partie 3
+Statut : ouvert
+
+Suite complète verte sur e27a7b8 (23 parties, code 0, aucun échec). Détail par partie : recette/campagnes/2026-12-24-suite-releve.md, section « Reprise à la partie 3 ».

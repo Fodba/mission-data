@@ -14,7 +14,7 @@
     "quand": "2026-12-23T23:23:44.017Z"
   },
   "suite": {
-    "commit": "4034478a486e06b46192f3684abf0c1cd79545ca",
+    "commit": "a6bf0eee760c3f9a4ee1b32e6298b01bda2dbc85",
     "commandes": [
       ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_accueil_rapide.py tests/test_aide_bac.py tests/test_aucun_mode_non_confine.py tests/test_bac_confinement.py tests/test_bac_droits.py",
       ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_bac_lancement.py tests/test_bac_prealables.py tests/test_bac_preambule.py tests/test_bac_session.py tests/test_barre_haut.py",
@@ -37,23 +37,129 @@
       ".venv\\Scripts\\python.exe -X utf8 -B -m tests.banc logements_fr",
       ".venv\\Scripts\\python.exe -X utf8 -B -m tests.banc ventes",
       ".venv\\Scripts\\python.exe -X utf8 -B outils/captures.py .tmp/suite/parcours",
-      ".venv\\Scripts\\python.exe -X utf8 -B outils/captures_code.py .tmp/suite/code"
+      ".venv\\Scripts\\python.exe -X utf8 -B outils/captures_code.py .tmp/suite/code",
+      ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_csp_dependances.py tests/test_groupby_quartiles.py tests/test_noms_hostiles.py tests/test_qcut_bornes_uniques.py"
     ],
     "faites": [
       {
         "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_accueil_rapide.py tests/test_aide_bac.py tests/test_aucun_mode_non_confine.py tests/test_bac_confinement.py tests/test_bac_droits.py",
-        "ms": 243446,
-        "quand": "2026-12-24T01:17:54.136Z"
+        "ms": 195309,
+        "quand": "2026-12-24T02:19:33.366Z"
       },
       {
         "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_bac_lancement.py tests/test_bac_prealables.py tests/test_bac_preambule.py tests/test_bac_session.py tests/test_barre_haut.py",
-        "ms": 454792,
-        "quand": "2026-12-24T01:25:28.977Z"
+        "ms": 324120,
+        "quand": "2026-12-24T02:24:57.556Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_barre_pages_longues.py tests/test_cours_api.py tests/test_cours_contenu.py tests/test_cours_copie_attention.py tests/test_cours_lints.py tests/test_echange.py",
+        "ms": 492035,
+        "quand": "2026-12-24T02:52:00.787Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_canal_noyau.py tests/test_erreurs_lexique.py tests/test_erreurs_verdict.py tests/test_noyau.py tests/test_page_jeton.py",
+        "ms": 580070,
+        "quand": "2026-12-24T03:01:40.909Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_cours_copie_carnet.py tests/test_cours_generer.py tests/test_cours_page.py",
+        "ms": 168282,
+        "quand": "2026-12-24T03:04:29.246Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_demarrage_noyau.py tests/test_erreurs_client.py",
+        "ms": 202547,
+        "quand": "2026-12-24T03:07:51.832Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_erreurs_cellules.py tests/test_erreurs_jeu.py",
+        "ms": 106814,
+        "quand": "2026-12-24T03:09:38.690Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_expression_mission.py tests/test_figures.py tests/test_import_durci.py tests/test_mise_en_page_cellule.py",
+        "ms": 284320,
+        "quand": "2026-12-24T03:14:23.046Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_mission_indisponible.py tests/test_noyaux_des_parties.py",
+        "ms": 293101,
+        "quand": "2026-12-24T03:19:16.180Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_noyau_echange.py tests/test_page_reseau.py tests/test_panneaux_lateraux.py tests/test_parcours_recit.py",
+        "ms": 351083,
+        "quand": "2026-12-24T03:25:07.308Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_pare_feu_script.py tests/test_partie.py tests/test_preparation_noyau.py tests/test_recit.py",
+        "ms": 182972,
+        "quand": "2026-12-24T03:28:10.366Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_rendu.py tests/test_rendu_cours.py tests/test_rendu_missions.py tests/test_securite_api.py tests/test_serveur.py",
+        "ms": 318309,
+        "quand": "2026-12-24T03:33:28.713Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_sonde_reseau.py tests/test_travail_non_fiable.py",
+        "ms": 49635,
+        "quand": "2026-12-24T03:34:18.384Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m tests.banc assurance",
+        "ms": 155091,
+        "quand": "2026-12-24T03:36:53.520Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m tests.banc titanic",
+        "ms": 140839,
+        "quand": "2026-12-24T03:39:14.396Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m tests.banc diabete",
+        "ms": 79757,
+        "quand": "2026-12-24T03:40:34.198Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m tests.banc vins",
+        "ms": 63330,
+        "quand": "2026-12-24T03:41:37.571Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m tests.banc tumeurs",
+        "ms": 79504,
+        "quand": "2026-12-24T03:42:57.112Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m tests.banc logements_fr",
+        "ms": 94110,
+        "quand": "2026-12-24T03:44:31.246Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m tests.banc ventes",
+        "ms": 93525,
+        "quand": "2026-12-24T03:46:04.800Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B outils/captures.py .tmp/suite/parcours",
+        "ms": 83681,
+        "quand": "2026-12-24T03:47:28.516Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B outils/captures_code.py .tmp/suite/code",
+        "ms": 33885,
+        "quand": "2026-12-24T03:48:02.434Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_csp_dependances.py tests/test_groupby_quartiles.py tests/test_noms_hostiles.py tests/test_qcut_bornes_uniques.py",
+        "ms": 216921,
+        "quand": "2026-12-24T03:51:39.382Z"
       }
     ],
     "echecs": 0,
-    "ok": false,
-    "quand": "2026-12-24T01:25:28.980Z"
+    "ok": true,
+    "quand": "2026-12-24T03:51:39.385Z"
   },
   "audit": {
     "commit": "4034478a486e06b46192f3684abf0c1cd79545ca",

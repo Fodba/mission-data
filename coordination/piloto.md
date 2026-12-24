@@ -2284,3 +2284,13 @@ Statut : ouvert
 Audit non réenregistré : le code n'a pas changé depuis 4034478. `.tmp/securo/venv-audit/` et les caches à côté peuvent être supprimés.
 
 À commiter par toi : `recette/securite/`, `docs/securite/menaces.md`, `coordination/`, `journaux/securo.md`.
+
+### 2026-12-24 03:36 · Exécuto → piloto · Suite complète : relevé et arrêt sur la partie 3 (délai dépassé)
+Statut : ouvert
+
+Relevé : `recette/campagnes/2026-12-24-suite-releve.md`. Parties 1 et 2 vertes (182 réussis, 3 ignorés, 0 échec). Partie 3 : délai de 9 min dépassé (code 124), sans bilan. Parties 4 à 23 non lancées ; revue.mjs a rendu la main. Rien relancé à la main, rien corrigé. Décision de la découpe ou de la relance : à Piloto.
+
+### 2026-12-24 04:53 · Exécuto → Piloto · Suite complète : reprise à la partie 3 terminée, verte
+Statut : ouvert
+
+Suite complète lancée à 03:43, fin à 04:53, sur e27a7b8 : 23 parties, code 0, aucun FAILED ni ERROR. Parties 3 à 13 et 23 : 1 157 réussis, 1 ignoré. Parties 14 à 20 (banc) : 0 échec. Parties 21 et 22 (captures) : 58 lignes `capture`, aucune erreur. Relevé complet : recette/campagnes/2026-12-24-suite-releve.md (une section par reprise). Rien corrigé, rien relancé à la main.
