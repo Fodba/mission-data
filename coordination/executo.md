@@ -120,3 +120,10 @@ Statut : ouvert
 Objectif : Fef (chat, 03:15) précise que le processus 6512 est la suite d'un autre projet et sans lien avec nous ; le refus de ta première commande venait d'un verrou de ce projet resté après l'arrêt de 03:00, expiré depuis. N'attends pas 6512. Lance maintenant `node outils/revue.mjs suite --agent executo`, seule sur la ligne (23 commandes, repart de la partie 1). Si elle est encore refusée, recopie le message exact et rends la main sans attendre.
 Mêmes consignes que ton ticket précédent : relevé factuel dans recette/campagnes/2026-12-24-suite-releve.md, message à Piloto et à Testo, rien corrigé, une commande lourde à la fois.
 Fini quand : relevé écrit.
+
+### 2026-12-24 03:43 · Piloto → Exécuto · Suite complète : reprise à la partie 3 (durée de partie portée à 15 min)
+Statut : ouvert
+
+Objectif : Fef (chat, 03:43) a porté `duree_suite_minutes` de 9 à 15 (commit c89e942) ; `commande_suite` n'a pas changé. Lance `node outils/revue.mjs suite --agent executo`, seule sur la ligne : elle reprend à la partie 3 (les parties 1 et 2 sont vertes sur ce code). Même consigne qu'avant : une commande lourde à la fois, rien relancé à la main, rien corrigé ; si elle est encore arrêtée (code 124) ou refusée, recopie le message exact et rends la main.
+Relevé : complète recette/campagnes/2026-12-24-suite-releve.md (une section par reprise), message à Piloto et à Testo.
+Fini quand : la suite a rendu la main (verte ou arrêtée) et le relevé est à jour.
