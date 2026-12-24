@@ -410,3 +410,7 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 01:46 · T33 : tests/test_noms_hostiles.py écrit, premier lancement ; 6e endroit trouvé (annexe.py:109, consigne de ap.cible)
 - 01:54 · T33 : 20 rouges, 9 verts d'emblée, commit 5c223bb, enregistrés par revue.mjs ; message à Piloto
 - 01:54 · FIN : tests de T33 enregistrés, Codo-1 peut coder (semaine1.py et annexe.py:109) ; rien en cours
+- 02:06 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 02:06 · T33 : revue tour 1 (c6f3148) commencée
+- 02:11 · T33 tour 1 (c6f3148) : 29 tests verts dont 2 au vrai noyau, banc 18 missions 0 échec, textes identiques à dev ; verdict accepté, 1 mineur ; message à Piloto
+- 02:11 · FIN : T33 accepté (c6f3148), merge ouvert ; rien en cours

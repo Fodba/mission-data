@@ -1,7 +1,7 @@
 {
   "ticket": "T33",
   "branche": "feature/securite-repr-colonnes",
-  "tour": 0,
+  "tour": 1,
   "historique": [],
   "debut": "2026-12-24T00:52:11.911Z",
   "tests": {
@@ -14,5 +14,47 @@
     "raison": null,
     "quand": "2026-12-24T00:54:36.444Z"
   },
-  "etat": "code"
+  "etat": "accepte",
+  "commit": "c6f3148c1e19019c9ebbbdab9e985c8089d2283c",
+  "relecteurs": [
+    "testo",
+    "concepto"
+  ],
+  "verdicts": {
+    "concepto": {
+      "defauts": [],
+      "commit": "c6f3148c1e19019c9ebbbdab9e985c8089d2283c",
+      "quand": "2026-12-24T01:07:02.768Z"
+    },
+    "testo": {
+      "defauts": [
+        {
+          "gravite": "mineur",
+          "cause": "code",
+          "fichier": "mission_data/erreurs.py:91",
+          "constat": "Antérieur à T33. Colonne avec deux espaces de suite ou un retour à la ligne (« prix  achat ») : pour `df.prix_achat`, l'aide propose `df[\"prix achat\"]`, un nom qui n'existe pas, car _coupe réduit les blancs.",
+          "correction": "Dans le code proposé, écrire le nom exact par repr() ; garder _coupe pour les textes.",
+          "test": "Pour la colonne « prix  achat », le code proposé par l'entrée attribut-colonne s'analyse et désigne le nom exact de la colonne.",
+          "reporte": true
+        }
+      ],
+      "commit": "c6f3148c1e19019c9ebbbdab9e985c8089d2283c",
+      "quand": "2026-12-24T01:11:36.443Z"
+    }
+  },
+  "demande": "2026-12-24T01:03:46.797Z",
+  "contenu_nouveau": 0,
+  "regles_securite": {
+    "corriger": "grave",
+    "tours": 1
+  },
+  "voisins": {
+    "lances": [
+      "tests/test_cours_copie_attention.py"
+    ]
+  },
+  "accepte": "2026-12-24T01:11:36.446Z",
+  "acceptes": [
+    "c6f3148c1e19019c9ebbbdab9e985c8089d2283c"
+  ]
 }

@@ -202,3 +202,9 @@
 {"quand":"2026-12-24T00:39:52.308Z","type":"outil","id":"1798072791958-13808","action":"mineurs","ok":false,"ms":344,"agent":"piloto","ticket":"T34","texte":"aucun point mineur à reporter"}
 {"quand":"2026-12-24T00:52:11.597Z","type":"debut","id":"1798073531315-11436","action":"tests","agent":"testo","ticket":"T33"}
 {"quand":"2026-12-24T00:54:36.482Z","type":"outil","id":"1798073531315-11436","action":"tests","ok":true,"ms":145166,"agent":"testo","ticket":"T33"}
+{"quand":"2026-12-24T01:00:45.535Z","type":"debut","id":"1798074045295-9208","action":"demander","agent":"codo","ticket":"T33"}
+{"quand":"2026-12-24T01:03:46.978Z","type":"outil","id":"1798074045295-9208","action":"demander","ok":true,"ms":181683,"agent":"codo","ticket":"T33"}
+{"quand":"2026-12-24T01:06:47.391Z","type":"refus","agent":"concepto","ticket":null,"regle":"harnais","texte":"Harnais : Concepto n'a le shell que pour lire (git, date, ls, wc, cat, head, tail, grep, dans Bash, sans redirection ; en PowerShell, git et Get-Date) et rendre"}
+{"quand":"2026-12-24T01:07:02.832Z","type":"outil","id":"1798074422019-3500","action":"verdict","ok":true,"ms":804,"agent":"concepto","ticket":"T33"}
+{"quand":"2026-12-24T01:11:36.482Z","type":"outil","id":"1798074695936-13148","action":"verdict","ok":true,"ms":545,"agent":"testo","ticket":"T33"}
+{"quand":"2026-12-24T01:12:03.209Z","type":"outil","id":"1798074722794-14100","action":"mineurs","ok":true,"ms":410,"agent":"piloto","ticket":"T33"}
