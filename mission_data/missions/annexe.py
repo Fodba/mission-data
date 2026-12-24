@@ -106,7 +106,8 @@ class CibleDerivee(Mission):
                 "nouvelle cible.")
 
     def consigne(self, ctx):
-        return f"`df['{ctx.annexe.cible}']` (0/1) ; `part` : la proportion de 1 ; `interdite` : le nom de la colonne à exclure."
+        # Le joueur recopie ce code : le nom, tiré du CSV, passe par repr() (R-SEC-08).
+        return f"`df[{ctx.annexe.cible!r}]` (0/1) ; `part` : la proportion de 1 ; `interdite` : le nom de la colonne à exclure."
 
     def indices(self, ctx):
         t = ctx.annexe

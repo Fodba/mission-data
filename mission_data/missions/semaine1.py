@@ -967,22 +967,27 @@ class GraphDistribution(Mission):
     def solution(self, ctx):
         g = self.groupe(ctx)
         c = ctx.cible
+        # Le titre entier passe par repr(), pas seulement le nom : un nom du CSV peut contenir une apostrophe ou un
+        # retour à la ligne, qui casserait la chaîne et laisserait son texte s'exécuter (R-SEC-08).
         if ctx.regression:
+            titre1 = f"Distribution de {c}"
             l1 = f"axes[0].hist(df[{c!r}].dropna(), bins=40, color='#2a6f6f')"
-            t1 = f"axes[0].set(title='Distribution de {c}', xlabel={c!r}, ylabel='Effectif')"
+            t1 = f"axes[0].set(title={titre1!r}, xlabel={c!r}, ylabel='Effectif')"
             if g:
+                titre2 = f"{c} selon {g}"
                 l2 = f"df.boxplot(column={c!r}, by={g!r}, ax=axes[1])"
-                t2 = f"axes[1].set(title='{c} selon {g}', xlabel={g!r}, ylabel={c!r})"
+                t2 = f"axes[1].set(title={titre2!r}, xlabel={g!r}, ylabel={c!r})"
             else:
+                titre2 = f"Dispersion de {c}"
                 l2 = f"axes[1].boxplot(df[{c!r}].dropna())"
-                t2 = f"axes[1].set(title='Dispersion de {c}', xlabel='', ylabel={c!r})"
-                t2 = t2.replace("xlabel=''", "xlabel='Ensemble'")
+                t2 = f"axes[1].set(title={titre2!r}, xlabel='Ensemble', ylabel={c!r})"
         else:
             v = ctx.colonne_la_plus_liee()
+            titre2 = f"{v} selon la classe"
             l1 = f"df[{c!r}].value_counts().plot.bar(ax=axes[0], color='#2a6f6f')"
             t1 = f"axes[0].set(title='Effectif par classe', xlabel={c!r}, ylabel='Effectif')"
             l2 = f"df.boxplot(column={v!r}, by={c!r}, ax=axes[1])"
-            t2 = f"axes[1].set(title='{v} selon la classe', xlabel={c!r}, ylabel={v!r})"
+            t2 = f"axes[1].set(title={titre2!r}, xlabel={c!r}, ylabel={v!r})"
         return code("fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))", l1, t1, l2, t2, "fig.suptitle('')",
                     "plt.tight_layout()")
 
@@ -1071,9 +1076,10 @@ class GraphRelation(Mission):
     def solution(self, ctx):
         x, y, hue = self._xy_hue(ctx)
         h = f", hue={hue!r}" if hue else ""
+        titre = f"{y} selon {x}"  # inséré par repr() : les noms viennent du CSV (R-SEC-08)
         return code("import seaborn as sns", "fig, axes = plt.subplots(1, 2, figsize=(13, 5))",
                     f"sns.scatterplot(data=df, x={x!r}, y={y!r}{h}, ax=axes[0], s=18)",
-                    f"axes[0].set(title='{y} selon {x}', xlabel={x!r}, ylabel={y!r})",
+                    f"axes[0].set(title={titre!r}, xlabel={x!r}, ylabel={y!r})",
                     "sns.heatmap(df[colonnes_num].corr(), annot=True, fmt='.2f', cmap='vlag', center=0, ax=axes[1])",
                     "axes[1].set(title='Corrélations entre variables numériques', xlabel='Variable', ylabel='Variable')",
                     "plt.tight_layout()")
