@@ -22,6 +22,9 @@ Chaque requête HTTP passe trois contrôles, dans cet ordre, avant toute route :
    préliminaire CORS, que le serveur n'accorde jamais) et, si elle a un corps, le type de contenu attendu par
    la route (JSON, sauf l'import en multipart) ; sinon 403 ou 415.
 
+Toute réponse porte en plus `ENTETES_PROTECTION` (R-SEC-10) : si du HTML venu d'un CSV ou d'une cellule passait un
+jour l'échappement de la page, le navigateur refuserait d'exécuter ce qu'il contient.
+
 Les pages publiques restent servies sans session pour que la page puisse dire au joueur quoi faire quand sa
 session a expiré (docs/criteres-comprehension.md, C-13).
 """
@@ -30,9 +33,10 @@ from __future__ import annotations
 import secrets
 from dataclasses import dataclass
 
+from starlette.datastructures import MutableHeaders
 from starlette.requests import cookie_parser
 from starlette.responses import JSONResponse
-from starlette.types import ASGIApp, Receive, Scope, Send
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 ENTETE_APPLICATION = "x-mission-data"
 """En-tête propre à l'application, ajouté par `api()` dans `web/js/outils.js` (nom en minuscules, comme en ASGI)."""
@@ -49,6 +53,24 @@ protégée sans qu'on ait à y penser."""
 MESSAGE_SESSION = ("Cette page n'est plus reliée au jeu : relancez Mission Data, "
                    "qui ouvre une nouvelle adresse à chaque lancement.")
 MESSAGE_INTERSITES = "Requête refusée : elle ne vient pas de la page du jeu."
+
+ENTETES_PROTECTION = {
+    "Content-Security-Policy": "; ".join((
+        "default-src 'self'",
+        "script-src 'self'",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data:",
+        "connect-src 'self'",
+        "object-src 'none'",
+        "base-uri 'none'",
+        "frame-ancestors 'none'",
+        "form-action 'self'",
+    )),
+    "X-Content-Type-Options": "nosniff",
+}
+"""En-têtes de chaque réponse (R-SEC-10). Deux sources sortent de `'self'` : les styles en ligne, que CodeMirror et la
+page posent, et les images `data:`, forme sous laquelle arrivent les figures des cellules. Une violation se corrige dans
+la page, jamais en élargissant cette politique."""
 
 
 @dataclass(frozen=True)
@@ -154,7 +176,11 @@ class Garde:
 
 
 class MiddlewareGarde:
-    """Middleware ASGI qui applique `Garde.examiner` à chaque requête HTTP, avant le routage.
+    """Middleware ASGI qui applique `Garde.examiner` à chaque requête HTTP, avant le routage, et pose
+    `ENTETES_PROTECTION` sur chaque réponse qui le traverse, refus compris.
+
+    Une seule réponse ne le traverse pas : le 500 d'une exception imprévue, que Starlette fabrique à l'extérieur des
+    middlewares ajoutés. `serveur._erreur_imprevue` y pose les mêmes en-têtes.
 
     Écrit en ASGI pur (et non en `BaseHTTPMiddleware`) : il ne touche pas au corps de la requête, qui n'est donc
     ni lu ni écrit sur le disque quand la requête est refusée.
@@ -175,11 +201,23 @@ class MiddlewareGarde:
             await send({"type": "websocket.close", "code": 1008})
             return
         if scope["type"] == "http":
+            send = _avec_protection(send)
             refus = self.garde.examiner(scope["method"], scope["path"], scope["headers"])
             if refus is not None:
                 await JSONResponse({"detail": refus.message}, status_code=refus.statut)(scope, receive, send)
                 return
         await self.app(scope, receive, send)
+
+
+def _avec_protection(send: Send) -> Send:
+    """`send` qui ajoute `ENTETES_PROTECTION` au départ de la réponse. Un en-tête déjà posé est remplacé : deux
+    politiques sur une réponse se cumuleraient dans le navigateur."""
+    async def envoyer(message: Message) -> None:
+        if message["type"] == "http.response.start":
+            MutableHeaders(scope=message).update(ENTETES_PROTECTION)
+        await send(message)
+
+    return envoyer
 
 
 def _publique(chemin: str) -> bool:

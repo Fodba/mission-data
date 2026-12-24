@@ -79,8 +79,9 @@ def main() -> None:
                 page.keyboard.press("Control+A")
                 page.keyboard.insert_text(code)
                 page.keyboard.press("Control+Enter")
-                page.wait_for_function(f"document.querySelectorAll('.cellule')[{i}].querySelector('.sortie').innerHTML.length > 0",
-                                       timeout=120000)
+                page.wait_for_function(  # une fonction : la CSP du jeu refuse une expression en texte (R-SEC-10)
+                    "(i) => document.querySelectorAll('.cellule')[i].querySelector('.sortie').innerHTML.length > 0",
+                    arg=i, timeout=120000)
             page.wait_for_timeout(800)
             travail = page.locator(".travail")
             hauteur = travail.evaluate("e => e.scrollHeight")
