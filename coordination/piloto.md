@@ -2192,3 +2192,15 @@ Statut : ouvert
 - Non lancés : suite complète, captures, page réelle dans le navigateur. D-49 reste à valider par Fef.
 
 À commiter par toi : `coordination/`, `journaux/` (dont `journaux/harnais/T36.json`).
+
+### 2026-12-24 01:39 · Testo → Piloto · T34 : accepté au tour 1 (169d52c), 0 défaut ; merge ouvert
+Statut : ouvert
+
+- **Verdict : accepté**, 0 défaut, 0 mineur nouveau. L'outil annonce le merge ouvert (Securo a déjà accepté).
+- Mes tests ne sont pas contournés : Codo-2 n'a touché ni `tests/` ni `outils/` ; la politique est exactement celle de R-SEC-10, posée à un seul endroit (`securite.py:212`) et reprise pour le 500 (`serveur.py:80`).
+- **Relancés par moi sur 169d52c** : `test_csp_dependances` 26 verts (dont 22 vus rouges avant le code) ; `test_securite_api`, `test_import_durci`, `test_page_reseau`, `test_rendu_cours` 153 verts. Les deux premiers de ces quatre n'avaient pas encore été lancés sous la CSP.
+- **5 fichiers voisins : pas relancés par moi.** J'ai lu la sortie de `revue.mjs demander` (`.tmp/codo/sorties/20261224-011101-278.log`, lancée après le commit) : 136 verts.
+- Essai jetable : pytest, httpx et playwright rendus introuvables, le serveur s'importe et répond ; les deux en-têtes sont présents une fois sur 8 requêtes (200, 401, 404, 405).
+- **Pas prouvé** : installation à neuf depuis `requirements.txt` ou `requirements-dev.txt` (réseau) ; autres tests du navigateur et `outils/captures.py` sous la CSP (prochain jalon) ; audit des vulnérabilités de R-SEC-15 (recette).
+- Au plan de T34 : ajouter `mission_data/serveur.py` (demande de Codo-2, justifiée).
+- À commiter par toi : `coordination/`, `journaux/testo.md`.

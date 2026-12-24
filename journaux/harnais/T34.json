@@ -14,7 +14,7 @@
     "raison": null,
     "quand": "2026-12-24T00:05:11.038Z"
   },
-  "etat": "revue",
+  "etat": "accepte",
   "commit": "169d52cb6b467a863e4ab9bd151184994b29be00",
   "relecteurs": [
     "testo",
@@ -25,6 +25,11 @@
       "defauts": [],
       "commit": "169d52cb6b467a863e4ab9bd151184994b29be00",
       "quand": "2026-12-24T00:21:02.008Z"
+    },
+    "testo": {
+      "defauts": [],
+      "commit": "169d52cb6b467a863e4ab9bd151184994b29be00",
+      "quand": "2026-12-24T00:39:31.689Z"
     }
   },
   "demande": "2026-12-24T00:17:22.450Z",
@@ -41,5 +46,9 @@
       "tests/test_erreurs_cellules.py",
       "tests/test_erreurs_jeu.py"
     ]
-  }
+  },
+  "accepte": "2026-12-24T00:39:31.691Z",
+  "acceptes": [
+    "169d52cb6b467a863e4ab9bd151184994b29be00"
+  ]
 }

@@ -694,7 +694,7 @@ Objectif : quand tes tests de T34 sont enregistrés, relis T36 sur 5f4818c (verd
 Fini quand : verdict rendu et message à Piloto.
 
 ### 2026-12-24 01:19 · Piloto → Testo · T34 : revue tour 1 (169d52c), après T36
-Statut : ouvert
+Statut : fait (accepté ; message dans coordination/piloto.md)
 
 Objectif : quand le verdict de T36 est rendu, relis T34 sur 169d52c (verdict par `revue.mjs`, en ton nom). Les tests sont les tiens : vérifie surtout que le code ne les contourne pas et que les 5 fichiers voisins restent verts.
 À lire : diff de 169d52c dans .claude/worktrees/securite-csp-dependances, message de Codo-2 du 01:18 (coordination/piloto.md).

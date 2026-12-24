@@ -196,3 +196,7 @@
 {"quand":"2026-12-24T00:30:11.403Z","type":"outil","id":"1798072210669-11544","action":"verdict","ok":true,"ms":728,"agent":"testo","ticket":"T36"}
 {"quand":"2026-12-24T00:30:53.949Z","type":"refus","agent":"piloto","ticket":"T34","regle":"harnais","texte":"Harnais : merge de T36 refusé, ses points mineurs ne sont pas dans la liste : node outils/revue.mjs mineurs --ticket T36. État : node outils/revue.mjs etat --ti"}
 {"quand":"2026-12-24T00:31:03.073Z","type":"outil","id":"1798072262401-4784","action":"mineurs","ok":true,"ms":662,"agent":"piloto","ticket":"T36"}
+{"quand":"2026-12-24T00:32:02.121Z","type":"outil","action":"worktree ouvrir","ok":false,"agent":"piloto","ticket":"T33","texte":"Harnais : le plan (configuration/plan.md) ou le journal de run n'est pas à jour, une coupure maintenant ferait perdre le fil. plan, colonne État de T36 : il est"}
+{"quand":"2026-12-24T00:39:31.725Z","type":"outil","id":"1798072771376-12872","action":"verdict","ok":true,"ms":345,"agent":"testo","ticket":"T34"}
+{"quand":"2026-12-24T00:39:48.678Z","type":"refus","agent":"piloto","ticket":"T34","regle":"harnais","texte":"Harnais : outils/revue.mjs se lance seule sur la ligne, écrite en clair (node outils/revue.mjs <action> …), ni dans un script, ni par un autre outil."}
+{"quand":"2026-12-24T00:39:52.308Z","type":"outil","id":"1798072791958-13808","action":"mineurs","ok":false,"ms":344,"agent":"piloto","ticket":"T34","texte":"aucun point mineur à reporter"}

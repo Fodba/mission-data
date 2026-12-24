@@ -401,3 +401,7 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 01:22 · T36 banc : titanic, diabete, vins 0 échec ; assurance 1 échec (s3.ensembles trop lent, 164 s), bancs chevauchés par la mise en arrière-plan du harnais ; suite un par un
 - 01:30 · T36 tour 1 : banc des 7 jeux passé, 1 lenteur (assurance s3.ensembles) levée par relance seule (20 s) ; verdict accepté, message à Piloto
 - 01:30 · FIN : T36 accepté (5f4818c), merge ouvert ; rien en cours
+- 01:31 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 01:32 · T34 tour 1 (169d52c) : revue commencée
+- 01:39 · T34 tour 1 : 26 + 153 tests verts relancés, 136 voisins lus dans la sortie de l'outil, essai sans paquets de test ; verdict accepté, message à Piloto
+- 01:39 · FIN : T34 accepté (169d52c), merge ouvert ; rien en cours
