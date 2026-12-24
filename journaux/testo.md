@@ -386,3 +386,15 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 00:37 · T35 tour 1 (411aa7e) : diff relu contre R-MI-01/R-MI-02 ; lancement des tests ciblés, puis du banc
 - 00:39 · T35 tour 1 : 46 verts, banc s1.groupby 7 jeux 0 échec, verdict accepté, message à Piloto
 - 00:39 · FIN : T35 accepté (411aa7e), merge ouvert ; rien en cours
+- 00:41 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 00:42 · T36 : ticket, R-MI-03/R-MI-04 et code lus ; écriture de tests/test_qcut_bornes_uniques.py
+- 00:51 · T36 : 55 tests (35 rouges, 20 gardes verts) commités 0a7d032 et enregistrés ; 55 verts avec la règle appliquée en mémoire, 4 fautes plausibles attrapées ; message à Piloto
+- 00:51 · FIN : T36 tests d'abord rendus, Codo-1 peut coder ; rien en cours
+- 00:52 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 00:53 · T34 : ticket, R-SEC-10/15, securite.py et tests voisins lus ; écriture de tests/test_csp_dependances.py
+- 01:00 · T34 : 23 rouges / 2 gardes verts sur le code actuel ; règle appliquée en mémoire : parcours verts, le 500 échappe à MiddlewareGarde ; essai de test_page_reseau et test_rendu_cours sous la CSP en cours
+- 01:05 · T34 : 26 tests (22 rouges, 4 gardes verts) commités 4aa4f48 et enregistrés ; captures_code.py adapté à la CSP ; message à Piloto
+- 01:05 · FIN : T34 tests d'abord rendus, Codo-2 peut coder ; rien en cours
+- 01:06 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 01:06 · T36 tour 1 (5f4818c) : revue commencée, diff lu
+- 01:10 · T36 tour 1 : 101 tests ciblés verts ; essai au hasard de decoupable contre pandas, puis banc complet jeu par jeu

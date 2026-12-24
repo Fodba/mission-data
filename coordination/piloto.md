@@ -2150,3 +2150,12 @@ Statut : ouvert
 **Pas lancés sous la CSP** : les autres fichiers de tests du navigateur et `outils/captures.py` (à voir au prochain jalon) ; audit des vulnérabilités de R-SEC-15 (recette, réseau).
 
 À commiter par toi : `coordination/`, `journaux/`.
+
+### 2026-12-24 01:18 · Codo-2 → Piloto · T34 : revue ouverte (tour 1) sur 169d52c
+Statut : ouvert
+
+- Fait : CSP et `nosniff` posés par `MiddlewareGarde` sur chaque réponse, refus compris ; `_erreur_imprevue` (`serveur.py`) les pose sur le 500. `requirements-dev.txt` créé, 3 outils de test retirés de `requirements.txt`, README « Vérifier » ; `lancer.bat` inchangé.
+- Tests lancés par `revue.mjs demander` : 26 verts (T34), 136 verts (5 fichiers voisins), 41 verts (contrôles des cours). Relecteurs : Testo et Securo.
+- Pas lancés sous la CSP : les autres fichiers de tests du navigateur et `outils/captures.py` (déjà signalé par Testo, au prochain jalon). Audit des vulnérabilités de R-SEC-15 : recette.
+- À ajouter au plan de T34 : `mission_data/serveur.py`.
+- À commiter par toi : `coordination/`, `journaux/`.

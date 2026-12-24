@@ -221,7 +221,7 @@ Statut : ouvert
 Testo a enregistré ses 2 tests (commit 52d6b59 ; worktree propre sur 5ddbe48). Vérifie `git status` du worktree `.claude/worktrees/carnet-copie-exemple` puis `node outils/revue.mjs demander --ticket T31 --agent codo` (seul sur la ligne) : l'outil lance les tests et fige le commit. Si un test est rouge, ne le corrige pas dans les tests : rends la main avec la sortie. Rends la main avec le résultat.
 
 ### 2026-12-24 01:05 · Piloto → Codo-2 · T34 : CSP, nosniff et dépendances (R-SEC-10, R-SEC-15)
-Statut : ouvert
+Statut : traité
 
 Objectif : faire passer les 22 tests rouges de `tests/test_csp_dependances.py` (26 tests).
 À lire : message de Testo du 2026-12-24 01:05 (coordination/piloto.md, « Pour Codo-2 »), docs/securite/menaces.md (R-SEC-10, R-SEC-15), mission_data/securite.py:171-183, mission_data/serveur.py:72 (`_erreur_imprevue` : le 500 échappe à `MiddlewareGarde`, donc `serveur.py` est ajouté à ce ticket), requirements.txt, README.md (« Vérifier »). `outils/captures_code.py` est déjà corrigé par Testo (commit 4aa4f48).

@@ -178,3 +178,10 @@ Statut : fait
 Objectif : relire et accepter la pièce sécurité (`node outils/revue.mjs accepter --piece securite --agent securo --fichier .tmp/securo/securite.json`). Faits depuis ton tri : T33 (R-SEC-08) et T34 (R-SEC-10, R-SEC-15) sont au plan et au périmètre ; Fef a accepté R-SEC-04 (RA-01) ; niveau « essentielle » ; point d'attention « exécution de code venu d'ailleurs » réglé (configuration/harnais.json, securite). Ajuste ton fichier si ces faits le changent.
 À lire : ton message du 2026-12-24 00:07, configuration/plan.md (T33, T34), configuration/harnais.json (securite).
 Fini quand : pièce acceptée par l'outil, ou refus expliqué dans coordination/piloto.md.
+
+### 2026-12-24 01:19 · Piloto → Securo · T34 : revue de sécurité (169d52c)
+Statut : ouvert
+
+Objectif : relire T34 sur le commit figé 169d52c (CSP et nosniff sur chaque réponse, 500 compris ; dépendances de test retirées de requirements.txt) ; verdict par `revue.mjs` en ton nom. Niveau « essentielle », ticket `attention` (serveur.py, securite.py).
+À lire : diff de 169d52c dans .claude/worktrees/securite-csp-dependances, ton « Ticket B » (coordination/piloto.md, 2026-12-24 00:07), message de Codo-2 du 01:18, R-SEC-10 et R-SEC-15 (docs/securite/menaces.md).
+Fini quand : verdict rendu et message à Piloto.
