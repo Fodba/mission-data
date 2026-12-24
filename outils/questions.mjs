@@ -39,7 +39,7 @@ try {
   } else if (action === 'decider') {
     exiger('id', 'choix');
     const q = decider(RACINE, o.id, o.choix);
-    dire(`✔ ${q.id} décidée par l'équipe : ${q.choix}. ${q.tickets.length ? `En dépendent : ${q.tickets.join(', ')}.` : '⚠ aucun ticket cité : dis lesquels en dépendent, un refus de Fef devra être suivi d\'une reprise.'} À recopier dans docs/decisions-a-valider.md.`);
+    dire(`✔ ${q.id} décidée par l'équipe : ${q.choix}. ${q.tickets.length ? `En dépendent : ${q.tickets.join(', ')}.` : '⚠ aucun ticket cité : dis lesquels en dépendent, un refus de Fef devra être suivi d\'une reprise.'} À recopier dans docs/decisions-a-valider.md, « Décisions prises par l'équipe (pour information) » : Fef n'a pas à la confirmer.`);
   } else if (action === 'repondre') {
     exiger('id', 'reponse');
     const { q, avant } = repondre(RACINE, o.id, o.reponse);

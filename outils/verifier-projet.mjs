@@ -22,6 +22,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { lireHarnais } from '../.claude/hooks/harnais.mjs';
+import { DOSSIER_MEMOIRE, memoireReglee } from './memoire.mjs';
+import { commandesDe, conseilsSuite, couvertureSuite, fichiersSuivis, oubliesSuite, texteIllisibles, texteOublies } from '../.claude/hooks/harnais-suite.mjs';
 import { LIGNE_SEVERITE, niveauEcrit, reglagesSecurite } from '../.claude/hooks/harnais-securite.mjs';
 import { ROLES, decouperDefinition, lireDefauts, lireDefinition, lireFiche, rolesDuProjet } from './modeles.mjs';
 
@@ -136,11 +138,13 @@ function main() {
     'outils/variantes-grapho.json',
     'outils/worktree.mjs',
     'outils/branches.mjs',
+    'outils/memoire.mjs',
     'outils/lancer.mjs',
     'outils/journal-global.mjs',
     'outils/revue.mjs',
     '.claude/hooks/harnais.mjs',
     '.claude/hooks/harnais-recette.mjs',
+    '.claude/hooks/harnais-suite.mjs',
     '.claude/hooks/harnais-securite.mjs',
     '.claude/hooks/harnais-exigences.mjs',
     '.claude/hooks/harnais-conception.mjs',
@@ -269,6 +273,7 @@ function main() {
       att(`${role} : effort ${d.effort ?? 'absent'} ; la consigne de Fef demande medium pour les agents Fable (économie de jetons)`);
     }
   }
+  if (!memoireReglee(R)) att(`mémoire de projet (${DOSSIER_MEMOIRE}/) pas réglée pour ce dossier : projet créé avant elle, déplacé ou cloné. Fef lance, projet à l'arrêt : node <kit>/outils/memoire-projet.mjs "${R}"`);
   if (existe('configuration/harnais.json')) {
     try {
       const h = lireHarnais(R);
@@ -276,6 +281,12 @@ function main() {
       if (!Number.isInteger(n) || n < 1) ko('configuration/harnais.json : agents_paralleles doit être un entier positif');
       if (h.actif) ok(`harnais actif, ${h.agents_paralleles} agent(s) en parallèle au plus`);
       else info('harnais désactivé (configuration/harnais.json) : tests, revues et merges ne sont pas contrôlés');
+      if (h.actif && !existe('configuration/lancer.json')) info("configuration/lancer.json absent : aucune variable d'isolement. Si le produit lit ou écrit un dossier de la machine (réglages, documents, archives), déclare-le avant tout essai");
+      const oublies = oubliesSuite(R, h);
+      if (oublies.length) att(`configuration/harnais.json : ${texteOublies(oublies)}`);
+      const sansControle = commandesDe(h).length && texteIllisibles(couvertureSuite(commandesDe(h), fichiersSuivis(R), h.hors_suite || []));
+      if (sansControle) info(sansControle);
+      for (const l of conseilsSuite(h, fichiersSuivis(R))) att(`configuration/harnais.json : ${l}`);
     } catch (e) {
       ko(e.message);
     }

@@ -35,6 +35,7 @@ Liste vide : accepté. `cause` : `spécification`, `test`, `code`, `contenu` ou 
 
 ## Règles
 
+- Un essai qui lance l'application (sonde, capture, démarrage) passe par `node outils/lancer.mjs --agent <toi>`, jamais en direct : l'outil pose les variables d'isolement de `configuration/lancer.json`. Avant le premier essai, vérifie que chaque dossier de la machine que l'application lit ou écrit y a sa variable ; il en manque une : n'essaie pas, écris à Piloto.
 - **Tout défaut récurrent devient un contrôle.** Un défaut de revue qu'un script peut détecter (format, taille, terme absent du glossaire, règle de calcul, adresse mémoire dans une sortie…) et qui peut se reproduire ailleurs : écris le contrôle une fois, dans les tests du ticket, et applique-le à **tous** les éléments du même genre, pas au seul élément fautif. Vois-le rouge sur le défaut. Ce qu'un script ne peut pas juger (exactitude d'une explication) reste à la revue.
 - **Délais mesurés à froid.** Avant de fixer le délai d'un test qui démarre l'application, mesure un premier démarrage à froid et prends une marge ; démarre l'application une fois pour toute la série de tests quand c'est possible.
 - Les tests lourds (suite complète, bout en bout, captures) ne tournent qu'au moment de la recette ou à un jalon demandé par Piloto, et toujours par une campagne d'Exécuto : tu ne lis pas leurs longues sorties toi-même. Tu lances toi-même les seuls tests ciblés de tes tâches et de tes revues.

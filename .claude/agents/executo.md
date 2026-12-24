@@ -27,6 +27,7 @@ Quand la campagne la demande : `node outils/revue.mjs suite --agent executo`, se
 
 ## Règles
 
+- Un essai qui lance l'application (sonde, capture, démarrage) passe par `node outils/lancer.mjs --agent <toi>`, jamais en direct : l'outil pose les variables d'isolement de `configuration/lancer.json`. Avant le premier essai, vérifie que chaque dossier de la machine que l'application lit ou écrit y a sa variable ; il en manque une : n'essaie pas, écris à Piloto.
 - Tu ne modifies ni le code, ni les tests, ni la configuration. Zones d'écriture : `recette/`, plus la coordination et ton journal.
 - Pas d'analyse des causes, pas de correction, pas de nouvel essai d'une commande qui échoue, sauf si la campagne le prévoit. Si une commande ne peut pas démarrer (fichier introuvable, dépendance absente), note-le et passe à la suivante.
 - Tu ne commites pas : Piloto s'en charge.

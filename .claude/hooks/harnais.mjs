@@ -308,32 +308,87 @@ export function lireFiches(racine) {
 export const toursDe = (fiche) => [...(fiche.historique || []), ...(fiche.tour && !fiche.annule ? [{ tour: fiche.tour, commit: fiche.commit, verdicts: fiche.verdicts || {} }] : [])];
 export const graves = (defauts) => (defauts || []).filter((d) => d.gravite !== 'mineur');
 
-/** Exécute `f` seul : un verrou par nom, repris s'il a plus de `age` ms. */
+const lirePid = (v) => {
+  try {
+    return Number(fs.readFileSync(path.join(v, 'pid'), 'utf8')) || null;
+  } catch {
+    return null;
+  }
+};
+export const vivant = (pid) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code !== 'ESRCH';
+  }
+};
+/** Retire un verrou abandonné. Écarté d'abord d'un seul geste : si un autre l'a repris entre-temps, il lui est rendu. */
+function retirerVerrou(v, pid) {
+  if (lirePid(v) !== pid) return; // repris par un autre depuis la lecture
+  const ecarte = `${v}.${process.pid}`;
+  fs.renameSync(v, ecarte);
+  if (lirePid(ecarte) !== pid) return fs.renameSync(ecarte, v);
+  fs.rmSync(ecarte, { recursive: true, force: true });
+}
+
+/** Au-delà, Windows a pu donner le numéro du verrou à un autre programme : deux heures pour des tests, cinq minutes pour une fiche. */
+const reattribue = (nom) => (nom === 'tests' ? 2 * 3600000 : 300000);
+/**
+ * Test encore en vie dont le shell est mort avec lancer.mjs (Windows ne l'arrête pas) : cherché par le numéro de ce
+ * shell, qu'il garde pour parent. Une seconde environ, seulement au moment de reprendre un verrou abandonné.
+ */
+function orphelin(v) {
+  const shell = Number(lireTexte(path.join(v, 'enfant')));
+  if (process.platform !== 'win32' || !shell) return null;
+  try {
+    const depuis = Math.round(fs.statSync(v).birthtimeMs / 1000) - 5;
+    const ps = `Get-CimInstance Win32_Process -Filter "ParentProcessId=${shell}" | Where-Object { ([DateTimeOffset]$_.CreationDate).ToUnixTimeSeconds() -ge ${depuis} } | Select-Object -First 1 -ExpandProperty ProcessId`;
+    return Number(execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { encoding: 'utf8', timeout: 20000, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] }).trim()) || null;
+  } catch {
+    return null; // illisible : comme avant, le verrou est repris
+  }
+}
+/** Processus vivant qui tient le verrou : revue.mjs, ou à défaut le test qu'il a lancé et qui lui survit ; null si aucun. */
+function tenant(v) {
+  const p = [lirePid(v), ...['lanceur', 'enfant'].map((n) => Number(lireTexte(path.join(v, n))) || null)];
+  return p.find((x) => x && vivant(x)) || null;
+}
+
+/**
+ * Exécute `f` seul : un verrou par nom et par projet, repris dès que ses processus ont disparu. Sans numéro (kit
+ * d'avant), il est repris après `age` ms ; tenu par un processus vivant, jamais sur l'âge que calcule le demandeur.
+ */
 export function avecVerrou(racine, nom, f, { attente = 10000, age = 30000 } = {}) {
   const v = path.join(etatHarnais(racine), `${nom}.verrou`);
   fs.mkdirSync(path.dirname(v), { recursive: true });
   const fin = Date.now() + attente;
+  let reste = null; // test orphelin qui tourne encore
   for (;;) {
     try {
       fs.mkdirSync(v);
+      fs.writeFileSync(path.join(v, 'pid'), String(process.pid));
       break;
     } catch {
       try {
-        if (Date.now() - fs.statSync(v).mtimeMs > age) {
-          fs.rmdirSync(v);
+        const pid = lirePid(v);
+        const vieux = Date.now() - fs.statSync(v).mtimeMs;
+        reste = pid && !tenant(v) ? orphelin(v) : null;
+        if (pid ? (!tenant(v) && !reste) || vieux > reattribue(nom) : vieux > age) {
+          retirerVerrou(v, pid);
           continue;
         }
       } catch {
-        continue;
+        /* libéré ou repris entre-temps : on réessaie, dans la limite du délai */
       }
-      if (Date.now() > fin) throw new Error(nom === 'tests' ? 'des tests du harnais tournent déjà (un seul lancement à la fois, pour la mémoire de la machine) : recommence quand ils sont finis' : `fiche occupée (${nom}) : recommence`);
+      if (Date.now() > fin) throw new Error(nom === 'tests' ? `des tests du harnais tournent déjà dans ce projet (${reste ? `processus ${reste}, resté seul après un arrêt : demande à Piloto de l'arrêter` : tenant(v) ? `processus ${tenant(v)}` : 'processus inconnu'}) : un seul lancement à la fois. Recommence quand ils sont finis ; les autres projets n'y sont pour rien` : `fiche occupée (${nom}) : recommence`);
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
     }
   }
   try {
     return f();
   } finally {
-    fs.rmSync(v, { recursive: true, force: true });
+    if (lirePid(v) === process.pid) fs.rmSync(v, { recursive: true, force: true });
   }
 }
 
@@ -428,8 +483,11 @@ export function appelDetourne(mots, commande, profondeur, racine) {
   const regle = Object.hasOwn(ACTIONS, mots[i + 1] || '') ? ACTIONS[mots[i + 1]] : null;
   // Sans action, l'outil n'affiche que son usage.
   if (regle?.libre || mots[i + 1] === undefined || DEMANDE_AIDE.test(mots[i + 1]) || (profondeur === 0 && appelRevue(commande, racine))) return null;
-  return 'Harnais : outils/revue.mjs se lance seule sur la ligne, écrite en clair (node outils/revue.mjs <action> …), ni dans un script, ni par un autre outil.';
+  return 'Harnais : outils/revue.mjs se lance dans un envoi à part. Envoie cette commande seule, sans rien avant ni après, écrite en clair (node outils/revue.mjs <action> …) ; écris ton fichier dans une commande précédente. Ni script, ni autre outil.';
 }
+
+/** « codo-1 », « codo-2 » : le nom dans l'équipe, pour le rôle « codo ». */
+export const roleDe = (agent) => agent?.replace(/^codo-\d+$/, 'codo');
 
 // Barres inverses (PowerShell) et accents : écriture ordinaire d'un chemin. En Bash, `\` changerait le mot reçu :
 // l'outil refuserait, le jeton est lié aux mots lus ici.
@@ -474,7 +532,7 @@ export function examinerAppelRevue(ctx, commande, outil = 'Bash') {
   // Bash retire ces barres : l'outil recevrait un autre chemin, et son refus n'expliquerait rien (revue E, m2).
   if (outil !== 'PowerShell' && appel.nue.replace(/"[^"]*"|'[^']*'/g, '').includes('\\')) return { decision: 'deny', raison: 'Harnais : en Bash, écris les chemins avec « / » (.tmp/testo/T07.json) : les barres inverses y disparaissent.' };
   const valeur = (o) => (mots.includes(o) ? mots[mots.indexOf(o) + 1] : undefined);
-  const agent = valeur('--agent') || (regle.roles.length === 1 ? regle.roles[0] : undefined);
+  const agent = roleDe(valeur('--agent')) || (regle.roles.length === 1 ? regle.roles[0] : undefined);
   if (!regle.roles.includes(ctx.type)) return { decision: 'deny', raison: `Harnais : « revue.mjs ${action} » revient à ${regle.roles.join(', ')}, pas à ${ctx.type}. Écris à Piloto dans coordination/piloto.md.` };
   if (agent !== ctx.type) return { decision: 'deny', raison: `Harnais : « revue.mjs ${action} » se lance en ton nom (--agent ${ctx.type}), pas en celui de ${agent || 'personne'}.` };
   const ticket = valeur('--ticket');
@@ -518,7 +576,10 @@ function seulementDev(racine, de, vers, dev) {
 
 /** Pourquoi le périmètre ne peut pas être fixé, ou ce ticket ajouté : pièces de conception, exigences citées. */
 export function refusPerimetre(racine, ajoute) {
-  if (ajoute && !lireFiche(racine, 'perimetre')) return "aucune version en cours : fixe d'abord son périmètre (node outils/revue.mjs perimetre --figer), ce ticket compris";
+  if (ajoute && !lireFiche(racine, 'perimetre')) {
+    if (correctifUrgent(racine, ajoute)) return null;
+    return "aucune version en cours : fixe d'abord son périmètre (node outils/revue.mjs perimetre --figer), ce ticket compris. Seule une correction de la version livrée (branche fix/) s'ajoute sans lui";
+  }
   const vide = ajoute ? null : refusVersion(racine);
   if (vide) return vide;
   if (!conceptionExigee(racine)) return null;
@@ -529,6 +590,16 @@ export function refusPerimetre(racine, ajoute) {
   }
   const vises = ajoute.split(',').map((x) => x.trim());
   return ticketsDuPlan(racine).filter((x) => vises.includes(x.Id) && !/^fix\//.test((x.Branche || '').trim())).map((t) => exigencesDuTicket(racine, t)).find(Boolean) || null;
+}
+
+/**
+ * Correction d'une version livrée, entre deux versions : un périmètre à elle seule, sans les brouillons de la version
+ * suivante ni son contrôle de conception (revue de Securo, m6). Tous les tickets cités ont une branche fix/.
+ */
+export function correctifUrgent(racine, ajoute) {
+  const vises = ajoute.split(',').map((x) => x.trim()).filter(Boolean);
+  const plan = ticketsDuPlan(racine);
+  return versionsCloses(racine).length > 0 && vises.length > 0 && vises.every((id) => /^fix\//.test((plan.find((t) => t.Id === id)?.Branche || '').trim()));
 }
 
 /** Raison pour laquelle le ticket `id` est hors de la version, ou null. */

@@ -170,6 +170,8 @@ export function resumeConception(racine) {
 /** Ce ticket peut-il s'ouvrir ? Ses exigences doivent être celles qui ont été acceptées. Raison, ou null. */
 export function barriereExigences(racine, t) {
   if (!conceptionExigee(racine) || /^fix\//.test((t.Branche || '').trim())) return null;
+  // Ticket déjà commencé (sa fiche le prouve) : il continue comme avant, même si son worktree a été fermé puis se rouvre.
+  if (lireFiche(racine, t.Id)) return null;
   const f = lireFiche(racine, FICHE);
   // Contrôlé ici aussi : le plan a pu changer depuis le périmètre (ticket repris, exigence retirée).
   const defaut = exigencesDuTicket(racine, t);

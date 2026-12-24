@@ -124,7 +124,10 @@ const sorties = path.join(base, 'sorties');
 fs.mkdirSync(tmp, { recursive: true });
 fs.mkdirSync(sorties, { recursive: true });
 
+// Cache de npm dans le projet : sinon un audit ou une installation écrit dans celui de la machine.
 const env = { ...process.env, TEMP: tmp, TMP: tmp, TMPDIR: tmp };
+for (const k of Object.keys(env)) if (/^npm_config_(cache|update_notifier)$/i.test(k)) delete env[k];
+Object.assign(env, { npm_config_cache: path.join(racine, '.tmp', 'npm-cache'), npm_config_update_notifier: 'false' });
 /**
  * Variables qu'on ne règle pas par lancer (R-GARDE-12, revue de Securo) : elles
  * font exécuter autre chose à git, node, au shell ou à npm, ou déplacent le
@@ -187,7 +190,19 @@ const garder = (morceau) => {
 };
 
 const debut = Date.now();
+// Lancé par revue.mjs : son verrou retient aussi ces processus, au cas où revue.mjs serait tué avant eux.
+const verrou = process.env.HARNAIS_VERROU;
+delete env.HARNAIS_VERROU;
+const retenir = (nom, pid) => {
+  try {
+    if (verrou && path.basename(verrou) === 'tests.verrou' && fs.existsSync(path.join(verrou, 'pid'))) fs.writeFileSync(path.join(verrou, nom), String(pid));
+  } catch {
+    /* verrou rendu entre-temps */
+  }
+};
+retenir('lanceur', process.pid);
 const enfant = spawn(ligne, { cwd: dans, env, shell: true, detached: !WINDOWS, windowsHide: true });
+retenir('enfant', enfant.pid);
 enfant.stdout.on('data', garder);
 enfant.stderr.on('data', garder);
 let depasse = false;

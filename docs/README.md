@@ -11,4 +11,4 @@ Rédigés et tenus à jour par Concepto (voir `.claude/agents/concepto.md`).
 | `adr/` | décisions d'architecture |
 | `stack.md` | choix techniques, dont la commande de lancement sans installation |
 | `criteres-comprehension.md` | ce qu'un nouvel utilisateur doit voir, comprendre et savoir faire en 5 minutes |
-| `decisions-a-valider.md` | décisions prises à la place de Fef (cadrage autonome) |
+| `decisions-a-valider.md` | choix coûteux à trancher par Fef, puis décisions prises par l'équipe, pour information |

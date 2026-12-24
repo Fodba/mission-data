@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { masquer } from './garde-commun.mjs';
 import { CAUSES, GRAVITES, avecVerrou, correspond, ecrireFiche, fichiersEntre, fichiersSous, git, horsRevueRefuses, lireFiche, lireHarnais } from './harnais.mjs';
+import { oubliesSuite, texteOublies } from './harnais-suite.mjs';
 import { CLASSES, SEVERITES, graviteDe, motifsAttention, questionsSecurite, reglagesSecurite } from './harnais-securite.mjs';
 
 export const FICHE = 'recette';
@@ -58,6 +59,8 @@ export function manquesRecette(racine, sha, version) {
     else if (JSON.stringify(s.commandes) !== JSON.stringify(commandesSuite(c))) manque('suite', 'absente', `à relancer, sa commande a changé (${COMMANDES.suite})`);
     else if (!code || code.length) manque('suite', 'absente', `à relancer, le code a changé depuis${code ? ` : ${extrait(code)}` : ''} (${COMMANDES.suite})`);
     else if (!s.ok) manque('suite', 'rouge', `${s.echecs ? 'rouge' : 'inachevée'}, ${s.faites.length} partie(s) verte(s) sur ${s.commandes.length} (${COMMANDES.suite})`);
+    const oublies = oubliesSuite(racine, c, sha);
+    if (oublies.length) manque('suite', `oublis:${oublies.join(',')}`, `incomplète : ${texteOublies(oublies)}`);
   }
   const jugement = (type, concerne) => {
     const j = f[type];

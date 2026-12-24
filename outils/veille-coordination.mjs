@@ -35,6 +35,10 @@
 //                économise (consigne de Fef). Messages et alertes restent immédiats.
 //   --silence  : alerte (ligne « ⚠ ») quand un journal d'agent n'a pas bougé
 //                depuis ce nombre de minutes sans se terminer par « FIN : … ».
+// Suite complète (outils/revue.mjs suite) : une ligne à chaque partie, un signe de vie toutes les
+// SIGNE_SUITE minutes, sans option à donner. L'agent qui l'attend n'est pas dit silencieux tant qu'elle
+// tourne (Mission Data, 2026-12-24 : 1 h 50 de console immobile et de fausses alertes).
+//
 //   --reglages-utilisateur : réglages Claude Code de l'utilisateur à surveiller
 //                (par défaut ~/.claude/settings.json).
 //
@@ -83,6 +87,9 @@ const LIGNE_JOURNAL = /^- (\d{2}:\d{2}) · (.+?)\s*$/;
 // sait ce qu'il fait), celui des appels Codex (tenu par grapho-codex.mjs) et
 // celui du garde-fou (ses écarts arrivent déjà dans la boîte de Piloto).
 const JOURNAUX_EXCLUS = /^(run-.*|codex|garde-fou|retrospective|README)\.md$/i;
+// Seuls ces journaux peuvent être « silencieux » : les autres fichiers sont des notes ou des bilans.
+const JOURNAL_AGENT = /^(codo|concepto|executo|grapho|securo|testo)(-[\w-]+)?\.md$/i;
+const SIGNE_SUITE = 10; // minutes : chaque ligne réveille Piloto, donc consomme des jetons
 // Configuration du garde-fou, comparée à la branche de développement.
 const CONFIGURATION = ['.claude/settings.json', '.claude/hooks', '.claude/agents'];
 // Outils autorisés d'office par settings.json (R-GARDE-40) et les modules
@@ -156,6 +163,15 @@ function ligneFuture(ligne, ecrit) {
   if (avance > 720) avance -= 1440; // 23:55 écrit à 00:05 : dix minutes plus tôt
   if (avance < -720) avance += 1440; // 00:20 écrit à 23:50 : trente minutes plus tard
   return avance > AVANCE_TOLEREE && avance <= AVANCE_MAX;
+}
+
+function processusVivant(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code === 'EPERM';
+  }
 }
 
 function lister(dossier) {
@@ -286,7 +302,7 @@ function main() {
   const alertes = new Map(Object.entries(etat.silences || {}));
   const sauver = () => {
     fs.mkdirSync(path.dirname(fichierEtat), { recursive: true });
-    fs.writeFileSync(fichierEtat, JSON.stringify({ vus: [...vus], journaux: lus, garde, silences: Object.fromEntries(alertes) }, null, 1));
+    fs.writeFileSync(fichierEtat, JSON.stringify({ vus: [...vus], journaux: lus, garde, silences: Object.fromEntries(alertes), suite: suiteDite }, null, 1));
     if (migration) {
       fs.rmSync(ancienEtat, { force: true }); // repris : il ne sera plus lu
       migration = false;
@@ -296,11 +312,30 @@ function main() {
   let dernierResume = Date.now();
   const ecrire = (ligne) => process.stdout.write(ligne + '\n');
 
+  // Suite complète en cours, écrite par revue.mjs hors du projet ; null si aucune ne tourne.
+  const fichierSuite = path.join(dossierEtat(racine), 'harnais', 'suite-en-cours.json');
+  let suiteEnCours = null;
+  let suiteDite = etat.suite || { cle: null, quand: 0 };
+  function suivreSuite() {
+    const s = lireJson(fichierSuite);
+    suiteEnCours = s && processusVivant(s.pid) ? s : null;
+    if (!s) return false;
+    const min = (depuis) => Math.round((Date.now() - depuis) / 60000);
+    const cle = `${s.pid}|${s.debut}|${s.partie}|${suiteEnCours ? '' : 'interrompue'}`;
+    const nouvelle = suiteDite.cle !== cle;
+    if (!nouvelle && (!suiteEnCours || Date.now() - suiteDite.quand < SIGNE_SUITE * 60000)) return false;
+    suiteDite = { cle, quand: Date.now() };
+    if (suiteEnCours) ecrire(`▶ ${heureDe(Date.now())} · suite complète · partie ${s.partie} sur ${s.total}${nouvelle ? '' : ', toujours en cours'}, depuis ${min(s.depuis)} min · ${s.faites} verte(s) · ${min(s.debut)} min en tout`);
+    else ecrire(`⚠ [${s.agent}] suite complète interrompue, partie ${s.partie} sur ${s.total} : son processus n'existe plus. La relancer reprend après les ${s.faites} partie(s) verte(s).`);
+    return true;
+  }
+
   // Alerte de silence : un agent dont la dernière ligne n'est pas « FIN » et
   // dont le journal n'a pas bougé depuis --silence minutes est peut-être
   // bloqué. Une alerte par période de silence ; les journaux endormis depuis
   // plus de 12 h (sessions passées) sont ignorés.
   function alerterSilence(f, agent, lignes) {
+    if (!JOURNAL_AGENT.test(f) || suiteEnCours?.agent === agent) return;
     if (!lignes.length || /^\d{2}:\d{2} · FIN\b/.test(lignes.at(-1))) return;
     let mtime;
     try {
@@ -316,7 +351,7 @@ function main() {
   }
 
   function examiner() {
-    let change = false;
+    let change = suivreSuite();
 
     for (const f of lister(coordination)) {
       const contenu = lire(path.join(coordination, f));

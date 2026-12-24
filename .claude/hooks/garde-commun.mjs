@@ -413,6 +413,12 @@ export const OPTION_WINDOWS = /^\/[-+]?[A-Za-z?][A-Za-z0-9]*(?::[^\\/]*)?$/;
 /** Suite de séquences d'échappement (`\n`, `\x00`, `\0`, `\u00e9`, `\302\240`) : texte, pas la racine du lecteur. */
 const ECHAPPEMENT = /^(?:\\(?:[abefnrtv0\\'"?]|x[0-9A-Fa-f]{1,2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|[0-7]{1,3}|c.))+$/;
 
+/** `/proc/self/root/…`, `/proc/<n>/cwd/…` : la machine entière, ou le dossier d'un autre programme, par un autre nom. */
+const PROC = /^\/proc\/[^/]+\/(?:task\/[^/]+\/)?(?:root|cwd)(?:\/|$)|^\/proc\/.*[*?[]/;
+/** Chemin absolu de Git Bash, sans « . » ni barres doublées ; « .. » aussi, sauf derrière un lecteur (/c/lien/.. suit le lien). */
+const absoluBash = (t) => (!/^\/(?!\/)/.test(t) ? t : /^\/(?:\.?\/)*[A-Za-z]\//.test(t) || !/(^|\/)\.\.(\/|$)/.test(t) ? t.replace(/\/(?:\.?\/)+/g, '/') : path.posix.normalize(t));
+const RACINE_PROC = { test: (t) => PROC.test(t.replace(/\/(?:\.?\/)+/g, '/')) || PROC.test(absoluBash(t)) };
+
 let racineGitMemo;
 /**
  * Dossier d'installation de Git pour Windows, racine des montages de Git Bash
@@ -587,11 +593,16 @@ export function situer(mot, outil = 'Bash', cwd = process.cwd()) {
     hors = "dossier d'un utilisateur";
     t = path.join(path.dirname(MAISON), nommee[1]) + t.slice(nommee[0].length);
   } else if (WINDOWS && (outil === 'Bash' || outil === 'Fichier')) {
+    // Git Bash réduit `/usr/..` à sa racine, où `/c/` est le lecteur C: : « .. » lu avant de chercher le lecteur (Securo, 2026-12-23).
+    const parProc = outil === 'Bash' && /^\/(?!\/)/.test(t) && RACINE_PROC.test(t);
+    if (outil === 'Bash') t = absoluBash(t);
     // /proc/cygdrive/c/ : autre montage des lecteurs dans Git Bash (G-08 de la revue du lot A).
     // /mnt/c/ : les lecteurs vus de WSL (`wsl touch /mnt/c/…`, N-15) ; absent de Git Bash.
     const lecteur = /^\/(?:(?:proc\/)?cygdrive\/|mnt\/)?([A-Za-z])(\/.*)?$/.exec(t);
     const joker = outil === 'Bash' ? lecteurParJoker(t) : null;
-    if (joker) hors = `lecteur désigné par un joker (/${joker}/)`;
+    // /proc/self/root/c/… : la machine entière, par un autre nom.
+    if (parProc) hors = 'dossier /proc, qui mène à toute la machine';
+    else if (joker) hors = `lecteur désigné par un joker (/${joker}/)`;
     else if (lecteur) t = `${lecteur[1].toUpperCase()}:${lecteur[2] || '/'}`;
     else if (/^\/tmp([\\/]|$)/.test(t)) t = os.tmpdir() + t.slice(4);
     else if (outil === 'Bash' && /^\/(?!\/)/.test(t)) t = path.join(racineGit() || path.parse(path.resolve(cwd)).root, t);
@@ -2921,10 +2932,11 @@ export function contientSubstitution(texte, outil = 'Bash') {
  * `mode` : voir racineParBarreInverse ('strict', 'normal', 'motifs').
  */
 export function ressembleAUnChemin(t, outil = 'Bash', mode = 'motifs') {
+  if (outil === 'Bash' && /^\/\.\//.test(t)) t = absoluBash(t);
   if (/^[a-z][a-z0-9+.-]+:\/\//i.test(t)) return false; // URL
   if (/^[A-Za-z]:[\\/]/.test(t) || PREFIXE_MAISON.test(t) || /^\/tmp([\\/]|$)/.test(t) || /(^|[\\/])\.\.([\\/]|$)/.test(t)) return true;
   if (PERIPHERIQUE.test(t) || UNC.test(t) || MAISON_NOMMEE.test(t)) return true;
-  if (outil === 'Bash' && /^~[+-](?=[\\/]|$)/.test(t)) return true;
+  if (outil === 'Bash' && (/^~[+-](?=[\\/]|$)/.test(t) || RACINE_PROC.test(t))) return true;
   if (!WINDOWS) return false;
   if (racineParBarreInverse(t, mode)) return true;
   // Joker à la place du lecteur : suivi d'un nom (`/?/Users`), ou derrière un verbe de lecture (`ls /*`) ;
