@@ -128,3 +128,6 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 00:39 · ticket T35 tour 1 : diff dev...411aa7e lu, textes conformes à R-MI-02 ; verdict accepté sans défaut
 - 00:39 · ticket T36 : R-MI-03, R-MI-04, A-MI-03 à A-MI-07 et raisons d'indisponibilité dans docs/specs/missions.md, D-49 ; rien exécuté (raisonnement sur le code et les mesures de Testo) ; 3 commandes refusées par le garde-fou (grep à motif complexe, `cut`, `sed`), remplacées par Grep, Read et les commandes permises
 - 00:39 · FIN : T35 accepté, T36 spécifié ; à commiter par Piloto : docs/specs/missions.md, docs/decisions-a-valider.md
+- 01:00 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 01:02 · ticket T36 tour 1 : diff dev...5f4818c et tests lus, conformes à R-MI-03 et R-MI-04 ; verdict accepté, 1 mineur (seuil de 10 valeurs répété, outils.py:83 et :96, production.py:34) ; rien exécuté ; 1 commande composée refusée par le garde-fou, remplacée par Read, Grep et git log
+- 01:02 · FIN : T36 accepté ; docs/ inchangé ; verdict de Testo et banc complet encore attendus

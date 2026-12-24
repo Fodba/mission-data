@@ -1,0 +1,50 @@
+{
+  "ticket": "T36",
+  "branche": "feature/qcut-bornes-uniques",
+  "tour": 1,
+  "historique": [],
+  "debut": "2026-12-23T23:49:25.283Z",
+  "tests": {
+    "empreintes": {
+      "tests/test_qcut_bornes_uniques.py": "81c53b33ef5ff2669f6862bdf23d36cfa16c8ca3"
+    },
+    "commit": "0a7d03242223ee5fdd57d6c4a4aabd9417ef32bf",
+    "tour": 0,
+    "rouge": true,
+    "raison": null,
+    "quand": "2026-12-23T23:51:05.970Z"
+  },
+  "etat": "revue",
+  "commit": "5f4818c5d852d81560ce4c8b239ae9b34026371d",
+  "relecteurs": [
+    "testo",
+    "concepto"
+  ],
+  "verdicts": {
+    "concepto": {
+      "defauts": [
+        {
+          "gravite": "mineur",
+          "cause": "code",
+          "fichier": "mission_data/missions/outils.py:96",
+          "constat": "La définition de « variable continue » (au moins 10 valeurs différentes, R-MI-03) est écrite deux fois dans outils.py : variable_continue (ligne 83) et decoupable (ligne 96). Elle l'était déjà une fois de plus avant T36, dans production.py:34 (variables_continues). Aucun effet pour le joueur aujourd'hui : les seuils sont égaux. Si l'un change seul, la variable et la raison d'indisponibilité affichée peuvent se contredire.",
+          "correction": "Plus tard, une seule fonction (par exemple est_continue(ctx, v)) dans outils.py, employée par variable_continue, decoupable et production.variables_continues, sans changer le comportement.",
+          "non_automatisable": "dette de code sans effet visible ; les tests de A-MI-03, A-MI-05 et A-MI-07 couvrent déjà le comportement"
+        }
+      ],
+      "commit": "5f4818c5d852d81560ce4c8b239ae9b34026371d",
+      "quand": "2026-12-24T00:02:09.099Z"
+    }
+  },
+  "demande": "2026-12-23T23:59:43.602Z",
+  "contenu_nouveau": 0,
+  "regles_securite": {
+    "corriger": "grave",
+    "tours": 1
+  },
+  "voisins": {
+    "lances": [
+      "tests/test_groupby_quartiles.py"
+    ]
+  }
+}

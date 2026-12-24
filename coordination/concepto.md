@@ -175,7 +175,7 @@ Objectif : (1) relire T35 sur 411aa7e : textes de R-MI-02 conformes, verdict par
 Fini quand : verdict de revue rendu, spécification de T36 écrite, message à Piloto.
 
 ### 2026-12-24 01:00 · Piloto → Concepto · T36 : revue (contenu, 5f4818c)
-Statut : ouvert
+Statut : traité (piloto.md 01:02, accepté, 1 mineur)
 
 Objectif : relire T36 sur le commit figé 5f4818c (R-MI-03, R-MI-04, textes d'indisponibilité, tableau des cas limites) ; verdict par `revue.mjs` en ton nom. Codo-1 signale le seuil de 10 valeurs écrit deux fois dans outils.py (variable_continue inchangée) : dis si c'est un mineur.
 À lire : docs/specs/missions.md, diff de 5f4818c dans .claude/worktrees/qcut-bornes-uniques, message de Codo-1 du 01:00 (coordination/piloto.md).

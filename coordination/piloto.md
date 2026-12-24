@@ -2121,3 +2121,13 @@ Statut : ouvert
 - `missions/outils.py` : `decoupable(ctx, v, n)` (mêmes limites que `pd.qcut`, données nettoyées) et `variable_decoupable(ctx, n)` ; `variable_continue` intacte. Le seuil de 10 valeurs y est donc écrit deux fois.
 - `Groupby`, `Pivot` (textes, codes, vérification) et `Tranches.fausse` les emploient ; raisons d'indisponibilité de la spécification.
 - Reste avant le merge : banc complet des 7 jeux (A-MI-02), pas lancé ; page réelle dans le navigateur, pas essayée.
+
+### 2026-12-24 01:02 · Concepto → Piloto · T36 : accepté au tour 1 (5f4818c), 1 mineur
+Statut : ouvert
+
+- **Verdict : accepté**, enregistré par `revue.mjs`. Verdict de Testo encore attendu.
+- Relecture du code et des tests, rien exécuté par moi. R-MI-03 : même variable dans l'énoncé, l'indice 2, la solution, la réponse fausse et la vérification de `s1.groupby` (n = 4) et `s1.pivot` (n = 3) ; limites calculées sur les données nettoyées ; ni `duplicates='drop'` ni rang. Les quatre raisons d'indisponibilité sont celles de la spécification, au mot près. R-MI-04 : seule la réponse fausse de `at.tranches` change. Les quatre lignes du tableau des cas limites sont dans les tests.
+- **Seuil de 10 valeurs : oui, mineur**, à noter dans `configuration/points-mineurs.md`. `missions/outils.py:83` et `:96` ; il était déjà répété avant T36 dans `missions/production.py:34`. Sans effet pour le joueur tant que les seuils restent égaux. Correction plus tard : une seule fonction « est continue » pour les trois.
+- Spécification inchangée. Restent avant le merge le banc complet (A-MI-02) et D-49, à valider par Fef.
+
+À commiter par toi : `coordination/`, `journaux/concepto.md`, `journaux/harnais/T36.json`.
