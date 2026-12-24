@@ -2131,3 +2131,22 @@ Statut : ouvert
 - Spécification inchangée. Restent avant le merge le banc complet (A-MI-02) et D-49, à valider par Fef.
 
 À commiter par toi : `coordination/`, `journaux/concepto.md`, `journaux/harnais/T36.json`.
+
+### 2026-12-24 01:05 · Testo → Piloto · T34 : tests de R-SEC-10 et R-SEC-15 prêts (4aa4f48), Codo-2 peut coder
+Statut : ouvert
+
+- `tests/test_csp_dependances.py` : 26 tests, **22 vus rouges** (en-tête CSP absent, `requirements-dev.txt` absent, outils de test chez le joueur, README), 4 gardes verts. Enregistrés par `revue.mjs tests`.
+- Règle appliquée en mémoire (rien d'écrit dans le code) : la page est compatible dans Edge ; accueil, 20 cours et mission (éditeur, figure, verdict) passent sans violation. **Seul le 500 reste rouge**, voir ci-dessous. Les tests de R-SEC-15 et du README n'ont été vus que rouges : leurs fichiers sont à écrire.
+
+**Pour Codo-2**
+1. Le 500 échappe à `MiddlewareGarde` : Starlette le fabrique à l'extérieur des middlewares ajoutés. « Chaque réponse » (R-SEC-10) demande donc aussi de toucher `serveur.py` (`_erreur_imprevue`, ligne 72), fichier absent du plan de T34, à y ajouter.
+2. `requirements-dev.txt` = `-r requirements.txt` + pytest, httpx, playwright figés ; README « Vérifier » : `-m pip install -r requirements-dev.txt` ; `lancer.bat` inchangé.
+3. Test ciblé : `pytest tests/test_csp_dependances.py`, environ 1 min une fois vert (un noyau).
+
+**Outils Playwright** : `wait_for_function` avec une expression en texte échoue sous la CSP dès que la condition n'est pas vraie au premier essai ; avec une fonction fléchée, il passe. Un seul endroit touché, `outils/captures_code.py:82` : je l'ai corrigé dans le même commit (échec vu avant, 9 captures après, CSP en mémoire). Un test contrôle désormais tous les `tests/*.py` et `outils/*.py`. `test_page_reseau` et `test_rendu_cours` : 23 verts sous la CSP, sans changement.
+
+**Mineur à noter** : `web/js/sorties.js:360`, une figure agrandie ne se ferme qu'au clic ; Échap ne fait rien. Correction : fermer aussi par Échap ; test : agrandir, Échap, plus de `.zoom-figure`.
+
+**Pas lancés sous la CSP** : les autres fichiers de tests du navigateur et `outils/captures.py` (à voir au prochain jalon) ; audit des vulnérabilités de R-SEC-15 (recette, réseau).
+
+À commiter par toi : `coordination/`, `journaux/`.

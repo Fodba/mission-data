@@ -219,3 +219,12 @@ Testo a corrigé ses 2 tests (52d6b59 : lecture du texte complet de l'éditeur p
 Statut : ouvert
 
 Testo a enregistré ses 2 tests (commit 52d6b59 ; worktree propre sur 5ddbe48). Vérifie `git status` du worktree `.claude/worktrees/carnet-copie-exemple` puis `node outils/revue.mjs demander --ticket T31 --agent codo` (seul sur la ligne) : l'outil lance les tests et fige le commit. Si un test est rouge, ne le corrige pas dans les tests : rends la main avec la sortie. Rends la main avec le résultat.
+
+### 2026-12-24 01:05 · Piloto → Codo-2 · T34 : CSP, nosniff et dépendances (R-SEC-10, R-SEC-15)
+Statut : ouvert
+
+Objectif : faire passer les 22 tests rouges de `tests/test_csp_dependances.py` (26 tests).
+À lire : message de Testo du 2026-12-24 01:05 (coordination/piloto.md, « Pour Codo-2 »), docs/securite/menaces.md (R-SEC-10, R-SEC-15), mission_data/securite.py:171-183, mission_data/serveur.py:72 (`_erreur_imprevue` : le 500 échappe à `MiddlewareGarde`, donc `serveur.py` est ajouté à ce ticket), requirements.txt, README.md (« Vérifier »). `outils/captures_code.py` est déjà corrigé par Testo (commit 4aa4f48).
+À faire : en-têtes CSP et nosniff sur toute réponse, 500 compris ; `requirements-dev.txt` (`-r requirements.txt` + pytest, httpx, playwright, versions figées) ; retirer ces 3 paquets de `requirements.txt` ; README « Vérifier » ; `lancer.bat` inchangé. Ne rien faire du mineur d'Échap (`sorties.js:360`), noté à part.
+Worktree : .claude/worktrees/securite-csp-dependances (feature/securite-csp-dependances). Test ciblé : node outils/lancer.mjs --agent codo-2 --dans .claude/worktrees/securite-csp-dependances -- C:/Users/fef/Documents/Projets_Kit/mission-data/.venv/Scripts/python.exe -X utf8 -m pytest -q tests/test_csp_dependances.py
+Fini quand : tests verts, commité, revue demandée (revue.mjs demander). Ticket `attention` : Securo relit avec Testo.
