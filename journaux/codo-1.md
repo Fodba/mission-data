@@ -350,3 +350,9 @@ Tenu en temps réel par Codo-1 : une ligne « - HH:MM · action » par étape, �
 - 00:56 · T36 : 101 verts ; code commité ; demande de revue
 - 01:00 · revue T36 tour 1 ouverte (5f4818c, testo et concepto ; 55 + 46 + 41 verts) ; message à Piloto
 - 01:00 · FIN : T36 en revue tour 1 (5f4818c), branche figée jusqu'aux verdicts ; banc complet à lancer par Testo avant merge
+- 01:55 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 01:55 · T33 : ticket, message de Testo, R-SEC-08, tests 5c223bb et code lus ; lancement des tests ciblés avant code
+- 01:58 · T33 : avant code, 20 rouges / 55 verts comme annoncé ; code écrit (semaine1.py, annexe.py), titres entiers par repr() ; lancement des tests ciblés
+- 02:00 · T33 : 75 verts (135 s) ; commit c6f3148 ; demande de revue
+- 02:05 · revue T33 tour 1 ouverte (c6f3148, testo et concepto ; 29 + 4 + 41 verts) ; message à Piloto
+- 02:05 · FIN : T33 en revue tour 1 (c6f3148), branche figée jusqu'aux verdicts ; banc à lancer par Testo avant merge

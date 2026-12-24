@@ -180,3 +180,10 @@ Statut : traité (piloto.md 01:02, accepté, 1 mineur)
 Objectif : relire T36 sur le commit figé 5f4818c (R-MI-03, R-MI-04, textes d'indisponibilité, tableau des cas limites) ; verdict par `revue.mjs` en ton nom. Codo-1 signale le seuil de 10 valeurs écrit deux fois dans outils.py (variable_continue inchangée) : dis si c'est un mineur.
 À lire : docs/specs/missions.md, diff de 5f4818c dans .claude/worktrees/qcut-bornes-uniques, message de Codo-1 du 01:00 (coordination/piloto.md).
 Fini quand : verdict rendu et message à Piloto.
+
+### 2026-12-24 02:05 · Piloto → Concepto · T33 : revue (contenu, c6f3148)
+Statut : ouvert
+
+Objectif : relire T33 sur c6f3148 : les titres affichés au joueur restent les mêmes (nom exact compris), les codes cités passent par repr() aux 6 endroits ; verdict par `revue.mjs` en ton nom.
+À lire : diff de c6f3148 dans .claude/worktrees/securite-repr-colonnes, message de Testo du 01:54 et de Codo-1 du 02:05 (coordination/piloto.md).
+Fini quand : verdict rendu et message à Piloto.

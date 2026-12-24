@@ -465,7 +465,7 @@ Worktree : .claude/worktrees/qcut-bornes-uniques (feature/qcut-bornes-uniques). 
 Fini quand : tests verts, commité, revue demandée (revue.mjs demander).
 
 ### 2026-12-24 01:55 · Piloto → Codo-1 · T33 : R-SEC-08, noms de colonne passés par repr()
-Statut : ouvert
+Statut : fait
 
 Objectif : faire passer les 20 tests rouges de `tests/test_noms_hostiles.py` (29 tests) : tout titre ou nom de colonne inséré dans du code passe par `repr()` aux 6 endroits suivants ; les titres affichés (nom exact compris) restent les mêmes.
 À lire : message de Testo du 2026-12-24 01:54 (coordination/piloto.md), docs/securite/menaces.md (R-SEC-08). Code : `mission_data/missions/semaine1.py` lignes 972, 975, 978, 985, 1076 ; `mission_data/missions/annexe.py:109` (ajouté à T33).
