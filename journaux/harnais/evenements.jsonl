@@ -142,3 +142,54 @@
 {"quand":"2026-12-23T22:54:16.391Z","type":"question","agent":"piloto","ticket":null,"regle":"harnais","texte":"Harnais : « revue.mjs regulariser » accepte sur la branche de développement du code sans revue (dev, 0d2e8a7 : mise à jour du kit 0.6.0-beta.3 faite par Fef, ac"}
 {"quand":"2026-12-23T22:54:26.274Z","type":"outil","id":"1798066464746-14984","action":"regulariser","ok":true,"ms":1527,"agent":"piloto","ticket":null}
 {"quand":"2026-12-23T22:54:26.843Z","type":"accord","agent":"piloto","ticket":null,"regle":"harnais"}
+{"quand":"2026-12-23T22:59:21.478Z","type":"question","agent":"piloto","ticket":null,"regle":"configuration-piloto","texte":"La commande touche à .claude/hooks (garde-fou, réglages ou dépôt git) : accord de Fef requis."}
+{"quand":"2026-12-23T22:59:46.461Z","type":"accord","agent":"piloto","ticket":null,"regle":"configuration-piloto"}
+{"quand":"2026-12-23T23:02:37.402Z","type":"refus","agent":"securo","ticket":null,"regle":"configuration-sous-agents","texte":"Commande refusée : .claude/hooks/harnais-conception.mjs (configuration des agents ou dépôt git) n'est pas accessible par le shell aux sous-agents. Utilise git n"}
+{"quand":"2026-12-23T23:07:19.431Z","type":"refus","agent":"piloto","ticket":null,"regle":"harnais","texte":"Harnais : outils/revue.mjs se lance seule sur la ligne, écrite en clair (node outils/revue.mjs <action> …), ni dans un script, ni par un autre outil."}
+{"quand":"2026-12-23T23:07:41.817Z","type":"question","agent":"piloto","ticket":"T33","regle":"harnais","texte":"Harnais : « revue.mjs perimetre » fixe ou élargit le périmètre de la version en cours (T33,T34 : R-SEC-08, R-SEC-10 et R-SEC-15 non tenues (constat de Securo, 2"}
+{"quand":"2026-12-23T23:15:26.293Z","type":"outil","id":"1798067725797-2556","action":"perimetre","ok":true,"ms":477,"agent":"piloto","ticket":null}
+{"quand":"2026-12-23T23:15:28.046Z","type":"accord","agent":"piloto","ticket":"T33","regle":"harnais"}
+{"quand":"2026-12-23T23:15:45.219Z","type":"question","agent":"piloto","ticket":"T35","regle":"harnais","texte":"Harnais : « revue.mjs perimetre » fixe ou élargit le périmètre de la version en cours (T35 : majeur trouvé par le jugement du jalon (Testo) : s1.groupby refuse "}
+{"quand":"2026-12-23T23:15:51.123Z","type":"outil","id":"1798067750822-4220","action":"perimetre","ok":true,"ms":300,"agent":"piloto","ticket":null}
+{"quand":"2026-12-23T23:15:51.786Z","type":"accord","agent":"piloto","ticket":"T35","regle":"harnais"}
+{"quand":"2026-12-23T23:15:56.054Z","type":"refus","agent":"concepto","ticket":null,"regle":"harnais","texte":"Harnais : Concepto n'a le shell que pour lire (git, date, ls, wc, cat, head, tail, grep, dans Bash, sans redirection ; en PowerShell, git et Get-Date) et rendre"}
+{"quand":"2026-12-23T23:16:00.929Z","type":"refus","agent":"concepto","ticket":null,"regle":"harnais","texte":"Harnais : Concepto n'a le shell que pour lire (git, date, ls, wc, cat, head, tail, grep, dans Bash, sans redirection ; en PowerShell, git et Get-Date) et rendre"}
+{"quand":"2026-12-23T23:22:03.995Z","type":"question","agent":"piloto","ticket":null,"regle":"harnais","texte":"Harnais : « revue.mjs securite » change ce que Securo exige sur ce projet (niveau « léger » → essentielle. Tu acceptes : des pannes et des gênes, notées et pas "}
+{"quand":"2026-12-23T23:23:05.826Z","type":"refus","agent":"testo","ticket":"T35","regle":"lancer","texte":"Variable PYTHONPATH refusée dans lancer --env : elle ferait exécuter autre chose à git, node, au shell ou à npm, ou déplacerait le dossier temporaire (réglé par"}
+{"quand":"2026-12-23T23:24:35.992Z","type":"question","agent":"piloto","ticket":null,"regle":"harnais","texte":"Harnais : « revue.mjs securite » change ce que Securo exige sur ce projet (niveau « léger » → essentielle. Tu acceptes : des pannes et des gênes, notées et pas "}
+{"quand":"2026-12-23T23:24:48.619Z","type":"outil","id":"1798068288121-7376","action":"securite","ok":true,"ms":497,"agent":"piloto","ticket":null}
+{"quand":"2026-12-23T23:24:50.038Z","type":"accord","agent":"piloto","ticket":null,"regle":"harnais"}
+{"quand":"2026-12-23T23:24:55.530Z","type":"question","agent":"piloto","ticket":null,"regle":"harnais","texte":"Harnais : « revue.mjs securite » change ce que Securo exige sur ce projet (sévérité inchangée (essentielle) · risque accepté RA-01, rare : ouvrir une mission en"}
+{"quand":"2026-12-23T23:25:03.200Z","type":"outil","id":"1798068301775-2184","action":"securite","ok":true,"ms":1424,"agent":"piloto","ticket":null}
+{"quand":"2026-12-23T23:25:05.113Z","type":"accord","agent":"piloto","ticket":null,"regle":"harnais"}
+{"quand":"2026-12-23T23:26:24.474Z","type":"debut","id":"1798068384086-11004","action":"tests","agent":"testo","ticket":"T35"}
+{"quand":"2026-12-23T23:27:34.550Z","type":"outil","id":"1798068384086-11004","action":"tests","ok":true,"ms":70462,"agent":"testo","ticket":"T35"}
+{"quand":"2026-12-23T23:28:34.579Z","type":"question","agent":"piloto","ticket":"T36","regle":"harnais","texte":"Harnais : « revue.mjs perimetre » fixe ou élargit le périmètre de la version en cours (T36 : majeur trouvé par Testo au jalon : pd.qcut sans bornes uniques fait"}
+{"quand":"2026-12-23T23:29:05.268Z","type":"outil","id":"1798068543255-13444","action":"accepter","ok":true,"ms":2007,"agent":"securo","ticket":null}
+{"quand":"2026-12-23T23:32:16.295Z","type":"debut","id":"1798068736072-15892","action":"demander","agent":"codo","ticket":"T35"}
+{"quand":"2026-12-23T23:33:00.961Z","type":"outil","id":"1798068736072-15892","action":"demander","ok":true,"ms":44889,"agent":"codo","ticket":"T35"}
+{"quand":"2026-12-23T23:35:17.084Z","type":"outil","id":"1798068916647-14620","action":"perimetre","ok":true,"ms":436,"agent":"piloto","ticket":null}
+{"quand":"2026-12-23T23:35:18.488Z","type":"accord","agent":"piloto","ticket":"T36","regle":"harnais"}
+{"quand":"2026-12-23T23:36:15.365Z","type":"refus","agent":"piloto","ticket":null,"regle":"hors-projet","texte":"Accès refusé : C:\\Users\\fef\\.claude\\projects\\C--Users-fef-Documents-Projets-Kit-mission-data\\memory\\expliquer-avant-de-demander.md est hors du dossier du projet"}
+{"quand":"2026-12-23T23:36:18.045Z","type":"refus","agent":"piloto","ticket":null,"regle":"hors-projet","texte":"Commande refusée : elle quitte le dossier du projet (C:\\Users\\fef\\.claude\\projects\\C--Users-fef-Documents-Projets-Kit-mission-data\\memory). Écriture refusée : C"}
+{"quand":"2026-12-23T23:36:33.407Z","type":"refus","agent":"concepto","ticket":"T35","regle":"harnais","texte":"Harnais : Concepto n'a le shell que pour lire (git, date, ls, wc, cat, head, tail, grep, dans Bash, sans redirection ; en PowerShell, git et Get-Date) et rendre"}
+{"quand":"2026-12-23T23:36:49.524Z","type":"refus","agent":"concepto","ticket":null,"regle":"harnais","texte":"Harnais : Concepto n'a le shell que pour lire (git, date, ls, wc, cat, head, tail, grep, dans Bash, sans redirection ; en PowerShell, git et Get-Date) et rendre"}
+{"quand":"2026-12-23T23:36:57.645Z","type":"refus","agent":"concepto","ticket":null,"regle":"harnais","texte":"Harnais : Concepto n'a le shell que pour lire (git, date, ls, wc, cat, head, tail, grep, dans Bash, sans redirection ; en PowerShell, git et Get-Date) et rendre"}
+{"quand":"2026-12-23T23:37:58.019Z","type":"outil","id":"1798069077522-15780","action":"verdict","ok":true,"ms":489,"agent":"concepto","ticket":"T35"}
+{"quand":"2026-12-23T23:39:36.332Z","type":"outil","id":"1798069175526-12032","action":"verdict","ok":true,"ms":801,"agent":"testo","ticket":"T35"}
+{"quand":"2026-12-23T23:41:02.106Z","type":"outil","action":"worktree ouvrir","ok":false,"agent":"piloto","ticket":"T36","texte":"Harnais : le plan (configuration/plan.md) ou le journal de run n'est pas à jour, une coupure maintenant ferait perdre le fil. journaux/run-2026-12-21.md, « Poin"}
+{"quand":"2026-12-23T23:41:08.189Z","type":"refus","agent":"piloto","ticket":null,"regle":"harnais","texte":"Harnais : le plan (configuration/plan.md) ou le journal de run n'est pas à jour, une coupure maintenant ferait perdre le fil. journaux/run-2026-12-21.md, « Poin"}
+{"quand":"2026-12-23T23:49:24.936Z","type":"debut","id":"1798069764678-11000","action":"tests","agent":"testo","ticket":"T36"}
+{"quand":"2026-12-23T23:51:05.994Z","type":"outil","id":"1798069764678-11000","action":"tests","ok":true,"ms":101316,"agent":"testo","ticket":"T36"}
+{"quand":"2026-12-23T23:51:44.994Z","type":"outil","action":"worktree ouvrir","ok":false,"agent":"piloto","ticket":null,"texte":"feature/csp-dependances n'est la branche d'aucun ticket de configuration/plan.md : écris d'abord le ticket"}
+{"quand":"2026-12-23T23:56:44.515Z","type":"debut","id":"1798070204305-12888","action":"demander","agent":"codo","ticket":"T36"}
+{"quand":"2026-12-23T23:59:43.994Z","type":"outil","id":"1798070204305-12888","action":"demander","ok":true,"ms":179688,"agent":"codo","ticket":"T36"}
+{"quand":"2026-12-24T00:01:45.300Z","type":"refus","agent":"concepto","ticket":"T36","regle":"harnais","texte":"Harnais : Concepto n'a le shell que pour lire (git, date, ls, wc, cat, head, tail, grep, dans Bash, sans redirection ; en PowerShell, git et Get-Date) et rendre"}
+{"quand":"2026-12-24T00:02:09.135Z","type":"outil","id":"1798070528521-9780","action":"verdict","ok":true,"ms":613,"agent":"concepto","ticket":"T36"}
+{"quand":"2026-12-24T00:04:43.378Z","type":"debut","id":"1798070683185-12900","action":"tests","agent":"testo","ticket":"T34"}
+{"quand":"2026-12-24T00:05:11.086Z","type":"outil","id":"1798070683185-12900","action":"tests","ok":true,"ms":27901,"agent":"testo","ticket":"T34"}
+{"quand":"2026-12-24T00:09:37.815Z","type":"debut","id":"1798070977500-6828","action":"demander","agent":"codo","ticket":"T34"}
+{"quand":"2026-12-24T00:09:57.827Z","type":"refus","agent":"testo","ticket":"T36","regle":"lancer","texte":"Variable PYTHONPATH refusée dans lancer --env : elle ferait exécuter autre chose à git, node, au shell ou à npm, ou déplacerait le dossier temporaire (réglé par"}
+{"quand":"2026-12-24T00:12:50.362Z","type":"refus","agent":"codo","ticket":null,"regle":"hors-projet","texte":"Commande refusée : C:\\Users\\fef\\AppData\\Local\\Temp\\claude\\d396aaa47c9419c3\\2ec15b2a-0dbc-4fb2-8a61-4b27c9eac00a\\tasks\\bmc0rkyri.output est en lecture seule (sor"}
+{"quand":"2026-12-24T00:17:22.899Z","type":"outil","id":"1798070977500-6828","action":"demander","ok":true,"ms":465399,"agent":"codo","ticket":"T34"}
+{"quand":"2026-12-24T00:21:02.081Z","type":"outil","id":"1798071661275-6604","action":"verdict","ok":true,"ms":797,"agent":"securo","ticket":"T34"}

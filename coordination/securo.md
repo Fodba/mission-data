@@ -180,7 +180,7 @@ Objectif : relire et accepter la pièce sécurité (`node outils/revue.mjs accep
 Fini quand : pièce acceptée par l'outil, ou refus expliqué dans coordination/piloto.md.
 
 ### 2026-12-24 01:19 · Piloto → Securo · T34 : revue de sécurité (169d52c)
-Statut : ouvert
+Statut : fait
 
 Objectif : relire T34 sur le commit figé 169d52c (CSP et nosniff sur chaque réponse, 500 compris ; dépendances de test retirées de requirements.txt) ; verdict par `revue.mjs` en ton nom. Niveau « essentielle », ticket `attention` (serveur.py, securite.py).
 À lire : diff de 169d52c dans .claude/worktrees/securite-csp-dependances, ton « Ticket B » (coordination/piloto.md, 2026-12-24 00:07), message de Codo-2 du 01:18, R-SEC-10 et R-SEC-15 (docs/securite/menaces.md).

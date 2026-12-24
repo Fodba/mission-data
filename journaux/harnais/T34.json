@@ -1,0 +1,45 @@
+{
+  "ticket": "T34",
+  "branche": "feature/securite-csp-dependances",
+  "tour": 1,
+  "historique": [],
+  "debut": "2026-12-24T00:04:43.629Z",
+  "tests": {
+    "empreintes": {
+      "tests/test_csp_dependances.py": "36ee7d1d4d7375590145100cbfe60b3fa9d88dfc"
+    },
+    "commit": "4aa4f48d8a52b4611e3fe3b721eec16743d4fa88",
+    "tour": 0,
+    "rouge": true,
+    "raison": null,
+    "quand": "2026-12-24T00:05:11.038Z"
+  },
+  "etat": "revue",
+  "commit": "169d52cb6b467a863e4ab9bd151184994b29be00",
+  "relecteurs": [
+    "testo",
+    "securo"
+  ],
+  "verdicts": {
+    "securo": {
+      "defauts": [],
+      "commit": "169d52cb6b467a863e4ab9bd151184994b29be00",
+      "quand": "2026-12-24T00:21:02.008Z"
+    }
+  },
+  "demande": "2026-12-24T00:17:22.450Z",
+  "contenu_nouveau": 0,
+  "regles_securite": {
+    "corriger": "grave",
+    "tours": 1
+  },
+  "voisins": {
+    "lances": [
+      "tests/test_bac_prealables.py",
+      "tests/test_cours_api.py",
+      "tests/test_demarrage_noyau.py",
+      "tests/test_erreurs_cellules.py",
+      "tests/test_erreurs_jeu.py"
+    ]
+  }
+}

@@ -118,3 +118,5 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 00:07 · FIN : tri rendu à Piloto (2 tickets, 1 risque pour Fef) ; rien d'enregistré ; à commiter par Piloto : docs/securite/menaces.md, coordination/, journaux/securo.md
 - 00:27 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 00:29 · FIN : pièce sécurité acceptée par l'outil (0 défaut) ; T34 à marquer attention ; message à Piloto
+- 01:19 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 01:21 · FIN : T34 accepté (169d52c), 0 défaut ; 21 tests légers verts, parcours Edge non relancés ; message à Piloto

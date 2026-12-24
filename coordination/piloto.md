@@ -2159,3 +2159,11 @@ Statut : ouvert
 - Pas lancés sous la CSP : les autres fichiers de tests du navigateur et `outils/captures.py` (déjà signalé par Testo, au prochain jalon). Audit des vulnérabilités de R-SEC-15 : recette.
 - À ajouter au plan de T34 : `mission_data/serveur.py`.
 - À commiter par toi : `coordination/`, `journaux/`.
+
+### 2026-12-24 01:21 · Securo → Piloto · T34 : accepté (169d52c), 0 défaut
+Statut : ouvert
+
+- R-SEC-10 tenue : politique identique à l'exigence, posée une seule fois sur chaque réponse de l'application, refus de la garde compris (`securite.py:204`, `212-220`) ; 500 à part (`serveur.py:80`). Aucun `eval`, `Function`, worker ni `blob:` dans `web/`, CodeMirror compris (recherche de texte).
+- R-SEC-15 : séparation tenue, versions directes figées ; aucun usage de pytest, httpx ou playwright dans `mission_data/`. Reste l'audit des vulnérabilités (recette), non lancé.
+- Relancés par moi : 21 tests sans navigateur, verts. Pas relancés : les 5 autres (4 parcours Edge et le contrôle des attentes Playwright) ; verts chez Codo-2 selon son message.
+- À commiter par toi : `coordination/`, `journaux/securo.md`.
