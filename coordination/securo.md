@@ -187,7 +187,7 @@ Objectif : relire T34 sur le commit figé 169d52c (CSP et nosniff sur chaque ré
 Fini quand : verdict rendu et message à Piloto.
 
 ### 2026-12-24 02:13 · Piloto → Securo · T06 : audit court avant la bêta (niveau « essentielle »)
-Statut : ouvert
+Statut : fait
 
 Objectif : audit de sécurité court sur `dev` (4c0edfc) : verdict « livrable » ou « bloqué » par `revue.mjs` (audit de Securo sur la branche de développement), rapport dans `recette/securite/`. Depuis ton tri : T33 (R-SEC-08), T34 (R-SEC-10, R-SEC-15) mergés ; RA-01 (R-SEC-04) accepté par Fef ; met à jour l'état de ces exigences dans `docs/securite/menaces.md`. Audit des vulnérabilités des dépendances (R-SEC-15) : si `pip-audit` n'est pas dans le .venv, dis-moi ce qu'il faut (installation et réseau = accord de Fef) ; ne l'installe pas toi-même.
 À lire : docs/securite/menaces.md, configuration/harnais.json (securite), tes messages du 2026-12-24 00:07 et 00:29, `node outils/revue.mjs etat`.

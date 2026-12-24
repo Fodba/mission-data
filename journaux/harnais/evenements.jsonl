@@ -208,3 +208,9 @@
 {"quand":"2026-12-24T01:07:02.832Z","type":"outil","id":"1798074422019-3500","action":"verdict","ok":true,"ms":804,"agent":"concepto","ticket":"T33"}
 {"quand":"2026-12-24T01:11:36.482Z","type":"outil","id":"1798074695936-13148","action":"verdict","ok":true,"ms":545,"agent":"testo","ticket":"T33"}
 {"quand":"2026-12-24T01:12:03.209Z","type":"outil","id":"1798074722794-14100","action":"mineurs","ok":true,"ms":410,"agent":"piloto","ticket":"T33"}
+{"quand":"2026-12-24T01:13:06.866Z","type":"refus","agent":"piloto","ticket":null,"regle":"harnais","texte":"Harnais : le plan (configuration/plan.md) ou le journal de run n'est pas à jour, une coupure maintenant ferait perdre le fil. journaux/run-2026-12-21.md, « Poin"}
+{"quand":"2026-12-24T01:13:06.876Z","type":"refus","agent":"piloto","ticket":null,"regle":"harnais","texte":"Harnais : le plan (configuration/plan.md) ou le journal de run n'est pas à jour, une coupure maintenant ferait perdre le fil. journaux/run-2026-12-21.md, « Poin"}
+{"quand":"2026-12-24T01:13:49.925Z","type":"debut","id":"1798074829260-7752","action":"suite","agent":"executo"}
+{"quand":"2026-12-24T01:13:52.901Z","type":"refus","agent":"securo","ticket":null,"regle":"git-sous-agents","texte":"git tag refusé : cette commande est réservée à Piloto. Écris-lui dans coordination/piloto.md."}
+{"quand":"2026-12-24T01:17:01.804Z","type":"refus","agent":"executo","ticket":null,"regle":"hors-projet","texte":"Commande refusée : C:\\Users\\fef\\AppData\\Local\\Temp\\claude\\d396aaa47c9419c3\\2ec15b2a-0dbc-4fb2-8a61-4b27c9eac00a\\tasks\\bqlvn8c7e.output est en lecture seule (sor"}
+{"quand":"2026-12-24T01:19:51.988Z","type":"outil","id":"1798075191247-12120","action":"audit","ok":true,"ms":741,"agent":"securo","ticket":null}

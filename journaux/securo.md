@@ -120,3 +120,7 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 00:29 · FIN : pièce sécurité acceptée par l'outil (0 défaut) ; T34 à marquer attention ; message à Piloto
 - 01:19 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 01:21 · FIN : T34 accepté (169d52c), 0 défaut ; 21 tests légers verts, parcours Edge non relancés ; message à Piloto
+- 02:13 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 02:14 · T06 audit court : HEAD 4034478, contrôles lancés ; git tag refusé (réservé à Piloto), non utilisé
+- 02:20 · T06 : audit enregistré sur 4034478, livrable, 1 mineur (copie d'import jamais effacée, R-SEC-13) ; pip-audit et npm audit non lancés ; aucun test lancé
+- 02:20 · FIN : T06 audit rendu, message à Piloto ; reste l'audit des vulnérabilités (accord de Fef)
