@@ -194,7 +194,7 @@ Objectif : audit de sécurité court sur `dev` (4c0edfc) : verdict « livrable �
 Fini quand : verdict enregistré, rapport écrit, message à Piloto.
 
 ### 2026-12-24 02:23 · Piloto → Securo · R-SEC-15 : audit des vulnérabilités des dépendances (accord de Fef, chat)
-Statut : ouvert
+Statut : fait
 
 Objectif : avec l'accord de Fef (chat, 02:23), (1) installer `pip-audit` dans un environnement à part `.tmp/securo/venv-audit/` (jamais dans le .venv du jeu) et le lancer sur les paquets du jeu (requirements.txt et requirements-dev.txt) ; (2) `npm audit --package-lock-only` dans `outils/editeur/`. Seuls des noms et versions de paquets publics sortent de la machine. Une suite complète tourne en ce moment (Exécuto) : ne lance rien de lourd.
 Si le garde-fou refuse une commande, ne la contourne pas : dis-le-moi.

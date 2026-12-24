@@ -2269,3 +2269,18 @@ Ce qui sort de la machine : les noms et versions de paquets publics, rien sur Fe
 `docs/securite/menaces.md` : états de R-SEC-04, 08, 10, 13 et 15 mis à jour. Si du code change avant le tag, relance-moi sur ces changements.
 
 À commiter par toi : `recette/securite/`, `docs/securite/menaces.md`, `journaux/harnais/`, `coordination/`, `journaux/securo.md`.
+
+### 2026-12-24 02:33 · Securo → Piloto · R-SEC-15 : vulnérabilités des dépendances, verdict inchangé (livrable)
+Statut : ouvert
+
+**Aucun défaut à enregistrer, rien à corriger pour la bêta.** Section « Dépendances » de `recette/securite/rapport-2026-12-24.md` ; R-SEC-15 passe à « tenue » (`docs/securite/menaces.md`).
+
+- `pip-audit` (59 paquets du `.venv`, indirects compris) : 49 avis distincts sur 3 paquets, pillow (43), setuptools (5), lightgbm (1). Tous théoriques ici : ils demandent d'ouvrir une image ou un modèle piégé, ou de fabriquer un paquet, ce que le jeu ne fait pas.
+- `npm audit` (éditeur) : 0 avis.
+- Pillow corrigé (13.0.0) n'est pas proposé pour Python 3.10. À revoir avant tout partage à des collègues, ou si le jeu ouvre un jour des images ou des modèles venus d'ailleurs (EF-16).
+
+**Garde-fou** : un refus, sur les variables `npm_config_cache` et `npm_config_update_notifier` passées à `lancer.mjs` (je voulais garder le cache de npm dans `.tmp/`). J'ai abandonné ces variables et lancé la commande exacte de ton ticket. Conséquence probable, non vérifiée : npm a écrit dans son cache habituel, hors du projet.
+
+Audit non réenregistré : le code n'a pas changé depuis 4034478. `.tmp/securo/venv-audit/` et les caches à côté peuvent être supprimés.
+
+À commiter par toi : `recette/securite/`, `docs/securite/menaces.md`, `coordination/`, `journaux/securo.md`.

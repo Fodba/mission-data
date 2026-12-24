@@ -44,11 +44,16 @@
         "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_accueil_rapide.py tests/test_aide_bac.py tests/test_aucun_mode_non_confine.py tests/test_bac_confinement.py tests/test_bac_droits.py",
         "ms": 243446,
         "quand": "2026-12-24T01:17:54.136Z"
+      },
+      {
+        "commande": ".venv\\Scripts\\python.exe -X utf8 -B -m pytest -q tests/test_bac_lancement.py tests/test_bac_prealables.py tests/test_bac_preambule.py tests/test_bac_session.py tests/test_barre_haut.py",
+        "ms": 454792,
+        "quand": "2026-12-24T01:25:28.977Z"
       }
     ],
     "echecs": 0,
     "ok": false,
-    "quand": "2026-12-24T01:17:54.138Z"
+    "quand": "2026-12-24T01:25:28.980Z"
   },
   "audit": {
     "commit": "4034478a486e06b46192f3684abf0c1cd79545ca",

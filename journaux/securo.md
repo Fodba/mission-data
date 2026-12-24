@@ -124,3 +124,6 @@ Tenu en temps réel par Securo : une ligne « - HH:MM · action » par étape, �
 - 02:14 · T06 audit court : HEAD 4034478, contrôles lancés ; git tag refusé (réservé à Piloto), non utilisé
 - 02:20 · T06 : audit enregistré sur 4034478, livrable, 1 mineur (copie d'import jamais effacée, R-SEC-13) ; pip-audit et npm audit non lancés ; aucun test lancé
 - 02:20 · FIN : T06 audit rendu, message à Piloto ; reste l'audit des vulnérabilités (accord de Fef)
+- 02:24 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 02:33 · R-SEC-15 : pip-audit (59 paquets, 49 avis distincts sur pillow, setuptools, lightgbm, tous théoriques ici) ; npm audit 0 avis ; un refus du garde-fou sur --env npm_config_*, variables abandonnées
+- 02:33 · FIN : audit des dépendances rendu, verdict livrable inchangé, message à Piloto ; rien en attente

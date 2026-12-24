@@ -214,3 +214,4 @@
 {"quand":"2026-12-24T01:13:52.901Z","type":"refus","agent":"securo","ticket":null,"regle":"git-sous-agents","texte":"git tag refusé : cette commande est réservée à Piloto. Écris-lui dans coordination/piloto.md."}
 {"quand":"2026-12-24T01:17:01.804Z","type":"refus","agent":"executo","ticket":null,"regle":"hors-projet","texte":"Commande refusée : C:\\Users\\fef\\AppData\\Local\\Temp\\claude\\d396aaa47c9419c3\\2ec15b2a-0dbc-4fb2-8a61-4b27c9eac00a\\tasks\\bqlvn8c7e.output est en lecture seule (sor"}
 {"quand":"2026-12-24T01:19:51.988Z","type":"outil","id":"1798075191247-12120","action":"audit","ok":true,"ms":741,"agent":"securo","ticket":null}
+{"quand":"2026-12-24T01:29:18.666Z","type":"refus","agent":"securo","ticket":null,"regle":"lancer","texte":"Variable [masqué] refusée dans lancer --env : elle ferait exécuter autre chose à git, node, au shell ou à npm, ou déplacerait le dossier temporaire (rég"}
