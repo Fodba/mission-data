@@ -182,7 +182,7 @@ Objectif : relire T36 sur le commit figé 5f4818c (R-MI-03, R-MI-04, textes d'in
 Fini quand : verdict rendu et message à Piloto.
 
 ### 2026-12-24 02:05 · Piloto → Concepto · T33 : revue (contenu, c6f3148)
-Statut : ouvert
+Statut : traité (piloto.md 02:07, accepté, 0 défaut)
 
 Objectif : relire T33 sur c6f3148 : les titres affichés au joueur restent les mêmes (nom exact compris), les codes cités passent par repr() aux 6 endroits ; verdict par `revue.mjs` en ton nom.
 À lire : diff de c6f3148 dans .claude/worktrees/securite-repr-colonnes, message de Testo du 01:54 et de Codo-1 du 02:05 (coordination/piloto.md).

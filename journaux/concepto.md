@@ -131,3 +131,6 @@ Prochaine action : écrire ADR-0003, noyau.md, cdc.md, stack.md, decisions-a-val
 - 01:00 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 01:02 · ticket T36 tour 1 : diff dev...5f4818c et tests lus, conformes à R-MI-03 et R-MI-04 ; verdict accepté, 1 mineur (seuil de 10 valeurs répété, outils.py:83 et :96, production.py:34) ; rien exécuté ; 1 commande composée refusée par le garde-fou, remplacée par Read, Grep et git log
 - 01:02 · FIN : T36 accepté ; docs/ inchangé ; verdict de Testo et banc complet encore attendus
+- 02:06 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
+- 02:07 · ticket T33 tour 1 : diff dev...c6f3148 lu (6 endroits, tests) ; titres identiques, repr() conforme à R-SEC-08 ; verdict accepté, 0 défaut ; rien exécuté ; 1 commande refusée par le garde-fou (`cut`)
+- 02:07 · FIN : T33 accepté ; docs/ inchangé ; verdict de Testo et banc complet encore attendus
