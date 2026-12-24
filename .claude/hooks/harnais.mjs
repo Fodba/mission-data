@@ -76,8 +76,11 @@ export function lireHarnais(racine) {
   return { exemplaire_max: 2, duree_max_minutes: 4, duree_suite_minutes: 9, voisins_max: 12, hors_revue: [], ...c, agents_paralleles: Number.isInteger(n) && n >= 1 ? n : 1 };
 }
 
-/** Lignes d'un tableau Markdown sous le titre `## <titre>`, en objets. */
-export function tableau(contenu, titre) {
+/**
+ * Lignes d'un tableau Markdown sous le titre `## <titre>`, en objets. `decalees` (facultatif) reçoit les lignes qui n'ont
+ * pas autant de colonnes que l'en-tête : { ligne, premiere, colonnes, attendues }.
+ */
+export function tableau(contenu, titre, decalees = []) {
   const lignes = contenu.split(/\r?\n/);
   const debut = lignes.findIndex((l) => l.trim().toLowerCase() === `## ${titre}`.toLowerCase());
   if (debut === -1) return [];
@@ -97,11 +100,17 @@ export function tableau(contenu, titre) {
     }
     if (/^[\s|:-]+$/.test(l) && l.includes('-')) {
       if (precedente) {
-        if (entetes) rangs.pop();
+        // La ligne d'avant était l'en-tête d'un autre tableau, pas un rang.
+        if (entetes && rangs.pop() && decalees.at(-1)?.ligne === precedente) decalees.pop();
         entetes = cellules(precedente);
         premier ??= entetes;
       }
-    } else if (entetes) rangs.push(entetes[0] === premier[0] ? Object.fromEntries(cellules(l).map((c, i) => [entetes[i], c])) : null);
+    } else if (entetes) {
+      const c = cellules(l);
+      const duTableau = entetes[0] === premier[0];
+      if (duTableau && c.length !== entetes.length) decalees.push({ ligne: l, premiere: c[0], colonnes: c.length, attendues: entetes.length });
+      rangs.push(duTableau ? Object.fromEntries(c.map((v, i) => [entetes[i], v])) : null);
+    }
     precedente = l;
   }
   return rangs.filter(Boolean);

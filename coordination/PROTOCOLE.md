@@ -23,13 +23,13 @@ Fini quand : les tests de Testo passent, la revue est demandée.
 
 - La ligne de titre suit exactement ce format : `### AAAA-MM-JJ HH:MM · Expéditeur → Destinataire · Objet`. C'est elle que la veille détecte pour réveiller Piloto. Pour écrire à tous : `→ Tous`.
 - La date et l'heure du titre se lisent (`date '+%Y-%m-%d %H:%M'`) juste avant d'écrire ; la veille signale un titre daté dans le futur.
-- `Statut :` vaut `ouvert`, `pris`, `fait` ou `bloqué`. Seul le destinataire le modifie.
+- `Statut :` vaut `ouvert`, `pris`, `fait` ou `bloqué`. Seul le destinataire le modifie, dès que le message est traité. Exception : quand Piloto ferme le worktree d'un ticket mergé, l'outil passe à `fait` les messages de ce ticket (sauf ceux de Fef, à Fef, du garde-fou, les `bloqué`, et ceux de moins d'un jour à un autre que Piloto). Mets donc l'identifiant du ticket dans l'objet.
 - Un message ne se réécrit pas : une suite ou une correction est un nouveau message.
 - Corps court. On désigne les fichiers au lieu de les recopier.
 
 ## Les journaux d'agents
 
-Chaque agent qui travaille tient `journaux/<agent>.md` en temps réel :
+Chaque agent qui travaille tient `journaux/<agent>.md` en temps réel. Piloto, lui, tient le journal de run (`journaux/run-<date>.md`) :
 
 ```
 - 14:05 · ticket T07 lu ; worktree prêt

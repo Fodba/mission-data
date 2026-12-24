@@ -16,7 +16,7 @@ import { execFileSync } from 'node:child_process';
 import { brancheDeveloppement } from './branches.mjs';
 import { dossierEtat, journalAltere } from '../.claude/hooks/garde-commun.mjs';
 import { controleDev, estFait, graves, lireFiches, lireHarnais, mineursAReporter, tableau, toursDe } from '../.claude/hooks/harnais.mjs';
-import { retardsPlan } from '../.claude/hooks/harnais-plan.mjs';
+import { contradictionsRun, defautsPlan, retardsPlan } from '../.claude/hooks/harnais-plan.mjs';
 import { lignesRecette } from '../.claude/hooks/harnais-recette.mjs';
 import { lignesSecurite } from '../.claude/hooks/harnais-securite.mjs';
 import { lignesConception } from '../.claude/hooks/harnais-conception.mjs';
@@ -147,6 +147,7 @@ function main() {
 
   // Harnais (2026-12-23) : revues, causes de reprise et mineurs à reporter, lus dans les fiches des tickets.
   const harnais = lireHarnais(racine);
+  const retards = harnais ? retardsPlan(racine) : [];
   if (harnais) {
     ecrire(`Agents en parallèle : ${harnais.agents_paralleles} au plus (configuration/harnais.json).`);
     const manque = ['commande_tests', 'commande_controles', 'sensibles', 'contenu'].filter((k) => harnais[k] === null || harnais[k] === undefined);
@@ -158,7 +159,7 @@ function main() {
     const fiches = lireFiches(racine);
     const suspecte = controleDev(racine);
     if (suspecte) alerte(suspecte);
-    for (const r of retardsPlan(racine)) alerte(`À écrire avant tout lancement : ${r}`);
+    for (const r of retards) alerte(`À écrire avant tout lancement : ${r}`);
     for (const f of fiches) {
       for (const s of f.sans_rouge || []) ecrire(`${f.ticket} : tests enregistrés sans être vus rouges (${s.raison}).`);
       if (f.derogation) ecrire(`${f.ticket} : accepté par dérogation de Fef (${f.derogation.raison}).`);
@@ -174,6 +175,9 @@ function main() {
     const acceptes = fiches.filter((f) => f.etat === 'accepte' && !f.derogation);
     if (acceptes.length) ecrire(`Tickets acceptés au premier tour : ${acceptes.filter((f) => f.tour === 1).length} sur ${acceptes.length}.`);
   }
+
+  defautsPlan(contenu).filter((l) => !retards.includes(l)).forEach(alerte);
+  contradictionsRun(racine).forEach(alerte);
 
   const wts = worktrees(racine);
   const wtDe = (branche) => wts.find((w) => w.branche === branche);

@@ -22,6 +22,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { lireHarnais } from '../.claude/hooks/harnais.mjs';
+import { contradictionsRun, defautsPlan } from '../.claude/hooks/harnais-plan.mjs';
 import { DOSSIER_MEMOIRE, memoireReglee } from './memoire.mjs';
 import { commandesDe, conseilsSuite, couvertureSuite, fichiersSuivis, oubliesSuite, texteIllisibles, texteOublies } from '../.claude/hooks/harnais-suite.mjs';
 import { LIGNE_SEVERITE, niveauEcrit, reglagesSecurite } from '../.claude/hooks/harnais-securite.mjs';
@@ -291,6 +292,7 @@ function main() {
       ko(e.message);
     }
   }
+  if (existe('configuration/plan.md')) for (const l of [...defautsPlan(lire('configuration/plan.md')), ...contradictionsRun(R)]) att(l);
   if (existe('.claude/agents/codo.md') && existe('.claude/agents/codo-renfort.md')) {
     const corps = (p) => decouperDefinition(lire(p)).corps;
     if (corps('.claude/agents/codo.md') !== corps('.claude/agents/codo-renfort.md')) {
