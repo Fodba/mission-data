@@ -13,7 +13,7 @@
 | Budget Codex | 6 appels |
 | Sévérité de sécurité | essentielle (affichage ; en vigueur : `configuration/harnais.json`) |
 | Validation des maquettes par Fef | non |
-| État du run | lancé |
+| État du run | en attente de validation |
 
 Sévérité de sécurité : ce que Securo exige sur ce projet (`configuration/phases.md`). Elle se change par `node outils/revue.mjs securite`, avec l'accord de Fef ; modifier la ligne ci-dessus est sans effet.
 
