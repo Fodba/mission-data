@@ -29,7 +29,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { brancheDeveloppement, branchePrincipale } from './branches.mjs';
 import { barriereOuverture, ticketDeBranche } from '../.claude/hooks/harnais.mjs';
-import { barrierePlan } from '../.claude/hooks/harnais-plan.mjs';
+import { barrierePlan, cloreMessages, contradictionsRun, retardsPlan } from '../.claude/hooks/harnais-plan.mjs';
 import { mettreEnService } from '../.claude/hooks/harnais-conception.mjs';
 import { noterEvenement } from '../.claude/hooks/harnais-bilan.mjs';
 
@@ -155,6 +155,8 @@ try {
     git('worktree', 'add', '-q', dossierWt, ...(existe ? [branche] : ['-b', branche, depart]));
     etape(`worktree ${path.relative(RACINE, dossierWt)} (branche ${branche}, ${existe ? 'existante, reprise' : `depuis ${depart}`})`);
     lier(dossierWt, liste);
+    // Dit tout de suite ce que la vue Projet afficherait de faux ; retardsPlan bloquera le prochain lancement.
+    for (const l of [...retardsPlan(RACINE), ...contradictionsRun(RACINE)]) etape(`⚠ à écrire maintenant : ${l}`);
   } else if (action === 'liaisons') {
     if (!fs.existsSync(dossierWt)) arreter(`${path.relative(RACINE, dossierWt)} n'existe pas`);
     lier(dossierWt, liste);
@@ -176,6 +178,16 @@ try {
         arreter(`branche ${ouverte} gardée (pas encore mergée ?) : ${e.message}`);
       }
       etape(`branche ${ouverte} supprimée`);
+      // Le worktree et la branche sont déjà retirés : un souci de messages se signale, il ne fait pas échouer la fermeture.
+      const echecs = [];
+      let clos = 0;
+      try {
+        clos = cloreMessages(RACINE, { branche: ouverte, echecs });
+      } catch (e) {
+        echecs.push(e.message);
+      }
+      if (echecs.length) etape(`⚠ messages pas passés à « fait », à faire à la main : ${echecs.join(', ')}`);
+      if (clos) etape(`${clos} message${clos > 1 ? 's' : ''} de tickets terminés passé${clos > 1 ? 's' : ''} à « fait » (coordination/)`);
     }
   }
 } catch (e) {

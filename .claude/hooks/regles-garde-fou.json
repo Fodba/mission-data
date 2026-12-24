@@ -26,10 +26,11 @@
     {
       "id": "journal-central-piloto",
       "pour": "piloto",
-      "refus": "Lire le journal central (entrées des autres projets) ou l'écrire directement : Read, Write, Edit, Grep, shell.",
-      "faire": "Ajout seul : `node outils/journal-global.mjs ajouter --evenement \"…\" --detail \"…\"`. Historique du projet : `journaux/`.",
+      "refus": "Lire ou écrire le journal central (entrées des autres projets) ; écrire dans `journaux/piloto.md`.",
+      "faire": "Ajout seul : `node outils/journal-global.mjs ajouter --evenement \"…\" --detail \"…\"`. Ton journal : `journaux/run-<date>.md`.",
       "messages": [
-        ") : il porte les entrées des autres projets, qu'un projet ne consulte pas ; ni lecture, ni écriture directe. Ajoute une entrée sans le lire : node outils/journal-global.mjs ajouter --evenement \"…\" --detail \"…\". L'historique de ce projet est dans journaux/."
+        ") : il porte les entrées des autres projets, qu'un projet ne consulte pas ; ni lecture, ni écriture directe. Ajoute une entrée sans le lire : node outils/journal-global.mjs ajouter --evenement \"…\" --detail \"…\". L'historique de ce projet est dans journaux/.",
+        "Écriture refusée : journaux/piloto.md n'est lu par personne. Ton journal est le journal de run (journaux/run-<date>.md) : ajoute ta ligne à la fin, section « Chronologie »."
       ]
     },
     {

@@ -383,6 +383,11 @@ function fichierDuKit(ctx, rel, v) {
  * rétrospective sont à Piloto. Rend vrai si une décision a été ajoutée à `v`.
  */
 function journalDAutrui(ctx, rel, v) {
+  // Un seul journal pour Piloto : celui du run, que lisent ClaudeUI et la reprise (2026-12-24, activité figée à l'écran).
+  if (ctx.principal && rel.toLowerCase() === 'journaux/piloto.md') {
+    v.ajouter('deny', 'Écriture refusée : journaux/piloto.md n\'est lu par personne. Ton journal est le journal de run (journaux/run-<date>.md) : ajoute ta ligne à la fin, section « Chronologie ».');
+    return true;
+  }
   if (ctx.principal || !rel.startsWith('journaux/')) return false;
   const nom = rel.slice('journaux/'.length).split('/')[0].toLowerCase();
   const role = ctx.type.toLowerCase();

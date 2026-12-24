@@ -62,7 +62,7 @@ import { conseilsSuite, couvertureSuite, fichiersSuivis, oubliesSuite, partiesFa
 import { appliquerSecurite, attentionARegler, estAttention, etatDesLieux, lignesSecurite, lireDemande, lireReponses, reglagesSecurite, securoRelit, texteConseil, texteQuestions } from '../.claude/hooks/harnais-securite.mjs';
 import { PIECES, accepterPiece, excepterPiece, lignesConception, mettreEnService } from '../.claude/hooks/harnais-conception.mjs';
 import { cloturer as cloreVersion, fichesCloses, lignesVersion, refusCloture, ticketsAFiger } from '../.claude/hooks/harnais-version.mjs';
-import { retardsPlan } from '../.claude/hooks/harnais-plan.mjs';
+import { contradictionsRun, retardsPlan } from '../.claude/hooks/harnais-plan.mjs';
 import { ajoutsSousMandat, autonomie, lignesAutonomie, sousMandat } from '../.claude/hooks/harnais-autonomie.mjs';
 import { dossierEtat, masquer } from '../.claude/hooks/garde-commun.mjs';
 import { lignesBilan, noterEvenement } from '../.claude/hooks/harnais-bilan.mjs';
@@ -783,6 +783,7 @@ function etat(o) {
   const suspecte = controleDev(RACINE);
   if (suspecte) dire(`⚠ ${suspecte}`);
   if (!o.ticket) for (const r of retardsPlan(RACINE)) dire(`⚠ À écrire avant tout lancement : ${r}`);
+  if (!o.ticket) for (const r of contradictionsRun(RACINE)) dire(`⚠ ${r}`);
   const p = lireFiche(RACINE, 'perimetre');
   dire(p ? `Périmètre : ${p.tickets.length} tickets, dont ${p.ajouts.length} ajouté(s) depuis.` : 'Périmètre : pas encore fixé.');
   if (!o.ticket) lignesVersion(RACINE).forEach(dire);
