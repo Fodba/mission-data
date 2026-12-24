@@ -113,3 +113,10 @@ Statut : ouvert
 Objectif : l'ancien lancement a été arrêté par Fef ; `commande_suite` compte maintenant 23 commandes (ajout des tests de T33 à T36, commit 80b9218). Relance `node outils/revue.mjs suite --agent executo`, seule sur la ligne ; elle repart de la partie 1. Aucun autre programme lourd pendant ce temps. Claude Code met en arrière-plan toute commande de plus de 180 s : attends la fin avant d'enchaîner ; ne relance pas une partie hors délai à la main sans me le dire.
 Relevé factuel : par commande, code, durée, bilan, chaque ligne FAILED/ERROR recopiée. Ne corrige rien.
 Fini quand : relevé dans recette/campagnes/2026-12-24-suite-releve.md et message à Piloto et à Testo.
+
+### 2026-12-24 03:15 · Piloto → Exécuto · Suite complète : relance immédiate (le processus 6512 n'est pas lié à nous)
+Statut : ouvert
+
+Objectif : Fef (chat, 03:15) précise que le processus 6512 est la suite d'un autre projet et sans lien avec nous ; le refus de ta première commande venait d'un verrou de ce projet resté après l'arrêt de 03:00, expiré depuis. N'attends pas 6512. Lance maintenant `node outils/revue.mjs suite --agent executo`, seule sur la ligne (23 commandes, repart de la partie 1). Si elle est encore refusée, recopie le message exact et rends la main sans attendre.
+Mêmes consignes que ton ticket précédent : relevé factuel dans recette/campagnes/2026-12-24-suite-releve.md, message à Piloto et à Testo, rien corrigé, une commande lourde à la fois.
+Fini quand : relevé écrit.
