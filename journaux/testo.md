@@ -398,3 +398,6 @@ Tenu en temps réel par Testo : une ligne « - HH:MM · action » par étape, «
 - 01:06 · DÉBUT : tâche lancée ou reprise (marque posée par le garde-fou)
 - 01:06 · T36 tour 1 (5f4818c) : revue commencée, diff lu
 - 01:10 · T36 tour 1 : 101 tests ciblés verts ; essai au hasard de decoupable contre pandas, puis banc complet jeu par jeu
+- 01:22 · T36 banc : titanic, diabete, vins 0 échec ; assurance 1 échec (s3.ensembles trop lent, 164 s), bancs chevauchés par la mise en arrière-plan du harnais ; suite un par un
+- 01:30 · T36 tour 1 : banc des 7 jeux passé, 1 lenteur (assurance s3.ensembles) levée par relance seule (20 s) ; verdict accepté, message à Piloto
+- 01:30 · FIN : T36 accepté (5f4818c), merge ouvert ; rien en cours

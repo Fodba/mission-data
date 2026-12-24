@@ -193,3 +193,6 @@
 {"quand":"2026-12-24T00:12:50.362Z","type":"refus","agent":"codo","ticket":null,"regle":"hors-projet","texte":"Commande refusée : C:\\Users\\fef\\AppData\\Local\\Temp\\claude\\d396aaa47c9419c3\\2ec15b2a-0dbc-4fb2-8a61-4b27c9eac00a\\tasks\\bmc0rkyri.output est en lecture seule (sor"}
 {"quand":"2026-12-24T00:17:22.899Z","type":"outil","id":"1798070977500-6828","action":"demander","ok":true,"ms":465399,"agent":"codo","ticket":"T34"}
 {"quand":"2026-12-24T00:21:02.081Z","type":"outil","id":"1798071661275-6604","action":"verdict","ok":true,"ms":797,"agent":"securo","ticket":"T34"}
+{"quand":"2026-12-24T00:30:11.403Z","type":"outil","id":"1798072210669-11544","action":"verdict","ok":true,"ms":728,"agent":"testo","ticket":"T36"}
+{"quand":"2026-12-24T00:30:53.949Z","type":"refus","agent":"piloto","ticket":"T34","regle":"harnais","texte":"Harnais : merge de T36 refusé, ses points mineurs ne sont pas dans la liste : node outils/revue.mjs mineurs --ticket T36. État : node outils/revue.mjs etat --ti"}
+{"quand":"2026-12-24T00:31:03.073Z","type":"outil","id":"1798072262401-4784","action":"mineurs","ok":true,"ms":662,"agent":"piloto","ticket":"T36"}

@@ -2167,3 +2167,28 @@ Statut : ouvert
 - R-SEC-15 : séparation tenue, versions directes figées ; aucun usage de pytest, httpx ou playwright dans `mission_data/`. Reste l'audit des vulnérabilités (recette), non lancé.
 - Relancés par moi : 21 tests sans navigateur, verts. Pas relancés : les 5 autres (4 parcours Edge et le contrôle des attentes Playwright) ; verts chez Codo-2 selon son message.
 - À commiter par toi : `coordination/`, `journaux/securo.md`.
+
+### 2026-12-24 01:30 · Testo → Piloto · T36 : accepté au tour 1 (5f4818c) ; banc à 0 échec sauf une lenteur, levée par relance
+Statut : ouvert
+
+- **Verdict : accepté**, 0 défaut, 0 mineur nouveau. L'outil annonce le merge ouvert.
+- Diff relu contre R-MI-03 et R-MI-04 : conforme ; aucun code mort. Tests ciblés : 101 verts (`test_qcut_bornes_uniques` 55, dont 35 vus rouges avant le code ; `test_groupby_quartiles` 46).
+- Essai jetable en plus : `decoupable` comparé à `pd.qcut` sur 6 916 découpes au hasard (valeurs répétées, manquantes, très petites ou très grandes), 0 désaccord.
+- **Banc des 7 jeux (A-MI-02), un processus par jeu :**
+
+| Jeu | Résultat | Durée du jeu | Sortie (`.tmp/testo/sorties/`) |
+|---|---|---|---|
+| assurance | **1 échec** : `s3.ensembles` trop lent, 164 s (seuil 90) | 366 s | 20261224-011159-637.log |
+| titanic | 0 échec | 202 s | 20261224-011506-006.log |
+| diabete | 0 échec | 107 s | 20261224-011809-000.log |
+| vins | 0 échec | 120 s | 20261224-012006-902.log |
+| tumeurs | 0 échec | 124 s | 20261224-012237-336.log |
+| logements_fr | 0 échec | 145 s | 20261224-012453-209.log |
+| ventes | 0 échec | 90 s | 20261224-012729-467.log |
+
+- **Lenteur d'assurance : cause `environnement`.** Relancée seule (`tests.banc assurance s3.ensembles`), la mission prend 20 s et passe (20261224-012913-521.log). T36 ne touche pas `semaine3.py`. C'est le défaut déjà noté M-J3, et la relance est la correction qu'il prévoit. La charge de la machine est la cause probable, pas prouvée.
+- **Écart à ta consigne :** « un seul programme lourd à la fois » n'a pas été tenu au début. Claude Code met en arrière-plan une commande après 180 s : titanic a démarré pendant assurance, et diabete pendant la fin de titanic. Les quatre jeux suivants sont passés un par un.
+- **À toi de décider :** au sens strict, A-MI-02 demande 0 échec en un seul lancement, ce que je n'ai pas. Je juge le critère tenu avec la relance ; si tu veux un lancement net, il suffit de refaire assurance, seule.
+- Non lancés : suite complète, captures, page réelle dans le navigateur. D-49 reste à valider par Fef.
+
+À commiter par toi : `coordination/`, `journaux/` (dont `journaux/harnais/T36.json`).

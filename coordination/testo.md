@@ -687,7 +687,7 @@ Worktree : .claude/worktrees/securite-csp-dependances (feature/securite-csp-depe
 Fini quand : tests rouges enregistrés, message à Piloto pour lancer Codo-2.
 
 ### 2026-12-24 01:00 · Piloto → Testo · T36 : revue tour 1 (5f4818c), après les tests de T34
-Statut : ouvert
+Statut : fait (accepté ; message dans coordination/piloto.md)
 
 Objectif : quand tes tests de T34 sont enregistrés, relis T36 sur 5f4818c (verdict par `revue.mjs`, en ton nom) et lance le banc COMPLET des 7 jeux une seule fois sur ce commit (A-MI-02 : `outils.py` est commun ; une mission par jeu, délai 15 min par jeu, un seul programme lourd à la fois).
 À lire : docs/specs/missions.md, diff de 5f4818c dans .claude/worktrees/qcut-bornes-uniques, message de Codo-1 du 01:00 (coordination/piloto.md).
