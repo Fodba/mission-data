@@ -44,7 +44,7 @@
 //        --projet : projet déjà commencé, état des lieux des exigences et demande à préparer
 //   node outils/revue.mjs securite --fichier .tmp/piloto/securite.json     change la sécurité du projet (Piloto, accord de Fef)
 //        { "raison", "reponses", "severite", "reglages": { "revue", "corriger", "tours", "audit", "audit_perime", "majeur_beta", "exigences_max" },
-//          "attention": [ { "nom", "fichiers": ["motif"] } ], "accepter": [ { "quoi", "pourquoi", "classe", "jusqua", "exigence" } ], "retirer": ["RA-01"] } ; seule la raison est obligatoire ; severite : aucune, essentielle, équilibrée ou stricte ; jusqua : version (v1.2.0) ou date (2027-01-31)
+//          "attention": [ { "nom", "fichiers": ["motif"] } ], "accepter": [ { "quoi", "pourquoi", "classe", "jusqua", "exigence" } ], "retirer": ["RA-01"] } ; seule la raison est obligatoire ; severite ou reglages d'un côté, accepter de l'autre : deux demandes ; severite : aucune, essentielle, équilibrée ou stricte ; jusqua : version (v1.2.0) ou date (2027-01-31)
 //   node outils/revue.mjs etat [--ticket T07]            où en est chaque ticket, qui lancer
 //   node outils/revue.mjs estimer                         fourchette mesurée sur les tickets acceptés
 
@@ -55,10 +55,10 @@ import { fileURLToPath } from 'node:url';
 import { brancheDeveloppement } from './branches.mjs';
 import {
   ACTIONS, DOSSIER_FICHES, GRAVITES, accepterDev, agentsActifs, avecVerrou, barrierePerimetre, cibleJeton, consommerJeton, controleDev, correspond, dansProjet, ecrireFiche, estFait, estSensible, correctifUrgent, etatHarnais, roleDe, vivant,
-  fichiersEntre, git, graves, horsRevueRefuses, lireFiche, lireFiches, lireHarnais, mineursAReporter, refusPerimetre, surDeveloppement, testsManquants, ticketDeBranche, ticketsDeBranche, ticketsDuPlan, verifierNom, worktreeDe,
+  fichiersEntre, git, graves, horsRevueRefuses, lireFiche, lireFiches, lireHarnais, mineursAReporter, refusPerimetre, rendrePlaces, surDeveloppement, testsManquants, ticketDeBranche, ticketsDeBranche, ticketsDuPlan, verifierNom, worktreeDe,
 } from '../.claude/hooks/harnais.mjs';
 import { codeChange, commandesSuite, enregistrerJugement, lignesRecette, manquesRecette, modifierRecette, texteManques, validerDefauts, verifierCaptures } from '../.claude/hooks/harnais-recette.mjs';
-import { conseilsSuite, couvertureSuite, fichiersSuivis, oubliesSuite, partiesFaites, texteIllisibles, texteOublies } from '../.claude/hooks/harnais-suite.mjs';
+import { autreSuite, commandePourNode, compterTests, perime, conseilsSuite, couvertureSuite, fichiersSuivis, nomPourLanceur, oubliesSuite, partiesFaites, rienJoue, texteIllisibles, texteOublies } from '../.claude/hooks/harnais-suite.mjs';
 import { appliquerSecurite, attentionARegler, estAttention, etatDesLieux, lignesSecurite, lireDemande, lireReponses, reglagesSecurite, securoRelit, texteConseil, texteQuestions } from '../.claude/hooks/harnais-securite.mjs';
 import { PIECES, accepterPiece, excepterPiece, lignesConception, mettreEnService } from '../.claude/hooks/harnais-conception.mjs';
 import { cloturer as cloreVersion, fichesCloses, lignesVersion, refusCloture, ticketsAFiger } from '../.claude/hooks/harnais-version.mjs';
@@ -142,6 +142,7 @@ function attenteTests() {
 }
 
 /** Lance une commande par lancer.mjs (dossier temporaire, durée bornée) ; un seul lancement à la fois. Rend son code. */
+let sortie = null; // sortie du dernier lancement, null si elle ne se lit pas
 const etapes = []; // durée de chaque lancement, notée au bilan : dit où passe le temps d'une demande de revue
 function executer(role, wt, commande, duree, stdio = 'inherit') {
   const t0 = Date.now();
@@ -152,7 +153,17 @@ function executer(role, wt, commande, duree, stdio = 'inherit') {
 function lancerSeul(role, wt, commande, duree, stdio) {
   // Hérité d'un lancement de node --test, il ferait sauter les tests, comptés verts à tort.
   const { NODE_TEST_CONTEXT, ...env } = process.env;
-  return avecVerrou(RACINE, 'tests', () => spawnSync(process.execPath, [path.join(RACINE, 'outils', 'lancer.mjs'), '--agent', role, '--dans', wt, '--duree', String(duree), '--lignes', '25', '--', commande], { cwd: RACINE, env: { ...env, HARNAIS_VERROU: path.join(etatHarnais(RACINE), 'tests.verrou') }, stdio: ['ignore', stdio, stdio] }), { attente: attenteTests(), age: (duree + 1) * 60000 }).status;
+  const verrou = path.join(etatHarnais(RACINE), 'tests.verrou');
+  sortie = null;
+  return avecVerrou(RACINE, 'tests', () => {
+    const r = spawnSync(process.execPath, [path.join(RACINE, 'outils', 'lancer.mjs'), '--agent', role, '--dans', wt, '--duree', String(duree), '--lignes', '25', '--', commande], { cwd: RACINE, env: { ...env, HARNAIS_VERROU: verrou }, stdio: ['ignore', stdio, stdio] });
+    try {
+      sortie = fs.readFileSync(path.join(RACINE, fs.readFileSync(path.join(verrou, 'sortie'), 'utf8')), 'utf8').replace(/^\$ .*\n# dossier.*\n# TEMP.*\n/, '');
+    } catch {
+      /* sortie illisible : on ne sait pas, le code de retour décide comme avant */
+    }
+    return r;
+  }, { attente: attenteTests(), age: (duree + 1) * 60000 }).status;
 }
 function lancer(c, role, wt, commande, duree = c.duree_max_minutes, conseil = 'réduis les tests du ticket (duree_max_minutes de configuration/harnais.json)') {
   const code = executer(role, wt, commande, duree);
@@ -194,11 +205,15 @@ function verifierVoisins(c, o, wt, touches, enregistres) {
   const tous = testsVoisins(wt, touches, enregistres);
   const liste = tous.slice(0, c.voisins_max);
   if (!liste.length) return null;
-  const commande = (l) => c.commande_tests.replace('{fichiers}', () => citer(l));
+  const commande = (l) => commandeTests(c, l);
   const dev = brancheDeveloppement(RACINE);
   const reste = tous.length - liste.length;
   dire(`▶ ${liste.length} fichier(s) de tests voisins, qui citent ce que le ticket change${reste ? ` (${reste} autre(s) laissé(s) à la suite complète)` : ''} : ${liste.join(', ')}`);
   const code = executer(o.agent, wt, commande(liste), c.duree_max_minutes);
+  if (rienJoue(code, sortie)) {
+    dire(`  ⚠ ${AUCUN_TEST} : rien n'est prouvé pour les tests voisins, la suite complète les lancera.`);
+    return { lances: [], inacheves: liste };
+  }
   if (code === 0) return { lances: liste };
   if (code === 124) {
     dire(`  ⚠ tests voisins arrêtés après ${c.duree_max_minutes} min, rien n'est prouvé pour eux : la suite complète les lancera.`);
@@ -215,6 +230,8 @@ function verifierVoisins(c, o, wt, touches, enregistres) {
 
 /** Fichiers donnés à la commande de tests : protégés s'ils portent autre chose que des lettres simples. */
 const citer = (fichiers) => fichiers.map((x) => (/^[\w@./-]+$/.test(x) ? x : `"${x}"`)).join(' ');
+const commandeTests = (c, fichiers) => c.commande_tests.replace('{fichiers}', () => citer(fichiers.map((f) => nomPourLanceur(f, c.commande_tests))));
+const AUCUN_TEST = "aucun test n'a été joué (fichier que le lanceur ne reconnaît pas, ou argument refusé)";
 const contenuDe = (wt, commit, f) => git(wt, 'rev-parse', '--verify', '--quiet', `${commit}:${f}`);
 
 function lire(o) {
@@ -242,7 +259,8 @@ function tests(o) {
   if (touches.length) refuser(`tests déjà enregistrés, modifiés ou supprimés depuis : ${touches.join(', ')}. Rétablis-les, redonne-les dans --fichiers, ou abandonne-les par --retirer`);
   let code = null;
   if (!o.sans_rouge) {
-    code = lancer(c, 'testo', wt, c.commande_tests.replace('{fichiers}', () => citer(fichiers)));
+    code = lancer(c, 'testo', wt, commandeTests(c, fichiers));
+    if (rienJoue(code, sortie)) refuser(`${AUCUN_TEST} : ce n'est ni un rouge, ni un vert. Lis la sortie ci-dessus ; --fichiers ne prend que des fichiers de tests, pas leurs fichiers d'aide`);
     if (code === 0) refuser("ces tests passent déjà : un test se voit échouer avant le code. S'il s'agit d'un ajustement, --sans-rouge \"raison\"");
   }
   // Les fichiers déjà enregistrés restent dans la liste : la revue suivante les relance tous.
@@ -304,7 +322,11 @@ function demander(o) {
       refuser(`${nouveaux.length} contenus nouveaux d'un coup : un exemplaire (${c.exemplaire_max} au plus) doit d'abord être accepté dans un ticket à part`);
     }
   }
-  if (fichiersTests.length && lancer(c, o.agent, wt, c.commande_tests.replace('{fichiers}', () => citer(fichiersTests))) !== 0) rouge('les tests du ticket ne passent pas');
+  if (fichiersTests.length) {
+    const code = lancer(c, o.agent, wt, commandeTests(c, fichiersTests));
+    if (rienJoue(code, sortie)) refuser(`${AUCUN_TEST} : rien ne prouve ce ticket. Vérifie commande_tests et les noms enregistrés par Testo`);
+    if (code !== 0) rouge('les tests du ticket ne passent pas');
+  }
   const change = fichiersEntre(wt, dev, tete, '--no-renames', '--merge-base');
   if (o.agent === 'testo') {
     // Ticket qui ne change que des tests (ClaudeUI, T61) : pas de Codo à lancer pour une seule commande.
@@ -612,13 +634,8 @@ function regulariser(o) {
 }
 
 function liberer(o) {
-  const f = path.join(dossierEtat(RACINE), 'journaux-agents.json');
   if (!o.id || !(o.id in agentsActifs(RACINE))) refuser(`aucun agent actif « ${o.id} » (actifs : ${Object.keys(agentsActifs(RACINE)).join(', ') || 'aucun'})`);
-  const e = JSON.parse(fs.readFileSync(f, 'utf8'));
-  delete e.actifs[o.id];
-  e.arrets = { ...e.arrets, [o.id]: Date.now() };
-  e.dernierArret = { ...e.dernierArret, [o.id]: { t: Date.now(), taches: [] } };
-  fs.writeFileSync(f, JSON.stringify(e));
+  rendrePlaces(RACINE, [o.id]);
   dire(`✔ place de ${o.id} libérée.`);
 }
 
@@ -649,7 +666,8 @@ function lireSuivi() {
 /** Avancement lu par la veille, pour que la console bouge ; effacé à la fin, laissé si le processus est tué. */
 const suivreSuite = (etat) => {
   const f = SUIVI();
-  const autre = lireSuivi()?.pid;
+  const suivi = lireSuivi();
+  const autre = suivi && !perime(f, suivi) ? suivi.pid : null;
   // Suite d'un autre processus encore vivant : celle-ci va être refusée par le verrou, elle n'y touche pas.
   if (autre && autre !== process.pid && vivant(autre)) return;
   if (!etat) return fs.rmSync(f, { force: true });
@@ -657,10 +675,25 @@ const suivreSuite = (etat) => {
   fs.writeFileSync(f, JSON.stringify(etat));
 };
 
+/** Laisse finir la suite d'un autre projet avant de commencer, 3 h au plus. Une suite commencée, elle, ne s'interrompt pas. */
+function attendreSonTour(agent, total) {
+  const debut = Date.now();
+  let dit = 0;
+  while (autreSuite(RACINE) && Date.now() - debut < 3 * 3600000) {
+    suivreSuite({ pid: process.pid, agent, partie: 0, total, faites: 0, debut, depuis: debut, attente: true });
+    if (Date.now() - dit > 600000) {
+      dit = Date.now();
+      dire('… une suite complète tourne dans un autre projet : celle-ci commence dès qu\'elle est finie, 3 h au plus. Rien à faire ; ne la relance pas');
+    }
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2000);
+  }
+}
+
 function suite(o) {
   const c = lireHarnais(RACINE) || refuser('configuration/harnais.json absent');
   const commandes = commandesSuite(c);
   if (!commandes.length) refuser("commande_suite n'est pas réglée dans configuration/harnais.json : la commande de la suite complète, parcours de bout en bout compris, ou une liste de commandes (accord de Fef)");
+  attendreSonTour(o.agent, commandes.length); // avant de lire le commit à prouver : il peut changer pendant l'attente
   const tete = git(RACINE, 'rev-parse', 'HEAD');
   const s0 = lireFiche(RACINE, 'recette')?.suite;
   const oublies = oubliesSuite(RACINE, c);
@@ -678,17 +711,25 @@ function suite(o) {
     f.suite = { ...s, quand: maintenant() };
   });
   garder();
+  // Un dossier ne se lance plus tel quel depuis Node 21, un motif pas avant : la liste des fichiers marche partout.
+  let lancees;
+  try {
+    lancees = commandes.map((x) => commandePourNode(x, RACINE));
+  } catch (e) {
+    refuser(e.message);
+  }
   const limite = c.duree_suite_minutes ?? 9;
   const debut = Date.now();
   for (let i = 0; i < commandes.length; i++) {
     if (s.faites.some((f) => f.commande === commandes[i])) continue;
-    dire(`▶ suite complète, partie ${i + 1} sur ${commandes.length}`);
+    dire(`▶ suite complète, partie ${i + 1} sur ${commandes.length}${/\bnode\b/.test(commandes[i]) ? ` (Node ${process.versions.node})` : ''}`);
     const t0 = Date.now();
-    suivreSuite({ pid: process.pid, agent: o.agent, partie: i + 1, total: commandes.length, faites: s.faites.length, debut, depuis: t0 });
-    const code = lancer(c, o.agent, RACINE, commandes[i], c.duree_suite_minutes, `c'est la limite d'une partie (partie ${i + 1} sur ${commandes.length}), pas de toute la suite. Découpe cette partie en plusieurs dans commande_suite (accord de Fef) : les parties déjà vertes sont gardées. À défaut, augmente duree_suite_minutes et laisse Piloto la lancer en tâche de fond`);
+    suivreSuite({ pid: process.pid, agent: o.agent, partie: i + 1, total: commandes.length, faites: s.faites.length, debut, depuis: t0, limite });
+    const code = lancer(c, o.agent, RACINE, lancees[i], c.duree_suite_minutes, `c'est la limite d'une partie (partie ${i + 1} sur ${commandes.length}), pas de toute la suite. Découpe cette partie en plusieurs dans commande_suite (accord de Fef) : les parties déjà vertes sont gardées. À défaut, augmente duree_suite_minutes et laisse Piloto la lancer en tâche de fond`);
     const bouge = [...(codeChange(RACINE, c, tete, 'HEAD') || ['historique réécrit']), ...pasCommites(c, false)];
     if (git(RACINE, 'rev-parse', 'HEAD') !== tete && !bouge.length) dire('  (des documents ont été commités entre-temps : sans effet)');
     if (bouge.length) refuser(`le code a changé pendant la suite (${bouge.slice(0, 5).join(', ')}) : cette partie ne prouve rien, relance`);
+    if (code === 0 && compterTests(sortie) === 0) refuser(`partie ${i + 1} sur ${commandes.length} : ${AUCUN_TEST}, elle ne prouve rien. Corrige-la dans commande_suite (accord de Fef)`);
     if (code !== 0) {
       s.echecs += 1;
       garder();

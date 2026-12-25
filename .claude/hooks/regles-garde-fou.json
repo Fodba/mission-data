@@ -30,7 +30,7 @@
       "faire": "Ajout seul : `node outils/journal-global.mjs ajouter --evenement \"…\" --detail \"…\"`. Ton journal : `journaux/run-<date>.md`.",
       "messages": [
         ") : il porte les entrées des autres projets, qu'un projet ne consulte pas ; ni lecture, ni écriture directe. Ajoute une entrée sans le lire : node outils/journal-global.mjs ajouter --evenement \"…\" --detail \"…\". L'historique de ce projet est dans journaux/.",
-        "Écriture refusée : journaux/piloto.md n'est lu par personne. Ton journal est le journal de run (journaux/run-<date>.md) : ajoute ta ligne à la fin, section « Chronologie »."
+        "Écriture refusée : journaux/piloto.md n'est lu par personne. Ton journal est le journal de run (journaux/run-<date>.md) : ajoute ta ligne à la fin, section « Chronologie ». Pour ranger un ancien journaux/piloto.md : git mv."
       ]
     },
     {
@@ -78,6 +78,7 @@
       "refus": "Ce que le garde-fou ne peut pas lire : chemin calculé ou en variable inconnue, cible en `$(…)`, commande encodée, construite ou en variable (base64, `Invoke-Expression`, `^` de cmd), script lu d'un tube ou de `<(…)`, script écrit puis lancé dans la même commande, `sed` qui lance une commande (`e`), guillemet non fermé, `C:dossier`, alias PowerShell vers une cible illisible ou importé (`Import-Alias`), arguments éclatés (`git @a`, `Set-Content @p`).",
       "faire": "Écris en clair, chemins relatifs au projet ; un script s'écrit dans `.tmp/`, puis se lance par une autre commande.",
       "messages": [
+        "Commande refusée : un interpréteur (python, node) est lancé sans programme ; il attendrait sans fin sur son entrée. Donne-lui un fichier, ou son code par un heredoc (<<'FIN').",
         "Commande refusée : elle calcule un chemin (dossier personnel, variable d'environnement) que le garde-fou ne peut pas contrôler. Écris le chemin en clair, dans le projet.",
         "Commande refusée : elle est encodée ou construite à l'exécution (base64, Invoke-Expression, -EncodedCommand), le garde-fou ne peut pas la lire. Écris la commande en clair.",
         "est relatif au dossier courant d'un lecteur, le garde-fou ne peut pas le situer. Écris un chemin complet ou relatif au projet.",
@@ -332,14 +333,16 @@
     {
       "id": "harnais",
       "pour": "tous",
-      "refus": "Merge, commit ou verdict sans preuve ; écrire dans `journaux/harnais/` ; plus d'agents que `agents_paralleles`, Fable, ou changement de modèle sans accord.",
-      "faire": "Ce qui manque : `node outils/revue.mjs etat`.",
+      "refus": "Merge, commit, verdict sans preuve ; écrire `journaux/harnais/` ; dépasser `agents_paralleles` ; changer de modèle sans accord.",
+      "faire": "`node outils/revue.mjs <action>`, seule dans son envoi (`etat` : ce qui manque).",
       "messages": [
+        "» est une session de Fef, pas un sous-agent. Choisis un rôle de l'équipe, ou un agent ordinaire.",
+        "fait partie de l'équipe, seul Piloto le lance. Propose à Fef de lui confier ce travail par un ticket, ou lance un agent ordinaire.",
         "Harnais : journaux/harnais/ est tenu par outils/revue.mjs seul (tests, verdicts, périmètre) ; personne n'y écrit directement, Piloto compris.",
         "Harnais : écriture refusée,",
         "Harnais : noter une réponse de Fef revient à Piloto. Écris-lui dans coordination/piloto.md.",
         "Harnais : Fef n'a rien écrit depuis que cette question est posée, il n'a pas pu y répondre. Une réponse se note après son message ; en attendant, « decider » si le choix se défait à peu de frais.",
-        "Harnais : Concepto n'a le shell que pour lire (git, date, ls, wc, cat, head, tail, grep, dans Bash, sans redirection ; en PowerShell, git et Get-Date) et rendre son verdict (node outils/revue.mjs …). Pour écrire : Write, Edit ; pour le reste, un message à Piloto.",
+        "Harnais : Concepto n'a le shell que pour lire (git, date, ls, wc, cat, head, tail, grep, sort, uniq, cut, fold, sed -n 3,54p, dans Bash, sans redirection ; en PowerShell, git et Get-Date) et rendre son verdict (node outils/revue.mjs …). Pour écrire : Write, Edit ; pour le reste, un message à Piloto.",
         "Harnais : une commande qui demande l'accord de Fef se lance au premier plan ; en tâche de fond, son effet ne pourrait pas être rattaché à son accord.",
         "refusé : la copie principale reste sur",
         "Harnais : git revert remettrait une version antérieure du garde-fou (.claude/hooks/, .claude/settings.json :",

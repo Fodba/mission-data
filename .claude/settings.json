@@ -1,5 +1,11 @@
 {
   "agent": "piloto",
+  "promptSuggestionEnabled": true,
+  "statusLine": {
+    "type": "command",
+    "command": "node \"${CLAUDE_PROJECT_DIR:-.}/outils/barre.mjs\"",
+    "refreshInterval": 10
+  },
   "hooks": {
     "PreToolUse": [
       {
@@ -26,7 +32,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Bash|PowerShell|Write|Edit|NotebookEdit|Agent|Task",
+        "matcher": "Bash|PowerShell|Monitor|Write|Edit|NotebookEdit|Agent|Task",
         "hooks": [
           {
             "type": "command",
@@ -58,7 +64,7 @@
     ],
     "PostToolUseFailure": [
       {
-        "matcher": "Bash|PowerShell",
+        "matcher": "Bash|PowerShell|Monitor|Write|Edit|NotebookEdit",
         "hooks": [
           {
             "type": "command",
@@ -146,6 +152,15 @@
       }
     ],
     "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/message-puis-fenetre.mjs\"",
+            "timeout": 20
+          }
+        ]
+      },
       {
         "hooks": [
           {

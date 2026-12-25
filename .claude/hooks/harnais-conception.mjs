@@ -31,10 +31,28 @@ const HORS_VERSION = /^(annul|report|abandon)|version suivante|\bmerg[ée]/i;
 const commence = (racine, t) => !!lireFiche(racine, t.Id) || git(racine, 'rev-parse', '--verify', '--quiet', `refs/heads/${t.Branche.trim()}`) !== null;
 /** Tickets qui donneront du code : une branche, pas faits, hors correction d'une version livrée. */
 const aCoder = (racine) => ticketsDuPlan(racine).filter((t) => !estFait(t) && !HORS_VERSION.test((t['État'] || '').trim()) && /^[\w.-]+\/\S/.test((t.Branche || '').trim()) && !/^fix\//.test(t.Branche.trim()) && !(lireHarnais(racine).conception_exigee === 'auto' && commence(racine, t)));
-const sansExigence = (t) => /sans exigence\s*:\s*[\p{L}\d]/iu.test(t.Exigences || '');
+/**
+ * Exigences pas encore écrites : « à créer… », ou « sans exigence : exigences créées par T80, à citer après lui », que
+ * Piloto écrivait pour passer (ClaudeUI, T75, 2026-12-25). Au début seulement : « cadrage, écrit les exigences à citer
+ * par T81 » et « exigences à créer pour T81 » disent ce que le ticket fait, pas ce qu'il attend (Securo, n1).
+ */
+const A_CREER = /^\s*(?:sans exigence\s*:\s*)?(?:exigences?\s+)?(?:à\s+(?:créer|venir|citer)|créées?\s+par)(?!\p{L})(?!\s+pour(?!\p{L}))/iu;
+const enAttente = (t) => !citees(t.Exigences).length && A_CREER.test(t.Exigences || '');
+const sansExigence = (t) => /sans exigence\s*:\s*[\p{L}\d]/iu.test(t.Exigences || '') && !enAttente(t);
+
+/**
+ * « par T80 » : ce ticket les écrira. Il est de la version (ou y entre avec lui, `ids`), pas encore fait, et n'attend
+ * pas lui-même les siennes (Securo, n2).
+ */
+function creeesParUnAutre(racine, t, ids) {
+  const par = enAttente(t) && /(?<!\p{L})par\s+([\w-]+)/iu.exec(t.Exigences)?.[1];
+  const a = par && par !== t.Id && ticketsDuPlan(racine).find((y) => y.Id === par);
+  if (!a || estFait(a) || HORS_VERSION.test((a['État'] || '').trim()) || enAttente(a)) return false;
+  return ids.includes(par) || !!lireFiche(racine, 'perimetre')?.tickets.includes(par);
+}
 
 /** Ce qui cloche dans les exigences de ces tickets : liste de défauts, vide si rien. */
-function defautsExigences(racine, tickets) {
+export function defautsExigences(racine, tickets) {
   const connues = exigencesConnues(racine);
   const aVoir = tickets.filter((t) => !sansExigence(t));
   const muets = aVoir.filter((t) => !citees(t.Exigences).length).map((t) => t.Id);
@@ -46,8 +64,25 @@ function defautsExigences(racine, tickets) {
     }),
   ];
 }
-/** Le même contrôle pour un seul ticket : raison, ou null. */
-export const exigencesDuTicket = (racine, t) => defautsExigences(racine, [t])[0] || null;
+/**
+ * Dans la question posée à Fef : ces tickets attendent encore leurs exigences. `version` : où chercher celui qui les
+ * écrit ; un ticket de conception n'a pas de branche, il n'est donc pas parmi ceux à coder (Securo, N1).
+ */
+export const exigencesAttendues = (racine, tickets, version = tickets) => tickets.filter((t) => creeesParUnAutre(racine, t, version.map((y) => y.Id))).map((t) => t.Id);
+/**
+ * Tickets qui entrent dans la version, fixée ou complétée : liste de défauts. Un ticket dont un autre crée les exigences
+ * entre, mais ne s'ouvrira pas avant de les citer (barriereExigences).
+ */
+function defautsEntree(racine, tickets, version = tickets) {
+  const attendues = exigencesAttendues(racine, tickets, version);
+  const defauts = defautsExigences(racine, tickets.filter((t) => !attendues.includes(t.Id)));
+  return defauts.length ? [...defauts, 'exigences écrites par un autre ticket de la version, pas encore fait : « à créer par <ticket> »'] : [];
+}
+/** Tickets ajoutés : tous les défauts en un seul refus. Raison, ou null. */
+export function refusAjout(racine, tickets) {
+  const defauts = defautsEntree(racine, tickets);
+  return defauts.length ? defauts.join(' ; ') : null;
+}
 
 /** Maquettes : graphisme/maquettes/ ; un projet déjà commencé les garde où il les a rangées, dans graphisme/. */
 const dossierMaquettes = (racine) => path.join(racine, 'graphisme', ...(lireHarnais(racine).conception_exigee === 'auto' ? [] : ['maquettes']));
@@ -78,7 +113,7 @@ function controler(racine, piece) {
   const tickets = aCoder(racine);
   if (piece === 'specs') {
     if (!fs.existsSync(path.join(racine, 'docs', 'cdc.md'))) return ['docs/cdc.md absent'];
-    return defautsExigences(racine, tickets);
+    return defautsEntree(racine, tickets, ticketsAFiger(racine));
   }
   if (piece === 'maquettes') {
     if (!Array.isArray(lireHarnais(racine).interface)) return ['réglage « interface » de configuration/harnais.json pas encore rempli (liste vide si le projet n\'a pas d\'écran)'];
@@ -164,7 +199,8 @@ export function manquesConception(racine) {
 export function resumeConception(racine) {
   const m = manquesConception(racine);
   const valider = /^\|\s*Validation des maquettes par Fef\s*\|\s*oui\b/im.test(fs.readFileSync(path.join(racine, 'configuration', 'projet.md'), 'utf8'));
-  return `${ticketsAFiger(racine).length} tickets${m.faits.length ? ` ; ${m.faits.join(' ; ')}` : ''}${valider && conceptionExigee(racine) ? ` ; maquettes à valider par toi : graphisme/maquettes/ (${maquettes(racine).length})` : ''}`;
+  const attendues = exigencesAttendues(racine, aCoder(racine), ticketsAFiger(racine));
+  return `${ticketsAFiger(racine).length} tickets${attendues.length ? ` ; exigences encore à créer : ${attendues.join(', ')}` : ''}${m.faits.length ? ` ; ${m.faits.join(' ; ')}` : ''}${valider && conceptionExigee(racine) ? ` ; maquettes à valider par toi : graphisme/maquettes/ (${maquettes(racine).length})` : ''}`;
 }
 
 /** Ce ticket peut-il s'ouvrir ? Ses exigences doivent être celles qui ont été acceptées. Raison, ou null. */
@@ -174,7 +210,8 @@ export function barriereExigences(racine, t) {
   if (lireFiche(racine, t.Id)) return null;
   const f = lireFiche(racine, FICHE);
   // Contrôlé ici aussi : le plan a pu changer depuis le périmètre (ticket repris, exigence retirée).
-  const defaut = exigencesDuTicket(racine, t);
+  if (enAttente(t)) return `${t.Id} : exigences encore à créer (« ${t.Exigences.trim().slice(0, 80)} »). Une fois écrites et relues, cite-les dans la colonne Exigences du plan (EF-01, R-…)`;
+  const defaut = defautsExigences(racine, [t])[0];
   if (defaut) return defaut;
   const ids = citees(t.Exigences);
   for (const piece of ['specs', 'securite']) {

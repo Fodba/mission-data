@@ -33,8 +33,8 @@ function concerne(regle, type, principal, fondPermis) {
 const cellule = (t) => String(t).replace(/\|/g, '\\|').replace(/\s*\n\s*/g, ' ');
 
 export function fiche(racine, type) {
-  const principal = !type || type === 'piloto';
-  const nom = principal ? 'piloto' : type;
+  const principal = !type || type === 'piloto' || type === 'libre';
+  const nom = type || 'piloto';
   const zones = lireZones(racine);
   let table;
   try {
@@ -79,7 +79,7 @@ try {
   const entree = brut.trim() ? JSON.parse(brut) : {};
   const racine = path.resolve(process.env.CLAUDE_PROJECT_DIR || entree.cwd || process.cwd());
   const evenement = entree.hook_event_name || 'SessionStart';
-  const type = evenement === 'SubagentStart' ? entree.agent_type : undefined;
+  const type = evenement === 'SubagentStart' || entree.agent_type === 'libre' ? entree.agent_type : undefined;
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: evenement, additionalContext: fiche(racine, type) } }));
 } catch (e) {
   // Jamais bloquant : sans fiche, l'agent garde CLAUDE.md et les refus du garde-fou.

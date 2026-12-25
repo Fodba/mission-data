@@ -59,28 +59,42 @@ export const severiteDeNiveau = (t) => NIVEAUX_AVANT[sansAccent(t)] || null;
 // Conseil
 // ---------------------------------------------------------------------------
 
-/** « usage=moi, internet=non » ou un objet → réponses vérifiées ; une réponse absente vaut « inconnu ». */
+/** Réponses d'une question : « secrets+personnes » en porte deux (demande de Fef, 2026-12-24 : une seule perdait l'autre). */
+const valeurs = (v) => String(v ?? '').split('+').filter(Boolean);
+/** Réponses qui ne se combinent pas : elles disent « rien d'autre ». */
+const SEULES = ['inconnu', 'non', 'rien'];
+/** Vérifie les réponses à une question ; les rend dans l'ordre des choix, sans doublon. */
+export function lireChoix(k, l) {
+  const choix = Object.keys(QUESTIONS[k].choix);
+  if (!l.length || l.some((v) => v !== 'inconnu' && !choix.includes(v))) throw new Error(`${k} attend : ${choix.join(', ')} ou inconnu`);
+  const unes = [...new Set(l)];
+  if (unes.length > 1 && (k === 'internet' || unes.some((v) => SEULES.includes(v)))) throw new Error(k === 'internet' ? 'internet : une seule réponse, oui ou non' : `${k} : « ${unes.find((v) => SEULES.includes(v))} » va seule, sans autre réponse`);
+  return unes.sort((a, b) => choix.indexOf(a) - choix.indexOf(b)).join('+');
+}
+
+/** « usage=moi, garde=secrets+personnes » ou un objet → réponses vérifiées ; une réponse absente vaut « inconnu ». */
 export function lireReponses(entree) {
   const paires = typeof entree === 'string' ? entree.split(',').filter((p) => p.trim()).map((p) => p.split('=').map((y) => y.trim())) : Object.entries(entree || {});
   const r = {};
   for (const [k, v] of paires) {
     if (!Object.hasOwn(QUESTIONS, k)) throw new Error(`réponse inconnue « ${k} » : ${Object.keys(QUESTIONS).join(', ')}`);
-    if (v !== 'inconnu' && !Object.hasOwn(QUESTIONS[k].choix, v ?? '')) throw new Error(`${k} attend : ${Object.keys(QUESTIONS[k].choix).join(', ')} ou inconnu`);
-    r[k] = v;
+    r[k] = lireChoix(k, (Array.isArray(v) ? v : String(v ?? '').split('+')).map((x) => String(x).trim()));
   }
   return Object.fromEntries(Object.keys(QUESTIONS).map((k) => [k, r[k] || 'inconnu']));
 }
 
-/** Sévérité conseillée, et pourquoi. */
+/** Sévérité conseillée, et pourquoi : la réponse la plus exigeante l'emporte. */
 export function conseiller(reponses) {
   const inconnues = Object.keys(QUESTIONS).filter((k) => reponses[k] === 'inconnu');
   if (inconnues.length === Object.keys(QUESTIONS).length) return { severite: 'équilibrée', raisons: ['Aucune réponse : sévérité moyenne, à revoir dès que le projet se précise'] };
   const r = Object.fromEntries(Object.entries(QUESTIONS).map(([k, q]) => [k, reponses[k] === 'inconnu' ? q.prudente : reponses[k]]));
-  const dire = (k) => `${QUESTIONS[k].question} ${QUESTIONS[k].choix[r[k]]}`;
+  const dire = (k) => `${QUESTIONS[k].question} ${valeurs(r[k]).map((v) => QUESTIONS[k].choix[v]).join(', ')}`;
+  const a = (k, v) => valeurs(r[k]).includes(v);
+  const pasMoi = valeurs(r.usage).some((v) => v !== 'moi');
   const regles = [
-    ['stricte', [r.usage === 'public' && 'usage', r.internet === 'oui' && 'internet', (r.garde === 'argent' || (r.garde === 'personnes' && r.usage !== 'moi')) && 'garde', r.perte === 'autrui' && 'perte']],
-    ['équilibrée', [r.usage !== 'moi' && 'usage', r.garde === 'personnes' && 'garde', r.perte === 'client' && 'perte']],
-    ['essentielle', [r.apports !== 'non' && 'apports', r.garde === 'secrets' && 'garde', r.perte === 'travail' && 'perte']],
+    ['stricte', [a('usage', 'public') && 'usage', a('internet', 'oui') && 'internet', (a('garde', 'argent') || (a('garde', 'personnes') && pasMoi)) && 'garde', a('perte', 'autrui') && 'perte']],
+    ['équilibrée', [pasMoi && 'usage', a('garde', 'personnes') && 'garde', a('perte', 'client') && 'perte']],
+    ['essentielle', [!a('apports', 'non') && 'apports', a('garde', 'secrets') && 'garde', a('perte', 'travail') && 'perte']],
     ['aucune', ['usage']],
   ];
   const [severite, causes] = regles.map(([s, l]) => [s, l.filter(Boolean)]).find(([, l]) => l.length);
@@ -88,9 +102,9 @@ export function conseiller(reponses) {
 }
 
 /** Points d'attention tirés des réponses ; `fichiers: null` = à régler par Piloto quand le code existe. */
-const attentionDe = (r) => [r?.apports === 'code' && "exécution de code venu d'ailleurs", r?.apports === 'fichiers' && "ouverture de fichiers venus d'ailleurs", r?.garde === 'secrets' && 'mots de passe et clés', r?.garde === 'personnes' && 'données sur des personnes'].filter(Boolean).map((nom) => ({ nom, fichiers: null }));
+const attentionDe = (r) => [['apports', 'code', "exécution de code venu d'ailleurs"], ['apports', 'fichiers', "ouverture de fichiers venus d'ailleurs"], ['garde', 'secrets', 'mots de passe et clés'], ['garde', 'personnes', 'données sur des personnes']].map(([k, v, nom]) => valeurs(r?.[k]).includes(v) && nom).filter(Boolean).map((nom) => ({ nom, fichiers: null }));
 
-export const texteQuestions = () => Object.entries(QUESTIONS).map(([k, q]) => `  ${q.question}\n      ${Object.entries(q.choix).map(([v, t]) => (v === t ? `${k}=${v}` : `${k}=${v} (${t})`)).join(' · ')}`);
+export const texteQuestions = () => [...Object.entries(QUESTIONS).map(([k, q]) => `  ${q.question}\n      ${Object.entries(q.choix).map(([v, t]) => (v === t ? `${k}=${v}` : `${k}=${v} (${t})`)).join(' · ')}`), '  Plusieurs réponses à la fois, sauf pour Internet : garde=secrets+personnes. « non », « rien » et « inconnu » vont seules.'];
 export function texteConseil(reponses) {
   const c = conseiller(reponses);
   const ligne = (s) => `  ${s} : ${EN_CLAIR[s].accepte}.`;
@@ -216,6 +230,8 @@ export function preparerChangement(actuel, demande, quand = new Date().toISOStri
     else reglages[k] = v;
   }
   verifierReglages(reglages);
+  // Un accord porte sur une seule chose (Mission Data, 2026-12-24 : niveau et risque acceptés d'un seul clic).
+  if (demande.accepter?.length && (change || Object.keys(demande.reglages || {}).length || demande.attention || demande.reponses)) throw new Error('demande : fais deux demandes, l\'une après l\'autre, chacune expliquée à Fef. D\'abord la sévérité, ses réglages, les réponses ou les points d\'attention (sans « accepter »), puis le risque à accepter, seul avec sa raison');
   const points = demande.attention ?? (de?.attention?.length ? de.attention : attentionDe(reponses));
   if (!Array.isArray(points) || points.some((a) => !dit(a?.nom) || !(a.fichiers === null || (Array.isArray(a.fichiers) && a.fichiers.length && a.fichiers.every(dit))))) throw new Error('demande : « attention » attend une liste de { "nom", "fichiers": ["motif"] }');
   const attention = points.map((a) => ({ nom: unaLigne(a.nom), fichiers: a.fichiers }));
@@ -308,15 +324,17 @@ export function etatDesLieux(racine, reponses) {
   const [definies, testees, citant] = [exigencesSecurite(racine), exigencesTestees(racine), ticketsCitant(racine)];
   const acceptees = new Set(s.risques.map((r) => r.exigence));
   const restent = [...definies].filter(([id]) => !testees.has(id) && !acceptees.has(id));
-  const exemple = { reponses: reponses || '…', attention: [{ nom: '…', fichiers: ['…'] }], accepter: restent.slice(0, 1).map(([id]) => ({ quoi: '… (ce qui peut arriver, en langage courant)', pourquoi: '…', classe: 'rare', exigence: afficher(id) })), raison: '…' };
+  const exemple = { reponses: reponses || '…', attention: [{ nom: '…', fichiers: ['…'] }], raison: '…' };
+  const risques = restent.slice(0, 1).map(([id]) => ({ quoi: '… (ce qui peut arriver, en langage courant)', pourquoi: '…', classe: 'rare', exigence: afficher(id) }));
   return [
     `En vigueur : ${s.ancien ? `niveau « ${s.niveau} »` : s.severite}. Rien ne change tant que Fef n'a pas répondu.`,
     `${definies.size} exigences de sécurité, ${[...definies.keys()].filter((id) => testees.has(id)).length} citées par un test : gardées telles quelles, avec leurs tests.`,
     ...(restent.length ? ['Sans test, à trier par Securo (à construire, ou risque à proposer à Fef) :', ...restent.map(([id, titre]) => `  ${afficher(id)} · ${titre.slice(0, 140)} · ${citant.get(id)?.join(', ') || 'aucun ticket ouvert'}`)] : ['Aucune exigence sans test : rien à trier.']),
     'Un test qui cite une exigence ne prouve pas qu\'elle est entièrement couverte : Securo regarde les cas douteux.',
     'Pour répondre aux cinq questions : README.md, docs/cdc.md, puis Fef pour ce que les documents ne disent pas.',
-    `Demande à écrire dans .tmp/piloto/securite.json : ${JSON.stringify(exemple)}`,
-    'Puis, en une seule question à Fef : « revue.mjs securite --fichier … », ou « revue.mjs adopter … --fichier … » si le harnais n\'est pas encore en route.',
+    `Première demande, la sévérité, à écrire dans .tmp/piloto/securite.json : ${JSON.stringify(exemple)}`,
+    'Puis « revue.mjs securite --fichier … », ou « revue.mjs adopter … --fichier … » si le harnais n\'est pas encore en route.',
+    ...(risques.length ? [`Ensuite, une demande à part pour les risques, par « revue.mjs securite --fichier … » : ${JSON.stringify({ accepter: risques, raison: '…' })}`] : []),
   ];
 }
 
@@ -365,7 +383,7 @@ export function questionsSecurite(racine, s, version) {
 /** Rappel dans la question de livraison sur la branche principale. */
 export function rappelLivraison(s) {
   if (s.ancien) return '';
-  const usage = s.reponses?.usage && QUESTIONS.usage.choix[s.reponses.usage];
+  const usage = s.reponses?.usage && valeurs(s.reponses.usage).map((v) => QUESTIONS.usage.choix[v]).filter(Boolean).join(' et ');
   return `${usage ? ` Sécurité « ${s.severite} », réglée pour cet usage : ${usage}. S'il change (partage, mise en ligne), repasse les questions avant de livrer.` : ` Sécurité « ${s.severite} ».`}${s.risques.length ? ` Risques acceptés : ${s.risques.map((r) => `${r.id} ${r.quoi}`).join(' ; ').slice(0, 400)}.` : ''}`;
 }
 

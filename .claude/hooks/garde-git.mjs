@@ -282,7 +282,7 @@ function positionnels(sous, args) {
  * Piloto sur la branche de développement qui la change demande l'accord de
  * Fef (R-GARDE-29, décision D-10).
  */
-export const CONFIGURATION_PROTEGEE = /^(\.claude\/(hooks\/|agents\/|settings[^/]*\.json$)|outils\/(lancer|worktree|veille-coordination|attendre-fef|etat-run|verifier-projet|grapho-codex|releve-grapho|branches|modeles|journal-global|revue|reglages|reglage-projet)\.mjs$|outils\/variantes-grapho\.json$|configuration\/harnais\.json$|\.mcp\.json$|CLAUDE\.md$)/i;
+export const CONFIGURATION_PROTEGEE = /^(\.claude\/(hooks\/|agents\/|settings[^/]*\.json$)|outils\/(lancer|worktree|veille-coordination|attendre-fef|etat-run|verifier-projet|grapho-codex|releve-grapho|barre|branches|modeles|journal-global|revue|reglages|reglage-projet)\.mjs$|outils\/variantes-grapho\.json$|configuration\/harnais\.json$|\.mcp\.json$|CLAUDE\.md$)/i;
 
 /** Fichiers (relatifs au dépôt) changés par `git diff --name-only <args…>` dans `dossier`. */
 function fichiersChanges(dossier, ...args) {
@@ -616,7 +616,7 @@ function definitionAlias(ctx, dossier, nom) {
 }
 
 /** Sous-commandes de git qui ne font que lire l'historique ou l'état des fichiers. */
-const LECTURES_GIT = new Set(['log', 'diff', 'show', 'status', 'blame', 'ls-files', 'ls-tree']);
+const LECTURES_GIT = new Set(['log', 'diff', 'show', 'status', 'blame', 'ls-files', 'ls-tree', 'rev-list', 'for-each-ref']);
 /** Autres sous-commandes admises sur la même ligne : elles n'exécutent pas ce qu'une lecture a produit. */
 const VOISINES_GIT = new Set([...LECTURES_GIT, 'branch', 'worktree', 'rev-parse']);
 /** Programmes qui ne font qu'afficher ce qu'ils reçoivent d'un tube. */
@@ -650,10 +650,60 @@ const LECTEURS = {
   cat: /^-[AbEnsTv]+$/,
   head: /^-(\d+|[nc]\d*|[qv])$/,
   tail: /^-(\d+|[nc]\+?\d*|[qv])$/,
-  grep: /^-([cEFHhiLlnoqrsvwx]+|[cEFHhiLlnoqrsvwx]*[ABCm]\d*|[cEFHhiLlnoqrsvwx]*e)$/,
+  grep: /^(-([cEFHhiLlnoqrsvwx]+|[cEFHhiLlnoqrsvwx]*[ABCm]\d*|[cEFHhiLlnoqrsvwx]*e)|--(include|exclude|exclude-dir)=(["']?)[\p{L}\d_.*-]+\4|--only-matching)$/u,
+  sort: /^-([bfnru]+|k[\d,.nr]+)$/, // ni -o (écrit un fichier), ni --compress-program (lance un programme)
+  uniq: /^-[cdiu]+$/,
+  cut: /^-([cf][\d,-]*|d[:,./]?)$/,
+  fold: /^-(s|s?w\d*)$/,
+  sed: /^-n$/, // et EXTRAIT_SED : rien d'autre
 };
-/** Mot admis : lettres (accents compris), chiffres et ponctuation de chemin, ou une chaîne que le shell ne transforme pas. */
-const MOT_LECTURE = /^(?:[\p{L}\p{M}\d_./:@%+,=-]+|"[^"$\\`!\n\r]*"|'[^'\n\r]*')$/u;
+/** `sed -n` suivi de numéros de ligne à afficher (« 3,54p;128p »). Un autre script pourrait écrire (w), lancer (e) ou lire ailleurs (r). */
+const EXTRAIT_SED = /^\d+(,(\d+|\$))?p(;\d+(,(\d+|\$))?p)*$/;
+/**
+ * Joker : seulement « * » dans un chemin relatif qui commence par un nom de dossier. Au début du mot, un fichier nommé
+ * « -f » deviendrait une option ; après un point (« .* »), il désignerait aussi « .. », donc l'extérieur du projet.
+ */
+const CHEMIN_JOKER = /^[\p{L}\p{M}\d_][\p{L}\p{M}\d_.-]*(?:\/(?!\.)[\p{L}\p{M}\d_.*-]+)+$/u;
+const OPTION_JOKER = /^--(include|exclude|exclude-dir)=(["']?)[\p{L}\d_.*-]+\2$/u;
+/**
+ * Tout ce que désigne ce joker est-il dans le projet ? Un chemin écrit en clair est jugé par les autres règles ; un joker
+ * traverserait une jonction déjà présente vers l'extérieur (Securo, bêta 6, n1). Trop de fichiers : on ne sait pas, non.
+ */
+function jokerDansProjet(motif, base, racine) {
+  if (motif.split('/').some((x) => x.split('*').length > 4)) return false; // au-delà de trois étoiles, la recherche s'emballe
+  const reel = fs.realpathSync.native(racine);
+  let ici = [base];
+  for (const partie of motif.split('/').filter(Boolean)) {
+    const nom = partie.includes('*') && new RegExp(`^${partie.split('*').map((x) => x.replace(/[.\\^$+?()[\]{}|-]/g, '\\$&')).join('.*')}$`, 'iu');
+    const suite = [];
+    for (const d of ici) {
+      let noms = [partie];
+      if (nom) {
+        try {
+          noms = fs.readdirSync(d).filter((x) => !x.startsWith('.') && nom.test(x));
+        } catch {
+          continue; // pas un dossier
+        }
+      }
+      for (const x of noms) {
+        const p = path.join(d, x);
+        try {
+          if (!dedans(fs.realpathSync.native(p), reel)) return false;
+        } catch {
+          continue; // absent : le shell ne le trouvera pas non plus
+        }
+        if (suite.push(p) > 2000) return false;
+      }
+    }
+    ici = suite;
+  }
+  return true;
+}
+/**
+ * Mot admis : lettres (accents compris), chiffres et ponctuation de chemin, ou une chaîne que le shell ne transforme pas.
+ * Entre guillemets, « \ » n'est spécial que devant $ ` " \ ou une fin de ligne : devant le reste ("a\|b"), il est gardé tel quel.
+ */
+const MOT_LECTURE = /^(?:[\p{L}\p{M}\d_./:@%+,=-]+|"(?:[^"$\\`!\n\r]|\\[\w|.()[\]{}+*?<>^/-])*"|'[^'\n\r]*')$/u;
 /** Mot d'une lecture par git : révisions (HEAD~2, HEAD^) et option="chaîne" en plus ; lecturesGit juge la sous-commande. */
 const MOT_GIT = /^(?:[\p{L}\p{M}\d_./:@%+,=~^-]|"[^"$\\`!\n\r]*"|'[^'"\n\r]*')+$/u;
 
@@ -676,17 +726,19 @@ function dossierExistant(cible, racine) {
  * La ligne ENTIÈRE est-elle faite de lectures simples, séparées par ; && || un tube ou une fin de ligne, avec au plus un
  * `cd <racine>` devant ? `avecGit` : lectures par git admises aussi, et `cd` vers un autre dossier (un worktree).
  * Tout ce qui n'est pas reconnu refuse : redirection (sauf 2>&1 et 2>/dev/null), &, groupe, fonction, variable, substitution,
- * affectation, joker, échappement. Les chemins sont jugés par les autres règles, qui voient la même commande.
+ * affectation, échappement ; un joker seulement après un nom de dossier (CHEMIN_JOKER). Les chemins sont jugés par les autres règles, qui voient la même commande.
  */
-function lecturesSimples(commande, racine, avecGit = false) {
-  const cd = /^[ \t]*cd[ \t]+("[^"$\\`]+"|'[^']+'|[\p{L}\p{M}\d_./:-]+)[ \t]*(?:&&|;|\n)/u.exec(commande);
-  if (cd && !(avecGit ? dossierExistant(sansGuillemets(cd[1]), racine) : /^["']?(\/|[A-Za-z]:\/)/.test(cd[1]) && memeDossier(cd[1], racine))) return false;
+function lecturesSimples(commande, racine, avecGit = false, cwd = racine) {
+  const cd = /^[ \t]*cd[ \t]+("[^"$\\`]+"|'[^']+'|[\p{L}\p{M}\d_./:-]+)[ \t]*(?:2>\/dev\/null[ \t]*)?(?:&&|;|\n)/u.exec(commande);
+  const surPlace = cd?.[1] === '.' && memeDossier(cwd, racine);
+  if (cd && !surPlace && !(avecGit ? dossierExistant(sansGuillemets(cd[1]), racine) : /^["']?(\/|[A-Za-z]:\/)/.test(cd[1]) && memeDossier(cd[1], racine))) return false;
   const jetons = (cd ? commande.slice(cd[0].length) : commande).trim().match(/[ \t]*\n[ \t\n]*|2>(?:&1|\/dev\/null)(?=[ \t\n;|]|$)|&&|\|\||[;|]|(?:"[^"]*"|'[^']*'|[^\s;|&"'])+|[^ \t]/g) || [];
+  const base = cd && avecGit ? path.resolve(racine, sansGuillemets(cd[1]).replace(/^\/([A-Za-z])(?=\/|$)/, process.platform === 'win32' ? '$1:' : '/$1')) : cd ? racine : cwd;
   const segments = [[]];
   for (const j of jetons) {
     if (/^(&&|\|\||;|\|)$/.test(j) || /^\s+$/.test(j)) segments.push([]);
     else if (/^2>(&1|\/dev\/null)$/.test(j)) continue;
-    else if (MOT_LECTURE.test(j) || (avecGit && segments.at(-1)[0] === 'git' && MOT_GIT.test(j))) segments.at(-1).push(j);
+    else if (MOT_LECTURE.test(j) || (CHEMIN_JOKER.test(j) && j.includes('*') && jokerDansProjet(j, base, racine)) || (segments.at(-1)[0] === 'grep' && OPTION_JOKER.test(j)) || (avecGit && segments.at(-1)[0] === 'git' && MOT_GIT.test(j))) segments.at(-1).push(j);
     else return false;
   }
   return segments.every(([programme, ...mots]) => {
@@ -694,6 +746,9 @@ function lecturesSimples(commande, racine, avecGit = false) {
     const options = mots.map(sansGuillemets);
     if (avecGit && programme === 'git') return !options.some(horsLecture);
     if (!programme || !Object.hasOwn(LECTEURS, programme)) return false;
+    if (programme === 'uniq' && options.some((m) => !m.startsWith('-'))) return false; // son second fichier serait écrit
+    // Le script juste après -n, seule option : tout mot suivant qui commence par « - » (-i écrirait) est refusé.
+    if (programme === 'sed') return options[0] === '-n' && EXTRAIT_SED.test(options[1] || '') && options.slice(2).every((m) => !m.startsWith('-') && !horsLecture(m));
     if (programme === 'date') return options.every((m) => LECTEURS.date.test(m));
     // Ancienne syntaxe de tail : « +1f » suit le fichier sans fin ; « + » n'est admis qu'après -n ou -c.
     if (programme === 'tail' && options.some((m, i) => m.startsWith('+') && !/^-[nc]$/.test(options[i - 1] || ''))) return false;
@@ -705,20 +760,20 @@ function lecturesSimples(commande, racine, avecGit = false) {
  * Concepto n'a un shell que pour ses revues de contenu (revue C de Securo : relecteur obligatoire, il n'avait
  * aucun moyen de rendre son verdict) : lire l'historique par git, des fichiers et l'heure, lancer l'outil de revue.
  */
-export function shellDeConcepto(commande, genre, racine) {
+export function shellDeConcepto(commande, genre, racine, cwd = racine) {
   if (appelRevue(commande, racine)) return true; // seul sur la ligne ; la suite est jugée par harnais.mjs
   // PowerShell a d'autres commandes sous les mêmes noms : seule l'heure y est admise.
-  if (genre === 'PowerShell' ? /^[ \t]*Get-Date([ \t]+-(Format|UFormat)[ \t]+["']?[\w%:+./ -]*["']?)?[ \t]*$/i.test(commande) : lecturesSimples(commande, racine)) return true;
+  if (genre === 'PowerShell' ? /^[ \t]*Get-Date([ \t]+-(Format|UFormat)[ \t]+["']?[\w%:+./ -]*["']?)?[ \t]*$/i.test(commande) : lecturesSimples(commande, racine, false, cwd)) return true;
   // Ligne de journal, telle que CLAUDE.md la donne (règle 12) ; une seule des commandes permises ici peut la suivre.
   const journal = genre === 'Bash' && /^[ \t]*echo "[^"`$\\\n]*(\$\(date \+%H:%M\))?[^"`$\\\n]*" >> journaux\/concepto\.md[ \t]*(?:&&([^\n]*))?$/.exec(commande);
-  if (journal) return journal[2] === undefined || (!/^[ \t]*echo\b/.test(journal[2]) && shellDeConcepto(journal[2], genre, racine));
+  if (journal) return journal[2] === undefined || (!/^[ \t]*echo\b/.test(journal[2]) && shellDeConcepto(journal[2], genre, racine, cwd));
   // Accents, et barres inverses de PowerShell : écriture ordinaire d'un chemin ; les autres règles jugent la vraie ligne.
   const simple = commande.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe');
   const lue = genre === 'PowerShell' ? simple.replaceAll('\\', '/') : simple;
   const segs = lireCommande(lue, genre);
   if (!lecturesGit(segs, lue, genre).size) return false;
   // lecturesGit juge les sous-commandes de git ; ses voisines gardent ici leurs propres règles (seconde revue de Securo).
-  if (genre !== 'PowerShell') return lecturesSimples(commande, racine, true);
+  if (genre !== 'PowerShell') return lecturesSimples(commande, racine, true, cwd);
   return !lue.replace(/"[^"]*"|'[^']*'/g, 'Q').replace(/2>&1/g, '').includes('>') && segs.every((s) => /^(git(\.exe)?|Select-Object|Get-Date)$/i.test(s.mots[0]?.brut || '') && !s.mots.some((w) => horsLecture(w.texte)));
 }
 

@@ -16,9 +16,9 @@ import { execFileSync } from 'node:child_process';
 import { dossierEtat } from './garde-commun.mjs';
 import { manquesRecette, texteManques } from './harnais-recette.mjs';
 import { lireDemande } from './harnais-securite.mjs';
-import { sousMandat } from './harnais-autonomie.mjs';
+import { finsAnnoncees, sousMandat } from './harnais-autonomie.mjs';
 import { refusCloture, refusVersion, resumeCloture, ticketsAFiger, versionsCloses } from './harnais-version.mjs';
-import { PIECES, barriereExigences, conceptionExigee, exigencesDuTicket, manquesConception, resumeConception } from './harnais-conception.mjs';
+import { PIECES, barriereExigences, conceptionExigee, exigencesAttendues, manquesConception, refusAjout, resumeConception } from './harnais-conception.mjs';
 import { brancheDeveloppement } from '../../outils/branches.mjs';
 
 export const DOSSIER_FICHES = 'journaux/harnais';
@@ -423,6 +423,10 @@ export function etatVise(racine, action, args) {
   if (action === 'securite') return lireDemande(racine, valeur('--fichier')).lignes.join(' · ');
   if (action === 'cloturer') return resumeCloture(racine, valeur('--version'));
   if (action === 'perimetre' && args.includes('--figer')) return [conceptionExigee(racine) ? resumeConception(racine) : '', versionsCloses(racine).length ? `nouvelle version : ${ticketsAFiger(racine).map((t) => t.Id).join(', ')}` : ''].filter(Boolean).join(' ; ');
+  if (action === 'perimetre' && valeur('--ajouter') && conceptionExigee(racine)) {
+    const attendues = exigencesAttendues(racine, ajoutes(racine, valeur('--ajouter')));
+    if (attendues.length) return `${valeur('--ajouter')} ; exigences encore à créer : ${attendues.join(', ')}`;
+  }
   if (action === 'excepter' && valeur('--piece')) return manquesConception(racine).refus.find((r) => r.piece === valeur('--piece'))?.texte || `${valeur('--piece')} : rien ne manque`;
   if (action === 'excepter') {
     const sha = git(racine, 'rev-parse', `refs/heads/${dev}`) || '';
@@ -597,8 +601,12 @@ export function refusPerimetre(racine, ajoute) {
     const m = manquesConception(racine);
     return m.refus.length ? `la conception n'est pas prête, aucun ticket ne peut s'ouvrir. ${m.refus.map((r) => r.texte).join(' · ')}. Fef n'a pas été dérangé. Pièce impossible à obtenir : node outils/revue.mjs excepter --piece <specs|maquettes|securite> --raison "…" (son accord).` : null;
   }
-  const vises = ajoute.split(',').map((x) => x.trim());
-  return ticketsDuPlan(racine).filter((x) => vises.includes(x.Id) && !/^fix\//.test((x.Branche || '').trim())).map((t) => exigencesDuTicket(racine, t)).find(Boolean) || null;
+  return refusAjout(racine, ajoutes(racine, ajoute));
+}
+/** Tickets du plan visés par --ajouter, hors correction d'une version livrée. */
+export function ajoutes(racine, liste) {
+  const vises = liste.split(',').map((x) => x.trim());
+  return ticketsDuPlan(racine).filter((x) => vises.includes(x.Id) && !/^fix\//.test((x.Branche || '').trim()));
 }
 
 /**
@@ -794,12 +802,27 @@ export function agentsActifs(racine) {
   }
 }
 
+/** Rend la place de ces agents. */
+export function rendrePlaces(racine, ids) {
+  const f = path.join(dossierEtat(racine), 'journaux-agents.json');
+  const e = JSON.parse(fs.readFileSync(f, 'utf8'));
+  const t = Date.now();
+  for (const id of ids) {
+    delete e.actifs?.[id];
+    e.arrets = { ...e.arrets, [id]: t };
+    e.dernierArret = { ...e.dernierArret, [id]: { t, taches: [] } };
+  }
+  fs.writeFileSync(f, JSON.stringify(e));
+}
+
 /**
  * Place pour un sous-agent de plus ? Raison du refus, ou null (place réservée). Les lancements
  * permis il y a moins d'une minute et pas encore démarrés comptent : plusieurs appels partent
  * ensemble dans un même message. `reserver: false` : la place est contrôlée, pas prise (Fef doit encore répondre).
+ * `transcription` : un agent dont Claude Code y annonce la fin rend sa place, même si le contrôle de fin du kit n'a pas
+ * abouti (GMS-D, 2026-12-24 : tout s'arrêtait en attendant l'accord de Fef).
  */
-export function barriereAgents(racine, { reserver = true } = {}) {
+export function barriereAgents(racine, { reserver = true, transcription = null } = {}) {
   const c = lireHarnais(racine);
   if (!c) return null;
   const suspecte = controleDev(racine);
@@ -813,7 +836,15 @@ export function barriereAgents(racine, { reserver = true } = {}) {
     } catch {
       /* aucune réservation */
     }
-    const actifs = agentsActifs(racine);
+    let actifs = agentsActifs(racine);
+    if (transcription && Object.keys(actifs).length + places.length >= max) {
+      const fins = finsAnnoncees(transcription);
+      const finis = Object.keys(actifs).filter((id) => fins.get(id) > actifs[id]);
+      if (finis.length) {
+        rendrePlaces(racine, finis);
+        actifs = agentsActifs(racine);
+      }
+    }
     const debuts = Object.values(actifs).sort((a, b) => a - b);
     // Chaque démarrage consomme la plus ancienne réservation qui le précède.
     places = places.filter((t) => Date.now() - t < 60000).sort((a, b) => a - b).filter((t) => {

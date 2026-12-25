@@ -56,7 +56,8 @@ export function noterDecision(racine, { decision, agent, regle, raison, entree }
     if (decision !== 'ask' || !entree.tool_use_id) return;
     const f = fichierQuestion(racine, entree.tool_use_id);
     fs.mkdirSync(path.dirname(f), { recursive: true });
-    fs.writeFileSync(f, JSON.stringify({ agent, ticket, regle }));
+    const net = (s, n) => masquer(String(s || '')).replace(/\s+/g, ' ').trim().slice(0, n);
+    fs.writeFileSync(f, JSON.stringify({ agent, ticket, regle, motif: net(raison, 700), action: net(t.command || t.file_path || entree.tool_name, 300) }));
   } catch {
     /* bilan incomplet */
   }
@@ -68,12 +69,33 @@ export function noterReponse(racine, id) {
   const f = fichierQuestion(racine, id);
   if (!fs.existsSync(f)) return false;
   try {
-    noterEvenement(racine, { type: 'accord', ...JSON.parse(fs.readFileSync(f, 'utf8')) });
+    const { agent, ticket, regle } = JSON.parse(fs.readFileSync(f, 'utf8'));
+    noterEvenement(racine, { type: 'accord', agent, ticket, regle });
     fs.rmSync(f, { force: true });
   } catch {
     /* bilan incomplet */
   }
   return true;
+}
+
+/**
+ * Demandes posées à Fef et restées sans suite, avec leur motif exact, une seule fois chacune (games-d, 2026-12-24 :
+ * Claude Code montre le motif à Fef seul ; Piloto, qui lisait « refusé », en avait inventé trois). La demande reste
+ * notée : acceptée plus tard, elle compte toujours comme un accord.
+ */
+export function demandesSansSuite(racine, agent = 'piloto') {
+  const dossier = path.join(dossierEtat(racine), 'harnais-questions');
+  if (!fs.existsSync(dossier)) return [];
+  return fs.readdirSync(dossier).map((n) => path.join(dossier, n)).map((f) => ({ f, t: fs.statSync(f).mtimeMs })).sort((a, b) => a.t - b.t).flatMap(({ f }) => {
+    try {
+      const { motif, action, ...reste } = JSON.parse(fs.readFileSync(f, 'utf8'));
+      if (!motif || (reste.agent || 'piloto') !== agent) return []; // l'autre session l'attend
+      fs.writeFileSync(f, JSON.stringify(reste));
+      return [{ motif, action }];
+    } catch {
+      return [];
+    }
+  });
 }
 
 /** Code non relu trouvé sur la branche de développement : noté une fois, pas à chaque rappel ; null : tout est en ordre. */

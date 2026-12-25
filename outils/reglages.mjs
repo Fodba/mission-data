@@ -1,5 +1,5 @@
 // Réglages de l'équipe en cours de projet (demande de Fef, 2026-12-22) : moteur de Grapho, nombre de Codo, budget,
-// modèle et effort de Codex, cadrage. Partagé par outils/reglage-projet.mjs, par le garde-fou, qui montre l'avant et
+// modèle et effort de Codex, cadrage, suggestions de message. Partagé par outils/reglage-projet.mjs, par le garde-fou, qui montre l'avant et
 // l'après à Fef, et par le générateur du kit. La sécurité a son outil (revue.mjs securite), les modèles des agents
 // Claude aussi (modele-agent.mjs).
 //
@@ -54,6 +54,40 @@ function cellule(projet, nom) {
   return l[0][2].trim();
 }
 
+/**
+ * Suggestions de message de Claude Code (texte gris proposé après une réponse ; demande de Fef, 2026-12-25). Chacune
+ * coûte une requête absente des transcriptions. Seule source : la clé promptSuggestionEnabled de .claude/settings.json.
+ * Une variable CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION posée sur la machine passe avant elle.
+ */
+const REGLAGES_CLAUDE = '.claude/settings.json';
+const CLE_SUGGESTIONS = 'promptSuggestionEnabled';
+function lireSuggestions(racine) {
+  try {
+    const v = JSON.parse(lireTexte(racine, REGLAGES_CLAUDE))[CLE_SUGGESTIONS];
+    return typeof v === 'boolean' ? (v ? 'oui' : 'non') : null;
+  } catch {
+    return null; // absent ou illisible : le vérificateur le dit, lire les autres réglages reste possible
+  }
+}
+/** Le texte de settings.json avec les suggestions activées ou non ; aucun autre caractère ne change. */
+export function poserSuggestions(texte, actives) {
+  let avant;
+  try {
+    avant = JSON.parse(texte);
+  } catch {
+    throw new ErreurModele(`${REGLAGES_CLAUDE} illisible : à réparer d'abord`);
+  }
+  const nl = texte.includes('\r\n') ? '\r\n' : '\n';
+  const nouveau = CLE_SUGGESTIONS in avant
+    ? texte.replace(new RegExp(`("${CLE_SUGGESTIONS}"\\s*:\\s*)(true|false)`), `$1${actives}`)
+    : texte.replace(/\{[ \t]*(\r?\n)?/, `{${nl}  "${CLE_SUGGESTIONS}": ${actives}${Object.keys(avant).length ? ',' : ''}${nl}`);
+  // Une clé du même nom ailleurs dans le fichier tromperait le remplacement : on le vérifie au lieu de le supposer.
+  const { [CLE_SUGGESTIONS]: pose, ...reste } = JSON.parse(nouveau);
+  const { [CLE_SUGGESTIONS]: _, ...attendu } = avant;
+  if (pose !== actives || JSON.stringify(reste) !== JSON.stringify(attendu)) throw new ErreurModele(`${REGLAGES_CLAUDE} : ${CLE_SUGGESTIONS} à changer à la main`);
+  return nouveau;
+}
+
 /** Réglages en vigueur. */
 export function lireReglages(racine) {
   const projet = lireTexte(racine, PROJET);
@@ -61,7 +95,7 @@ export function lireReglages(racine) {
   if (!['codex', 'claude'].includes(grapho)) throw new ErreurModele(`${PROJET} : « Moteur de Grapho » doit valoir Codex ou Claude`);
   const codo = Number(/^\d+/.exec(cellule(projet, 'Nombre de Codo'))?.[0]);
   if (!Number.isInteger(codo)) throw new ErreurModele(`${PROJET} : « Nombre de Codo » illisible`);
-  const r = { grapho, codo, cadrage: cellule(projet, 'Mode de cadrage') };
+  const r = { grapho, codo, cadrage: cellule(projet, 'Mode de cadrage'), suggestions: lireSuggestions(racine) };
   if (grapho === 'codex') {
     const c = JSON.parse(lireTexte(racine, CODEX));
     Object.assign(r, { budget: c.budget_appels, appels: c.appels, 'codex-modele': c.modele, 'codex-effort': c.effort, appel_en_cours: c.appel_en_cours || null, releve: c.releve || null });
@@ -69,8 +103,9 @@ export function lireReglages(racine) {
   return r;
 }
 
-const TITRES = { grapho: 'Moteur de Grapho', codo: 'Nombre de Codo', budget: 'Budget Codex', 'codex-modele': 'Modèle de Codex', 'codex-effort': 'Effort de Codex', cadrage: 'Mode de cadrage' };
-const montrer = (k, v) => (v === null || v === undefined ? (k.startsWith('codex') ? DEFAUT_CODEX : 'sans objet') : k === 'grapho' ? { codex: 'Codex', claude: 'Claude' }[v] : k === 'budget' ? `${v} appels` : String(v));
+const TITRES = { grapho: 'Moteur de Grapho', codo: 'Nombre de Codo', budget: 'Budget Codex', 'codex-modele': 'Modèle de Codex', 'codex-effort': 'Effort de Codex', cadrage: 'Mode de cadrage', suggestions: 'Suggestions de message' };
+export const SUGGESTIONS_SANS_CHOIX = 'réglage de Claude Code';
+const montrer = (k, v) => (v === null || v === undefined ? (k.startsWith('codex') ? DEFAUT_CODEX : k === 'suggestions' ? SUGGESTIONS_SANS_CHOIX : 'sans objet') : k === 'grapho' ? { codex: 'Codex', claude: 'Claude' }[v] : k === 'budget' ? `${v} appels` : String(v));
 
 /** Options → valeurs demandées, vérifiées ; lève ErreurModele. */
 function lireDemande(o) {
@@ -86,6 +121,7 @@ function lireDemande(o) {
   };
   if (o.grapho !== undefined) d.grapho = parmi('grapho', ['codex', 'claude']);
   if (o.cadrage !== undefined) d.cadrage = parmi('cadrage', ['humain', 'autonome']);
+  if (o.suggestions !== undefined) d.suggestions = parmi('suggestions', ['oui', 'non']);
   if (o.codo !== undefined) d.codo = entier('codo', LIMITES.codo);
   if (o.budget !== undefined) d.budget = entier('budget', LIMITES.budget);
   if (o['codex-modele'] !== undefined) {
@@ -141,7 +177,7 @@ export function prevoir(racine, o) {
   const demande = lireDemande(o);
   const actuels = lireReglages(racine);
   const change = Object.keys(demande).filter((k) => demande[k] !== (actuels[k] ?? (k.startsWith('codex') ? null : undefined)));
-  if (!Object.keys(demande).length) throw new ErreurModele('aucun réglage demandé (--grapho, --codo, --budget-codex, --codex-modele, --codex-effort, --cadrage)');
+  if (!Object.keys(demande).length) throw new ErreurModele('aucun réglage demandé (--grapho, --codo, --budget-codex, --codex-modele, --codex-effort, --cadrage, --suggestions)');
   if (!change.length) throw new ErreurModele('ces réglages sont déjà en vigueur : rien à changer');
   const apres = { ...actuels, ...demande };
   const p = { reglages: [], fichiers: new Map(), aFaire: [], refus: [] };
@@ -252,6 +288,10 @@ export function prevoir(racine, o) {
     if (n > actuels.codo) p.aFaire.push('le nombre d\'agents qui travaillent en même temps ne change pas (agents_paralleles de configuration/harnais.json)');
   }
   if (change.includes('cadrage')) ligne('Mode de cadrage', apres.cadrage);
+  if (change.includes('suggestions')) {
+    p.fichiers.set(REGLAGES_CLAUDE, poserSuggestions(lire(REGLAGES_CLAUDE), apres.suggestions === 'oui'));
+    p.aFaire.push('suggestions de message : le changement vaut à la prochaine session ouverte dans le projet');
+  }
 
   // Un changement de moteur emporte les réglages de Codex : dits seulement s'ils ont été demandés.
   p.reglages = change.map((k) => ({ nom: TITRES[k], cle: k, avant: montrer(k, actuels[k]), apres: montrer(k, apres[k]) }));

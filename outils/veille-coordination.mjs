@@ -66,6 +66,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { brancheDeveloppement, branchePrincipale } from './branches.mjs';
 import { dossierEtat } from '../.claude/hooks/garde-commun.mjs';
+import { commandesLongues } from '../.claude/hooks/garde-suivi.mjs';
 
 const EN_TETE = /^### (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) · (.+?) → (.+?) · (.+?)\s*$/;
 /** Expéditeur Fef : « Fef » seul, entouré au plus d'espaces ordinaires (comme attendre-fef, T21). */
@@ -89,6 +90,7 @@ const LIGNE_JOURNAL = /^- (\d{2}:\d{2}) · (.+?)\s*$/;
 const JOURNAUX_EXCLUS = /^(run-.*|codex|garde-fou|retrospective|README)\.md$/i;
 // Seuls ces journaux peuvent être « silencieux » : les autres fichiers sont des notes ou des bilans.
 const JOURNAL_AGENT = /^(codo|concepto|executo|grapho|securo|testo)(-[\w-]+)?\.md$/i;
+const COMMANDE_LONGUE = 20; // minutes sans rien d'autre de l'agent : Bash s'arrête à 10, au-delà il attend une tâche de fond
 const SIGNE_SUITE = 10; // minutes : chaque ligne réveille Piloto, donc consomme des jetons
 // Configuration du garde-fou, comparée à la branche de développement.
 const CONFIGURATION = ['.claude/settings.json', '.claude/hooks', '.claude/agents'];
@@ -300,9 +302,10 @@ function main() {
   // gardées sur disque : le Monitor expire toutes les 30 minutes et la veille
   // relancée répétait sinon la même alerte (Eclosion, 2026-12-01).
   const alertes = new Map(Object.entries(etat.silences || {}));
+  const longues = new Set(etat.longues || []); // commandes trop longues déjà signalées
   const sauver = () => {
     fs.mkdirSync(path.dirname(fichierEtat), { recursive: true });
-    fs.writeFileSync(fichierEtat, JSON.stringify({ vus: [...vus], journaux: lus, garde, silences: Object.fromEntries(alertes), suite: suiteDite }, null, 1));
+    fs.writeFileSync(fichierEtat, JSON.stringify({ vus: [...vus], journaux: lus, garde, silences: Object.fromEntries(alertes), suite: suiteDite, longues: [...longues].slice(-50) }, null, 1));
     if (migration) {
       fs.rmSync(ancienEtat, { force: true }); // repris : il ne sera plus lu
       migration = false;
@@ -325,7 +328,8 @@ function main() {
     const nouvelle = suiteDite.cle !== cle;
     if (!nouvelle && (!suiteEnCours || Date.now() - suiteDite.quand < SIGNE_SUITE * 60000)) return false;
     suiteDite = { cle, quand: Date.now() };
-    if (suiteEnCours) ecrire(`▶ ${heureDe(Date.now())} · suite complète · partie ${s.partie} sur ${s.total}${nouvelle ? '' : ', toujours en cours'}, depuis ${min(s.depuis)} min · ${s.faites} verte(s) · ${min(s.debut)} min en tout`);
+    if (suiteEnCours?.attente) ecrire(`▶ ${heureDe(Date.now())} · suite complète · attend la fin de celle d'un autre projet, depuis ${min(s.debut)} min`);
+    else if (suiteEnCours) ecrire(`▶ ${heureDe(Date.now())} · suite complète · partie ${s.partie} sur ${s.total}${nouvelle ? '' : ', toujours en cours'}, depuis ${min(s.depuis)} min · ${s.faites} verte(s) · ${min(s.debut)} min en tout`);
     else ecrire(`⚠ [${s.agent}] suite complète interrompue, partie ${s.partie} sur ${s.total} : son processus n'existe plus. La relancer reprend après les ${s.faites} partie(s) verte(s).`);
     return true;
   }
@@ -416,6 +420,12 @@ function main() {
 
     if (o.uneFois || Date.now() - derniereGarde >= 5000) {
       derniereGarde = Date.now();
+      for (const c of o.silence ? commandesLongues(racine, COMMANDE_LONGUE) : []) {
+        if (longues.has(c.id) || suiteEnCours?.agent === c.agent) continue;
+        longues.add(c.id);
+        change = true;
+        ecrire(`⚠ [${c.agent}] même commande depuis ${Math.round((Date.now() - c.t0) / 60000)} min, ni autre commande ni écriture de lui depuis (il lit peut-être) : ${c.commande || 'commande non notée'}. Regarde si elle avance (processus, sortie) ; bloquée, arrête-la et relance l'agent.`);
+      }
       const avant = JSON.stringify(garde);
       for (const l of verifierGarde(racine, o, garde)) ecrire(l);
       if (JSON.stringify(garde) !== avant) change = true;

@@ -31,10 +31,17 @@ function changes(racine, de, vers) {
   if (!de || git(racine, 'cat-file', '-e', `${de}^{commit}`) === null) return null;
   return fichiersEntre(racine, de, vers, '--no-renames');
 }
-/** Code changé entre deux commits : ni documents, ni journaux, ni configuration (`hors_revue`). */
+/**
+ * Outils du kit : une mise à jour du kit ne change pas le produit, dont la suite reste valable (ClaudeUI, 2026-12-24).
+ * Liste fermée : un outil du projet rangé dans outils/ compte toujours comme son code.
+ */
+const OUTILS_KIT = /^outils\/((attendre-fef|barre|branches|etat-run|grapho-codex|journal-global|lancer|memoire|modele-agent|modeles|questions|reglage-projet|reglages|releve-grapho|revue|veille-coordination|verifier-projet|worktree)\.mjs|variantes-grapho\.json)$/;
+export const estOutilDuKit = (f) => OUTILS_KIT.test(f);
+
+/** Code changé entre deux commits : ni documents, ni journaux, ni configuration (`hors_revue`), ni outils du kit. */
 export function codeChange(racine, c, de, vers) {
   const l = changes(racine, de, vers);
-  return l && horsRevueRefuses(c, l);
+  return l && horsRevueRefuses(c, l).filter((x) => !estOutilDuKit(x));
 }
 
 /**

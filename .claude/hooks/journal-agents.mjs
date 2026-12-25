@@ -184,6 +184,8 @@ function traiter(entree) {
       // session précédente se sont arrêtés avec elle. Après /clear ou /compact,
       // ils continuent : rien à poser.
       if (!['startup', 'resume'].includes(entree.source)) return;
+      // Session classique, ou agent ouvert à part par Fef : l'équipe de Piloto continue sans elle.
+      if (entree.agent_type && entree.agent_type !== 'piloto') return;
       for (const journal of new Set(Object.values(etat.agents))) {
         if (journal) fermer(racine, journal, 'session de Piloto relancée, agent arrêté avec elle');
       }
