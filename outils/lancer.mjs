@@ -201,6 +201,7 @@ const retenir = (nom, pid) => {
   }
 };
 retenir('lanceur', process.pid);
+retenir('sortie', relSortie); // revue.mjs y lit combien de tests ont tourné
 const enfant = spawn(ligne, { cwd: dans, env, shell: true, detached: !WINDOWS, windowsHide: true });
 retenir('enfant', enfant.pid);
 enfant.stdout.on('data', garder);

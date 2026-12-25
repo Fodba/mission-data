@@ -102,6 +102,8 @@ function main() {
     '.claude/hooks/regles-garde-fou.json',
     '.claude/hooks/zones.json',
     '.claude/agents/piloto.md',
+    '.claude/agents/libre.md',
+    'outils/barre.mjs',
     '.claude/agents/concepto.md',
     '.claude/agents/testo.md',
     '.claude/agents/codo.md',
@@ -154,6 +156,7 @@ function main() {
     '.claude/hooks/harnais-plan.mjs',
     '.claude/hooks/harnais-version.mjs',
     '.claude/hooks/questions-en-file.mjs',
+    '.claude/hooks/message-puis-fenetre.mjs',
     'outils/questions.mjs',
     'configuration/harnais.json',
     'configuration/points-mineurs.md',
@@ -200,6 +203,8 @@ function main() {
     }
     const garde = JSON.stringify(s.hooks?.PreToolUse || []).includes('garde.mjs');
     if (s.agent !== 'piloto') ko('.claude/settings.json : "agent" doit valoir "piloto" (la session principale est Piloto)');
+    // Absente : projet d'avant l'option, le réglage de Claude Code s'applique.
+    if (!['boolean', 'undefined'].includes(typeof s.promptSuggestionEnabled)) ko('.claude/settings.json : promptSuggestionEnabled doit valoir true ou false (node outils/reglage-projet.mjs --suggestions oui|non)');
     if (!garde) ko('.claude/settings.json : le garde-fou n\'est pas branché sur PreToolUse');
     if (s.agent === 'piloto' && garde) ok('session principale = Piloto, garde-fou branché');
     const pre = s.hooks?.PreToolUse?.find((h) => JSON.stringify(h).includes('garde.mjs'));
@@ -225,6 +230,7 @@ function main() {
     }
     // Le garde-fou compte aussi les reprises d'agents (agents_paralleles).
     if (!s.hooks?.PreToolUse?.some((x) => JSON.stringify(x).includes('garde.mjs') && ['Agent', 'SendMessage'].every((o) => new RegExp(`^(${x.matcher})$`).test(o)))) ko(".claude/settings.json : garde.mjs doit examiner Agent et SendMessage (nombre d'agents en parallèle)");
+    if (!JSON.stringify(s.hooks?.Stop || []).includes('message-puis-fenetre.mjs')) ko('.claude/settings.json : message-puis-fenetre.mjs doit suivre la fin de chaque réponse (Stop), sinon Fef devrait répondre avant chaque fenêtre');
     // Fiche du garde-fou : donnée à Piloto au démarrage, à la reprise et après
     // compactage, et à chaque sous-agent à son lancement.
     for (const [evenement, valeurs] of [['SessionStart', ['startup', 'resume', 'clear', 'compact']], ['SubagentStart', ['codo', 'codo-renfort', 'testo', 'concepto', 'executo', 'securo', 'grapho']]]) {

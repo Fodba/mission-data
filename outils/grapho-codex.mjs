@@ -290,7 +290,7 @@ async function main() {
   const reprise = !o.nouvelle && config.session;
   const args = argumentsCodex(o, config, fichierReponse);
   config.appels = n;
-  config.appel_en_cours = { numero: n, objet: o.objet, debut: maintenant(), brief: o.brief };
+  config.appel_en_cours = { numero: n, objet: o.objet, debut: maintenant(), depuis: Date.now(), pid: process.pid, brief: o.brief };
   sauver();
 
   noter(`appel Codex ${n}/${config.budget_appels} lancé : ${o.objet} (${reprise ? `reprise de la session ${config.session}` : 'nouvelle session'})`);

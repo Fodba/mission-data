@@ -184,7 +184,8 @@ function main() {
 
   // Tickets en cours : ce qu'il y a sur le disque et quoi relancer.
   for (const t of tickets.filter((x) => EN_COURS.includes(etatDe(x)))) {
-    const branche = t.Branche || '';
+    // Documents, maquettes, recette : faits dans la copie principale, sans worktree.
+    const branche = t.Branche === dev ? '' : t.Branche || '';
     const agent = t.Agent || '';
     const wt = branche ? wtDe(branche) : null;
     if (branche && !wt) {

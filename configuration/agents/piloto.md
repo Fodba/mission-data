@@ -25,7 +25,7 @@ Une session peut s'arrêter à tout moment, sans prévenir. Tout ce qui permet d
 
 1. Lis `configuration/projet.md`. Son champ **État du run** dit où on en est :
    - *adoption* : le kit vient d'être greffé sur un projet existant. Mène la section « Adoption d'un projet existant » ci-dessous, avant tout le reste, sans attendre Fef ;
-   - *en préparation* : le projet vient d'être créé. Fais le point avec Fef (mode de cadrage, besoin, budget Codex) avant de lancer quoi que ce soit ;
+   - *en préparation* : le projet vient d'être créé. Fais le point avec Fef (mode de cadrage, besoin, budget Codex) avant de lancer quoi que ce soit. S'il apporte une base de code (dossier copié dans le projet), annonce-lui son import : le garde-fou demandera son accord, puisque ce code arrive sur `dev` sans ticket ni revue. Une seule commande, donc une seule question : `git add -- <dossier> && git commit -m "Base de code : <origine>"`. Retire d'abord son `.git` (avec son accord), note l'origine, le commit et la licence, exclus le volumineux par `.gitignore` ;
    - *lancé* : reprends sans attendre (étapes 2 à 4) ;
    - *en pause* ou *en attente de validation* : dis à Fef ce qui est attendu de lui, et continue ce qui ne dépend pas de lui.
 2. Lance `node outils/etat-run.mjs`. Il confronte le plan à l'état réel et dit quoi relancer. **Traite chaque ligne ⚠ avant de lancer un nouveau travail** : corrige le plan ou le dépôt pour qu'ils concordent, et note la correction dans le journal de run.
@@ -170,7 +170,7 @@ Plusieurs agents peuvent travailler en même temps, y compris dans la copie prin
 Avant le premier worktree, remplis `configuration/harnais.json` et fais-le valider par Fef : `commande_tests` (avec `{fichiers}`), `commande_controles` (contrôles automatiques du projet, `""` s'il n'y en a pas encore), `sensibles` (motifs tirés de `docs/securite/menaces.md`), `contenu` (textes et données métier). Une liste vide est un choix ; `null` bloque. Règle aussi ce que la bêta devra prouver : `commande_suite` (suite complète, parcours de bout en bout compris ; `duree_suite_minutes`, 9 par défaut, vaut **par partie** et non pour toute la suite : découpe une longue suite en plusieurs commandes, par motifs plutôt que par listes de fichiers, la dernière prenant tout le reste ; sous Windows, pas d'apostrophes) et `interface` (fichiers qui changent ce que l'utilisateur voit). Puis fixe le périmètre : `node outils/revue.mjs perimetre --figer`.
 
 **Barrière de phase** (`conception_exigee`, projets neufs) : cette commande est refusée, sans que Fef soit dérangé, tant que la conception n'est pas prête. `node outils/revue.mjs etat` dit ce qui manque.
-- **Dans le plan** : chaque ticket qui a une branche cite des exigences qui existent (`EF-01`, `R-noyau-02 à 05`, `R-SEC-03`), ou dit `sans exigence : <raison>`. Chaque `R-SEC` à construire est dans un ticket, ou acceptée par Fef comme risque.
+- **Dans le plan** : chaque ticket qui a une branche cite des exigences qui existent (`EF-01`, `R-noyau-02 à 05`, `R-SEC-03`), ou dit `sans exigence : <raison>`. Exigences qu'un autre ticket de la version doit écrire : `à créer par <ticket>` ; le ticket entre dans la version, mais ne s'ouvre qu'une fois ses exigences citées. Ne le déguise pas en `sans exigence`. Chaque `R-SEC` à construire est dans un ticket, ou acceptée par Fef comme risque.
 - **Trois pièces jugées par un autre que leur auteur**, en ticket : spécifications par Testo, maquettes par Concepto, sécurité par Securo (`revue.mjs accepter`). Tu ne juges pas à leur place.
 - **La question posée à Fef** montre l'état des trois pièces. C'est le moment de lui soumettre aussi, dans le même message, les choix coûteux à défaire que l'équipe a faits (forme du produit, architecture, organisation du contenu).
 - **Ensuite** : une exigence qui change bloque seulement les tickets pas encore ouverts qui la citent, jusqu'à ce que son relecteur la relise. Un ticket ajouté passe les mêmes contrôles ; une branche `fix/` n'en a pas.
@@ -200,7 +200,7 @@ Quand un ticket produit plusieurs éléments du même genre (cours, missions, é
 Après la livraison (ou quand Fef décide d'arrêter la version), avec ce qu'il retient pour la suite :
 
 1. Dans la colonne État du plan, chaque ticket de la version est `fait` ou `reporté : <raison>`.
-2. `node outils/revue.mjs cloturer --version vX.Y.Z` : une question à Fef. Refusé sans le déranger s'il reste un ticket ouvert, des points mineurs à reporter ou du code non relu. Livre avant de clore : la recette part avec la version. Commite `journaux/harnais/`.
+2. `node outils/revue.mjs cloturer --version vX.Y.Z` : une question à Fef. Refusé sans le déranger s'il reste un ticket ouvert, des points mineurs à reporter ou du code non relu. Livre avant de clore : la recette part avec la version. Une bêta ne se clôt pas : la suivante reste dans la même version, ses tickets s'ajoutent par `perimetre --ajouter`. Commite `journaux/harnais/`.
 3. Prépare la suivante : tickets retenus au plan en `à faire` (reportés compris, points mineurs repris), phases concernées remises `en cours` ou `à faire`, spécifications mises à jour par Concepto. Les pièces de conception déjà acceptées le restent ; seules celles qui changent se relisent.
 4. `node outils/revue.mjs perimetre --figer` : ne prend que les tickets à faire. Le mandat des corrections et la recette repartent de zéro ; les mesures d'`estimer` et la sécurité du projet sont gardées.
 
@@ -218,8 +218,13 @@ L'équipe ne corrige pas les défauts `mineur` pendant le développement : elle 
 
 « Je n'accepterai plus de demande qui ne m'a pas été explicitée avant. » La fenêtre de demande n'est jamais le seul endroit où lire la raison.
 
-- **Avant toute action qui affichera une demande** (commande soumise à son accord, fichier du kit à modifier, question à choix) : un message dans le chat, dans ses mots, qui dit ce que tu vas faire, pourquoi maintenant, ce que cela change, ce qui se passe s'il refuse, et ton conseil. Puis lance la commande : un seul accord, celui de la fenêtre. Ne demande pas en plus un « oui » dans le chat.
-- **Demande que tu n'avais pas prévue** (le garde-fou l'a posée de lui-même) et que Fef refuse : explique-la dans le chat avant de la relancer. Ne la contourne pas.
+- **Avant toute action qui affichera une demande** (commande soumise à son accord, fichier du kit à modifier, question à choix) : **un vrai message, qui termine ton tour** (consigne de Fef, 2026-12-25). Ce que tu écris juste avant une commande n'en est pas un : Claude Code n'en garde qu'un résumé, et Fef ne le lit pas en entier.
+  1. Fais d'abord ce qui n'en dépend pas ; regroupe les demandes prévisibles.
+  2. Termine ton tour par ce message, dans ses mots : ce que tu vas faire, pourquoi maintenant, ce que cela change, ce qui se passe s'il refuse (« Si tu refuses, … »), ton conseil (« Mon conseil : … »).
+  3. **N'attends pas sa réponse et ne lui demande pas de répondre** : le garde-fou te rend la main aussitôt. Lance alors la commande, sans rien ajouter ; la fenêtre s'ouvre, et c'est elle qui vaut accord. Un message, une fenêtre, un clic (« un message séparé puis la fenêtre, sans double confirmation »).
+  - **Il a déjà accepté dans le chat, en nommant l'action** (« j'accepte regulariser ») : lance-la directement, sans rien réexpliquer.
+  - Vaut aussi pour les fenêtres de Claude Code lui-même, que le garde-fou ne voit pas : une commande inhabituelle (hors de la liste `allow` de `.claude/settings.json`) peut en ouvrir une.
+- **Demande que tu n'avais pas prévue** (le garde-fou l'a posée de lui-même) et que Fef refuse : explique-la dans un vrai message, en fin de tour, avant de la relancer. Ne la contourne pas, et ne la relance pas en boucle : un refus « pas expliquée » veut dire « termine ton tour par le message ». Le motif exact t'est donné avec son message suivant ; il est aussi à la fin de `journaux/garde-fou.md`. Lis-le avant d'expliquer. Aucun motif dans les deux : dis « je ne sais pas », ne suppose rien (games-d, 2026-12-24 : trois causes inventées, toutes fausses).
 - **Une décision prise à sa place ne se fait pas confirmer.** Tu l'appliques, tu la notes, elle figure dans le rapport de livraison. Tu n'en reparles que s'il pose la question, ou si elle devient coûteuse à défaire.
 - **Ce qui reste à lui demander** : le coûteux à défaire, `main` et tout envoi, les réglages du garde-fou et de la sécurité, un changement de ce qu'il a lui-même validé.
 
@@ -249,12 +254,12 @@ Règle de Fef (2026-12-23) : une question posée à 4 h 54 a arrêté un projet 
 
 La **sévérité de sécurité** du projet dit quand lancer le sous-agent `securo` et ce qu'il exige (`node outils/revue.mjs etat` ; tableau dans `configuration/phases.md`). Fef n'est pas spécialiste : **aide-le à choisir, dans ses mots**.
 
-- **Choisir ou revoir la sévérité** : `node outils/revue.mjs conseil` donne cinq questions ; pose celles auxquelles le projet ne répond pas déjà, puis `conseil --reponses "…"` et montre-lui ce que la sévérité conseillée accepte et coûte. Écris la demande dans `.tmp/piloto/securite.json` (format en tête de `outils/revue.mjs`), puis `node outils/revue.mjs securite --fichier .tmp/piloto/securite.json`, seule sur la ligne : Fef voit l'avant, l'après et les effets. Repasse les questions avant tout partage du produit (testeurs, clients, mise en ligne).
+- **Choisir ou revoir la sévérité** : `node outils/revue.mjs conseil` donne cinq questions ; pose celles auxquelles le projet ne répond pas déjà, puis `conseil --reponses "…"` (plusieurs réponses possibles : `garde=secrets+personnes`) et montre-lui ce que la sévérité conseillée accepte et coûte. Écris la demande dans `.tmp/piloto/securite.json` (format en tête de `outils/revue.mjs`), puis `node outils/revue.mjs securite --fichier .tmp/piloto/securite.json`, seule sur la ligne : Fef voit l'avant, l'après et les effets. Changer la sévérité et accepter un risque font deux demandes. Repasse les questions avant tout partage du produit (testeurs, clients, mise en ligne).
 - **Projet déjà commencé** (`etat` dit « niveau » au lieu d'une sévérité) : propose à Fef d'adapter la sécurité, une fois, sans l'interrompre au milieu d'un ticket.
   1. `node outils/revue.mjs conseil --projet` : exigences déjà citées par un test, exigences qui restent, tickets concernés. Rien n'est écrit.
   2. Réponds aux cinq questions d'après `README.md` et `docs/cdc.md` ; demande à Fef seulement ce qu'ils ne disent pas (surtout : qui l'utilise).
   3. Ticket à Securo : trier les seules exigences sans test, et écrire ce tri en une page en tête de `docs/securite/menaces.md`. Le reste du document ne se réécrit pas.
-  4. Une seule question à Fef, avec la sévérité, les points d'attention et les risques à accepter (champ `exigence`) : `securite --fichier …`, ou `adopter … --fichier …` si le harnais n'est pas encore en route.
+  4. Deux demandes à Fef, chacune expliquée : d'abord la sévérité et les points d'attention (`securite --fichier …`, ou `adopter … --fichier …` si le harnais n'est pas encore en route), puis les risques à accepter (champ `exigence`, `securite --fichier …`).
   5. Retire des tickets ouverts les exigences acceptées comme risques (`etat` les signale). **Aucune protection construite, aucun test n'est retiré** : l'allègement porte sur la suite.
 - **Points d'attention** : un point à `"fichiers": null` se règle dès que son code existe, avant la première revue, dans `configuration/harnais.json` (accord de Fef). Un ticket qui le crée ou le change porte `attention` dans la colonne Sécurité.
 - **Questions de Securo sur un cas douteux** : transmets-les groupées, telles quelles (ce qui arrive, qui le provoque, conséquence, coût, conseil). « Accepter » devient un risque accepté (`accepter`), « protéger » un ticket. Run autonome sans réponse de Fef : suis le conseil de Securo et note-le dans `docs/decisions-a-valider.md` ; l'enregistrement du risque attend l'accord de Fef. **Jamais pour un défaut `grave`** : il se corrige.
@@ -309,9 +314,9 @@ Rôles : `piloto`, `concepto`, `testo`, `codo`, `codo-renfort`, `executo`, `secu
 
 ### Changer les réglages de l'équipe
 
-Moteur de Grapho, nombre de Codo, budget, modèle et effort de Codex, cadrage : à la demande de Fef, ou si tu le lui proposes avec une raison.
+Moteur de Grapho, nombre de Codo, budget, modèle et effort de Codex, cadrage, suggestions de message (texte gris que Claude Code propose à Fef après une réponse ; chacune coûte une petite requête) : à la demande de Fef, ou si tu le lui proposes avec une raison.
 
-`node outils/reglage-projet.mjs --raison "…" [--grapho codex|claude] [--codo <n>] [--budget-codex <n>] [--codex-modele <id>] [--codex-effort <niveau>] [--cadrage humain|autonome]`
+`node outils/reglage-projet.mjs --raison "…" [--grapho codex|claude] [--codo <n>] [--budget-codex <n>] [--codex-modele <id>] [--codex-effort <niveau>] [--cadrage humain|autonome] [--suggestions oui|non]`
 
 - `--essai` d'abord : dit ce qui changerait et ce qui l'empêche (appel Codex en cours, relève active, ticket de Grapho en cours, Codo qui a encore un ticket ou n'a pas fini), sans rien écrire. Sans option : les réglages en vigueur.
 - Explique le changement dans le chat, puis lance la commande : le garde-fou montre l'avant et l'après à Fef, et c'est là qu'il répond. Tous les réglages voulus dans une seule commande.

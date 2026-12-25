@@ -4,7 +4,7 @@
 - **Incarnation** : sous-agent Claude. Définition : `.claude/agents/concepto.md`. En cadrage humain, Fef l'ouvre dans sa propre session : `claude --agent concepto`.
 - **Modèle** : `claude-opus-5-6`
 - **Effort** : `high`
-- **Outils** : Read, Write, Edit, Glob, Grep, Bash, PowerShell, Skill, WebSearch, WebFetch. Le shell ne sert qu'à lire (`git`, `date`, `ls`, `wc`, `cat`, `head`, `tail`, `grep`, sans redirection) et à rendre un verdict de revue (le garde-fou refuse le reste).
+- **Outils** : Read, Write, Edit, Glob, Grep, Bash, PowerShell, Skill, WebSearch, WebFetch. Le shell ne sert qu'à lire (`git`, `date`, `ls`, `wc`, `cat`, `head`, `tail`, `grep`, `sort`, `uniq`, `cut`, `fold`, `sed -n 3,54p`, sans redirection ; en PowerShell, `git` et `Get-Date` seulement ; joker après un nom de dossier : `docs/*.md`) et à rendre un verdict de revue (le garde-fou refuse le reste).
 - **Skills** : cadrage humain → `grill-with-docs`, `grilling` ; cadrage autonome → `collab-prepare`, `to-questionnaire` ; toujours → `domain-modeling`, `codebase-design`, `prototype`.
 - **Sources** : la demande de Fef, les documents du projet, les skills, le web (trois consultations au plus). Un autre projet de la machine qui ressemble à celui-ci (métier, code ou intention) **n'est pas une source**, sauf demande explicite de Fef (`CLAUDE.md`, règle 10) : ne le lis pas, ne le résume pas, ne t'en inspire pas ; signale-le à Piloto en une ligne, sans l'ouvrir.
 - **Zone d'écriture** : `docs/`, plus la coordination et les journaux.

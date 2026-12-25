@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Règle l'équipe en cours de projet : moteur de Grapho (Codex ou Claude), nombre de Codo, budget, modèle et effort de
-// Codex, cadrage. Tout ou rien, avec une ligne d'historique dans configuration/projet.md. Lancé par Piloto, le
+// Codex, cadrage, suggestions de message de Claude Code. Tout ou rien, avec une ligne d'historique dans configuration/projet.md. Lancé par Piloto, le
 // garde-fou montre l'avant et l'après à Fef et demande son accord (.claude/hooks/harnais-modeles.mjs).
 //
 // Usage :
 //   node outils/reglage-projet.mjs                          réglages en vigueur
 //   node outils/reglage-projet.mjs --raison "…" [--grapho codex|claude] [--codo 1 à 8] [--budget-codex 1 à 200]
 //        [--codex-modele <id>|defaut] [--codex-effort minimal|low|medium|high|xhigh|defaut] [--cadrage humain|autonome]
+//        [--suggestions oui|non]
 //   --essai   dit ce qui changerait, ou ce qui l'empêche, sans rien écrire
 //   --json    sortie lisible par un programme (ClaudeUI) ; --racine <dossier> : projet visé, l'outil lancé depuis le kit
 //
@@ -19,9 +20,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ErreurModele } from './modeles.mjs';
-import { appliquer, lireReglages, prevoir } from './reglages.mjs';
+import { SUGGESTIONS_SANS_CHOIX, appliquer, lireReglages, prevoir } from './reglages.mjs';
 
-const CLES = { '--racine': 'racine', '--raison': 'raison', '--grapho': 'grapho', '--codo': 'codo', '--budget-codex': 'budget', '--codex-modele': 'codex-modele', '--codex-effort': 'codex-effort', '--cadrage': 'cadrage' };
+const CLES = { '--racine': 'racine', '--raison': 'raison', '--grapho': 'grapho', '--codo': 'codo', '--budget-codex': 'budget', '--codex-modele': 'codex-modele', '--codex-effort': 'codex-effort', '--cadrage': 'cadrage', '--suggestions': 'suggestions' };
 /** Arguments → options ; partagé avec le garde-fou. */
 export function options(argv) {
   const o = {};
@@ -42,7 +43,7 @@ function main(argv) {
   if (!o.demande) {
     const r = lireReglages(racine);
     const codex = r.grapho === 'codex' ? `\n  Codex : ${r.appels} appels sur ${r.budget}, modèle ${r['codex-modele'] || 'par défaut'}, effort ${r['codex-effort'] || 'par défaut'}${r.appel_en_cours ? `, appel n° ${r.appel_en_cours.numero} en cours` : ''}` : '';
-    return dire(`Réglages en vigueur :\n  Grapho : ${r.grapho}\n  Codo : ${r.codo}\n  Cadrage : ${r.cadrage}${codex}`, { reglages: r });
+    return dire(`Réglages en vigueur :\n  Grapho : ${r.grapho}\n  Codo : ${r.codo}\n  Cadrage : ${r.cadrage}\n  Suggestions de message : ${r.suggestions || SUGGESTIONS_SANS_CHOIX}${codex}`, { reglages: r });
   }
   if (!o.essai && !o.raison?.trim()) throw new ErreurModele("--raison est obligatoire : elle va dans l'historique de configuration/projet.md");
   const p = prevoir(racine, o);

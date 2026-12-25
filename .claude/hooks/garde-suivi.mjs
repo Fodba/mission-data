@@ -19,7 +19,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { ajouterAuProjet, cle, dansZones, dossierEtat, gitLire, gitLireBrut, journalAltere, noterJournalGarde, zonesDe } from './garde-commun.mjs';
+import { ajouterAuProjet, cle, dansZones, dossierEtat, gitLire, gitLireBrut, journalAltere, masquer, noterJournalGarde, zonesDe } from './garde-commun.mjs';
 
 // .git/hooks : un hook git déposé s'exécuterait au prochain commit ou merge,
 // hors de tout contrôle. .git/config : alias, core.hooksPath…
@@ -348,6 +348,7 @@ export function noterAvant(ctx, entree, decision) {
     zones: zonesActivite(ctx, entree, fond),
     fond,
     decision,
+    commande: masquer(String(entree.tool_input?.command || '')).replace(/\s+/g, ' ').trim().slice(0, 160),
     // Avant les têtes : un mouvement entre les deux lectures compte comme nouveau, avec son auteur au registre.
     mouvementsDev: ctx.principal ? null : lireReflog(ctx.racine, ctx.brancheDev).length,
     refs: refs(ctx.racine, ctx.branchePrincipale, ctx.brancheDev),
@@ -574,6 +575,17 @@ function signaler(ctx, entree, liste) {
   }
 }
 
+/**
+ * Commandes de sous-agents ouvertes depuis plus de `minutes`, sans aucune autre action de leur agent depuis : il l'attend,
+ * peut-être pour rien (ClaudeUI, 2026-12-24 : 1 h 38). Un agent qui a continué n'est pas bloqué par sa tâche de fond.
+ */
+export function commandesLongues(racine, minutes, maintenant = Date.now()) {
+  const { cmds, ecrs, agents } = lireActivites(racine, 0);
+  const seuil = maintenant - minutes * 60000;
+  return cmds.filter((x) => x.agentId && x.agentId in (agents.actifs || {}) && !x.t1 && x.decision !== 'ask' && x.t0 < seuil
+    && !cmds.some((y) => y.id !== x.id && y.agentId === x.agentId && y.t0 > x.t0) && !ecrs.some((e) => e.agentId === x.agentId && e.t > x.t0));
+}
+
 /** Point d'entrée PostToolUse / PostToolUseFailure : sortie JSON du hook, ou null. */
 export function controlerApres(ctx, entree) {
   if (!['Bash', 'PowerShell'].includes(entree.tool_name) || !entree.tool_use_id) return null;
@@ -601,7 +613,7 @@ export function controlerApres(ctx, entree) {
   // (Securo, bêta 4, M1 : ce que Piloto avait fait avant était imputé à l'agent qui travaillait en même temps).
   const passage = Date.now();
   if (bascule) fs.writeFileSync(fichierEtat(ctx.racine, entree.tool_use_id, 'fin'), JSON.stringify({ t0, agent, agentId, zones: avant.zones, fond: false, decision, t1: passage, mainFin, devFin }));
-  fs.writeFileSync(fichierEtat(ctx.racine, entree.tool_use_id, fond ? 'fond' : 'fin'), JSON.stringify({ t0: bascule ? passage : t0, agent, agentId, zones, fond, ...(tache ? { tache } : {}), decision, t1: fond ? null : Date.now(), mainFin, devFin }));
+  fs.writeFileSync(fichierEtat(ctx.racine, entree.tool_use_id, fond ? 'fond' : 'fin'), JSON.stringify({ t0: bascule ? passage : t0, agent, agentId, zones, fond, commande: avant.commande, ...(tache ? { tache } : {}), decision, t1: fond ? null : Date.now(), mainFin, devFin }));
   fs.rmSync(f, { force: true });
 
   // Ce hook n'est lancé qu'une fois la commande terminée : son propre démarrage borne

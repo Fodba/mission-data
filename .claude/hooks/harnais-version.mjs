@@ -74,6 +74,7 @@ function mergee(racine, f) {
 
 /** Pourquoi la version ne peut pas être close, ou null. Vérifié avant de poser la question à Fef. */
 export function refusCloture(racine, version) {
+  if (/^v\d+\.\d+\.\d+-/.test(version || '')) return `${version} est une bêta, elle ne se clôt pas : la version ${version.split('-')[0]} reste en cours jusqu'à sa livraison. Pour la bêta suivante, ajoute ses tickets (node outils/revue.mjs perimetre --ajouter <Id>,<Id> --raison "…")`;
   if (!VERSION.test(version || '')) return '--version attend le numéro de la version qui se termine, sous la forme v1.0.0';
   const p = lireFiche(racine, 'perimetre');
   if (!p) return "aucune version en cours : son périmètre n'est pas fixé, ou elle est déjà close";

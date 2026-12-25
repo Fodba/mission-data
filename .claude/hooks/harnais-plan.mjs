@@ -58,7 +58,7 @@ function ouvertsAFaire(racine, tickets) {
     if (dossier && branche && fs.existsSync(dossier)) ouvertes.add(branche);
   }
   ouvertes.delete(brancheDeveloppement(racine));
-  const lancee = (t) => COMMENCE.test((t['État'] || '').trim()) || /bloqué/i.test(t['État'] || '');
+  const lancee = (t) => COMMENCE.test((t['État'] || '').trim()) || /(?<!\p{L})bloqué/iu.test(t['État'] || '');
   const vues = new Set();
   return tickets.filter((t) => {
     if (!ouvertes.has(t.Branche) || vues.has(t.Branche) || !A_FAIRE.test((t['État'] || '').trim())) return false;

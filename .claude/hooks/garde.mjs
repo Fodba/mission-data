@@ -92,7 +92,7 @@ import { noterDecision, noterReponse, noterSignal } from './harnais-bilan.mjs';
 import { retenirNiveau } from './harnais-securite.mjs';
 import { changementModele, changementReglage, lancementFable, noterAccordModele } from './harnais-modeles.mjs';
 import { barrierePlan } from './harnais-plan.mjs';
-import { SANS_EXPLICATION, aReponduDepuis, absence, demandeEnFile, demandeExpliquee, noterDemande, noterPresence, questionsEnFile } from './harnais-autonomie.mjs';
+import { SANS_EXPLICATION, aReponduDepuis, absence, demandeEnFile, demandeExpliquee, noterDemande, noterDemandeRefusee, noterPresence, questionsEnFile } from './harnais-autonomie.mjs';
 import { contenuAttendu, controlerApres, noterAvant, noterEcriture } from './garde-suivi.mjs';
 import { TOLERANCE, actuelle, dateDe, ecritUnJournal, heureDe, heuresLues, lignesAjoutees, lignesDatees } from './garde-heures.mjs';
 // Lot B, T10 (R-GARDE-35 à 38, 45 ; revue de Securo du lot A, G-03, G-06, G-07, G-08 e et g).
@@ -114,11 +114,15 @@ function lireEntree() {
   return brut.trim() ? JSON.parse(brut) : {};
 }
 
+/** Sessions ouvertes par Fef lui-même : jamais des sous-agents. */
+const SESSIONS = ['piloto', 'libre'];
 function contexte(entree) {
   const racine = path.resolve(process.env.CLAUDE_PROJECT_DIR || entree.cwd || process.cwd());
   const zones = lireZones(racine);
   const type = entree.agent_type;
-  const principal = !type || type === 'piloto';
+  // Session de Fef : Piloto, ou une session classique (« claude --agent libre »). Un sous-agent porte un identifiant : lancé
+  // sous l'un de ces noms, il n'en prend pas les droits.
+  const principal = !entree.agent_id && (!type || SESSIONS.includes(type));
   let racineReelle = racine;
   try {
     racineReelle = fs.realpathSync.native(racine);
@@ -132,7 +136,8 @@ function contexte(entree) {
     zones,
     cwd: path.resolve(entree.cwd || racine),
     principal,
-    type: type || 'piloto',
+    // Un sous-agent sans nom, ou lancé sous celui d'une session de Fef, n'en a pas les actions (revue.mjs juge sur ce nom).
+    type: entree.agent_id && (!type || SESSIONS.includes(type)) ? 'sous-agent' : type || 'piloto',
     session: entree.session_id ? String(entree.session_id) : null,
     scratchpad: entree.scratchpad_dir ? path.resolve(entree.scratchpad_dir) : null,
     // Journal central inscrit par le générateur ; à défaut (projet antérieur), celui du dossier parent.
@@ -385,7 +390,7 @@ function fichierDuKit(ctx, rel, v) {
 function journalDAutrui(ctx, rel, v) {
   // Un seul journal pour Piloto : celui du run, que lisent ClaudeUI et la reprise (2026-12-24, activité figée à l'écran).
   if (ctx.principal && rel.toLowerCase() === 'journaux/piloto.md') {
-    v.ajouter('deny', 'Écriture refusée : journaux/piloto.md n\'est lu par personne. Ton journal est le journal de run (journaux/run-<date>.md) : ajoute ta ligne à la fin, section « Chronologie ».');
+    v.ajouter('deny', 'Écriture refusée : journaux/piloto.md n\'est lu par personne. Ton journal est le journal de run (journaux/run-<date>.md) : ajoute ta ligne à la fin, section « Chronologie ». Pour ranger un ancien journaux/piloto.md : git mv.');
     return true;
   }
   if (ctx.principal || !rel.startsWith('journaux/')) return false;
@@ -1126,6 +1131,28 @@ function scriptDuDescripteur(fd, redirections) {
   if (fichier) return { chemin: fichier.cible, outil: 'Bash', entree: true };
   if (sur.some((r) => r.op === '<<' || r.op === '<<-')) return null;
   return fd === '0' ? { entreeStandard: true, outilEntree: 'Bash' } : { illisible: true };
+}
+
+/** Le dernier tube avant le segment `n` le nourrit-il ? Oui s'il y mène, ou s'il mène à un groupe, un test ou une boucle. */
+function nourriParTube(commande, segs, n) {
+  const p = segs.slice(0, n + 1).findLastIndex((y) => y.avant === '|');
+  return p !== -1 && (p === n || /^\s*(if|while|until|for|case|\{|\()/.test(segs[p].texte) || /\|\s*\(/.test(commande.slice(segs[p - 1]?.fin ?? 0, segs[p].debut + 1)));
+}
+/** Groupe, sous-shell ou boucle qui reçoit un fichier : ce qu'il contient lit cette entrée. */
+const ENTREE_DU_GROUPE = /(?:[})]|\b(?:done|fi|esac))\s*<(?!\()/;
+/**
+ * python ou node sans fichier ni code, et rien sur son entrée : il attend un programme qui ne viendra pas (ClaudeUI,
+ * 2026-12-24 : 1 h 38). Une option inconnue vaut « il a de quoi faire » : on ne refuse que ce qui bloque à coup sûr.
+ */
+function attendUnProgramme(motsBruts, redirections) {
+  const [verbe, ...args] = commandeEffective(motsBruts).mots;
+  const python = /^(python(\d+(\.\d+)*)?|py)$/.test(nomVerbe(verbe || ''));
+  if ((!python && nomVerbe(verbe || '') !== 'node') || redirections.some((r) => r.op.startsWith('<') && (r.fd === null || r.fd === undefined || r.fd === '0'))) return false;
+  for (const x of args) {
+    if (x === '-') return true;
+    if (!(python && /^-([uqBEsSOIbd]+|[23](\.\d+)?)$/.test(x))) return false;
+  }
+  return true;
 }
 
 /**
@@ -2184,6 +2211,8 @@ function verifierShell(ctx, commandeBrute, outil, v, profondeur = 0, cwdDepart =
     // Script shell lancé : son contenu est examiné comme une commande (corps
     // d'un heredoc de cette commande, sinon le fichier sur le disque).
     let script = scriptLance(m, redirections);
+    // Seulement à coup sûr : ni dans un script ou une commande imbriquée, ni nourri par un tube, ni si un groupe reçoit un fichier.
+    if (genre === 'Bash' && profondeur === 0 && !nourriParTube(commande, segs, n) && !ENTREE_DU_GROUPE.test(commande.slice(s.debut).replace(/"[^"]*"|'[^']*'/g, 'Q')) && !s.mots.some((w) => nomVerbe(w.texte) === 'xargs') && attendUnProgramme(m, redirections)) v.ajouter('deny', "Commande refusée : un interpréteur (python, node) est lancé sans programme ; il attendrait sans fin sur son entrée. Donne-lui un fichier, ou son code par un heredoc (<<'FIN').");
     // N-03 : script désigné par un joker (`bash .tmp/s.s?`, `. .tmp/[s].sh`) : bash lance le fichier
     // qui correspond au moment de l'exécution, que le garde-fou ne lit pas.
     const motScript = script?.chemin !== undefined && !script.entree && genre === 'Bash' ? ms.find((w) => w.texte === script.chemin) : null;
@@ -2717,13 +2746,16 @@ function examiner(entree, ctx) {
       // isolation « worktree » (et toute autre isolation : « remote » sort de la machine et du garde-fou).
       if (t.isolation) v.ajouter('deny', `Sous-agent en isolation « ${t.isolation} » refusé : Claude Code le placerait hors des worktrees du kit et de leur suivi. Ouvre le worktree par « node outils/worktree.mjs ouvrir <sujet> », puis lance le sous-agent sans isolation, en lui donnant ce worktree.`);
       if (v.decision !== 'deny') {
-        const plan = ctx.principal ? barrierePlan(ctx.racine) : null;
+        const plan = ctx.principal && ctx.type !== 'libre' ? barrierePlan(ctx.racine) : null;
         if (plan) v.ajouter('deny', plan);
       }
       if (v.decision !== 'deny') {
         const fable = lancementFable(ctx.racine, t, ctx.appel, ctx.principal);
         if (fable) v.ajouter(fable.decision, fable.raison);
       }
+      const roleLance = String(t.subagent_type || '').trim().toLowerCase();
+      if (SESSIONS.includes(roleLance)) v.ajouter('deny', `Harnais : « ${roleLance} » est une session de Fef, pas un sous-agent. Choisis un rôle de l'équipe, ou un agent ordinaire.`);
+      if (ctx.type === 'libre' && ROLES_AGENTS.includes(roleLance)) v.ajouter('deny', `Harnais : ${roleLance} fait partie de l'équipe, seul Piloto le lance. Propose à Fef de lui confier ce travail par un ticket, ou lance un agent ordinaire.`);
       if (v.decision !== 'deny') placeDAgent(ctx, v, null, v.decision !== 'ask');
       break;
     // Un message relance un sous-agent arrêté : il reprend une place.
@@ -2748,11 +2780,11 @@ function examiner(entree, ctx) {
     case 'PowerShell':
     case 'Monitor':
       if (typeof t.command === 'string') {
-        if (ctx.principal) oublierAccords(ctx.racine);
+        if (ctx.principal && ctx.type !== 'libre') oublierAccords(ctx.racine); // la session libre n'en demande aucun : ceux de Piloto restent
         verifierShell(ctx, t.command, outil, v);
         verifierGit(ctx, t.command, v, outil === 'PowerShell' ? 'PowerShell' : 'Bash');
-        if (!ctx.principal && ctx.type === 'concepto' && !shellDeConcepto(t.command, outil === 'PowerShell' ? 'PowerShell' : 'Bash', ctx.racine)) {
-          v.ajouter('deny', "Harnais : Concepto n'a le shell que pour lire (git, date, ls, wc, cat, head, tail, grep, dans Bash, sans redirection ; en PowerShell, git et Get-Date) et rendre son verdict (node outils/revue.mjs …). Pour écrire : Write, Edit ; pour le reste, un message à Piloto.");
+        if (!ctx.principal && ctx.type === 'concepto' && !shellDeConcepto(t.command, outil === 'PowerShell' ? 'PowerShell' : 'Bash', ctx.racine, ctx.cwd)) {
+          v.ajouter('deny', "Harnais : Concepto n'a le shell que pour lire (git, date, ls, wc, cat, head, tail, grep, sort, uniq, cut, fold, sed -n 3,54p, dans Bash, sans redirection ; en PowerShell, git et Get-Date) et rendre son verdict (node outils/revue.mjs …). Pour écrire : Write, Edit ; pour le reste, un message à Piloto.");
         }
         // G-05 : un shell de la commande change de branche, un autre écrit sur la branche courante.
         verifierBasculesCroisees(ctx, v);
@@ -2777,7 +2809,7 @@ function examiner(entree, ctx) {
       }
       break;
     case 'AskUserQuestion': {
-      const minutes = ctx.principal ? absence(ctx.racine, entree.transcript_path) : null;
+      const minutes = ctx.principal && ctx.type !== 'libre' ? absence(ctx.racine, entree.transcript_path) : null;
       if (minutes !== null) v.ajouter('deny', questionsEnFile(ctx.racine, minutes, t));
       break;
     }
@@ -2811,7 +2843,7 @@ function placeDAgent(ctx, v, destinataire = null, reserver = true) {
     if (destinataire in actifs || (parNom && Object.keys(actifs).some((id) => connus[id]?.startsWith(role)))) return;
     if (!(destinataire in connus) && !parNom) return;
   }
-  const raison = barriereAgents(ctx.racine, { reserver });
+  const raison = barriereAgents(ctx.racine, { reserver, transcription: ctx.transcription });
   if (raison) v.ajouter('deny', raison);
 }
 
@@ -2901,7 +2933,8 @@ try {
   } else {
     const v = examiner(entree, ctx);
     // Run lancé, Fef absent : une demande n'attend pas, elle devient un refus mis en file. Jamais l'inverse.
-    if (ctx.principal && v.decision === 'ask') {
+    // Une session classique est ouverte par Fef pour travailler avec lui : ses demandes l'attendent.
+    if (ctx.principal && ctx.type !== 'libre' && v.decision === 'ask') {
       const minutes = absence(ctx.racine, entree.transcript_path);
       if (minutes !== null) {
         v.decision = 'deny';
@@ -2911,12 +2944,13 @@ try {
     }
     // Fef présent : toute demande lui est expliquée dans le chat avant de s'afficher (sa consigne du 2026-12-24).
     if (ctx.principal && (v.decision === 'ask' || (v.decision === 'aucune' && entree.tool_name === 'AskUserQuestion'))) {
-      if (demandeExpliquee(ctx.racine, entree.transcript_path, entree.tool_use_id) === false) {
+      if (demandeExpliquee(ctx.racine, entree.transcript_path, entree.tool_use_id, { accord: entree.tool_name !== 'AskUserQuestion', session: ctx.type, action: entree.tool_input?.command }) === false) {
         const demandes = v.raisons.join(' ') || (entree.tool_input?.questions || []).map((q) => q.question).join(' ');
         v.decision = 'deny';
         v.raisons = [`${SANS_EXPLICATION} ${demandes}`];
-        oublierAccords(ctx.racine);
-      } else noterDemande(ctx.racine, entree.tool_use_id);
+        noterDemandeRefusee(ctx.racine, ctx.type, entree.tool_input?.command || entree.tool_input?.file_path || entree.tool_name);
+        if (ctx.type !== 'libre') oublierAccords(ctx.racine);
+      } else noterDemande(ctx.racine, entree.tool_use_id, ctx.type);
     }
     if (v.decision !== 'aucune') {
       repondre(v.decision, v.raisons.join(' '));

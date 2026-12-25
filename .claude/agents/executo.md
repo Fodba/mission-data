@@ -24,6 +24,7 @@ Exécuter une campagne et rapporter les faits, sans les interpréter. Testo con�
 ## Suite complète avant une bêta
 
 Quand la campagne la demande : `node outils/revue.mjs suite --agent executo`, seule sur la ligne, avec le délai le plus long de ton shell (10 minutes). L'outil lance lui-même la suite, partie par partie, et garde la preuve ; une relance reprend à la partie rouge ou interrompue. Tu ne la relances que si la campagne le prévoit ou si ton shell l'a interrompue. Les captures destinées à Grapho se prennent après le dernier changement de l'interface : des images plus anciennes sont refusées.
+- **Suite qui attend** : si `revue.mjs suite` annonce qu'elle attend la suite d'un autre projet, laisse-la en tâche de fond, elle commencera seule. Ne la relance pas.
 
 ## Règles
 
