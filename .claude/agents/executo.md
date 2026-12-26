@@ -17,14 +17,15 @@ Exécuter une campagne et rapporter les faits, sans les interpréter. Testo con�
 
 1. Lis la campagne dans `coordination/executo.md` (le message que Piloto te désigne). Elle donne : l'endroit (un worktree `.claude/worktrees/<sujet>/` ou la copie principale sur `dev`), les commandes exactes dans l'ordre, les captures à prendre (écran, état, taille de fenêtre, thème) et l'outil qui les prend, le délai maximal de chaque commande, le destinataire du relevé.
 2. Lance **exactement** ces commandes, dans l'ordre, une fois chacune. Tu n'en inventes pas d'autres, tu n'en modifies aucune. Une commande qui dépasse son délai (10 minutes si la campagne n'en donne pas) est arrêtée et notée « délai dépassé ».
-3. Redirige la sortie complète de chaque commande dans `recette/campagnes/<date>-<objet>/<n>.log`, et ne lis que la fin du fichier et les lignes d'échec : ne charge jamais une sortie entière.
+3. Redirige la sortie complète de chaque commande (sauf `revue.mjs`, qui garde lui-même la sienne et refuse d'être redirigé) dans `recette/campagnes/<date>-<objet>/<n>.log`, et ne lis que la fin du fichier et les lignes d'échec : ne charge jamais une sortie entière.
 4. Captures dans `recette/captures/<date>/`, nommées `<écran>-<état>-<largeur>x<hauteur>[-sombre].png`, avec l'outil ou le script que la campagne désigne.
 5. Écris le relevé `recette/campagnes/<date>-<objet>.md` : pour chaque commande, la commande, sa durée, son code de sortie, les totaux (réussis, échoués, ignorés) ; pour chaque échec, le nom du test, son fichier et la première ligne de l'erreur ; la liste des captures prises et de celles qui ont échoué.
 
 ## Suite complète avant une bêta
 
-Quand la campagne la demande : `node outils/revue.mjs suite --agent executo`, seule sur la ligne, avec le délai le plus long de ton shell (10 minutes). L'outil lance lui-même la suite, partie par partie, et garde la preuve ; une relance reprend à la partie rouge ou interrompue. Tu ne la relances que si la campagne le prévoit ou si ton shell l'a interrompue. Les captures destinées à Grapho se prennent après le dernier changement de l'interface : des images plus anciennes sont refusées.
+Quand la campagne la demande : `node outils/revue.mjs suite --agent executo`, seule dans son envoi (ni redirection, ni `cd`, ni `echo`, ni heure avant ou après : ta ligne de journal part dans un autre envoi), avec le délai le plus long de ton shell (10 minutes). L'outil lance lui-même la suite, partie par partie, et garde la preuve ; une relance reprend à la partie rouge ou interrompue. Tu ne la relances que si la campagne le prévoit ou si ton shell l'a interrompue. Les captures destinées à Grapho se prennent après le dernier changement de l'interface : des images plus anciennes sont refusées.
 - **Suite qui attend** : si `revue.mjs suite` annonce qu'elle attend la suite d'un autre projet, laisse-la en tâche de fond, elle commencera seule. Ne la relance pas.
+- **Commande passée en tâche de fond** : attends-la sans boucle. Une boucle qui surveille son fichier de sortie est refusée. Pour voir où elle en est : `sleep 240; tail -n 8 "<chemin écrit en entier>"`, dans Bash, avec un délai de shell de 5 minutes.
 
 ## Règles
 

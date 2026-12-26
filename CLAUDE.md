@@ -43,6 +43,7 @@ Ce projet est réalisé par une équipe d'agents. Ce fichier est lu par tous les
     - L'heure vient d'une commande lancée à ce moment-là (`date +%H:%M` en bash, `Get-Date -Format HH:mm` en PowerShell) ou d'un horodatage existant (fichier, commit, sortie d'outil). Le plus sûr pour ton journal : `echo "- $(date +%H:%M) · action" >> journaux/<toi>.md`.
     - Une durée se calcule entre deux heures lues. Une estimation se dit estimation. Sans lecture : pas d'heure.
     - C'est contrôlé : le garde-fou refuse une ligne de journal ou un titre de message à plus de 5 min de l'horloge, et une réponse finale qui cite une heure que tu n'as lue nulle part te revient à corriger. Une action notée en retard porte l'heure où tu l'écris.
+13. **Documents à jour en temps réel** (consigne de Fef, 2026-12-25). Commentaires du code, README, guides, spécifications, plan : ce qu'un changement rend faux se corrige dans le même ticket, par celui à qui le document appartient (Codo : code, README et guides ; Concepto : `docs/` ; Securo : `docs/securite/` ; Piloto : plan et configuration). `outils/revue.mjs` le contrôle à la demande de revue. Les décisions (`docs/adr/`) et les rapports racontent le passé : on ne les réécrit pas, on en ajoute.
 
 ## Lancer le programme
 

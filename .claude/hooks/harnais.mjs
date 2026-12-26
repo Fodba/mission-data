@@ -24,7 +24,7 @@ import { brancheDeveloppement } from '../../outils/branches.mjs';
 export const DOSSIER_FICHES = 'journaux/harnais';
 export const RELECTEURS = ['testo', 'securo', 'concepto'];
 export const GRAVITES = ['bloquant', 'majeur', 'mineur'];
-export const CAUSES = ['spécification', 'test', 'code', 'contenu', 'environnement'];
+export const CAUSES = ['spécification', 'test', 'code', 'contenu', 'documentation', 'environnement'];
 const TICKET = /^[A-Za-z][A-Za-z0-9_-]{0,30}$/;
 /** Fiches qui ne sont pas des tickets : périmètre de la version, commits de la branche de développement, preuves de recette, pièces de conception, questions pour Fef. */
 export const RESERVEES = ['perimetre', 'dev', 'recette', 'conception', 'questions'];
@@ -48,6 +48,7 @@ export const ACTIONS = {
   suite: { roles: ['executo', 'piloto'] },
   captures: { roles: ['grapho', 'grapho-releve'] },
   audit: { roles: ['securo'] },
+  guides: { roles: ['testo'] },
   accepter: { roles: ['testo', 'concepto', 'securo'] },
   excepter: { roles: ['piloto'], accord: 'permet d\'avancer sans une preuve demandée (bêta, ou pièce de conception)' },
   securite: { roles: ['piloto'], accord: 'change ce que Securo exige sur ce projet' },
@@ -471,7 +472,7 @@ export function oublierAccords(racine) {
   if (!fs.existsSync(d)) return;
   for (const f of fs.readdirSync(d)) if (ACTIONS[/^jeton-([a-z]+)-/.exec(f)?.[1]]?.accord) fs.rmSync(path.join(d, f), { force: true });
 }
-const SANS_TICKET = ['perimetre', 'cloturer', 'regulariser', 'liberer', 'adopter', 'signaler', 'suite', 'captures', 'audit', 'accepter', 'excepter', 'securite'];
+const SANS_TICKET = ['perimetre', 'cloturer', 'regulariser', 'liberer', 'adopter', 'signaler', 'suite', 'captures', 'audit', 'guides', 'accepter', 'excepter', 'securite'];
 export const cibleJeton = (action, ticket) => (SANS_TICKET.includes(action) ? null : ticket);
 
 /** Programmes qui lisent ou rangent le fichier de l'outil, sans le lancer. */

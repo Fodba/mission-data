@@ -21,7 +21,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { lireHarnais } from '../.claude/hooks/harnais.mjs';
+import { correspond, lireFiche as lireFicheHarnais, lireHarnais } from '../.claude/hooks/harnais.mjs';
+import { defautDuReglage, reglageDocuments } from '../.claude/hooks/harnais-documents.mjs';
 import { contradictionsRun, defautsPlan } from '../.claude/hooks/harnais-plan.mjs';
 import { DOSSIER_MEMOIRE, memoireReglee } from './memoire.mjs';
 import { commandesDe, conseilsSuite, couvertureSuite, fichiersSuivis, oubliesSuite, texteIllisibles, texteOublies } from '../.claude/hooks/harnais-suite.mjs';
@@ -148,6 +149,7 @@ function main() {
     '.claude/hooks/harnais.mjs',
     '.claude/hooks/harnais-recette.mjs',
     '.claude/hooks/harnais-suite.mjs',
+    '.claude/hooks/harnais-documents.mjs',
     '.claude/hooks/harnais-securite.mjs',
     '.claude/hooks/harnais-exigences.mjs',
     '.claude/hooks/harnais-conception.mjs',
@@ -289,11 +291,15 @@ function main() {
       if (h.actif) ok(`harnais actif, ${h.agents_paralleles} agent(s) en parallèle au plus`);
       else info('harnais désactivé (configuration/harnais.json) : tests, revues et merges ne sont pas contrôlés');
       if (h.actif && !existe('configuration/lancer.json')) info("configuration/lancer.json absent : aucune variable d'isolement. Si le produit lit ou écrit un dossier de la machine (réglages, documents, archives), déclare-le avant tout essai");
+      const docs = reglageDocuments(h);
+      if (defautDuReglage(h)) ko(defautDuReglage(h));
+      if (h.documents === undefined || h.documents === null) info('configuration/harnais.json : réglage « documents » absent, rien ne vérifie que README, docs et commentaires suivent le code');
+      for (const [k, l] of Object.entries(docs || {})) for (const m of l) if (k !== 'archives' && !fichiersSuivis(R).some((f) => correspond(f, [m]))) att(`configuration/harnais.json : documents.${k}, « ${m} » ne désigne aucun fichier`);
       const oublies = oubliesSuite(R, h);
       if (oublies.length) att(`configuration/harnais.json : ${texteOublies(oublies)}`);
       const sansControle = commandesDe(h).length && texteIllisibles(couvertureSuite(commandesDe(h), fichiersSuivis(R), h.hors_suite || []));
       if (sansControle) info(sansControle);
-      for (const l of conseilsSuite(h, fichiersSuivis(R))) att(`configuration/harnais.json : ${l}`);
+      for (const l of conseilsSuite(h, fichiersSuivis(R), undefined, lireFicheHarnais(R, 'recette')?.suite?.faites)) att(`configuration/harnais.json : ${l}`);
     } catch (e) {
       ko(e.message);
     }

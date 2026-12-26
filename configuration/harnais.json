@@ -1,5 +1,5 @@
 {
-  "_lisezmoi": "Harnais du cycle de développement : lu par outils/revue.mjs et par le garde-fou, qui refusent ce qui n'est pas prouvé. Toute modification demande l'accord de Fef. conception_exigee : le périmètre n'est soumis à Fef qu'une fois les spécifications, les maquettes et la sécurité acceptées par leurs relecteurs ; « auto » : projet déjà commencé, qui s'y prépare sans être bloqué, la barrière entre en service d'elle-même quand tout est réuni (« revue.mjs etat » dit ce qui manque) ; absent ou false : pas de barrière. autonomie : run lancé et Fef silencieux depuis presence_minutes, une demande est refusée et mise en file au lieu d'attendre ; corrections_max : tickets nés d'une revue que l'équipe ajoute seule à la version (0 = aucun). agents_paralleles : nombre de sous-agents qui peuvent travailler en même temps (1 par défaut), appliqué au lancement par le garde-fou ; Piloto et Codex ne comptent pas. commande_tests : lance les seuls fichiers donnés, « {fichiers} » est remplacé (ex. « node --test {fichiers} »). commande_controles : lance les contrôles automatiques du projet (« » = aucun pour l'instant). securite : sévérité, points d'attention et risques acceptés ; se change par « node outils/revue.mjs securite » (configuration/phases.md, « Sécurité »). Un point d'attention à « fichiers: null » se règle quand le code existe, avant la première revue. sensibles : fichiers exposés, dont un changement oblige à refaire l'audit, et appelle Securo aux sévérités équilibrée et stricte. contenu : textes et données métier, relus par Concepto ; au-delà de exemplaire_max fichiers nouveaux, un exemplaire doit avoir été accepté avant. commande_suite : suite complète, parcours de bout en bout compris ; une commande, ou une liste jouée partie par partie, chacune en duree_suite_minutes au plus (la limite vaut par partie) ; refusée si un fichier de tests n'est lancé par aucune partie. hors_suite (facultatif) : motifs des fichiers qui ressemblent à des tests sans en être. interface : fichiers qui changent ce que l'utilisateur voit ; les modifier demande de nouvelles captures jugées avant une bêta (liste vide = pas d'interface). hors_revue : seuls chemins que Piloto commite directement sur la branche de développement sans accord. Motifs : * dans un dossier, ** à travers les dossiers. null = pas encore réglé (fin de phase 3) : l'outil refuse de travailler.",
+  "_lisezmoi": "Harnais du cycle de développement : lu par outils/revue.mjs et par le garde-fou, qui refusent ce qui n'est pas prouvé. Toute modification demande l'accord de Fef. conception_exigee : le périmètre n'est soumis à Fef qu'une fois les spécifications, les maquettes et la sécurité acceptées par leurs relecteurs ; « auto » : projet déjà commencé, qui s'y prépare sans être bloqué, la barrière entre en service d'elle-même quand tout est réuni (« revue.mjs etat » dit ce qui manque) ; absent ou false : pas de barrière. autonomie : run lancé et Fef qui a dit s'absenter, une demande est refusée et mise en file au lieu d'attendre (son silence ne compte pas) ; corrections_max : tickets nés d'une revue que l'équipe ajoute seule à la version (0 = aucun). agents_paralleles : nombre de sous-agents qui peuvent travailler en même temps (1 par défaut), appliqué au lancement par le garde-fou ; Piloto et Codex ne comptent pas. commande_tests : lance les seuls fichiers donnés, « {fichiers} » est remplacé (ex. « node --test {fichiers} »). commande_controles : lance les contrôles automatiques du projet (« » = aucun pour l'instant). securite : sévérité, points d'attention et risques acceptés ; se change par « node outils/revue.mjs securite » (configuration/phases.md, « Sécurité »). Un point d'attention à « fichiers: null » se règle quand le code existe, avant la première revue. sensibles : fichiers exposés, dont un changement oblige à refaire l'audit, et appelle Securo aux sévérités équilibrée et stricte. contenu : textes et données métier, relus par Concepto ; au-delà de exemplaire_max fichiers nouveaux, un exemplaire doit avoir été accepté avant. commande_suite : suite complète, parcours de bout en bout compris ; une commande, ou une liste jouée partie par partie, chacune en duree_suite_minutes au plus (la limite vaut par partie) ; refusée si un fichier de tests n'est lancé par aucune partie. hors_suite (facultatif) : motifs des fichiers qui ressemblent à des tests sans en être. interface : fichiers qui changent ce que l'utilisateur voit ; les modifier demande de nouvelles captures jugées avant une bêta (liste vide = pas d'interface). documents : ce qui doit rester à jour dans le ticket même ; suivis : documents que Codo passe en revue en demandant la sienne (l'outil liste ceux qui citent le code changé) ; archives : ce qui raconte le passé et ne se réécrit pas ; guides : ce que lit l'utilisateur, relu en entier par Testo avant une bêta ; false = règle coupée. hors_revue : seuls chemins que Piloto commite directement sur la branche de développement sans accord. Motifs : * dans un dossier, ** à travers les dossiers. null = pas encore réglé (fin de phase 3) : l'outil refuse de travailler.",
   "actif": true,
   "agents_paralleles": 2,
   "commande_tests": ".venv\\Scripts\\python.exe -X utf8 -m pytest -q {fichiers}",
@@ -135,6 +135,22 @@
         "vers": "essentielle",
         "raison": "Fef (chat, 2026-12-24) accepte le risque R-SEC-04, conseil de Securo."
       }
+    ]
+  },
+  "documents": {
+    "suivis": [
+      "README.md",
+      "docs/**"
+    ],
+    "archives": [
+      "CHANGELOG.md",
+      "docs/adr/**",
+      "docs/sources/**",
+      "docs/decisions-a-valider.md",
+      "docs/adoption.md"
+    ],
+    "guides": [
+      "README.md"
     ]
   }
 }
