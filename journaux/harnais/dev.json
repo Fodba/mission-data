@@ -11,6 +11,16 @@
       "sha": "0d2e8a740daa2dab0b215eccb151b401a168b244",
       "raison": "mise à jour du kit 0.6.0-beta.3 faite par Fef, accord du 2026-12-23",
       "quand": "2026-12-23T22:54:26.250Z"
+    },
+    {
+      "sha": "9aac931166bceea3fb738791cdb9248a1f6e9c5c",
+      "raison": "Mise à jour du kit v0.6.0-beta.4 par Fef (commits 2395c6d et 9aac931), accord de Fef",
+      "quand": "2026-12-24T08:51:53.800Z"
+    },
+    {
+      "sha": "4ea6c1d69cd857ab1b90c372581160ed6126ab95",
+      "raison": "merges de mise à jour du kit (beta.5, beta.10, beta.13) faits par Fef sur feature/maj-kit, sans changement de code du jeu",
+      "quand": "2026-12-26T01:56:33.829Z"
     }
   ]
 }

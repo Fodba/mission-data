@@ -229,3 +229,14 @@
 {"quand":"2026-12-24T02:43:35.110Z","type":"refus","agent":"executo","ticket":null,"regle":"harnais","texte":"Harnais : outils/revue.mjs se lance seule sur la ligne, écrite en clair (node outils/revue.mjs <action> …), ni dans un script, ni par un autre outil."}
 {"quand":"2026-12-24T02:43:47.876Z","type":"debut","id":"1798080227485-13164","action":"suite","agent":"executo"}
 {"quand":"2026-12-24T03:51:39.423Z","type":"outil","id":"1798080227485-13164","action":"suite","ok":true,"ms":4071937,"agent":"executo","ticket":null}
+{"quand":"2026-12-24T08:38:34.398Z","type":"question","agent":"piloto","ticket":null,"regle":"harnais","texte":"Harnais : bêta avec des points à connaître, accord de Fef requis : sécurité allégée depuis la dernière bêta (niveau léger → essentielle : Fef (chat, 2026-12-24)"}
+{"quand":"2026-12-24T08:38:48.324Z","type":"accord","agent":"piloto","ticket":null,"regle":"harnais"}
+{"quand":"2026-12-24T08:45:44.820Z","type":"question","agent":"piloto","ticket":null,"regle":"git-accord-de-fef","texte":"git push : aucun envoi vers un dépôt distant sans l'accord de Fef."}
+{"quand":"2026-12-24T08:49:21.224Z","type":"signale","agent":"piloto","ticket":null,"texte":"Harnais : le commit 9aac931 de dev n'a pas été relu (merge non relu ou retouché)."}
+{"quand":"2026-12-24T08:51:48.343Z","type":"question","agent":"piloto","ticket":null,"regle":"harnais","texte":"Harnais : « revue.mjs regulariser » accepte sur la branche de développement du code sans revue (dev, 9aac931 : Mise à jour du kit v0.6.0-beta.4 par Fef (commits"}
+{"quand":"2026-12-24T08:51:53.851Z","type":"outil","id":"1798102310863-1756","action":"regulariser","ok":true,"ms":2986,"agent":"piloto","ticket":null}
+{"quand":"2026-12-24T08:51:54.996Z","type":"accord","agent":"piloto","ticket":null,"regle":"harnais"}
+{"quand":"2026-12-26T01:55:45.640Z","type":"signale","agent":"piloto","ticket":null,"texte":"Harnais : le commit f49d5c3 de dev n'a pas été relu (merge non relu ou retouché)."}
+{"quand":"2026-12-26T01:56:28.719Z","type":"question","agent":"piloto","ticket":null,"regle":"harnais","texte":"Harnais : « revue.mjs regulariser » accepte sur la branche de développement du code sans revue (dev, 4ea6c1d : merges de mise à jour du kit (beta.5, beta.10, be"}
+{"quand":"2026-12-26T01:56:33.854Z","type":"outil","id":"1798250191758-4128","action":"regulariser","ok":true,"ms":2095,"agent":"piloto","ticket":null}
+{"quand":"2026-12-26T01:56:34.343Z","type":"accord","agent":"piloto","ticket":null,"regle":"harnais"}
