@@ -1,24 +1,28 @@
 // Preuves de recette (demande de Fef, 2026-12-23) : sans sa validation, la livraison s'arrête à une bêta, et
-// c'est sur elle qu'il juge. Elle ne se tague donc qu'avec trois preuves, portées par le code tagué :
+// c'est sur elle qu'il juge. Elle ne se tague donc qu'avec quatre preuves, portées par le code tagué :
 //   suite     : la suite complète, lancée par outils/revue.mjs, verte ; tout changement de code l'annule ;
 //   captures  : les écrans jugés par Grapho ; un changement de l'interface (motifs `interface`) l'annule ;
 //   audit     : l'audit de Securo, selon la sévérité du projet (harnais-securite.mjs) ; un changement d'un fichier
-//               sensible l'annule, ou de tout code à la sévérité « stricte ».
-// Un défaut bloquant refuse la bêta ; un majeur connu demande l'accord de Fef. Fiche : journaux/harnais/recette.json.
+//               sensible l'annule, ou de tout code à la sévérité « stricte » ;
+//   guides    : les documents de l'utilisateur, relus en entier par Testo ; un changement de l'un d'eux ou de
+//               l'interface l'annule (harnais-documents.mjs). Demandés une fois un ticket ouvert avec la règle.
+// Un défaut bloquant refuse la bêta ; un majeur connu demande l'accord de Fef (dans les guides : à corriger aussi). Fiche : journaux/harnais/recette.json.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { masquer } from './garde-commun.mjs';
-import { CAUSES, GRAVITES, avecVerrou, correspond, ecrireFiche, fichiersEntre, fichiersSous, git, horsRevueRefuses, lireFiche, lireHarnais } from './harnais.mjs';
+import { CAUSES, GRAVITES, avecVerrou, correspond, ecrireFiche, fichiersEntre, fichiersSous, git, horsRevueRefuses, lireFiche, lireFiches, lireHarnais } from './harnais.mjs';
+import { defautDuReglage, reglageDocuments } from './harnais-documents.mjs';
 import { oubliesSuite, texteOublies } from './harnais-suite.mjs';
 import { CLASSES, SEVERITES, graviteDe, motifsAttention, questionsSecurite, reglagesSecurite } from './harnais-securite.mjs';
 
 export const FICHE = 'recette';
-const TITRES = { suite: 'suite complète', captures: "captures de l'interface", audit: 'audit de Securo' };
+const TITRES = { suite: 'suite complète', captures: "captures de l'interface", audit: 'audit de Securo', guides: 'guides' };
 const COMMANDES = {
   suite: 'node outils/revue.mjs suite --agent executo',
   captures: 'captures par Exécuto, puis jugement de Grapho',
   audit: 'audit de Securo sur la branche de développement',
+  guides: 'Testo les relit en entier face au produit : revue.mjs guides',
 };
 const lignes = (t) => (t ? t.split(/\r?\n/).filter(Boolean) : []);
 const extrait = (l) => `${l.slice(0, 3).join(', ')}${l.length > 3 ? '…' : ''}`;
@@ -90,6 +94,21 @@ export function manquesRecette(racine, sha, version) {
     // Motif mal écrit : aucun changement de l'interface ne serait vu.
     if (!lignes(git(racine, '-c', 'core.quotepath=off', 'ls-tree', '-r', '--name-only', sha)).some((x) => correspond(x, c.interface))) manque('captures', 'motif', ': le réglage « interface » de configuration/harnais.json ne désigne aucun fichier');
     else jugement('captures', (x) => correspond(x, c.interface));
+  }
+  if (defautDuReglage(c)) refus.push({ cle: 'documents', texte: `${defautDuReglage(c)} ; Piloto le corrige, avec l'accord de Fef` });
+  const guides = reglageDocuments(c)?.guides || [];
+  if (guides.length && lireFiches(racine).some((x) => x.documents_exiges)) {
+    const nom = `(${extrait(guides)})`;
+    // Une exception de Fef vaut pour les guides tels qu'ils étaient : leur contenu est dans la clé (Securo, m6).
+    const texte = lignes(git(racine, '-c', 'core.quotepath=off', 'ls-tree', '-r', sha)).filter((x) => correspond(x.split('\t')[1], guides)).map((x) => x.split(/\s/)[2].slice(0, 12)).join('-');
+    const j = f.guides;
+    const touches = j && changes(racine, j.commit, sha)?.filter((x) => correspond(x, guides) || (c.interface?.length ? correspond(x, c.interface) : horsRevueRefuses(c, [x]).length > 0 && !estOutilDuKit(x)));
+    if (!j) manque('guides', `absente:${texte}`, `${nom} : jamais relus (${COMMANDES.guides})`);
+    else if (!touches || touches.length) manque('guides', `absente:${texte}`, `${nom} : à relire, changé depuis${touches ? ` : ${extrait(touches)}` : ''} (${COMMANDES.guides})`);
+    else {
+      const g = j.defauts.filter((d) => d.gravite !== 'mineur');
+      if (g.length) manque('guides', `defauts:${j.quand}`, `${nom} : ${g.length} à corriger (${g.slice(0, 3).map((d) => `${d.fichier} : ${d.constat}`).join(' ; ').slice(0, 300)})`);
+    }
   }
   // Aucun motif sensible déclaré : tout changement de code compte.
   const motifs = securite.audit_perime === 'code' ? [] : [...(c.sensibles || []), ...motifsAttention(securite)];

@@ -134,7 +134,7 @@
       "messages": [
         ": passe par les commandes git.",
         ": la configuration des agents est réservée à Piloto, avec l'accord de Fef.",
-        "(configuration des agents ou dépôt git) n'est pas accessible par le shell aux sous-agents. Utilise git normalement, ou écris à Piloto.",
+        "(configuration des agents ou dépôt git) n'est pas accessible par le shell aux sous-agents. Pour le lire : les outils Read ou Grep. Pour le reste, écris à Piloto.",
         "est un fichier du kit (garde-fou, réglages, agents, outils autorisés d'office, .mcp.json, CLAUDE.md), même dans un worktree. Écris à Piloto si ce fichier doit changer.",
         "contient des fichiers du kit (garde-fou, réglages, agents, outils autorisés d'office), même dans un worktree. Écris à Piloto si ce dossier doit changer."
       ]
@@ -343,6 +343,7 @@
         "Harnais : noter une réponse de Fef revient à Piloto. Écris-lui dans coordination/piloto.md.",
         "Harnais : Fef n'a rien écrit depuis que cette question est posée, il n'a pas pu y répondre. Une réponse se note après son message ; en attendant, « decider » si le choix se défait à peu de frais.",
         "Harnais : Concepto n'a le shell que pour lire (git, date, ls, wc, cat, head, tail, grep, sort, uniq, cut, fold, sed -n 3,54p, dans Bash, sans redirection ; en PowerShell, git et Get-Date) et rendre son verdict (node outils/revue.mjs …). Pour écrire : Write, Edit ; pour le reste, un message à Piloto.",
+        "Morceau refusé : «",
         "Harnais : une commande qui demande l'accord de Fef se lance au premier plan ; en tâche de fond, son effet ne pourrait pas être rattaché à son accord.",
         "refusé : la copie principale reste sur",
         "Harnais : git revert remettrait une version antérieure du garde-fou (.claude/hooks/, .claude/settings.json :",

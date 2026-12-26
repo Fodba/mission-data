@@ -86,13 +86,13 @@ import {
   variablesPosees,
   zonesDe,
 } from './garde-commun.mjs';
-import { CONFIGURATION_PROTEGEE, lecturesGit, shellDeConcepto, verifierBasculesCroisees, verifierGit } from './garde-git.mjs';
+import { CONFIGURATION_PROTEGEE, extraitSed, lecteurAdmis, lecturesGit, motsEnClair, refusDeConcepto, verifierBasculesCroisees, verifierGit } from './garde-git.mjs';
 import { DOSSIER_FICHES, agentsActifs, apresCommande, appelDetourne, barriereAgents, barriereEcriture, examinerAppelRevue, lanceOutil, lireHarnais, noterCommande, oublierAccords } from './harnais.mjs';
 import { noterDecision, noterReponse, noterSignal } from './harnais-bilan.mjs';
 import { retenirNiveau } from './harnais-securite.mjs';
 import { changementModele, changementReglage, lancementFable, noterAccordModele } from './harnais-modeles.mjs';
 import { barrierePlan } from './harnais-plan.mjs';
-import { SANS_EXPLICATION, aReponduDepuis, absence, demandeEnFile, demandeExpliquee, noterDemande, noterDemandeRefusee, noterPresence, questionsEnFile } from './harnais-autonomie.mjs';
+import { SANS_EXPLICATION, aReponduDepuis, absence, actionDemandee, demandeEnFile, demandeExpliquee, noterDemande, noterDemandeRefusee, noterPresence, questionsEnFile, silencieux } from './harnais-autonomie.mjs';
 import { contenuAttendu, controlerApres, noterAvant, noterEcriture } from './garde-suivi.mjs';
 import { TOLERANCE, actuelle, dateDe, ecritUnJournal, heureDe, heuresLues, lignesAjoutees, lignesDatees } from './garde-heures.mjs';
 // Lot B, T10 (R-GARDE-35 à 38, 45 ; revue de Securo du lot A, G-03, G-06, G-07, G-08 e et g).
@@ -504,6 +504,24 @@ function parolesDeFef(ctx, entree, v) {
 }
 
 /**
+ * Titre d'un message déjà écrit, cité comme adresse par le `sed -i` qui modifie cette même boîte, pour le passer à « fait » :
+ * `sed -i '/^### … · Piloto → Testo : T75/ s/…/' coordination/testo.md`. Partout ailleurs, un titre est un nouveau message.
+ */
+function titreCite(ctx, commande, { marque, debut }) {
+  if (!marque.startsWith('### 2') || !/[/^]/.test(commande[debut - 1] || '')) return false;
+  const debutLigne = commande.lastIndexOf('\n', debut) + 1;
+  const ligne = commande.slice(debutLigne).split('\n')[0];
+  const m = /^\s*sed -i (?:-[Er] )?('[^']*'|"[^"$`]*") (coordination\/[\w-]+\.md)\s*(?:$|;|&&)/.exec(ligne);
+  const suite = /^[^\n"'`/\\]{8,80}/.exec(commande.slice(debut + marque.length))?.[0].trimEnd();
+  if (!m || debut - debutLigne > m[0].indexOf(m[1]) + m[1].length || !suite?.includes('→')) return false;
+  try {
+    return fs.readFileSync(path.join(ctx.racine, m[2]), 'utf8').includes(marque + suite);
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Heures lues, jamais supposées (consigne de Fef, 2026-12-22) : une ligne de journal
  * ou un titre de message porte l'heure de son écriture, à 5 min près (zones.json :
  * tolerance_heures, en minutes ; 0 coupe le contrôle). Dans un journal
@@ -518,7 +536,7 @@ function heuresDesJournaux(ctx, entree, v) {
   if (typeof t.command === 'string') {
     if (!ecritUnJournal(t.command)) return;
     cible = t.command;
-    ajoutees = lignesDatees(t.command);
+    ajoutees = lignesDatees(t.command).filter((x) => !titreCite(ctx, t.command, x));
   } else if (['Write', 'Edit'].includes(entree.tool_name) && t.file_path) {
     const p = resoudre(String(t.file_path), ctx.cwd, 'Fichier');
     if (!dedans(p, ctx.racine) || !/^(journaux|coordination)\/.+\.md$/i.test(relatif(p, ctx.racine))) return;
@@ -1521,6 +1539,16 @@ function designeOutilJournal(mot, genre, cwd) {
   return parJoker ? 'joker' : parLarge ? 'large' : null;
 }
 
+/** Tout le tube après le segment `n` n'est-il fait que de filtres qui affichent (lecteurAdmis) ? Dans un groupe, `{ …; } | sh`, on ne sait pas : non. */
+function tubeDeLecture(segs, n, commande, genre) {
+  if (genre !== 'Bash' || /[(){}`]/.test(commande.replace(/"[^"$\\`]*"|'[^']*'/g, 'Q'))) return false;
+  for (let k = n + 1; segs[k]?.avant === '|'; k++) {
+    const [programme, ...options] = segs[k].mots.map((w) => w.texte);
+    if (!['head', 'tail', 'wc', 'cat', 'grep', 'cut', 'sort', 'uniq', 'fold'].includes(programme) || !lecteurAdmis(programme, options)) return false;
+  }
+  return true;
+}
+
 /** Verbes de copie (T25a) : copier l'outil du journal central par un joker large ne le lance pas. */
 const COPIES = new Set(['cp', 'copy', 'copy-item', 'cpi']);
 
@@ -2378,7 +2406,11 @@ function verifierShell(ctx, commandeBrute, outil, v, profondeur = 0, cwdDepart =
     // verbe de lecture (liste fermée ; rg --pre exécute un programme), les autres.
     const effective = commandeEffective(m).mots;
     const verbeLance = effective[0];
-    const enLecture = LECTURE.has(nomVerbe(verbeLance)) && !(nomVerbe(verbeLance) === 'rg' && effective.some((x) => /^--pre(-glob)?(=|$)/.test(x)));
+    // `sed -n 3,54p f` : un extrait par numéros de ligne, comme head et tail. Lancé directement et écrit en clair : un -i
+    // apporté par une variable, un joker, xargs ou find écrirait dans le fichier (Securo, bêta 11, M1).
+    const enLecture = (LECTURE.has(nomVerbe(verbeLance)) && !(nomVerbe(verbeLance) === 'rg' && effective.some((x) => /^--pre(-glob)?(=|$)/.test(x)))) || (genre === 'Bash' && s.mots[0]?.texte === 'sed' && motsEnClair(s, genre) && extraitSed(effective.slice(1)));
+    // Ce que grep ignore n'est pas lu (`--exclude-dir=.claude`). `--exclude-from` lit un fichier : contrôlé comme les autres.
+    const ignore = (x) => ['grep', 'egrep', 'fgrep'].includes(nomVerbe(verbeLance)) && /^--exclude(-dir)?=/.test(x);
     let verbeVu = false;
     installations(ctx, effective, cwd, v);
     // G-13 : script de sed qui lance une commande (`e`, option `e` de s///) : le garde-fou ne la lit pas.
@@ -2427,7 +2459,7 @@ function verifierShell(ctx, commandeBrute, outil, v, profondeur = 0, cwdDepart =
     const lances = lance && profondeur < 3 ? lance.mots.length : 0;
     const debutLances = lances && ms.slice(-lances).every((w, i) => w.texte === lance.mots[i]) ? ms.length - lances : ms.length;
     for (const { w, role: roleRedirection, i: indice } of aExaminer) {
-      if (indice !== undefined && indice >= debutLances) continue;
+      if (indice !== undefined && (indice >= debutLances || ignore(w.texte))) continue;
       let role = roleRedirection || (enLecture ? 'lecture' : 'autre');
       if (!roleRedirection && !verbeVu && w.texte === verbeLance) {
         verbeVu = true;
@@ -2452,6 +2484,8 @@ function verifierShell(ctx, commandeBrute, outil, v, profondeur = 0, cwdDepart =
         if (WINDOWS && /^[A-Za-z]:([^\\/]|$)/.test(c)) {
           const reste = c.slice(2);
           if (/\s/.test(c) || (reste && !/[\\/.]/.test(reste))) continue;
+          // Programme d'un autre langage, pas lu par un shell : `if 'T90' in k:` de Python finit par un « : ».
+          if (tolerant && !reste && !w.cite) continue;
           if (c[0].toLowerCase() !== ctx.racine[0].toLowerCase()) {
             v.ajouter('deny', `Commande refusée : ${c} est relatif au dossier courant d'un lecteur, le garde-fou ne peut pas le situer. Écris un chemin complet ou relatif au projet.`);
             continue;
@@ -2498,7 +2532,7 @@ function verifierShell(ctx, commandeBrute, outil, v, profondeur = 0, cwdDepart =
           if (rel && touche) {
             if (litParGit && !roleRedirection && /^\.claude(\/|$)/i.test(rel)) continue;
             if (ctx.principal) v.ajouter('ask', `La commande touche à ${rel} (garde-fou, réglages ou dépôt git) : accord de Fef requis.`);
-            else v.ajouter('deny', `Commande refusée : ${rel} (configuration des agents ou dépôt git) n'est pas accessible par le shell aux sous-agents. Utilise git normalement, ou écris à Piloto.`);
+            else v.ajouter('deny', `Commande refusée : ${rel} (configuration des agents ou dépôt git) n'est pas accessible par le shell aux sous-agents. Pour le lire : les outils Read ou Grep. Pour le reste, écris à Piloto.`);
           }
         }
       }
@@ -2543,7 +2577,7 @@ function verifierShell(ctx, commandeBrute, outil, v, profondeur = 0, cwdDepart =
     if (lanceOutil(effective, 'questions.mjs')?.[0] === 'repondre') {
       const id = /^Q\d+$/.exec(effective[effective.indexOf('--id') + 1] || '')?.[0];
       if (!ctx.principal) v.ajouter('deny', "Harnais : noter une réponse de Fef revient à Piloto. Écris-lui dans coordination/piloto.md.");
-      else if (absence(ctx.racine, ctx.transcription) !== null && !(id && aReponduDepuis(ctx.racine, id, ctx.transcription))) v.ajouter('deny', "Harnais : Fef n'a rien écrit depuis que cette question est posée, il n'a pas pu y répondre. Une réponse se note après son message ; en attendant, « decider » si le choix se défait à peu de frais.");
+      else if (silencieux(ctx.racine, ctx.transcription) && !(id && aReponduDepuis(ctx.racine, id, ctx.transcription))) v.ajouter('deny', "Harnais : Fef n'a rien écrit depuis que cette question est posée, il n'a pas pu y répondre. Une réponse se note après son message ; en attendant, « decider » si le choix se défait à peu de frais.");
     }
     // T18 : l'outil d'ajout au journal central écrit hors du projet, ce que le contrôle après coup
     // ne suit pas ; réservé à Piloto. Un mot qui le nomme (sans blanc : pas une phrase citée), dans
@@ -2554,7 +2588,8 @@ function verifierShell(ctx, commandeBrute, outil, v, profondeur = 0, cwdDepart =
     // T25a (C-03) : une copie par un joker large (`cp outils/*.mjs .tmp/o/`) ne lance pas l'outil ; la copie
     // garde son nom, et la lancer reste refusé (`node .tmp/o/journal-global.mjs`). Une copie qui le vise
     // (`cp outils/journal-g* .tmp/j.mjs`, renommée) reste refusée.
-    const lectureSimple = LECTURE.has(nomVerbe(effective[0] || '')) && !sortieLue;
+    // Une sortie seulement raccourcie ou triée (`grep x outils/*.mjs | cut -c1-200 | head`) n'est lue par personne non plus.
+    const lectureSimple = LECTURE.has(nomVerbe(effective[0] || '')) && (!sortieLue || (!options.capture && tubeDeLecture(segs, n, commande, genre)));
     const copieLarge = lectureSimple || COPIES.has(nomVerbe(effective[0] || ''));
     // T25b : un verbe de lecture lancé par find -exec sur les fichiers trouvés (`find . -name '*.mjs' -exec
     // grep -l x {} +`) ne lance pas l'outil ; sans cette exception, chaque recherche du projet était refusée.
@@ -2783,8 +2818,10 @@ function examiner(entree, ctx) {
         if (ctx.principal && ctx.type !== 'libre') oublierAccords(ctx.racine); // la session libre n'en demande aucun : ceux de Piloto restent
         verifierShell(ctx, t.command, outil, v);
         verifierGit(ctx, t.command, v, outil === 'PowerShell' ? 'PowerShell' : 'Bash');
-        if (!ctx.principal && ctx.type === 'concepto' && !shellDeConcepto(t.command, outil === 'PowerShell' ? 'PowerShell' : 'Bash', ctx.racine, ctx.cwd)) {
+        const refuse = !ctx.principal && ctx.type === 'concepto' ? refusDeConcepto(t.command, outil === 'PowerShell' ? 'PowerShell' : 'Bash', ctx.racine, ctx.cwd) : null;
+        if (refuse !== null) {
           v.ajouter('deny', "Harnais : Concepto n'a le shell que pour lire (git, date, ls, wc, cat, head, tail, grep, sort, uniq, cut, fold, sed -n 3,54p, dans Bash, sans redirection ; en PowerShell, git et Get-Date) et rendre son verdict (node outils/revue.mjs …). Pour écrire : Write, Edit ; pour le reste, un message à Piloto.");
+          v.ajouter('deny', `Morceau refusé : « ${refuse.replace(/\s+/g, ' ').trim().slice(0, 120)} ».`);
         }
         // G-05 : un shell de la commande change de branche, un autre écrit sur la branche courante.
         verifierBasculesCroisees(ctx, v);
@@ -2932,7 +2969,7 @@ try {
     if (sortie) process.stdout.write(JSON.stringify(sortie));
   } else {
     const v = examiner(entree, ctx);
-    // Run lancé, Fef absent : une demande n'attend pas, elle devient un refus mis en file. Jamais l'inverse.
+    // Run lancé, Fef a dit qu'il s'absentait : une demande n'attend pas, elle devient un refus mis en file. Jamais l'inverse.
     // Une session classique est ouverte par Fef pour travailler avec lui : ses demandes l'attendent.
     if (ctx.principal && ctx.type !== 'libre' && v.decision === 'ask') {
       const minutes = absence(ctx.racine, entree.transcript_path);
@@ -2944,7 +2981,7 @@ try {
     }
     // Fef présent : toute demande lui est expliquée dans le chat avant de s'afficher (sa consigne du 2026-12-24).
     if (ctx.principal && (v.decision === 'ask' || (v.decision === 'aucune' && entree.tool_name === 'AskUserQuestion'))) {
-      if (demandeExpliquee(ctx.racine, entree.transcript_path, entree.tool_use_id, { accord: entree.tool_name !== 'AskUserQuestion', session: ctx.type, action: entree.tool_input?.command }) === false) {
+      if (demandeExpliquee(ctx.racine, entree.transcript_path, entree.tool_use_id, { accord: entree.tool_name !== 'AskUserQuestion', session: ctx.type, action: actionDemandee(entree.tool_input) }) === false) {
         const demandes = v.raisons.join(' ') || (entree.tool_input?.questions || []).map((q) => q.question).join(' ');
         v.decision = 'deny';
         v.raisons = [`${SANS_EXPLICATION} ${demandes}`];

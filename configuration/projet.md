@@ -4,7 +4,7 @@
 |---|---|
 | Produit | Mission Data |
 | Dossier | `mission-data` |
-| Kit greffé le | 2026-12-21, avec le kit agentique v0.5.0 ; mis à jour le 2026-12-23 en v0.6.0-beta.3 (harnais) |
+| Kit greffé le | 2026-12-21, avec le kit agentique v0.5.0 ; mis à jour le 2026-12-26 en v0.6.0-beta.13 (harnais) |
 | Origine | projet existant, greffé le 2026-12-21 (branche principale `main`) |
 | Mode de cadrage | autonome |
 | Moteur de Grapho | Codex |

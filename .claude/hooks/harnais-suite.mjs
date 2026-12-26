@@ -15,6 +15,7 @@ const LANGAGES = {
   Python: /(^|\/)test_[^/]*\.py$|(^|\/)tests?\/(.*\/)?[^/]*_test\.py$/,
   JavaScript: /\.(test|spec)\.[cm]?[jt]sx?$/,
 };
+const PART_LENTE = 0.75; // de la durée permise : au-delà, quelques tests de plus ou une machine chargée la feraient couper
 const FICHIERS_PAR_PARTIE = 40; // au-delà, une partie risque de dépasser duree_suite_minutes (81 fichiers : 14 min chez ClaudeUI)
 
 const mots = (ligne) => [...ligne.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map((m) => m[1] ?? m[2] ?? m[3]);
@@ -106,8 +107,11 @@ export const oubliesSuite = (racine, c, sha) => couvertureSuite(commandesDe(c), 
 
 export const texteOublies = (l) => `${l.length} fichier(s) de tests qu'aucune partie de commande_suite ne lance : ${l.slice(0, 8).join(', ')}${l.length > 8 ? '…' : ''}. Ajoute-les à commande_suite (configuration/harnais.json, accord de Fef), de préférence par un motif (ou par un dossier, pour node --test), qui prendra aussi les suivants ; un fichier qui n'est pas un test va dans hors_suite`;
 
-/** Remarques sur le réglage, sans rien refuser : à dire dès qu'il est écrit, pas au moment de la recette. */
-export function conseilsSuite(c, fichiers, windows = process.platform === 'win32') {
+/**
+ * Remarques sur le réglage, sans rien refuser : à dire dès qu'il est écrit, pas au moment de la recette. `faites` : parties
+ * déjà jouées, avec leur durée ; mesurée, elle compte seule (52 fichiers en 24 s chez ClaudeUI, 89 en 506 s chez GMS-D).
+ */
+export function conseilsSuite(c, fichiers, windows = process.platform === 'win32', faites = []) {
   const r = [];
   if (windows) {
     for (const k of ['commande_tests', 'commande_controles', 'commande_suite']) {
@@ -117,7 +121,10 @@ export function conseilsSuite(c, fichiers, windows = process.platform === 'win32
   const tests = fichiers.filter((f) => Object.values(LANGAGES).some((m) => m.test(f)) && !correspond(f, c.hors_suite || []));
   commandesDe(c).forEach((x, i) => {
     const n = tests.filter((f) => lireCommande(x)?.couvre?.(f) && LANGAGES[lireCommande(x).langage].test(f)).length;
-    if (n > FICHIERS_PAR_PARTIE) r.push(`commande_suite, partie ${i + 1} : ${n} fichiers de tests d'un seul tenant, pour ${c.duree_suite_minutes ?? 9} min par partie (la limite ne vaut pas pour toute la suite). Découpe-la en plusieurs parties par des motifs, la dernière prenant tout le reste`);
+    const limite = (c.duree_suite_minutes ?? 9) * 60;
+    const s = Math.round((faites.findLast((p) => p.commande === x)?.ms ?? 0) / 1000);
+    if (s > limite * PART_LENTE) r.push(`commande_suite, partie ${i + 1} : ${s} s à la dernière suite, pour ${limite} s permises. Découpe-la avant qu'elle soit coupée`);
+    else if (!s && n > FICHIERS_PAR_PARTIE) r.push(`commande_suite, partie ${i + 1} : ${n} fichiers de tests d'un seul tenant, pour ${c.duree_suite_minutes ?? 9} min par partie (la limite ne vaut pas pour toute la suite). Découpe-la en plusieurs parties par des motifs, la dernière prenant tout le reste`);
   });
   return r;
 }

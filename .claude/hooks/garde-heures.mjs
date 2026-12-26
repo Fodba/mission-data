@@ -30,7 +30,7 @@ export function actuelle({ date, heure }, tolerance = TOLERANCE, maintenant = ne
  * toujours une ligne : `echo "- 14:02 · …"`.
  */
 export function lignesDatees(texte) {
-  return [...String(texte ?? '').matchAll(/(?:-|###) (?:(\d{4}-\d{2}-\d{2}) )?(\d{2}:\d{2}) · /g)].map((m) => ({ marque: m[0], date: m[1] || null, heure: m[2] }));
+  return [...String(texte ?? '').matchAll(/(?:-|###) (?:(\d{4}-\d{2}-\d{2}) )?(\d{2}:\d{2}) · /g)].map((m) => ({ marque: m[0], date: m[1] || null, heure: m[2], debut: m.index }));
 }
 
 /** Lignes datées de `apres` absentes de `avant` (les répétitions comptent). */

@@ -11,10 +11,13 @@
 //        les fichiers sont commités dans le worktree ; l'outil les lance et exige qu'ils échouent.
 //        --retirer <a>,<b> : tests abandonnés, à ne plus relancer
 //        --sans-rouge "raison" : test ajusté ou ticket sans test possible (noté, visible de Fef)
-//   node outils/revue.mjs demander --ticket T07 --agent codo|codo-renfort                      (Codo)
+//   node outils/revue.mjs demander --ticket T07 --agent codo|codo-renfort --docs "README.md,docs/guide.md" --docs-inchanges "raison"   (Codo)
 //        tout est commité ; tests et contrôles verts, lancés par l'outil ; fige le commit
+//        --docs : documents mis à jour avec le code (branche, ou docs/ de la copie principale par Concepto) ;
+//        --docs-inchanges : pourquoi les autres restent exacts. L'un des deux au moins ; l'outil liste ceux qui citent le code changé
 //   node outils/revue.mjs verdict  --ticket T07 --agent testo|securo|concepto --fichier .tmp/<agent>/T07.json
-//        { "defauts": [ { "gravite": "bloquant|majeur|mineur", "cause": "spécification|test|code|contenu|environnement",
+//        { "documents": "ce que tu as vérifié dans les documents et les commentaires" (Testo),
+//          "defauts": [ { "gravite": "bloquant|majeur|mineur", "cause": "spécification|test|code|contenu|documentation|environnement",
 //          "fichier": "src/a.js:12", "constat": "…", "correction": "…", "test": "…",
 //          "non_automatisable": "raison, si aucun script ne peut vérifier la correction" } ] }
 //        liste vide = accepté ; un bloquant ou un majeur = refusé (l'outil en décide, pas l'agent)
@@ -35,6 +38,7 @@
 //   node outils/revue.mjs captures --agent grapho --dossier recette/captures/<date> --fichier .tmp/grapho/captures.json
 //        { "defauts": [ { "gravite", "fichier": "écran", "constat", "correction" } ] } (Grapho-Codex : outils/grapho-codex.mjs --captures)
 //   node outils/revue.mjs audit --commit <lu> --fichier .tmp/securo/audit.json                                (Securo)
+//   node outils/revue.mjs guides --commit <lu> --fichier .tmp/testo/guides.json    documents de l'utilisateur relus en entier  (Testo)
 //   node outils/revue.mjs accepter --piece specs|maquettes|securite --agent testo|concepto|securo --fichier .tmp/<agent>/<piece>.json
 //        juge une pièce de conception avant que le périmètre soit fixé ; même forme que captures. Securo peut y ajouter
 //        "construites": [ { "exigence": "R-SEC-01", "preuve": "fichier:ligne" } ] : déjà construites, sans test
@@ -58,6 +62,7 @@ import {
   fichiersEntre, git, graves, horsRevueRefuses, lireFiche, lireFiches, lireHarnais, mineursAReporter, refusPerimetre, rendrePlaces, surDeveloppement, testsManquants, ticketDeBranche, ticketsDeBranche, ticketsDuPlan, verifierNom, worktreeDe,
 } from '../.claude/hooks/harnais.mjs';
 import { codeChange, commandesSuite, enregistrerJugement, lignesRecette, manquesRecette, modifierRecette, texteManques, validerDefauts, verifierCaptures } from '../.claude/hooks/harnais-recette.mjs';
+import { controlerDocuments, defautDuReglage, lignesDocuments, reglageDocuments } from '../.claude/hooks/harnais-documents.mjs';
 import { autreSuite, commandePourNode, compterTests, perime, conseilsSuite, couvertureSuite, fichiersSuivis, nomPourLanceur, oubliesSuite, partiesFaites, rienJoue, texteIllisibles, texteOublies } from '../.claude/hooks/harnais-suite.mjs';
 import { appliquerSecurite, attentionARegler, estAttention, etatDesLieux, lignesSecurite, lireDemande, lireReponses, reglagesSecurite, securoRelit, texteConseil, texteQuestions } from '../.claude/hooks/harnais-securite.mjs';
 import { PIECES, accepterPiece, excepterPiece, lignesConception, mettreEnService } from '../.claude/hooks/harnais-conception.mjs';
@@ -87,7 +92,7 @@ function options(argv) {
   const [action, ...reste] = argv;
   if (!Object.hasOwn(ACTIONS, action || '')) refuser(`action attendue : ${Object.keys(ACTIONS).join(', ')} (usage en tête de outils/revue.mjs)`);
   const o = { action };
-  const permises = ['--ticket', '--agent', '--fichiers', '--sans-rouge', '--fichier', '--ajouter', '--raison', '--retirer', '--id', '--acceptes', '--dossier', '--commit', '--reponses', '--piece', '--origine', '--version'];
+  const permises = ['--ticket', '--agent', '--fichiers', '--sans-rouge', '--fichier', '--ajouter', '--raison', '--retirer', '--id', '--acceptes', '--dossier', '--commit', '--reponses', '--piece', '--origine', '--version', '--docs', '--docs-inchanges'];
   for (let i = 0; i < reste.length; i++) {
     if (reste[i] === '--figer') o.figer = true;
     else if (reste[i] === '--projet') o.projet = true;
@@ -95,7 +100,7 @@ function options(argv) {
     else refuser(`option inconnue ou sans valeur : ${reste[i]}`);
   }
   // Écrites dans des fiches versionnées.
-  for (const k of ['raison', 'sans_rouge']) {
+  for (const k of ['raison', 'sans_rouge', 'docs_inchanges']) {
     if (!o[k] || masquer(o[k]) === o[k]) continue;
     o[k] = masquer(o[k]);
     dire(`⚠ --${k.replace('_', '-')} contenait ce qui ressemble à un secret, noté ainsi : ${o[k]}`);
@@ -246,6 +251,9 @@ function tests(o) {
   const { t, wt, tete } = situer(o);
   const f = lire(o) || { ticket: t.Id, branche: t.Branche, tour: 0, historique: [], debut: maintenant() };
   if (f.etat === 'revue') refuser('la revue est en cours : la branche est figée');
+  // La règle des documents vaut pour les tickets commencés avec elle : un travail en cours n'est pas arrêté.
+  reglageLisible(c);
+  if (f.documents_exiges === undefined) f.documents_exiges = !f.tests && !!reglageDocuments(c);
   const fichiers = (o.fichiers || '').split(',').map((x) => x.trim()).filter(Boolean);
   if (!fichiers.length && !o.sans_rouge) refuser('--fichiers attend les fichiers de tests, séparés par des virgules');
   for (const x of fichiers) {
@@ -301,6 +309,26 @@ const correspond2 = (fichiers, motifs) => fichiers.some((x) => correspond(x, mot
 
 const contenusNouveaux = (c, wt, dev, tete) => fichiersEntre(wt, dev, tete, '--merge-base', '--diff-filter=A').filter((x) => correspond(x, c.contenu));
 
+/** Réglage « documents » mal écrit : refusé partout où il sert, sinon la règle serait coupée sans que personne le sache. */
+function reglageLisible(c) {
+  const defaut = defautDuReglage(c);
+  if (defaut) refuser(`${defaut}. Piloto le corrige, avec l'accord de Fef`);
+}
+
+/** Documents et commentaires du ticket : refus en une fois, avant de lancer les tests. Rend ce que garde la fiche, ou null. */
+function verifierDocuments(c, o, f, wt, dev, tete) {
+  reglageLisible(c);
+  const d = reglageDocuments(c);
+  if (!d) return null;
+  const code = horsRevueRefuses(c, fichiersEntre(wt, dev, tete, '--no-renames', '--merge-base')).filter((x) => !correspond(x, TESTS_USUELS));
+  if (!code.length) return null;
+  const { refus, note } = controlerDocuments({ racine: RACINE, wt, dev, tete, d, code, docs: o.docs, inchanges: o.docs_inchanges });
+  if (!refus.length) return note;
+  if (f.documents_exiges) refuser(`documents pas à jour (demande de Fef : dans le ticket, pas après) :\n${refus.map((r) => `  - ${r}.`).join('\n')}`);
+  dire(`⚠ Documents, demandé dès le prochain ticket : ${refus.join(' ; ')}.`);
+  return null;
+}
+
 function demander(o) {
   const c = reglages();
   const { t, wt, tete } = situer(o);
@@ -315,6 +343,7 @@ function demander(o) {
   const changes = fichiersTests.filter((x) => contenuDe(wt, tete, x) !== f.tests.empreintes[x]);
   if (changes.length) refuser(`tests modifiés depuis leur enregistrement par Testo : ${changes.join(', ')}. Rétablis-les, ou demande à Testo de les enregistrer à nouveau`);
   const dev = brancheDeveloppement(RACINE);
+  const documents = verifierDocuments(c, o, f, wt, dev, tete);
   const nouveaux = contenusNouveaux(c, wt, dev, tete);
   if (nouveaux.length > c.exemplaire_max && !f.exemplaire) {
     // Exemplaire : un autre ticket accepté qui a produit du contenu, dans la limite.
@@ -340,7 +369,7 @@ function demander(o) {
   // Testo ne relit pas ses propres tests : Concepto les compare aux spécifications.
   const liste = o.agent === 'testo' ? ['concepto', ...prevus.filter((r) => r === 'securo')] : prevus;
   if (f.tour && !f.annule) f.historique.push({ tour: f.tour, commit: f.commit, relecteurs: f.relecteurs, verdicts: f.verdicts, demande: f.demande });
-  Object.assign(f, { etat: 'revue', tour: f.tour + 1, commit: tete, relecteurs: liste, verdicts: {}, demande: maintenant(), contenu_nouveau: nouveaux.length });
+  Object.assign(f, { etat: 'revue', tour: f.tour + 1, commit: tete, relecteurs: liste, verdicts: {}, demande: maintenant(), contenu_nouveau: nouveaux.length, documents });
   const s = securiteEnVigueur();
   f.regles_securite = s.ancien ? null : { corriger: s.corriger, tours: s.tours };
   f.voisins = voisins;
@@ -348,6 +377,7 @@ function demander(o) {
   delete f.annule;
   ecrireFiche(RACINE, t.Id, f);
   dire(`✔ ${t.Id} : revue du tour ${f.tour} ouverte sur ${tete.slice(0, 7)}, branche figée. Relecteurs : ${liste.join(', ')}.`);
+  for (const l of lignesDocuments(documents)) dire(`  ${l}`);
   if (etapes.length) dire(`  Durées : ${etapes.map((e) => `${e.s} s`).join(' + ')} de tests (détail au bilan).`);
   const suivis = (git(wt, '-c', 'core.quotepath=off', 'ls-files') || '').split(/\r?\n/);
   const vides = [...c.sensibles, ...c.contenu].filter((m) => !suivis.some((x) => correspond(x, [m])));
@@ -367,6 +397,12 @@ function lireDefauts(fichier, { recette = false, securite = null, tours = 0 } = 
   return validerDefauts(v, { recette, tours, securite });
 }
 
+/** Ce que le relecteur dit avoir vérifié dans les documents ; obligatoire pour celui qui juge le ticket. */
+function lireDocumentsLus(fichier) {
+  const t = JSON.parse(fs.readFileSync(path.resolve(RACINE, fichier), 'utf8')).documents;
+  return typeof t === 'string' && t.trim().length >= 15 ? masquer(t.trim()).slice(0, 600) : null;
+}
+
 function verdict(o) {
   // Règles figées à l'ouverture du tour : un changement de sévérité ne vaut que pour le suivant.
   const ouverte = o.agent === 'securo' ? lire(o) : null;
@@ -382,7 +418,9 @@ function verdict(o) {
     // (Mission Data, T32 : il devait le sortir, rendre son verdict, puis le remettre). Tout autre fichier modifié refuse.
     const modifies = (git(wt, '-c', 'core.quotepath=off', 'diff', '--name-only', 'HEAD') || '').split(/\r?\n/).filter(Boolean);
     if (modifies.some((x) => !correspond(x, TESTS_USUELS))) propre(wt, '--untracked-files=no');
-    f.verdicts[o.agent] = { defauts, commit: f.commit, quand: maintenant() };
+    const lus = lireDocumentsLus(o.fichier);
+    if (f.documents && !lus && o.agent === (f.relecteurs.includes('testo') ? 'testo' : f.relecteurs[0])) refuser(`« documents » attendu dans ton verdict : ce que tu as vérifié, en une phrase. ${lignesDocuments(f.documents).join(' ')} Un document ou un commentaire devenu faux est un défaut du ticket (cause « documentation »)`);
+    f.verdicts[o.agent] = { defauts, ...(lus ? { documents: lus } : {}), commit: f.commit, quand: maintenant() };
     dire(`✔ ${t.Id} : verdict de ${o.agent} enregistré, ${graves(defauts).length ? `refusé (${graves(defauts).length} à corriger)` : 'accepté'}${defauts.length - graves(defauts).length ? `, ${defauts.length - graves(defauts).length} mineur(s) noté(s)` : ''}.`);
     const restent = f.relecteurs.filter((r) => !f.verdicts[r]);
     if (restent.length) dire(`  Verdicts attendus : ${restent.join(', ')}. La liste des corrections part quand tous sont rendus.`);
@@ -500,7 +538,7 @@ const enRoute = () => !!lireHarnais(RACINE)?.actif && !!(lireFiche(RACINE, 'peri
 /** Ce qui ferait échouer la suite plus tard, dit dès le réglage. */
 function remarquesSuite(c) {
   const oublies = oubliesSuite(RACINE, c);
-  return [...(oublies.length ? [texteOublies(oublies)] : []), ...conseilsSuite(c, fichiersSuivis(RACINE))];
+  return [...(oublies.length ? [texteOublies(oublies)] : []), ...conseilsSuite(c, fichiersSuivis(RACINE), undefined, lireFiche(RACINE, 'recette')?.suite?.faites)];
 }
 
 function preparer(o) {
@@ -762,6 +800,19 @@ function audit(o) {
   dire(`✔ audit enregistré sur ${sha.slice(0, 7)} : ${compterDefauts(defauts)}.`);
 }
 
+/** Documents de l'utilisateur, relus en entier face au produit avant une bêta. */
+function guides(o) {
+  const c = lireHarnais(RACINE);
+  reglageLisible(c);
+  if (!reglageDocuments(c)?.guides.length) refuser('aucun guide déclaré (réglage « documents.guides » de configuration/harnais.json)');
+  if (!fichiersSuivis(RACINE).some((f) => correspond(f, reglageDocuments(c).guides))) refuser('« documents.guides » de configuration/harnais.json ne désigne aucun fichier : rien à relire');
+  const sha = o.commit && /^[0-9a-f]{7,40}$/i.test(o.commit) && git(RACINE, 'rev-parse', '--verify', '--quiet', `${o.commit}^{commit}`);
+  if (!sha || git(RACINE, 'merge-base', '--is-ancestor', sha, 'HEAD') === null) refuser(`--commit attend le commit de ${brancheDeveloppement(RACINE)} que tu as lu (git rev-parse HEAD, au début de la relecture)`);
+  const defauts = lireDefauts(o.fichier, { recette: true });
+  enregistrerJugement(RACINE, 'guides', { defauts, commit: sha, par: o.agent });
+  dire(`✔ relecture des guides enregistrée sur ${sha.slice(0, 7)} : ${compterDefauts(defauts)}.`);
+}
+
 /** Pièce de conception jugée par un autre que son auteur ; sans elles, aucun ticket ne s'ouvre. */
 function accepter(o) {
   if (PIECES[o.piece]?.role !== o.agent) refuser(`--piece attend ${Object.entries(PIECES).map(([k, p]) => `${k} (${p.role})`).join(', ')}`);
@@ -838,6 +889,7 @@ function etat(o) {
       const restent = f.relecteurs.filter((r) => !f.verdicts[r]);
       dire(`${f.ticket} · revue, tour ${f.tour}, ${f.commit.slice(0, 7)} · attend ${restent.join(', ')}${alerte}`);
       dire(`   → ${libres ? `lancer : ${restent.slice(0, libres).join(', ')}` : 'aucune place libre'}${restent.length > libres ? ` ; ensuite : ${restent.slice(libres).join(', ')}` : ''} (même commit figé, en parallèle ou l'un après l'autre)`);
+      if (o.ticket) for (const l of lignesDocuments(f.documents)) dire(`   ${l}`);
     } else if (f.etat === 'corrections') dire(`${f.ticket} · corrections du tour ${f.tour} · ${testsManquants(f) ? 'Testo enregistre les tests demandés' : 'Codo corrige, puis redemande la revue'} (${DOSSIER_FICHES}/${f.ticket}-corrections-${f.tour}.md)${alerte}`);
     else if (f.etat === 'accepte') dire(`${f.ticket} · accepté sur ${f.commit.slice(0, 7)}${f.derogation ? ` par dérogation (${f.derogation.raison})` : ` en ${f.tour} tour(s)`}${alerte}`);
     else dire(`${f.ticket} · tests enregistrés${f.tests.raison ? ` sans rouge (${f.tests.raison})` : ', vus rouges'} · Codo code${alerte}`);
@@ -897,7 +949,7 @@ try {
   }
   // Un lancement de tests peut être arrêté par le délai du shell : son début est noté.
   if (['tests', 'demander', 'suite'].includes(o.action)) noterEvenement(RACINE, { type: 'debut', id, action: o.action, agent: o.agent, ticket: o.ticket });
-  ({ tests, demander, verdict, mineurs, perimetre, cloturer, deroger, rouvrir, regulariser, liberer, preparer, adopter, signaler, suite, captures, audit, accepter, excepter, securite, conseil, bilan, etat, estimer })[o.action](o);
+  ({ tests, demander, verdict, mineurs, perimetre, cloturer, deroger, rouvrir, regulariser, liberer, preparer, adopter, signaler, suite, captures, audit, guides, accepter, excepter, securite, conseil, bilan, etat, estimer })[o.action](o);
   const service = ACTIONS[o.action].libre ? null : mettreEnService(RACINE);
   if (service) dire(`✔ ${service}`);
   compter(true);

@@ -1,9 +1,10 @@
 // Autonomie en run lancé (demandes de Fef, 2026-12-23). Constat mesuré sur trois projets : ses réponses attendues
 // pesaient 13 % du temps, dont plus de la moitié pour trois demandes qui arrêtaient tout, l'une à 4 h 54.
 //
-// Quand le run est lancé et que Fef n'a rien écrit depuis `presence_minutes`, une demande d'accord du garde-fou ou une
-// question à choix n'attend plus : refusée sur le moment, mise en file, le travail continue ailleurs. Une demande ne
-// peut devenir qu'un refus, jamais un accord. Fef présent, ou présence illisible : rien ne change.
+// Quand le run est lancé et que Fef a dit qu'il s'absentait, une demande d'accord du garde-fou ou une question à choix
+// n'attend plus : refusée sur le moment, mise en file, le travail continue ailleurs. Une demande ne peut devenir qu'un
+// refus, jamais un accord. Sinon il est là, même silencieux depuis des heures (« le fait qu'il n'y ait pas de message ne
+// signifie pas que je suis absent », Fef, 2026-12-25) : la fenêtre s'ouvre.
 //
 // File : dossier d'état du harnais, archivée dans journaux/harnais/questions.json (reprise si le dossier temporaire a
 // été vidé : sans elle, les questions disparaissaient et leurs numéros resservaient), recopiée dans journaux/questions-pour-fef.md pour Fef. Elle n'accorde rien : y
@@ -18,8 +19,9 @@ import { brancheDeveloppement } from '../../outils/branches.mjs';
 
 const MIROIR = 'journaux/questions-pour-fef.md';
 const LECTURE = 4 * 1024 * 1024; // fin de transcription lue : plusieurs heures de travail
+const LECTURE_MAX = 256 * 1024 * 1024; // et tout le reste, si Fef n'a rien écrit dans cette fin
 
-export const autonomie = (racine) => ({ presence_minutes: 10, corrections_max: 0, ...lireHarnais(racine)?.autonomie });
+export const autonomie = (racine) => ({ corrections_max: 0, ...lireHarnais(racine)?.autonomie });
 
 /** État du run « lancé » dans configuration/projet.md. */
 export function runLance(racine) {
@@ -31,10 +33,10 @@ export function runLance(racine) {
 }
 
 /** Fin de la transcription : { texte, lignes, entier }, ou null si elle ne se lit pas. */
-function finTranscription(transcription) {
+function finTranscription(transcription, lecture = LECTURE) {
   try {
     const taille = fs.statSync(transcription).size;
-    const debut = Math.max(0, taille - LECTURE);
+    const debut = Math.max(0, taille - lecture);
     const fd = fs.openSync(transcription, 'r');
     try {
       const b = Buffer.alloc(taille - debut);
@@ -102,6 +104,30 @@ export function finsAnnoncees(transcription) {
   return fins;
 }
 
+/** Dernier message de Fef : { quand, texte }, cherché jusqu'au début de la transcription ; null s'il n'y en a pas, ou si elle ne se lit pas. */
+function dernierDeFef(transcription) {
+  for (const lecture of [LECTURE, LECTURE_MAX]) {
+    const fin = finTranscription(transcription, lecture);
+    if (!fin) return null;
+    for (let i = fin.lignes.length - 1; i >= 0; i--) {
+      if (!/"human"|"answers"/.test(fin.lignes[i])) continue;
+      try {
+        const e = JSON.parse(fin.lignes[i]);
+        const quand = Date.parse(e.timestamp || '');
+        if (!quand) continue;
+        if (e.type === 'user' && e.toolUseResult?.questions && e.toolUseResult?.answers) return { quand, texte: '' };
+        if ((e.origin?.kind || e.attachment?.origin?.kind) !== 'human') continue;
+        const c = e.message?.content ?? e.attachment?.prompt ?? '';
+        return { quand, texte: typeof c === 'string' ? c : c.filter?.((b) => b.type === 'text').map((b) => b.text).join('\n') || '' };
+      } catch {
+        /* ligne coupée */
+      }
+    }
+    if (fin.entier) return null;
+  }
+  return null;
+}
+
 /** Fef vient d'accepter une demande d'un clic : il est là, même s'il n'écrit rien. */
 export function noterPresence(racine) {
   fs.mkdirSync(etatHarnais(racine), { recursive: true });
@@ -135,9 +161,56 @@ const NOMS = [
   [/revue\.mjs["']?\s+cloturer/, /clotur|clore|clos/], [/reglage-projet\.mjs|modele-agent\.mjs/, /reglage|budget|modele|codo|grapho|appels|suggestions? de message|messages? gris/],
   [/\bgit\b[^|;&]*\bpush\b/, /push|envoi|envoy|pousse/], [/\bgit\b[^|;&]*\btag\b/, /\btag|beta|version/], [/\bgit\b[^|;&]*\bmerge\b/, /merge|fusion|livr/], [/\bgit\b[^|;&]*\b(add|commit)\b/, /commit|import|enregistr/],
 ];
+/** Changer le seul nombre d'agents en parallèle, dans configuration/harnais.json ; suivi du nombre demandé. */
+export const PARALLELES = 'reglage agents_paralleles';
+/** Ce qu'une demande veut faire, en une ligne à rapprocher des mots de Fef : la commande, ou le réglage changé. */
+export function actionDemandee(t) {
+  if (typeof t?.command === 'string') return t.command;
+  if (!/[\\/]configuration[\\/]harnais\.json$/i.test(t?.file_path || '') || typeof t.old_string !== 'string' || typeof t.new_string !== 'string') return undefined;
+  const [a, b] = [t.old_string, t.new_string].map((x) => x.split(/\r?\n/));
+  const changees = a.length === b.length ? a.flatMap((x, i) => (x === b[i] ? [] : [x, b[i]])) : [''];
+  const nombres = changees.map((x) => /^\s*"agents_paralleles"\s*:\s*(\d+)\s*,?\s*$/.exec(x)?.[1]);
+  return nombres.length === 2 && nombres.every(Boolean) ? `${PARALLELES} ${nombres[1]}` : undefined;
+}
+
 const simple = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'").toLowerCase();
+/** « ajoute ce qui n'a pas été prouvé » : la négation décrit la chose à ajouter, elle ne refuse rien. Dans une seule phrase. */
+const RELATIVE_NIEE = /\b(?:ce |ceux |celles? )(?:qui|que|qu') ?(?:ne |n')[^,;.!?\n]*?\b(?:pas|plus)(?: encore)?(?: ete)? \w+/g;
+const NOMBRES = { un: 1, deux: 2, trois: 3, quatre: 4, cinq: 5 };
+/**
+ * Fef ordonne-t-il lui-même l'action, dans une phrase à lui ? « Ajoute T89 », « Enregistre le budget à 22 », « Je t'autorise
+ * 2 appels », « Passe à 2 agents en parallèle ». Un ordre seulement, en début de proposition et accents compris : ni une
+ * question, ni un récit (« ajouté »), ni un autre ticket, ni une condition (Securo, bêta 11, m3).
+ */
+function ordonne(message, action) {
+  const phrases = String(message).normalize('NFC').replace(/’/g, "'").toLowerCase().match(/[^.;!?\n]+[?]?/g) || [];
+  return phrases.some((brute) => {
+    const p = brute.trim();
+    const nue = simple(p).replace(RELATIVE_NIEE, ' ');
+    if (CONTRORDRE.test(nue)) return false;
+    const ordre = (verbes) => new RegExp(`(?:^|[,:]\\s*|\\b(?:et|puis|ok|oui|il faut)\\s+)(?:${verbes})(?!\\p{L})`, 'u').test(p);
+    if (action.startsWith(PARALLELES)) {
+      const n = /^(?:(?:ok|oui|d'accord|j'accepte|vas-y|va)\b[ ,]*)*(?:tu peux |vous pouvez )?(?:(?:passer?|passez|mettre|mets|travailler?|lancer?) )?(?:a |avec |pour )?(\d+|un|deux|trois|quatre|cinq) agents?(?: en)? paralleles?(?=\s*$|\s*[,:]| et\b| maintenant\b| stp\b)/.exec(nue)?.[1];
+      return !!n && Number(NOMBRES[n] ?? n) === Number(action.slice(PARALLELES.length));
+    }
+    if (/revue\.mjs["']?\s+perimetre\s+--ajouter\b/.test(action) && ordre('ajoute[rz]?')) {
+      const tickets = simple(/--ajouter[\s=]+["']?([\w,.-]+)/.exec(action)?.[1]).split(',').filter(Boolean);
+      // Ce qui suit « ajoute » : un ticket de la demande, ou « -les », « ces tickets », « ce qui… » à la version. Pas « un test pour T89 ».
+      const objet = /\bajoute[rz]?(?:-les?|-la)?\s+(?:(?:les?|ces?|aussi) )*(?:tickets? )?(.*)$/.exec(nue)?.[1] || '';
+      if (/\b(?:au|aux|dans|a la|a cette)\s+(?!perimetre\b|(?:beta|version)(?=\s*$|\s*[,:]| et\b| \d))\w/.test(objet)) return false;
+      const cite = /^\s*(t(?:\d|-\w)[\w.-]*(?:(?:\s*,\s*|\s+et\s+)t(?:\d|-\w)[\w.-]*)*)/.exec(objet)?.[1];
+      return cite ? cite.split(/\s*,\s*|\s+et\s+/).some((x) => tickets.includes(x)) : /^\s*(?:au perimetre|a (?:la|cette) (?:beta|version))\b/.test(objet);
+    }
+    const nom = NOMS.find(([c]) => c.test(action))?.[1];
+    if (!nom?.test(nue)) return false;
+    // « Je t'autorise tout sauf… », « je t'autorise à lire, le push on verra » : l'action est nommée dans la même proposition.
+    if (ordre("je (?:t'|vous )autorise|j'autorise")) return nue.split(',').some((c) => /\bautorise\b/.test(c) && nom.test(c) && !/\btout\b/.test(c));
+    return /reglage-projet\.mjs|modele-agent\.mjs/.test(action) && ordre('enregistrez?') && /\benregistrez? (?:les? |la |ce |cette )?(?:reglage|budget|modele|nombre)/.test(nue);
+  });
+}
 /** Une phrase de Fef accepte-t-elle cette action en la nommant ? « Je n'accepte pas », « refuse », « attends » : non. */
 function accepteEnNommant(message, action) {
+  if (action && ordonne(message, action)) return true;
   const nom = NOMS.find(([c]) => c.test(action || ''))?.[1];
   if (!nom) return false;
   return simple(message).split(/[.;!\n]+|\?/).some((p) => nom.test(p) && /accept|d'accord|\bok\b|\boui\b|vas-y|tu peux|je valide|valide|c'est bon|\blance|\bfais/.test(p) && !/\b(ne|n'|non|pas|refuse|attends|stop|jamais|sans)\b|\bn'/.test(p));
@@ -264,15 +337,65 @@ export function demandeExpliquee(racine, transcription, appel, { accord = true, 
   }
   // Il vient de dire oui à ce message : les mots exacts ne lui manquent plus, et un « oui à tout » vaut pour chaque demande.
   const accepte = fef > 0 && oui ? vraiTexte(0, fef) : null;
-  return !!accepte && PROPOSE.test(texte(accepte)) && proche(entrees.indexOf(accepte), fef) && proche(fef);
+  const propose = (m) => !!m && PROPOSE.test(texte(m)) && proche(entrees.indexOf(m), fef) && proche(fef);
+  if (propose(accepte)) return true;
+  // Entre l'explication et son « j'accepte », Piloto a pu écrire un point d'étape (GMS-D, 2026-12-25, 14:08 et 16:04) :
+  // l'explication compte encore, dans le même échange, si elle est complète et que sa fenêtre ne s'est pas déjà ouverte.
+  const echange = accepte ? entrees.slice(0, fef).findLastIndex(deFef) + 1 : fef;
+  const expliquee = entrees.slice(echange, Math.max(echange, fef)).findLast((m) => m.type === 'assistant' && explique(texte(m)));
+  return propose(expliquee) && Date.parse(expliquee.timestamp || '') > avant.quand;
 }
 
-/** Fef est-il absent d'un run lancé ? Rend les minutes, ou null. */
+// « je sors », « je pars » : un départ seulement en fin de proposition, ou suivi d'une durée, d'un moment ou d'un repas.
+const DUREE = '(?:une?|deux|trois|cinq|dix|quinze|vingt|trente|quelques|\\d+) ?(?:petite? |bonne |demi-)?(?:h(?: ?\\d+)?|heures?|min|minutes?|moments?|instants?|jours?|semaines?|journee|soiree|matinee)';
+const FIN = `(?=\\s*$| (?:${DUREE}|maintenant|bientot|cet|cette|ce|jusqu\\w*|pendant|dormir|manger|dejeuner|diner|me coucher|au lit|en (?:reunion|cours|pause|rendez-vous)|pour (?:${DUREE}|la (?:nuit|journee|soiree))|a (?:plus|tout|tantot|ce soir))\\b)`;
+const DEPARTS = [
+  `je (?:vais |dois )?(?:m'absente[r]?|m'en (?:vais|aller)|sors|sortir|pars|partir|file|filer|dors|dormir|y aller|manger|dejeuner|diner|(?:me )?deconnecter?|te laisse(?: (?:travailler|bosser|avancer))?)${FIN}`,
+  'je (?:vais |pars )(?:au lit|me coucher|en (?:reunion|cours|pause|rendez-vous))\\b', 'je me couche\\b', `je (?:suis|serai) absente?${FIN}`,
+  `je (?:ne )?(?:suis|serai) (?:pas|plus) (?:la|present|disponible|devant l'ecran)${FIN}`,
+  `je reviens (?:dans (?:${DUREE}|la (?:soiree|journee|matinee))|vers|demain|ce soir|plus tard|tout a l'heure|apres|a \\d+ ?h?)\\b(?! sur\\b)`,
+  '(?:continue[rz]?|avance[rz]?|travaille[rz]?|poursui[st]) (?:[\\w-]+ ){0,3}sans moi\\b(?! mais\\b)',
+  '^\\s*(?:et |allez |ok |bon |sur ce )*(?:bonne nuit|a demain|a ce soir|a plus tard|a plus|a tout a l\'heure)(?=\\s*$)',
+  '^\\s*(?:et |allez |ok |bon |sur ce )*bonne nuit(?: a (?:tous|toi))?(?=\\s*$)',
+].map((x) => new RegExp(x));
+/** Avant ces mots, dans la même phrase : une condition ; dans la même proposition : une négation, ce qu'un autre croit. */
+const SOUS_CONDITION = /\b(?:si|quand|lorsque|des que|au cas ou|avant que)\b/;
+const PAS_UN_DEPART = /\b(?:pas|ne|jamais|pourquoi|est-ce que|(?:tu|il|kit|me|garde-fou) croi\w*)\b|\bn'/;
+/**
+ * Fef annonce-t-il qu'il s'absente ? Dans le doute, non : il est là, et une fenêtre l'attend. « Si je m'absente… », « je
+ * ne pars pas », « je pars du principe que… », « je sors la version », un texte entre guillemets n'annoncent rien.
+ */
+export function ditSonAbsence(message) {
+  const dit = simple(message).replace(/«[^»]*»|"[^"]*"|“[^”]*”|`[^`]*`/g, ' ');
+  if (/\bje suis (?:la|present|revenu|de retour)\b/.test(dit)) return false;
+  return (dit.match(/[^.;!?\n]+[?]?/g) || []).some((phrase) => {
+    if (phrase.endsWith('?')) return false;
+    let avant = '';
+    return phrase.split(',').some((p) => {
+      const part = DEPARTS.some((re) => {
+        const m = re.exec(p);
+        return !!m && !PAS_UN_DEPART.test(p.slice(0, m.index)) && !SOUS_CONDITION.test(avant + p.slice(0, m.index));
+      });
+      avant += `${p},`;
+      return part;
+    });
+  });
+}
+
+/** Fef a-t-il dit, dans son dernier message, qu'il s'absentait d'un run lancé ? Rend les minutes depuis, ou null. Son silence ne dit rien. */
 export function absence(racine, transcription) {
   if (!runLance(racine)) return null;
-  const parole = minutesDepuisFef(transcription);
-  const m = parole === null ? null : Math.min(parole, depuisAccord(racine));
-  return m !== null && m > autonomie(racine).presence_minutes ? Math.round(m) : null;
+  const d = dernierDeFef(transcription);
+  if (!d || !ditSonAbsence(d.texte)) return null;
+  const m = (Date.now() - d.quand) / 60000;
+  return depuisAccord(racine) < m ? null : Math.round(m); // il a cliqué depuis : il est revenu
+}
+
+/** Rien de Fef depuis dix minutes, dans un run lancé : une « réponse » que Piloto lui prêterait est à vérifier. Ne dit pas qu'il est absent. */
+export function silencieux(racine, transcription) {
+  if (!runLance(racine)) return false;
+  const m = minutesDepuisFef(transcription);
+  return m !== null && Math.min(m, depuisAccord(racine)) > 10;
 }
 
 // ---------------------------------------------------------------------------
@@ -382,7 +505,7 @@ const SUITE = 'Rien n\'est accordé. Suspends seulement ce qui en dépend (état
 /** Demande d'accord du garde-fou, Fef absent : la raison du refus, avec son numéro dans la file. */
 export function demandeEnFile(racine, minutes, raison, commande) {
   const q = mettreEnFile(racine, { type: 'accord', texte: raison, commande });
-  return `${raison} Fef est absent (dernier message il y a ${minutes} min) : demande notée ${q.id}. ${SUITE}, puis relance la commande : la question lui sera posée.`;
+  return `${raison} Fef est absent (il l'a dit il y a ${minutes} min) : demande notée ${q.id}. ${SUITE}, puis relance la commande : la question lui sera posée.`;
 }
 
 /** Question à choix, Fef absent : chaque question est mise en file, avec ses options et le choix conseillé. */
@@ -392,7 +515,7 @@ export function questionsEnFile(racine, minutes, entree) {
     const conseil = options.find((o) => /\((recommended|recommandé)\)/i.test(o));
     return mettreEnFile(racine, { type: 'question', texte: q.question, options: options.map((o) => o.replace(/\s*\((recommended|recommandé)\)\s*$/i, '')), conseil: conseil?.replace(/\s*\((recommended|recommandé)\)\s*$/i, '') }).id;
   });
-  return `Fef est absent (dernier message il y a ${minutes} min) : ${ids.join(', ') || 'question'} en file, seul ce qui en dépend attend. ${SUITE}. Si le choix se défait à peu de frais, repose-le par « node outils/questions.mjs ajouter … --cout faible », puis « decider ».`;
+  return `Fef est absent (il l'a dit il y a ${minutes} min) : ${ids.join(', ') || 'question'} en file, seul ce qui en dépend attend. ${SUITE}. Si le choix se défait à peu de frais, repose-le par « node outils/questions.mjs ajouter … --cout faible », puis « decider ».`;
 }
 
 // ---------------------------------------------------------------------------

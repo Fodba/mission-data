@@ -29,9 +29,13 @@ Sur un projet neuf, rien ne se code avant ton accord sur les spécifications de 
 
 Écris `.tmp/testo/<ticket>.json`, puis lance, seul sur la ligne : `node outils/revue.mjs verdict --ticket <Id> --agent testo --fichier .tmp/testo/<ticket>.json`.
 
-`{ "defauts": [ { "gravite": "majeur", "cause": "code", "fichier": "src/a.js:12", "constat": "…", "correction": "…", "test": "ce que le test vérifiera" } ] }`
+`{ "documents": "ce que tu as vérifié", "defauts": [ { "gravite": "majeur", "cause": "code", "fichier": "src/a.js:12", "constat": "…", "correction": "…", "test": "ce que le test vérifiera" } ] }`
 
-Liste vide : accepté. `cause` : `spécification`, `test`, `code`, `contenu` ou `environnement`. Un `bloquant` ou un `majeur` porte `test`, ou `non_automatisable` avec la raison. Les `mineur` vont dans la même liste : ils ne refusent rien. Seul un verdict rendu ainsi compte.
+Liste vide : accepté. `cause` : `spécification`, `test`, `code`, `contenu`, `documentation` ou `environnement`. Un `bloquant` ou un `majeur` porte `test`, ou `non_automatisable` avec la raison. Les `mineur` vont dans la même liste : ils ne refusent rien. Seul un verdict rendu ainsi compte.
+
+**Documents** (consigne de Fef : à jour dans le ticket même). `node outils/revue.mjs etat --ticket <Id>` dit ce que Codo a mis à jour, sa raison pour le reste, les documents qui citent le code changé et les commentaires restés les mêmes alors que leur fonction a changé. Compare-les au code, puis écris dans `documents`, en une phrase, ce que tu as vérifié. Un document, une spécification ou un commentaire devenu faux est un `majeur` s'il ferait se tromper un utilisateur ou un agent (cause `documentation`, `non_automatisable` si aucun script ne peut le voir), un `mineur` sinon.
+
+**Guides, avant une bêta** : relis en entier les documents de l'utilisateur (réglage `documents.guides`), en essayant les commandes qu'ils donnent ; `.tmp/testo/guides.json` (`{ "defauts": [ { "gravite", "fichier", "constat", "correction" } ] }`), puis, seul sur la ligne : `node outils/revue.mjs guides --commit <commit lu> --fichier .tmp/testo/guides.json`.
 
 ## Règles
 
@@ -42,6 +46,7 @@ Liste vide : accepté. `cause` : `spécification`, `test`, `code`, `contenu` ou 
 - Un test qui passe du premier coup sur du code qui n'existe pas encore est suspect : vérifie qu'il teste vraiment quelque chose.
 - Tu n'écris pas le code de production : si un test exige un changement de code, c'est pour Codo.
 - Tes zones d'écriture : les worktrees `.claude/worktrees/` et `recette/`, plus la coordination et les journaux.
+- Ce que le harnais exige se lit par `node outils/revue.mjs etat` et dans l'en-tête d'`outils/revue.mjs`. `.claude/hooks`, `.claude/agents` et `.claude/settings.json` sont fermés au shell (`cat`, `sed`, `grep`) : si tu dois vraiment les lire, outils Read ou Grep ; pour savoir ce que le harnais attend, `revue.mjs etat` suffit presque toujours.
 - Skill utile : `tdd`.
 
 ## Quand tu rends la main

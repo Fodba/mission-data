@@ -660,10 +660,10 @@ const LECTEURS = {
 /** `sed -n` suivi de numéros de ligne à afficher (« 3,54p;128p »). Un autre script pourrait écrire (w), lancer (e) ou lire ailleurs (r). */
 const EXTRAIT_SED = /^\d+(,(\d+|\$))?p(;\d+(,(\d+|\$))?p)*$/;
 /**
- * Joker : seulement « * » dans un chemin relatif qui commence par un nom de dossier. Au début du mot, un fichier nommé
+ * Joker : seulement « * » dans un chemin relatif qui commence par une lettre, par .tmp/ ou par un worktree. Au début du mot, un fichier nommé
  * « -f » deviendrait une option ; après un point (« .* »), il désignerait aussi « .. », donc l'extérieur du projet.
  */
-const CHEMIN_JOKER = /^[\p{L}\p{M}\d_][\p{L}\p{M}\d_.-]*(?:\/(?!\.)[\p{L}\p{M}\d_.*-]+)+$/u;
+const CHEMIN_JOKER = /^(?:(?:\.tmp|\.claude\/worktrees\/[\p{L}\d_][\p{L}\d_.-]*)\/(?!\.)[\p{L}\p{M}\d_.*-]+|[\p{L}\p{M}\d_][\p{L}\p{M}\d_.*-]*)(?:\/(?!\.)[\p{L}\p{M}\d_.*-]+)*\/?$/u;
 const OPTION_JOKER = /^--(include|exclude|exclude-dir)=(["']?)[\p{L}\d_.*-]+\2$/u;
 /**
  * Tout ce que désigne ce joker est-il dans le projet ? Un chemin écrit en clair est jugé par les autres règles ; un joker
@@ -701,9 +701,10 @@ function jokerDansProjet(motif, base, racine) {
 }
 /**
  * Mot admis : lettres (accents compris), chiffres et ponctuation de chemin, ou une chaîne que le shell ne transforme pas.
- * Entre guillemets, « \ » n'est spécial que devant $ ` " \ ou une fin de ligne : devant le reste ("a\|b"), il est gardé tel quel.
+ * Entre guillemets, « \ » n'est spécial que devant $ ` " \ ou une fin de ligne : devant le reste ("a\|b"), il est gardé tel quel ;
+ * devant un guillemet, il en fait un caractère ordinaire du motif. Devant $, ` ou \ : refusé.
  */
-const MOT_LECTURE = /^(?:[\p{L}\p{M}\d_./:@%+,=-]+|"(?:[^"$\\`!\n\r]|\\[\w|.()[\]{}+*?<>^/-])*"|'[^'\n\r]*')$/u;
+const MOT_LECTURE = /^(?:[\p{L}\p{M}\d_./:@%+,=-]+|"(?:[^"$\\`!\n\r]|\\[\w|.()[\]{}+*?<>^/"-])*"|'[^'\n\r]*')$/u;
 /** Mot d'une lecture par git : révisions (HEAD~2, HEAD^) et option="chaîne" en plus ; lecturesGit juge la sous-commande. */
 const MOT_GIT = /^(?:[\p{L}\p{M}\d_./:@%+,=~^-]|"[^"$\\`!\n\r]*"|'[^'"\n\r]*')+$/u;
 
@@ -722,38 +723,60 @@ function dossierExistant(cible, racine) {
   return fs.statSync(path.resolve(racine, c), { throwIfNoEntry: false })?.isDirectory() === true;
 }
 
+/** Filtre ou lecteur de la liste fermée, avec ses seules options admises : il n'écrit rien et ne lance rien. */
+export function lecteurAdmis(programme, options) {
+  if (!Object.hasOwn(LECTEURS, programme)) return false;
+  if (programme === 'uniq' && options.some((m) => !m.startsWith('-'))) return false; // son second fichier serait écrit
+  if (programme === 'sed') return extraitSed(options) && options.slice(2).every((m) => !horsLecture(m));
+  if (programme === 'date') return options.every((m) => LECTEURS.date.test(m));
+  // Ancienne syntaxe de tail : « +1f » suit le fichier sans fin ; « + » n'est admis qu'après -n ou -c.
+  if (programme === 'tail' && options.some((m, i) => m.startsWith('+') && !/^-[nc]$/.test(options[i - 1] || ''))) return false;
+  return options.every((m) => !horsLecture(m) && (!/^-./.test(m) || LECTEURS[programme].test(m)));
+}
+/** `sed -n 3,54p f` : le script juste après -n, seule option ; tout mot suivant qui commence par « - » (-i écrirait) est refusé. */
+export const extraitSed = (options) => options[0] === '-n' && EXTRAIT_SED.test(options[1] || '') && options.slice(2).every((m) => !m.startsWith('-'));
+
+/** Dossier d'un worktree du projet, écrit depuis la racine. */
+const WORKTREE = /^\.claude\/worktrees\/[\p{L}\d_][\p{L}\d_.-]*\/?$/u;
+
 /**
- * La ligne ENTIÈRE est-elle faite de lectures simples, séparées par ; && || un tube ou une fin de ligne, avec au plus un
- * `cd <racine>` devant ? `avecGit` : lectures par git admises aussi, et `cd` vers un autre dossier (un worktree).
+ * Premier morceau de la ligne qui n'est pas une lecture simple, ou null : la ligne ENTIÈRE est alors faite de lectures,
+ * séparées par ; && || un tube ou une fin de ligne, avec au plus un `cd` devant (la racine, un worktree, ou un dossier du
+ * projet avant une lecture par git) ; un `cd <racine>` de plus, depuis la racine, ne change rien. `gits` : les appels à git
+ * de la ligne, lus par lireCommande ; chacun doit être une lecture (gitQuiLit).
  * Tout ce qui n'est pas reconnu refuse : redirection (sauf 2>&1 et 2>/dev/null), &, groupe, fonction, variable, substitution,
  * affectation, échappement ; un joker seulement après un nom de dossier (CHEMIN_JOKER). Les chemins sont jugés par les autres règles, qui voient la même commande.
  */
-function lecturesSimples(commande, racine, avecGit = false, cwd = racine) {
+function morceauRefuse(commande, racine, cwd, gits) {
+  const avecGit = gits.length > 0;
+  // Espace insécable et autres blancs : bash n'y coupe pas les mots, une expression régulière si (Securo, bêta 11, m6).
+  if (/[^\S \t\n]/.test(commande.replace(/"(?:[^"\\]|\\[\s\S])*"|'[^']*'/g, 'Q'))) return commande;
   const cd = /^[ \t]*cd[ \t]+("[^"$\\`]+"|'[^']+'|[\p{L}\p{M}\d_./:-]+)[ \t]*(?:2>\/dev\/null[ \t]*)?(?:&&|;|\n)/u.exec(commande);
   const surPlace = cd?.[1] === '.' && memeDossier(cwd, racine);
-  if (cd && !surPlace && !(avecGit ? dossierExistant(sansGuillemets(cd[1]), racine) : /^["']?(\/|[A-Za-z]:\/)/.test(cd[1]) && memeDossier(cd[1], racine))) return false;
-  const jetons = (cd ? commande.slice(cd[0].length) : commande).trim().match(/[ \t]*\n[ \t\n]*|2>(?:&1|\/dev\/null)(?=[ \t\n;|]|$)|&&|\|\||[;|]|(?:"[^"]*"|'[^']*'|[^\s;|&"'])+|[^ \t]/g) || [];
-  const base = cd && avecGit ? path.resolve(racine, sansGuillemets(cd[1]).replace(/^\/([A-Za-z])(?=\/|$)/, process.platform === 'win32' ? '$1:' : '/$1')) : cd ? racine : cwd;
+  const cible = cd && sansGuillemets(cd[1]);
+  if (cd && !surPlace && !((avecGit || WORKTREE.test(cible)) ? dossierExistant(cible, racine) : /^["']?(\/|[A-Za-z]:\/)/.test(cd[1]) && memeDossier(cd[1], racine))) return cd[0];
+  const jetons = (cd ? commande.slice(cd[0].length) : commande).trim().match(/[ \t]*\n[ \t\n]*|2>(?:&1|\/dev\/null)(?=[ \t\n;|]|$)|&&|\|\||[;|]|(?:"(?:[^"\\]|\\[\s\S])*"|'[^']*'|[^\s;|&"'])+|[^ \t]/g) || [];
+  const base = cd ? path.resolve(racine, cible.replace(/^\/([A-Za-z])(?=\/|$)/, process.platform === 'win32' ? '$1:' : '/$1')) : cwd;
   const segments = [[]];
   for (const j of jetons) {
     if (/^(&&|\|\||;|\|)$/.test(j) || /^\s+$/.test(j)) segments.push([]);
     else if (/^2>(&1|\/dev\/null)$/.test(j)) continue;
     else if (MOT_LECTURE.test(j) || (CHEMIN_JOKER.test(j) && j.includes('*') && jokerDansProjet(j, base, racine)) || (segments.at(-1)[0] === 'grep' && OPTION_JOKER.test(j)) || (avecGit && segments.at(-1)[0] === 'git' && MOT_GIT.test(j))) segments.at(-1).push(j);
-    else return false;
+    else return [...segments.at(-1), j].join(' ');
   }
-  return segments.every(([programme, ...mots]) => {
-    // Une option entre guillemets reste une option.
-    const options = mots.map(sansGuillemets);
-    if (avecGit && programme === 'git') return !options.some(horsLecture);
-    if (!programme || !Object.hasOwn(LECTEURS, programme)) return false;
-    if (programme === 'uniq' && options.some((m) => !m.startsWith('-'))) return false; // son second fichier serait écrit
-    // Le script juste après -n, seule option : tout mot suivant qui commence par « - » (-i écrirait) est refusé.
-    if (programme === 'sed') return options[0] === '-n' && EXTRAIT_SED.test(options[1] || '') && options.slice(2).every((m) => !m.startsWith('-') && !horsLecture(m));
-    if (programme === 'date') return options.every((m) => LECTEURS.date.test(m));
-    // Ancienne syntaxe de tail : « +1f » suit le fichier sans fin ; « + » n'est admis qu'après -n ou -c.
-    if (programme === 'tail' && options.some((m, i) => m.startsWith('+') && !/^-[nc]$/.test(options[i - 1] || ''))) return false;
-    return options.every((m) => !horsLecture(m) && (!/^-./.test(m) || LECTEURS[programme].test(m)));
+  // Les deux lectures de la ligne (ces morceaux, et lireCommande) doivent voir les mêmes appels à git.
+  if (segments.filter(([p]) => p === 'git').length !== gits.length) return commande;
+  let n = 0;
+  const refuse = segments.find(([programme, ...mots]) => {
+    const options = mots.map(sansGuillemets); // une option entre guillemets reste une option
+    if (programme === 'git') return !gitQuiLit(gits[n++], 'Bash') || options.some(horsLecture);
+    // Depuis la racine, y revenir ne change rien : la suite est jugée au même endroit.
+    if (programme === 'cd') return !(options.length === 1 && memeDossier(base, racine) && !options[0].startsWith('-') && (options[0] === '.' || (/^(\/|[A-Za-z]:\/)/.test(options[0]) && memeDossier(options[0], racine))));
+    return !lecteurAdmis(programme, options);
   });
+  if (refuse) return refuse.join(' ') || commande;
+  // branch, worktree, rev-parse : seulement à côté d'une vraie lecture, comme avant ; leurs propres règles les jugent aussi.
+  return avecGit && !gits.some((s) => gitQuiLit(s, 'Bash') === 'lecture') ? 'git' : null;
 }
 
 /**
@@ -761,20 +784,39 @@ function lecturesSimples(commande, racine, avecGit = false, cwd = racine) {
  * aucun moyen de rendre son verdict) : lire l'historique par git, des fichiers et l'heure, lancer l'outil de revue.
  */
 export function shellDeConcepto(commande, genre, racine, cwd = racine) {
-  if (appelRevue(commande, racine)) return true; // seul sur la ligne ; la suite est jugée par harnais.mjs
+  return refusDeConcepto(commande, genre, racine, cwd) === null;
+}
+
+/** Le morceau de la commande que Concepto ne peut pas lancer, ou null si elle est permise. */
+export function refusDeConcepto(commande, genre, racine, cwd = racine) {
+  if (appelRevue(commande, racine)) return null; // seul sur la ligne ; la suite est jugée par harnais.mjs
   // PowerShell a d'autres commandes sous les mêmes noms : seule l'heure y est admise.
-  if (genre === 'PowerShell' ? /^[ \t]*Get-Date([ \t]+-(Format|UFormat)[ \t]+["']?[\w%:+./ -]*["']?)?[ \t]*$/i.test(commande) : lecturesSimples(commande, racine, false, cwd)) return true;
+  if (genre === 'PowerShell' && /^[ \t]*Get-Date([ \t]+-(Format|UFormat)[ \t]+["']?[\w%:+./ -]*["']?)?[ \t]*$/i.test(commande)) return null;
   // Ligne de journal, telle que CLAUDE.md la donne (règle 12) ; une seule des commandes permises ici peut la suivre.
   const journal = genre === 'Bash' && /^[ \t]*echo "[^"`$\\\n]*(\$\(date \+%H:%M\))?[^"`$\\\n]*" >> journaux\/concepto\.md[ \t]*(?:&&([^\n]*))?$/.exec(commande);
-  if (journal) return journal[2] === undefined || (!/^[ \t]*echo\b/.test(journal[2]) && shellDeConcepto(journal[2], genre, racine, cwd));
+  if (journal) return journal[2] === undefined ? null : /^[ \t]*echo\b/.test(journal[2]) ? journal[2] : refusDeConcepto(journal[2], genre, racine, cwd);
   // Accents, et barres inverses de PowerShell : écriture ordinaire d'un chemin ; les autres règles jugent la vraie ligne.
   const simple = commande.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe');
   const lue = genre === 'PowerShell' ? simple.replaceAll('\\', '/') : simple;
   const segs = lireCommande(lue, genre);
-  if (!lecturesGit(segs, lue, genre).size) return false;
-  // lecturesGit juge les sous-commandes de git ; ses voisines gardent ici leurs propres règles (seconde revue de Securo).
-  if (genre !== 'PowerShell') return lecturesSimples(commande, racine, true, cwd);
-  return !lue.replace(/"[^"]*"|'[^']*'/g, 'Q').replace(/2>&1/g, '').includes('>') && segs.every((s) => /^(git(\.exe)?|Select-Object|Get-Date)$/i.test(s.mots[0]?.brut || '') && !s.mots.some((w) => horsLecture(w.texte)));
+  if (genre !== 'PowerShell') return morceauRefuse(commande, racine, cwd, segs.filter((s) => s.mots[0]?.brut === 'git'));
+  if (!lecturesGit(segs, lue, genre).size) return commande;
+  return !lue.replace(/"[^"]*"|'[^']*'/g, 'Q').replace(/2>&1/g, '').includes('>') && segs.every((s) => /^(git(\.exe)?|Select-Object|Get-Date)$/i.test(s.mots[0]?.brut || '') && !s.mots.some((w) => horsLecture(w.texte))) ? null : commande;
+}
+
+/** Chaque mot du segment est-il, tel qu'écrit, ce que le programme reçoit (ni variable, ni substitution, ni joker, ni accolades) ? */
+export const motsEnClair = (s, genre) => !!MOT_EN_CLAIR[genre] && !s.substitutions.length && s.mots.length > 0 && s.mots.every((w) => MOT_EN_CLAIR[genre].test(w.brut ?? ''));
+
+/** Ce segment, qui lance git, est-il en clair ('lecture' : historique ou état des fichiers ; 'voisine' : branch, worktree, rev-parse) ? null sinon. */
+function gitQuiLit(s, genre) {
+  const m = s.mots.map((w) => w.texte);
+  // Mot vide : PowerShell 5.1 le supprime, et git lirait une autre sous-commande.
+  if (m.some((x) => !x) || !motsEnClair(s, genre)) return null;
+  let i = 1;
+  while (m[i] === '--no-pager' || m[i] === '-C') i += m[i] === '-C' ? 2 : 1;
+  if (m.some((x) => /^--o(u(t(p(ut?)?)?)?)?(=|$)/.test(x))) return null;
+  if (LECTURES_GIT.has(m[i]) || (m[i] === 'tag' && tagLit(m.slice(i + 1)))) return 'lecture';
+  return VOISINES_GIT.has(m[i]) ? 'voisine' : null;
 }
 
 /**
@@ -949,6 +991,11 @@ function tagEcrit(args) {
   return noms.length > 0 && !liste;
 }
 
+/** `git tag` qui ne fait que lister, d'après une liste fermée d'options, sans rien de calculé. Ni -v (lance gpg), ni option inconnue. */
+function tagLit(args) {
+  return !tagEcrit(args) && args.every((x) => !/[$`]/.test(x) && (!x.startsWith('-') || /^(-l|--list|-n\d*|--(sort|format|column|contains|no-contains|merged|no-merged|points-at)(=.*)?)$/.test(x)));
+}
+
 /** Vrai si un appel `git config` modifie la configuration. */
 function configEcrit(args) {
   const lecture = ['--get', '--get-all', '--get-regexp', '--get-urlmatch', '--list', '-l', '--get-color', '--get-colorbool'];
@@ -1045,6 +1092,7 @@ function examinerAppel(ctx, g, v, etat, profondeur = 0) {
       refuser(`git ${sous} refusé : ton worktree est déjà sur la branche de ton ticket. Si tu as besoin d'une autre branche, écris à Piloto.`);
       return;
     }
+    if (sous === 'tag' && g.enClair && tagLit(args)) return; // lister les versions
     if (!PERMIS_SOUS_AGENTS.has(sous)) {
       refuser(`git ${sous} refusé : cette commande est réservée à Piloto. Écris-lui dans coordination/piloto.md.`);
       return;
@@ -1878,7 +1926,7 @@ function examinerCommandeGit(ctx, commande, v, outil, etat, depart, heritees = [
       continue;
     }
     const g = appelGit(m, cwd, ctx);
-    if (g) examinerAppel(ctx, g, v, etat);
+    if (g) examinerAppel(ctx, { ...g, enClair: motsEnClair(s, genre) && /^git(\.exe)?$/.test(s.mots[0].texte) }, v, etat);
     examinerHorsGit(ctx, m, v);
   }
   return suivi.final();
