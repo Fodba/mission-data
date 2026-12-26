@@ -147,7 +147,9 @@
       "docs/adr/**",
       "docs/sources/**",
       "docs/decisions-a-valider.md",
-      "docs/adoption.md"
+      "docs/adoption.md",
+      "docs/causes-de-reprise.md",
+      "docs/securite/prototype-niveau-b.md"
     ],
     "guides": [
       "README.md"
